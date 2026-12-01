@@ -1,0 +1,27 @@
+# Source
+
+- Origin URLs read:
+  - https://github.com/rustfs/rustfs
+  - https://docs.rustfs.com
+  - https://docs.rustfs.com/en/installation/container/docker
+  - https://docs.rustfs.com/en/administration/console
+  - https://docs.rustfs.com/en/administration/data/bucket/creation
+  - https://docs.rustfs.com/en/administration/data/bucket/policy
+  - https://docs.rustfs.com/en/developer/sdk
+  - search summaries of https://docs.rustfs.com/en/administration/data/bucket/replication, https://docs.rustfs.com/en/operations/high-availability/node-healing, https://docs.rustfs.com/en/developer/integration/backup/kopia
+  - https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/welcome.html
+  - https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/net-dg-v4.html
+  - https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/s3-apis-intro.html
+  - https://docs.aws.amazon.com/sdkref/latest/guide/feature-dataintegrity.html
+  - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/S3/TS3Config.html
+  - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/S3/TS3Client.html
+  - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/S3/TGetPreSignedUrlRequest.html
+  - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/Runtime/TRequestChecksumCalculation.html
+  - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/Runtime/TResponseChecksumValidation.html
+- Owner: RustFS project (rustfs/rustfs, Apache-2.0); Amazon Web Services (AWS SDK for .NET)
+- License of generated text: MIT (generated for this project from public docs)
+- Documentation version: RustFS 1.0.x (docs example tag 1.0.5); AWS SDK for .NET v4 developer guide
+- Date: 2026-12-01
+- Generated: true
+- generatedFrom: the URLs above
+- Not confirmed by the pages read (marked UNVERIFIED): newest RustFS 1.0.x tag, RustFS acceptance of default SDK checksums, exact v4 PutObject/GetObject/DeleteObject signatures, SigV4 presign maximum, single-node backup procedure, RustFS S3 compatibility matrix detail.

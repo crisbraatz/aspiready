@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UserSecretsId>dotnet-Aspiready.Worker-0c81066d-9a30-4c73-8e9d-141c87a61fe8</UserSecretsId>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime:10.0.15-noble-chiseled@sha256:d7841dcba3234bd757f835cdaf03de1cae42b301e7f19677cd87a7bbc2064b27</ContainerBaseImage>
+    <ContainerRepository>aspiready-worker</ContainerRepository>
+    <ContainerUser>app</ContainerUser>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aspiready.Core\Aspiready.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+</Project>

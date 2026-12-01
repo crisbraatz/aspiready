@@ -1,0 +1,118 @@
+@use '@angular/material' as mat;
+@use './theme-colors' as brand;
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: brand.$primary-palette,
+        tertiary: brand.$tertiary-palette,
+      ),
+      typography: (
+        plain-family: 'Plus Jakarta Sans Variable',
+        brand-family: 'Plus Jakarta Sans Variable',
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#7118d6, #be86ff),
+      on-primary: light-dark(#ffffff, #1e0f36),
+      secondary: light-dark(#4a2393, #d5b8fa),
+      on-secondary: light-dark(#ffffff, #1e0f36),
+      on-surface: light-dark(#240d43, #f4e9ff),
+      on-background: light-dark(#240d43, #f4e9ff),
+      surface: light-dark(#f6f4fa, #1e0f36),
+      background: light-dark(#f6f4fa, #1e0f36),
+      surface-container: light-dark(#ffffff, #2a1a47),
+      outline-variant: light-dark(#e4deee, #3d2a62),
+      on-surface-variant: light-dark(#5b4a78, #b7a6d1),
+      outline: light-dark(#8a7ba6, #8a7ba6),
+      error: light-dark(#b3261e, #ffb4ab),
+    )
+  );
+
+  @include mat.strong-focus-indicators(
+    (
+      border-width: 2px,
+      border-color: var(--mat-sys-primary),
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 10px,
+      outlined-container-shape: 10px,
+      protected-container-shape: 10px,
+      text-container-shape: 10px,
+      tonal-container-shape: 10px,
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: 10px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      filled-container-shape: 10px,
+      outlined-container-shape: 10px,
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: 10px,
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
+  @include mat.autocomplete-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
+  @include mat.tooltip-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-shape: 12px,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: 16px,
+      filled-container-shape: 16px,
+      outlined-container-shape: 16px,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: 24px,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

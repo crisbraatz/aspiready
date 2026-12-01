@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 129 446 446">
+  <style>
+    .a { fill: #240d43; }
+    .c { fill: #7118d6; }
+    @media (prefers-color-scheme: dark) {
+      .a { fill: #f4e9ff; }
+      .c { fill: #be86ff; }
+    }
+  </style>
+  <path class="a" fill-rule="evenodd" d="M322 467 446 238h49l118 229h-42L470 271 364 467Z"/>
+  <path class="c" fill-rule="evenodd" d="m416 403 17-17 20 19 43-42 17 17-60 58Z"/>
+</svg>

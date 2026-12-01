@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+
+osv-scanner scan source -r .

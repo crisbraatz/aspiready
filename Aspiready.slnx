@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aspiready.Api/Aspiready.Api.csproj" />
+    <Project Path="src/Aspiready.AppHost/Aspiready.AppHost.csproj" />
+    <Project Path="src/Aspiready.Core/Aspiready.Core.csproj" />
+    <Project Path="src/Aspiready.Worker/Aspiready.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aspiready.Tests/Aspiready.Tests.csproj" />
+  </Folder>
+</Solution>

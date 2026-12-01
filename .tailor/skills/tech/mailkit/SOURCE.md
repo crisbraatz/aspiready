@@ -1,0 +1,24 @@
+# Source
+
+- Origin URLs read:
+  - https://github.com/jstedfast/MailKit
+  - https://github.com/jstedfast/MailKit/blob/master/FAQ.md
+  - https://raw.githubusercontent.com/jstedfast/MailKit/master/FAQ.md
+  - https://mimekit.net/docs/html/Creating-Messages.htm
+  - https://mimekit.net/docs/html/Frequently-Asked-Questions.htm
+  - https://www.mimekit.net/docs/html/T_MailKit_Net_Smtp_SmtpClient.htm
+  - https://www.mimekit.net/docs/html/T_MailKit_Net_Smtp_SmtpCommandException.htm
+  - https://www.mimekit.net/docs/html/T_MailKit_Net_Smtp_SmtpProtocolException.htm
+  - https://www.mimekit.net/docs/html/T_MailKit_Net_Smtp_SmtpStatusCode.htm
+  - https://www.nuget.org/packages/MailKit
+  - https://mailpit.axllent.org/docs/
+  - https://mailpit.axllent.org/docs/install/docker/
+  - https://mailpit.axllent.org/docs/configuration/smtp/
+  - https://mailpit.axllent.org/docs/api-v1/
+- Owner: Jeffrey Stedfast and the .NET Foundation (MailKit/MimeKit); Axllent (Mailpit)
+- License of generated text: MIT (generated for this project from public docs)
+- Documentation version: MailKit 5.0.0 (NuGet), MimeKit 5.0 (MimeKit.Core >= 5.0.0); Mailpit docs as of the date below
+- Date: 2026-12-01
+- Generated: true
+- generatedFrom: the URLs above
+- Not confirmed by the pages read (marked UNVERIFIED in the files): SmtpClient thread safety, SmtpErrorCode member names, timeout exception type, Mailpit health endpoint, Mailpit pinned tag. The MailKit 5.0 porting guide URL returned 404; breaking changes were not reviewed.

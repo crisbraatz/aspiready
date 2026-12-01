@@ -1,0 +1,24 @@
+# Source
+
+- Origin URLs read:
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+  - https://docs.github.com/en/actions/reference/security/secure-use
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations
+  - https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  - https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations
+  - https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables
+  - https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
+  - https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
+  - https://github.com/actions/checkout
+  - https://github.com/actions/setup-dotnet
+  - https://github.com/actions/setup-node
+  - https://github.com/actions/upload-artifact
+  - https://github.com/actions/download-artifact
+  - https://github.com/docker/login-action
+- Owner: GitHub, Inc. (docs and actions/*); Docker, Inc. (docker/*)
+- License of generated text: MIT (generated for this project from public docs)
+- Documentation version: GitHub Docs as served 2026-12-01; actions majors as shown in each README that day (checkout v7, setup-dotnet v6, setup-node v7, upload-artifact v7, download-artifact v8, docker/login-action v4)
+- Date: 2026-12-01
+- Generated: true
+- generatedFrom: the URLs above
+- Not confirmed by the pages read (marked UNVERIFIED): commit SHAs of any action (must be resolved at pin time), Docker on ubuntu runners, `needs.<job>.result == 'skipped'`, expression in `environment:` for conditional environment, SSH deploy pattern, Aspire publish/push, OSV-Scanner and gitleaks actions, multi-line secret handling, one conflict: GitHub docs examples show checkout@v6 while the README shows v7.

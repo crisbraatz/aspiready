@@ -1,0 +1,42 @@
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import 'tailwindcss';
+
+@theme inline {
+  --color-*: initial;
+  --color-primary: var(--mat-sys-primary);
+  --color-on-primary: var(--mat-sys-on-primary);
+  --color-secondary: var(--mat-sys-secondary);
+  --color-on-secondary: var(--mat-sys-on-secondary);
+  --color-surface: var(--mat-sys-surface);
+  --color-surface-container: var(--mat-sys-surface-container);
+  --color-on-surface: var(--mat-sys-on-surface);
+  --color-muted: var(--mat-sys-on-surface-variant);
+  --color-outline: var(--mat-sys-outline);
+  --color-outline-variant: var(--mat-sys-outline-variant);
+  --color-error: var(--mat-sys-error);
+  --color-success: light-dark(#1b7f4b, #7ddba3);
+  --color-transparent: transparent;
+  --color-current: currentcolor;
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --radius-control: 10px;
+  --radius-popover: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 24px;
+
+  --shadow-raised: 0 12px 32px -12px light-dark(rgb(36 13 67 / 0.22), rgb(0 0 0 / 0.55));
+  --shadow-overlay: 0 24px 64px -16px light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.65));
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  --duration-signature: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --spacing: 4px;
+}

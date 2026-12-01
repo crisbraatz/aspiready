@@ -1,0 +1,188 @@
+# aspiready
+
+## Business
+
+- **Goal**: a reusable multi-tenant SaaS foundation. People describe a business need and start from a
+  template that already provides authentication, authorization, organization isolation, persistence,
+  messaging, storage, observability and verification conventions, while the code stays maintainable by
+  humans as features grow. Authentication, organizations, invitations, recovery and sessions are the
+  foundation; the features are what template users build on top of it.
+- **Audience**: the author, for his own products, plus external individuals, teams and companies who
+  adopt the public template. External adopters need clear documentation, a versioned template and an
+  upgrade path.
+- **Problem**: every SaaS starts by rebuilding the same hard, security-sensitive base. The template
+  removes that work so development time goes to the product.
+- **Volume**: small to medium SaaS on a single VPS: up to a few hundred organizations, about 10k
+  accounts and about 50 requests per second at peak. One replica per service by default, small connection
+  pools per database, a single PostgreSQL instance; replicas are configurable.
+- **Product purpose**: open-source template under the MIT license in a public repository. Closed-source
+  commercial derivatives are allowed. Compliance (LGPD, GDPR and others) is out of scope: each adopter
+  handles the rules of its own market.
+- **Product languages**: English, Brazilian Portuguese and Spanish (`en`, `pt-BR`, `es`). The localization
+  mode is configurable. `multi` (default): the language is detected from the browser among the supported
+  ones, falls back to English, the explicit preference is persisted and a language switcher is shown.
+  `single`: the configured language is forced everywhere (UI, admin, e-mails), with no browser detection
+  and no switcher.
+
+## Platforms and environments
+
+- **Platforms**: web (Angular; landing, app, `/admin` and account areas), HTTP API (OpenAPI, same-origin
+  cookie session only; no tokens, API keys or CORS in the foundation) and a Worker (messaging, migrations,
+  e-mail).
+- **Environments**: `local`, `staging` and `production`. Staging ships ready and off: it runs only when
+  the repository variable `STAGING_ENABLED` is `true`, runs before production and gates it when enabled.
+- **Local URLs** (port-less, on 443; reachable from the local network by decision): `https://localhost`
+  (app), `https://localhost/api/docs/` (Scalar), `https://dashboard.localhost` (Aspire Dashboard),
+  `https://rabbitmq.localhost`, `https://rustfs.localhost`, `https://mailpit.localhost`. Fixed direct host
+  ports are also kept (Angular 4200, Api 5080, PostgreSQL 5432, Valkey 6379, RabbitMQ 5672 and 15672,
+  RustFS 9000 and 9001, Mailpit 1025 and 8025, dashboard 17025). Only the tools' own logins (RabbitMQ,
+  RustFS, dashboard, Mailpit) ask for credentials.
+
+## Stack
+
+Rows marked "with the first feature" are approved and pinned here but not yet referenced by any project;
+the feature that first uses them adds them at this version.
+
+| Technology | Version | Why |
+|---|---|---|
+| .NET SDK / runtime, C# | SDK 10.0.404, runtime 10.0.15, C# 14 | LTS release; every dependency has a stable build for it (ADR 0001) |
+| ASP.NET Core | 10.0.15 | Minimal APIs, native validation, OpenAPI 3.1, Identity with passkeys |
+| .NET Aspire (AppHost, hosting packages, CLI) | 17.0.0 | Composition of every resource locally; generates the Compose file for delivery (ADR 0002) |
+| Aspire Dashboard image | `mcr.microsoft.com/aspire/dashboard:17.0.0` | Telemetry viewer in every environment (ADR 0011) |
+| Microsoft.Extensions.Hosting / Diagnostics.HealthChecks | 10.0.15 | Host defaults and health checks in Core |
+| Microsoft.Extensions.Http.Resilience / ServiceDiscovery | 10.11.1 | HTTP resilience and service discovery as host defaults in Core |
+| OpenTelemetry (Exporter.OpenTelemetryProtocol, Extensions.Hosting, Instrumentation.AspNetCore, Http, Runtime) | 1.21.0 | Traces, metrics and logs correlated across Api, Worker and messaging (ADR 0011) |
+| Npgsql.OpenTelemetry | with the first feature | Database tracing; the EF Core instrumentation is prerelease and excluded |
+| PostgreSQL | image `postgres:19.0` | Platform database plus one database per organization (ADR 0004, 0006) |
+| Entity Framework Core | 10.0.15, with the first feature | ORM with one migration lineage for both database kinds |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4, with the first feature | PostgreSQL provider for EF Core |
+| WolverineFx (+EntityFrameworkCore, +Postgresql, +RabbitMQ, +FluentValidation) | 6.66.1, with the first feature | Messaging, handlers, per-database inbox and outbox (ADR 0005, 0007) |
+| FluentValidation | 12.2.0, with the first feature | Validation in Core through Wolverine |
+| RabbitMQ | image `rabbitmq:4.4.1-management` | Durable broker for Wolverine (ADR 0007) |
+| Valkey | image `valkey:9.2.1` | Distributed cache and atomic counters, BSD-3-Clause (ADR 0008) |
+| Microsoft.Extensions.Caching.Hybrid | 10.11.1, with the first feature | L1 memory plus L2 Valkey cache |
+| Microsoft.Extensions.Caching.StackExchangeRedis / StackExchange.Redis | 10.0.15 / 3.4.35, with the first feature | Valkey client for the L2 cache |
+| MailKit | 5.0.0, with the first feature | SMTP sending from the Worker (ADR 0009) |
+| Mailpit | image `axllent/mailpit:v1.34.1` | Local SMTP catcher with basic-auth UI, local only |
+| RustFS | image `rustfs/rustfs:1.0.7` | S3-compatible object storage, Apache-2.0 (ADR 0010) |
+| AWSSDK.S3 | 4.x, with the first feature | S3 client with configurable endpoint and path-style |
+| ASP.NET Core Identity | 10.0.15 (framework) | Native passkeys and TOTP (ADR 0013) |
+| Microsoft.AspNetCore.OpenApi / Microsoft.Extensions.ApiDescription.Server | 10.0.15 | OpenAPI 3.1 document generated at build time (ADR 0014) |
+| Scalar.AspNetCore | 3.4.0 | API reference UI at `/api/docs`, enabled in local and staging (ADR 0014) |
+| Caddy | 2.11.9 (digest-pinned) | Single same-origin HTTPS entry in every environment (ADR 0012) |
+| Angular | 22.3.0 | Standalone, signals, zoneless frontend (ADR 0015) |
+| Angular Material and CDK | 22.3.0 | Accessible components with M3 tokens from the brand |
+| Tailwind CSS (+ @tailwindcss/postcss, PostCSS) | 4.3.5 (PostCSS 8.5.34) | Layout, spacing and responsive utilities |
+| TypeScript / RxJS / tslib | 6.0.3 / 7.8.2 / 2.9.1 | Angular toolchain |
+| @angular/localize | 22.3.0 | Built-in compile-time i18n, one build per locale (ADR 0017) |
+| Plus Jakarta Sans / JetBrains Mono (@fontsource-variable) | 5.3.0 each | Self-hosted UI and monospace typefaces, OFL-1.1 |
+| Node.js / npm | 26.14.0 / 11.21.3 | Frontend toolchain; Node 26 LTS |
+| Orval | 8.51.0 | Angular HttpClient services and types generated from the OpenAPI document (ADR 0014) |
+| xunit.v3.mtp-v2 (xUnit v3 on Microsoft.Testing.Platform) | 4.0.3 | Backend test framework (ADR 0018) |
+| Testcontainers, Respawn, NSubstitute, Microsoft.AspNetCore.Mvc.Testing, Aspire.Hosting.Testing | 4.17.0, 7.0.0, 6.2.0, 10.0.15, 17.0.0, with the first tests | Real containers, per-test cleanup, boundary doubles, in-process API, AppHost smoke |
+| Vitest / jsdom | 5.1.2 / 31.0.1 | Frontend unit tests through `@angular/build:unit-test` (ADR 0019) |
+| Playwright / @axe-core/playwright | 1.65.1 / 4.14.1 | End-to-end tests and WCAG 2.2 AA checks (ADR 0019) |
+| Meziantou.Analyzer | 3.0.344 | Extra C# analyzers (ADR 0020) |
+| ESLint, angular-eslint, typescript-eslint, Prettier | 10.16.0, 22.8.0, 8.74.0, 3.10.1 | Frontend lint and format (ADR 0020) |
+| Podman | 6.x locally | Local container runtime for Aspire and Testcontainers |
+| GitHub Actions, GHCR | n/a | CI and image registry (ADR 0021) |
+| Base images | `aspnet:10.0.15-noble-chiseled`, `runtime:10.0.15-noble-chiseled`, `node:26.14.0-alpine`, `caddy:2.11.9`, digest-pinned in the project files | Small, non-root runtime images |
+| gitleaks / osv-scanner | 8.30.1 / 2.7.1 | Local pre-commit and pre-push hooks and CI scans |
+
+## Architecture
+
+- **Style**: modular monolith with vertical slices `Features/<area>/<capability>/<operation>`; two
+  deployables (Api and Worker) over a shared Core (ADR 0003).
+- **Projects**: `Aspiready.Api` (HTTP, Minimal APIs, OpenAPI, Scalar; owns HTTP concerns), `Aspiready.Core`
+  (`Features`, `Infrastructure`, `Shared`; business logic, persistence, messaging, host defaults),
+  `Aspiready.Worker` (messaging, migrations, e-mail), `Aspiready.AppHost` (Aspire composition),
+  `src/web` (Angular), `src/proxy` (Caddyfile and image) and a single `Aspiready.Tests` project that mirrors
+  the features, with traits `Unit` and `Integration` only.
+- **Tenancy**: a platform database plus one database per organization with a common EF model and a single
+  migration lineage; the organization comes from a per-tab context authorized by the server; the Worker
+  applies migrations to every database and isolates a failing organization (ADR 0004).
+- **No ServiceDefaults project**: OpenTelemetry, health checks, service discovery and HTTP resilience are
+  `IHostApplicationBuilder` extensions in `Core/Infrastructure`, shared by Api and Worker (ADR 0002).
+- **Frontend**: `src/app/features/<area>/<capability>/`, `core/`, `shared/` and `api/generated/` (Orval,
+  never hand-edited); lazy routes per area; signals and feature services, no state library; Signal Forms
+  (ADR 0016).
+- **Comment policy**: zero comments in code in every project and in the frontend. The only exception is XML
+  documentation on Api Minimal API handlers and request/response contracts, which feeds OpenAPI and Scalar
+  (ADR 0020).
+- **Design memory**: [.tailor/design.md](design.md).
+
+## Delivery
+
+- **Runs on**: a Linux VPS with Docker Compose generated by Aspire; Caddy terminates HTTPS (ACME in
+  staging and production). Images are published to GHCR and deployed over SSH (ADR 0021).
+- **CI file**: `.github/workflows/ci.yml` (backend, contract drift, frontend, e2e, proxy validation,
+  osv-scanner, gitleaks).
+- **Deploy pipeline file**: `.github/workflows/deploy.yml` (publishes images and the Compose file after CI
+  on `main`) and `.github/workflows/deploy-environment.yml` (reusable SSH deploy per environment).
+- **Deploy guide**: `docs/deploy.md`
+
+## Features
+
+None yet. The foundation capabilities are delivered through `tailor-add-feature` (see Next steps).
+
+## Pending
+
+### Inherited warnings
+
+None (`warningsBaseline` is null).
+
+### Readability debt
+
+| File | Rule | Fix |
+|---|---|---|
+
+## Next steps
+
+The first feature is the foundation bootstrap and identity, which becomes the exemplar. Before building on
+them it must spike, with tests, the items below.
+
+1. Wolverine: a handler that returns a failure result must not commit, and this is not documented. Decide
+   before mutating, stop with `HandlerContinuation.Stop` or ProblemDetails, use eager transactions, and
+   prove with an integration test that no rows and no outbox rows are written.
+2. Runtime tenant databases: `UseMasterTableTenancy` combined with
+   `AddDbContextWithWolverineManagedMultiTenancy` has no documented sample and the `ITenantSource` shape
+   is undocumented. Spike it and fall back to a custom tenant source.
+3. Caddy locale redirect: the chained `map` (cookie, first supported Accept-Language tag, `pt` to `pt-BR`,
+   `en`), the `${1}` capture and snippets with arguments are unverified, as is the single/multi
+   localization mode.
+4. Angular Material token names in `mat.theme-overrides` and Tailwind layering.
+5. OpenTelemetry EF Core instrumentation is prerelease and excluded; use `Npgsql.OpenTelemetry`.
+6. Orval Angular output: use functional interceptors (CSRF, ProblemDetails) and check how `httpResource`
+   fits.
+7. Playwright: virtual authenticator user verification, Caddy root trust in CI Chromium (NSS) and the axe
+   `wcag22aa` tag in 4.14.
+8. Testcontainers with Podman (socket path, Ryuk) and the Respawn plus Wolverine `ResetResourceState()`
+   fixture.
+9. Readiness checks for PostgreSQL, RabbitMQ, Valkey and RustFS added with each client (no extra health
+   packages without approval); RabbitMQ quorum queues set explicitly; S3 SDK v4 checksums
+   `WHEN_REQUIRED` with RustFS.
+10. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
+11. Identity passkey `[verify]` items and `ServerDomain` per environment.
+12. Frontend unit tests run through a single smoke spec (`app.spec.ts`) because `@angular/build:unit-test`
+    does not accept zero specs; the Playwright suite and `dotnet test` still allow zero tests (`--pass-with-no-tests`,
+    `--ignore-exit-code 8`). Remove both allowances once those suites have tests, and drop the smoke spec
+    once real specs exist.
+13. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
+    secret). Staging and production send through the configured SMTP provider.
+14. CI e2e currently runs without the stack. Once the first spec exists, the CI job must bring the stack
+    up (Caddy, Api, Worker and dependencies) and run the specs for all three locale builds.
+
+Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
+
+1. Bootstrap and installer invitation with passkey account.
+2. Sign-in with TOTP and sessions.
+3. Recovery.
+4. Organizations and configuration.
+5. Members, invitations and roles.
+6. Platform administration.
+7. Profile and account.
+8. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+
+## History
+
+2026-12-01 · tailor-new-project · scaffold

@@ -1,0 +1,170 @@
+{
+	skip_install_trust
+	grace_period 15s
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+	}
+}
+
+(tls-local) {
+	tls internal
+}
+
+(tls-staging) {
+	tls {$ACME_EMAIL}
+}
+
+(tls-production) {
+	tls {$ACME_EMAIL}
+}
+
+(hsts-local) {
+}
+
+(hsts-staging) {
+}
+
+(hsts-production) {
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+	header X-Content-Type-Options nosniff
+}
+
+(tool-local) {
+	import tls-local
+	import common
+}
+
+(dashboard-transport-local) {
+	header_up Host {host}
+	transport http {
+		tls_insecure_skip_verify
+	}
+}
+
+(dashboard-transport-staging) {
+}
+
+(dashboard-transport-production) {
+}
+
+(sites-local) {
+	{$RABBITMQ_ADDRESS:rabbitmq.localhost} {
+		import tool-local
+		reverse_proxy {$RABBITMQ_UPSTREAM:rabbitmq:15672}
+	}
+
+	{$RUSTFS_ADDRESS:rustfs.localhost} {
+		import tool-local
+		redir / /rustfs/console/ 302
+		reverse_proxy {$RUSTFS_UPSTREAM:rustfs:9001}
+	}
+
+	{$MAILPIT_ADDRESS:mailpit.localhost} {
+		import tool-local
+		reverse_proxy {$MAILPIT_UPSTREAM:mailpit:8025}
+	}
+}
+
+(sites-staging) {
+}
+
+(sites-production) {
+}
+
+(security) {
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "publickey-credentials-get=(self)"
+		Cross-Origin-Opener-Policy same-origin
+	}
+}
+
+(static-cache) {
+	@hashed path_regexp hashed ^/(en|pt-BR|es)/.+-[A-Za-z0-9]{8}\.(js|css|woff2?|ico|svg|png|jpg|webp)$
+	header Cache-Control "no-cache"
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+}
+
+(web-dev) {
+	handle / {
+		redir * /{$DEFAULT_LOCALE:en}/ 302
+	}
+
+	handle {
+		reverse_proxy {$WEB_DEV_UPSTREAM:host.docker.internal:4200} {
+			stream_close_delay 5m
+		}
+	}
+}
+
+(web-publish) {
+	root * /srv
+
+	handle / {
+		redir * /{$DEFAULT_LOCALE:en}/ 302
+	}
+
+	@en path /en /en/*
+	handle @en {
+		import security
+		import static-cache
+		try_files {path} /en/index.html
+		file_server
+	}
+
+	@ptbr path /pt-BR /pt-BR/*
+	handle @ptbr {
+		import security
+		import static-cache
+		try_files {path} /pt-BR/index.html
+		file_server
+	}
+
+	@es path /es /es/*
+	handle @es {
+		import security
+		import static-cache
+		try_files {path} /es/index.html
+		file_server
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	import tls-{$ENVIRONMENT}
+	import hsts-{$ENVIRONMENT}
+	import common
+
+	@docs path /api/docs /api/docs/*
+	handle @docs {
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+
+	import web-{$WEB_MODE:publish}
+}
+
+{$DASHBOARD_ADDRESS:dashboard.localhost} {
+	import tls-{$ENVIRONMENT}
+	import hsts-{$ENVIRONMENT}
+	import common
+	reverse_proxy {$DASHBOARD_UPSTREAM:dashboard:18888} {
+		import dashboard-transport-{$ENVIRONMENT}
+	}
+}
+
+import sites-{$ENVIRONMENT}
