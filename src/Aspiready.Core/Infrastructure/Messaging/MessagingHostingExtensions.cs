@@ -1,0 +1,141 @@
+using Aspiready.Core.Common.Email;
+using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
+using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Tenancy;
+
+using JasperFx;
+using JasperFx.CodeGeneration;
+using JasperFx.Core;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+
+using Npgsql;
+
+using Wolverine;
+using Wolverine.EntityFrameworkCore;
+using Wolverine.ErrorHandling;
+using Wolverine.FluentValidation;
+using Wolverine.Persistence;
+using Wolverine.Postgresql;
+using Wolverine.RabbitMQ;
+
+namespace Aspiready.Core.Infrastructure.Messaging;
+
+public static class MessagingHostingExtensions
+{
+    public const string RabbitMqConnectionName = "rabbitmq";
+
+    public const string PostgresServerConnectionName = "postgres";
+
+    public const string MessageStoreSchema = "wolverine";
+
+    public const string InvitationEmailQueue = "invitation-email";
+
+    private const int RegistryMaxPoolSize = 2;
+
+    public static TBuilder AddMessaging<TBuilder>(this TBuilder builder)
+        where TBuilder : IHostApplicationBuilder
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        string rabbitMqConnectionString = RequireConnectionString(builder, RabbitMqConnectionName);
+
+        builder.Services.TryAddSingleton(TimeProvider.System);
+
+        _ = builder.AddOrganizationTenancy();
+
+        _ = builder.Services.AddDbContextWithWolverineIntegration<PlatformDbContext>(
+            (serviceProvider, options) => options.UseNpgsql(
+                serviceProvider.GetRequiredService<NpgsqlDataSource>(),
+                npgsql => npgsql.UsePostgresDefaults()),
+            MessageStoreSchema);
+
+        _ = builder.Services.AddDbContextWithWolverineManagedMultiTenancyByDbDataSource<OrganizationDbContext>(
+            (options, dataSource, _) => options.UseNpgsql(dataSource, npgsql => npgsql.UsePostgresDefaults()),
+            AutoCreate.None);
+
+        _ = builder.Services.AddWolverineExtension<MessageStoreExtension>();
+
+        _ = builder.UseWolverine(options =>
+        {
+            options.CodeGeneration.TypeLoadMode = TypeLoadMode.Dynamic;
+            _ = options.CodeGeneration.AlwaysUseServiceLocationFor<UserManager<Account>>();
+            _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserPasskeyStore<Account>>();
+            _ = options.Discovery.IncludeAssembly(typeof(MessagingHostingExtensions).Assembly);
+
+            IPostgresqlBackedPersistence persistence = options.PersistMessagesWithPostgresqlUsingDataSourceFromContainer(
+                serviceProvider => serviceProvider.GetRequiredService<NpgsqlDataSource>(),
+                MessageStoreSchema);
+
+            _ = options.Services.AddSingleton(new MessageStoreHandle(persistence));
+
+            _ = options.UseEntityFrameworkCoreTransactions(TransactionMiddlewareMode.Eager);
+
+            options.Policies.AutoApplyTransactions();
+            options.Policies.UseDurableLocalQueues();
+            options.Policies.UseDurableOutboxOnAllSendingEndpoints();
+            options.Policies.UseDurableInboxOnAllListeners();
+
+            _ = options.UseFluentValidation();
+
+            _ = options.UseRabbitMq(new Uri(rabbitMqConnectionString))
+                .UseQuorumQueues()
+                .AutoProvision();
+
+            _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
+
+            _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();
+            _ = options.OnException<TransientEmailDeliveryException>()
+                .RetryWithCooldown(50.Milliseconds(), 100.Milliseconds(), 250.Milliseconds())
+                .Then.ScheduleRetry(1.Minutes(), 5.Minutes(), 15.Minutes(), 1.Hours());
+        });
+
+        return builder;
+    }
+
+    public static TBuilder AddMessageListeners<TBuilder>(this TBuilder builder)
+        where TBuilder : IHostApplicationBuilder
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        _ = builder.Services.ConfigureWolverine(options =>
+            options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox());
+
+        return builder;
+    }
+
+    private static TBuilder AddOrganizationTenancy<TBuilder>(this TBuilder builder)
+        where TBuilder : IHostApplicationBuilder
+    {
+        string serverConnectionString = RequireConnectionString(builder, PostgresServerConnectionName);
+        string platformConnectionString = RequireConnectionString(builder, PersistenceHostingExtensions.PlatformConnectionName);
+
+        NpgsqlConnectionStringBuilder registryConnection = new(platformConnectionString)
+        {
+            ApplicationName = builder.Environment.ApplicationName,
+            MaxPoolSize = RegistryMaxPoolSize,
+            MinPoolSize = 0,
+            ConnectionIdleLifetime = 60,
+        };
+
+        _ = builder.Services.AddSingleton(_ => new OrganizationConnectionFactory(serverConnectionString, builder.Environment.ApplicationName));
+        _ = builder.Services.AddSingleton(serviceProvider => new OrganizationTenantSource(
+            serviceProvider.GetRequiredService<OrganizationConnectionFactory>(),
+            NpgsqlDataSource.Create(registryConnection.ConnectionString)));
+        _ = builder.Services.AddSingleton<OrganizationDatabaseProvisioner>();
+
+        return builder;
+    }
+
+    private static string RequireConnectionString(IHostApplicationBuilder builder, string name)
+    {
+        return builder.Configuration.GetConnectionString(name)
+            ?? throw new InvalidOperationException($"The connection string '{name}' is not configured.");
+    }
+}

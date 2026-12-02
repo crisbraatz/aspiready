@@ -1,0 +1,10 @@
+@if (visible()) {
+  <mat-form-field class="w-full max-w-60" appearance="outline" subscriptSizing="dynamic">
+    <mat-label i18n="@@common.language.label">Language</mat-label>
+    <mat-select [value]="current()" (selectionChange)="selectLanguage($event.value)">
+      @for (option of options; track option.code) {
+        <mat-option [value]="option.code" [attr.lang]="option.code">{{ option.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}

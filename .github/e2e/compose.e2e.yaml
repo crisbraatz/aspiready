@@ -1,0 +1,38 @@
+services:
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${E2E_MAILPIT_PORT:-8025}:8025"
+    healthcheck:
+      test:
+        - "CMD"
+        - "/mailpit"
+        - "readyz"
+      interval: "5s"
+      timeout: "5s"
+      retries: 12
+    networks:
+      - "aspire"
+    restart: "unless-stopped"
+  bootstrap:
+    environment:
+      DOTNET_ENVIRONMENT: "Development"
+      Site__PublicUrl: "https://localhost:${E2E_HTTPS_PORT:-443}"
+    depends_on:
+      mailpit:
+        condition: "service_healthy"
+  worker:
+    environment:
+      DOTNET_ENVIRONMENT: "Development"
+      Site__PublicUrl: "https://localhost:${E2E_HTTPS_PORT:-443}"
+    depends_on:
+      mailpit:
+        condition: "service_healthy"
+  api:
+    environment:
+      RateLimiting__TokenExchange__PermitLimit: "1000"
+      RateLimiting__Invitations__PermitLimit: "1000"
+      Passkeys__ServerDomain: "localhost"
+  proxy:
+    ports: !override
+      - "127.0.0.1:${E2E_HTTPS_PORT:-443}:443"

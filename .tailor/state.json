@@ -5,10 +5,26 @@
   "initializedBy": "tailor-new-project",
   "profile": "professional",
   "saveMode": "main",
-  "platforms": ["web", "api"],
-  "environments": ["local", "staging", "production"],
-  "repository": { "remote": "origin", "host": "github" },
-  "exemplar": null,
-  "pending": { "warningsBaseline": null, "readabilityDebt": 0 },
-  "lastCommand": { "name": "tailor-new-project", "finishedAt": "2026-12-01T17:49:22Z" }
+  "platforms": [
+    "web",
+    "api"
+  ],
+  "environments": [
+    "local",
+    "staging",
+    "production"
+  ],
+  "repository": {
+    "remote": "origin",
+    "host": "github"
+  },
+  "exemplar": ".tailor/exemplar.md",
+  "pending": {
+    "warningsBaseline": null,
+    "readabilityDebt": 0
+  },
+  "lastCommand": {
+    "name": "tailor-add-feature",
+    "finishedAt": "2026-12-02T14:20:33Z"
+  }
 }

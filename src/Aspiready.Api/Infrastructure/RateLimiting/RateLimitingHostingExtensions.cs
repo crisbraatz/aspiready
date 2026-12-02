@@ -1,0 +1,54 @@
+using Aspiready.Core.Infrastructure.Hosting;
+
+using Microsoft.Extensions.Options;
+
+using StackExchange.Redis;
+
+namespace Aspiready.Api.Infrastructure.RateLimiting;
+
+internal static class RateLimitingHostingExtensions
+{
+    public const string ValkeyConnectionName = "valkey";
+
+    private const int ConnectTimeoutMilliseconds = 1000;
+
+    public static WebApplicationBuilder AddValkeyRateLimiting(this WebApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        string connectionString = builder.Configuration.GetConnectionString(ValkeyConnectionName)
+            ?? throw new InvalidOperationException($"The connection string '{ValkeyConnectionName}' is not configured.");
+
+        _ = builder.Services.AddOptions<RateLimitingOptions>()
+            .Bind(builder.Configuration.GetSection(RateLimitingOptions.SectionName))
+            .Validate(options => options.CommandTimeout > TimeSpan.Zero, "RateLimiting__CommandTimeout must be greater than zero.")
+            .Validate(IsPolicyValid, "RateLimiting__TokenExchange and RateLimiting__Invitations must have a positive PermitLimit and a Window of at least one second.")
+            .ValidateOnStart();
+
+        _ = builder.Services.AddSingleton<IConnectionMultiplexer>(serviceProvider =>
+        {
+            ConfigurationOptions configuration = ConfigurationOptions.Parse(connectionString);
+            configuration.AbortOnConnectFail = false;
+            configuration.ConnectTimeout = ConnectTimeoutMilliseconds;
+            configuration.AsyncTimeout = (int)serviceProvider.GetRequiredService<IOptions<RateLimitingOptions>>().Value.CommandTimeout.TotalMilliseconds;
+
+            return ConnectionMultiplexer.Connect(configuration);
+        });
+        _ = builder.Services.AddSingleton<ValkeyRateLimiter>();
+
+        _ = builder.Services.AddHealthChecks()
+            .AddCheck<ValkeyReadinessCheck>("valkey", tags: [ReadinessHostingExtensions.ReadyTag]);
+
+        return builder;
+    }
+
+    private static bool IsPolicyValid(RateLimitingOptions options)
+    {
+        return IsValid(options.TokenExchange) && IsValid(options.Invitations);
+    }
+
+    private static bool IsValid(RateLimitPolicyOptions policy)
+    {
+        return policy.PermitLimit > 0 && policy.Window >= TimeSpan.FromSeconds(1);
+    }
+}

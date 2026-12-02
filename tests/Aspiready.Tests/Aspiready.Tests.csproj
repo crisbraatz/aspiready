@@ -15,13 +15,20 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Aspiready.Api\Aspiready.Api.csproj" />
+    <ProjectReference Include="..\..\src\Aspiready.Api\Aspiready.Api.csproj" Aliases="ApiAssembly" />
     <ProjectReference Include="..\..\src\Aspiready.Core\Aspiready.Core.csproj" />
     <ProjectReference Include="..\..\src\Aspiready.Worker\Aspiready.Worker.csproj" />
     <ProjectReference Include="..\..\src\Aspiready.AppHost\Aspiready.AppHost.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Respawn" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Testcontainers.Redis" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 

@@ -1,5 +1,7 @@
 using Aspiready.Core.Infrastructure.Health;
 using Aspiready.Core.Infrastructure.Hosting;
+using Aspiready.Worker.Bootstrap;
+using Aspiready.Worker.Hosting;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
@@ -12,7 +14,14 @@ if (args is ["health"])
 }
 
 builder.AddHostDefaults();
+
+if (args is [BootstrapCommand.Name])
+{
+    return await BootstrapCommand.RunAsync(builder, CancellationToken.None).ConfigureAwait(false);
+}
+
 builder.AddFileHealthCheckPublisher();
+builder.AddWorkerServices(listenForMessages: true);
 
 IHost host = builder.Build();
 

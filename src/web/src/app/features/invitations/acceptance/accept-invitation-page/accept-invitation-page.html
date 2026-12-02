@@ -1,0 +1,46 @@
+<app-account-panel>
+  <app-step-progress [current]="1" />
+  <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.title">
+    You're invited to set up aspiready
+  </h1>
+  <p panelBody i18n="@@invitation.accept.body">
+    You'll administer the platform and its first organization.
+  </p>
+  <form
+    id="accept-invitation-form"
+    class="flex flex-col gap-4"
+    novalidate
+    (submit)="continueToPasskey($event)"
+  >
+    <dl class="flex flex-col">
+      <dt class="text-sm/5 font-medium text-muted" i18n="@@invitation.accept.emailLabel">
+        Invitation for
+      </dt>
+      <dd class="m-0 text-base/[25px] break-all">{{ acceptance.summary()?.email }}</dd>
+    </dl>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label i18n="@@invitation.accept.nameLabel">Your name</mat-label>
+      <input matInput type="text" autocomplete="name" [formField]="accountForm.name" />
+      @if (accountForm.name().touched() && accountForm.name().errors().length > 0) {
+        <mat-error>{{ accountForm.name().errors()[0].message }}</mat-error>
+      } @else {
+        <mat-hint i18n="@@invitation.accept.nameHint">1–100 characters</mat-hint>
+      }
+    </mat-form-field>
+  </form>
+  <button
+    panelActions
+    mat-flat-button
+    type="submit"
+    form="accept-invitation-form"
+    class="w-full"
+    i18n="@@invitation.accept.continue"
+  >
+    Continue
+  </button>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="switchLanguage($event)"
+  />
+</app-account-panel>

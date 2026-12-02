@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Invitations.Installer.PrepareInstallerInvitation;
+
+public sealed record PrepareInstallerInvitationResult(PrepareInstallerInvitationOutcome Outcome, Guid? InvitationId);

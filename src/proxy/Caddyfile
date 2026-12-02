@@ -86,6 +86,12 @@
 	}
 }
 
+(invitation-headers) {
+	@invitation path_regexp ^/(en|pt-BR|es)/invitation(/.*)?$
+	header @invitation >Referrer-Policy no-referrer
+	header @invitation >Cache-Control no-store
+}
+
 (static-cache) {
 	@hashed path_regexp hashed ^/(en|pt-BR|es)/.+-[A-Za-z0-9]{8}\.(js|css|woff2?|ico|svg|png|jpg|webp)$
 	header Cache-Control "no-cache"
@@ -144,6 +150,7 @@
 	import tls-{$ENVIRONMENT}
 	import hsts-{$ENVIRONMENT}
 	import common
+	import invitation-headers
 
 	@docs path /api/docs /api/docs/*
 	handle @docs {

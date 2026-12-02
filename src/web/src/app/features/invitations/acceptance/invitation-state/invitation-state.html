@@ -1,0 +1,83 @@
+@let state = kind();
+@switch (state) {
+  @case ('loading') {
+    <h1
+      id="invitation-state-title"
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.loading"
+    >
+      Checking your invitation…
+    </h1>
+    <mat-progress-bar mode="indeterminate" aria-labelledby="invitation-state-title" />
+  }
+  @case ('invalid') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.invalid.title"
+    >
+      This invitation link isn't valid
+    </h1>
+    <p class="text-base/[25px] text-muted" i18n="@@invitation.state.invalid.body">
+      It may have been used already or copied incompletely. Ask the person who installed aspiready
+      for a new invitation.
+    </p>
+  }
+  @case ('expired') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.expired.title"
+    >
+      This invitation has expired
+    </h1>
+    <p class="text-base/[25px] text-muted" i18n="@@invitation.state.expired.body">
+      Installer invitations last 24 hours. A new one is sent the next time aspiready starts.
+    </p>
+  }
+  @case ('rateLimited') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.rateLimited.title"
+    >
+      Too many attempts
+    </h1>
+    <p class="text-base/[25px] text-muted" i18n="@@invitation.state.rateLimited.body">
+      Try again in {retryMinutes(), plural, =1 {1 minute} other {{{ retryMinutes() }} minutes}}.
+    </p>
+  }
+  @case ('unavailable') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.unavailable.title"
+    >
+      We can't check invitations right now
+    </h1>
+    <p class="text-base/[25px] text-muted" i18n="@@invitation.state.unavailable.body">
+      Try again in a few minutes.
+    </p>
+  }
+  @case ('error') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@invitation.state.error.title"
+    >
+      Something went wrong
+    </h1>
+    <p class="text-base/[25px] text-muted" i18n="@@invitation.state.error.body">Try again.</p>
+    <button
+      mat-flat-button
+      type="button"
+      class="w-full"
+      i18n="@@invitation.state.retry"
+      (click)="retry.emit()"
+    >
+      Try again
+    </button>
+  }
+  @default never;
+}

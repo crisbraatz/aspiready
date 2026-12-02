@@ -1,0 +1,245 @@
+using DotNet.Testcontainers.Containers;
+
+using JasperFx.Resources;
+
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
+
+using Npgsql;
+
+using Testcontainers.PostgreSql;
+using Testcontainers.RabbitMq;
+using Testcontainers.Redis;
+
+namespace Aspiready.Tests.Infrastructure;
+
+internal sealed class IntegrationFixture : IAsyncDisposable
+{
+    public static readonly DateTimeOffset StartInstant = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private static readonly SemaphoreSlim SharedGate = new(1, 1);
+
+    private static IntegrationFixture? s_shared;
+
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("docker.io/library/postgres:19.0")
+        .WithDatabase("platform")
+        .Build();
+
+    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("docker.io/library/rabbitmq:4.4.1-management").Build();
+
+    private readonly RedisContainer _valkey = new RedisBuilder("docker.io/valkey/valkey:9.2.1").Build();
+
+    private readonly SemaphoreSlim _hostGate = new(1, 1);
+
+    private IHost? _worker;
+
+    private ApiFactory? _api;
+
+    public FakeTimeProvider Time { get; } = new(StartInstant);
+
+    public RecordingEmailSender Emails { get; } = new();
+
+    public LogSink Logs { get; } = new();
+
+    public string PlatformConnectionString => _postgres.GetConnectionString();
+
+    public string ServerConnectionString
+    {
+        get
+        {
+            NpgsqlConnectionStringBuilder builder = new(_postgres.GetConnectionString())
+            {
+                Database = "postgres",
+            };
+
+            return builder.ConnectionString;
+        }
+    }
+
+    public string RabbitMqConnectionString => _rabbitMq.GetConnectionString();
+
+    public string ValkeyConnectionString => _valkey.GetConnectionString();
+
+    public IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>(StringComparer.Ordinal)
+    {
+        ["ConnectionStrings:platform"] = PlatformConnectionString,
+        ["ConnectionStrings:postgres"] = ServerConnectionString,
+        ["ConnectionStrings:rabbitmq"] = RabbitMqConnectionString,
+        ["ConnectionStrings:valkey"] = ValkeyConnectionString,
+        ["Smtp:Host"] = "localhost",
+        ["Smtp:Port"] = "1025",
+        ["Smtp:SecureSocketOptions"] = "None",
+        ["Smtp:FromAddress"] = "no-reply@aspiready.test",
+        ["Site:PublicUrl"] = "https://localhost",
+        ["Passkeys:ServerDomain"] = "localhost",
+    };
+
+    public static async Task<IntegrationFixture> GetSharedAsync()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await SharedGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (s_shared is null)
+            {
+                IntegrationFixture fixture = new();
+
+                try
+                {
+                    await fixture.StartAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch
+                {
+                    await fixture.DisposeAsync().ConfigureAwait(false);
+                    throw;
+                }
+
+                s_shared = fixture;
+                AppDomain.CurrentDomain.ProcessExit += (_, _) => fixture.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+
+            return s_shared;
+        }
+        finally
+        {
+            _ = SharedGate.Release();
+        }
+    }
+
+    public static async Task ResetSharedAsync()
+    {
+        IntegrationFixture fixture = await GetSharedAsync().ConfigureAwait(false);
+
+        await fixture.ResetAsync().ConfigureAwait(false);
+    }
+
+    public async Task<string> ListRabbitMqQueuesAsync()
+    {
+        ExecResult result = await _rabbitMq.ExecAsync(["rabbitmqctl", "list_queues", "name", "type", "--quiet"], TestContext.Current.CancellationToken).ConfigureAwait(false);
+        Assert.Equal(0, result.ExitCode);
+
+        return result.Stdout;
+    }
+
+    public async Task<int> CountRabbitMqMessagesAsync(string queue)
+    {
+        ExecResult result = await _rabbitMq.ExecAsync(["rabbitmqctl", "list_queues", "name", "messages", "--quiet"], TestContext.Current.CancellationToken).ConfigureAwait(false);
+        Assert.Equal(0, result.ExitCode);
+
+        string? line = result.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(row => row.StartsWith(queue + "\t", StringComparison.Ordinal));
+
+        return line is null ? 0 : int.Parse(line.Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    public async Task<IHost> GetWorkerAsync()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await _hostGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            _worker ??= await WorkerHostFactory.StartAsync(this, cancellationToken).ConfigureAwait(false);
+
+            return _worker;
+        }
+        finally
+        {
+            _ = _hostGate.Release();
+        }
+    }
+
+    public async Task DiscardWorkerAsync()
+    {
+        await _hostGate.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (_worker is not null)
+            {
+                await _worker.StopAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+                _worker.Dispose();
+                _worker = null;
+            }
+        }
+        finally
+        {
+            _ = _hostGate.Release();
+        }
+    }
+
+    public ApiFactory CreateApi(IReadOnlyDictionary<string, string?>? overrides = null)
+    {
+        ApiFactory factory = new(this, overrides);
+        _ = factory.Server;
+
+        return factory;
+    }
+
+    public async Task<ApiFactory> GetApiAsync()
+    {
+        await _hostGate.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            _api ??= CreateApi();
+
+            return _api;
+        }
+        finally
+        {
+            _ = _hostGate.Release();
+        }
+    }
+
+    public async Task ResetAsync()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        await PlatformDatabase.EnsureAsync(ServerConnectionString, PlatformConnectionString, cancellationToken).ConfigureAwait(false);
+
+        Emails.Clear();
+        Logs.Clear();
+
+        if (_worker is not null)
+        {
+            await _worker.ResetResourceState(cancellationToken).ConfigureAwait(false);
+        }
+
+        await DatabaseReset.ResetAsync(PlatformConnectionString, cancellationToken).ConfigureAwait(false);
+        await DatabaseReset.ResetOrganizationsAsync(ServerConnectionString, cancellationToken).ConfigureAwait(false);
+
+        ExecResult flush = await _valkey.ExecAsync(["valkey-cli", "FLUSHALL"], cancellationToken).ConfigureAwait(false);
+        Assert.Equal(0, flush.ExitCode);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_api is not null)
+        {
+            await _api.DisposeAsync().ConfigureAwait(false);
+        }
+
+        if (_worker is not null)
+        {
+            await _worker.StopAsync().ConfigureAwait(false);
+            _worker.Dispose();
+        }
+
+        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await _rabbitMq.DisposeAsync().ConfigureAwait(false);
+        await _valkey.DisposeAsync().ConfigureAwait(false);
+
+        _hostGate.Dispose();
+    }
+
+    private async Task StartAsync(CancellationToken cancellationToken)
+    {
+        await Task.WhenAll(
+            _postgres.StartAsync(cancellationToken),
+            _rabbitMq.StartAsync(cancellationToken),
+            _valkey.StartAsync(cancellationToken)).ConfigureAwait(false);
+    }
+}

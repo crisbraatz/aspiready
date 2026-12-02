@@ -14,18 +14,25 @@ handles credentials.
    the proxy (Caddy with the Angular builds). The images are `ghcr.io/<owner>/aspiready-api`,
    `aspiready-worker` and `aspiready-proxy`, tagged with the full commit SHA. It then runs `aspire publish`
    to generate `docker-compose.yaml`, which takes the image references from the `API_IMAGE`,
-   `WORKER_IMAGE` and `PROXY_IMAGE` variables, and stores it as a workflow artifact.
+   `WORKER_IMAGE`, `BOOTSTRAP_IMAGE` and `PROXY_IMAGE` variables, and stores it as a workflow artifact.
+   `bootstrap` is the worker image started with the `bootstrap` argument, so no extra image is built.
 4. If the repository variable `STAGING_ENABLED` is `true`, the `deploy staging` job runs first.
 5. The `deploy production` job runs after staging succeeded or was skipped. It waits for the approval
    rules of the `production` Environment.
-6. Each deploy job copies `docker-compose.yaml` and a generated `.env` (with the three image references
-   for the commit SHA) to the server over SSH, runs
+6. Each deploy job copies `docker-compose.yaml` and a generated `.env` (with the image references
+   for the commit SHA and the settings of section 2) to the server over SSH, runs
    `docker compose pull` and `docker compose up -d --remove-orphans`, and then waits for the site to
    answer over HTTPS.
 
 The stack on the server is: PostgreSQL, RabbitMQ, Valkey, RustFS, the Aspire Dashboard
-(`mcr.microsoft.com/aspire/dashboard:17.0.0`), the API, the worker and the proxy (Caddy with the Angular
-builds). Only the proxy publishes ports 80 and 443.
+(`mcr.microsoft.com/aspire/dashboard:17.0.0`), the `bootstrap` step, the API, the worker and the proxy
+(Caddy with the Angular builds). Only the proxy publishes ports 80 and 443.
+
+`bootstrap` runs to completion on every deploy that changes its image (every new commit), after PostgreSQL and RabbitMQ report healthy and before the
+API and the worker start (`docker compose up` waits for it to exit successfully). It creates the platform
+database when missing, applies the migrations and, until the installer account exists, prepares the installer
+invitation. It never restarts on its own (`restart: "no"`). If it fails, the API and the worker do not start:
+read `docker compose logs bootstrap`.
 
 The Compose network uses the fixed subnet `172.30.0.0/24` (set in the AppHost). The API trusts forwarded
 headers only from that subnet and refuses to start without a configured network outside Development, so
@@ -86,6 +93,8 @@ Environment secrets:
 | `RUSTFS_SECRET_KEY` | RustFS secret key (40 or more characters) |
 | `DASHBOARD_BROWSER_TOKEN` | Token that signs in to the Aspire Dashboard |
 | `DASHBOARD_OTLP_API_KEY` | API key for telemetry sent to the dashboard |
+| `BOOTSTRAP_INSTALLER_EMAIL` | E-mail address that receives the installer invitation (personal data, so a secret) |
+| `SMTP_PASSWORD` | Password of the SMTP account; leave it empty (but still create the secret) when the server needs no login |
 
 Environment variables:
 
@@ -95,6 +104,28 @@ Environment variables:
 | `SITE_ADDRESS` | Public host name of the application |
 | `DASHBOARD_ADDRESS` | Public host name of the dashboard |
 | `ACME_EMAIL` | Contact e-mail for Let's Encrypt |
+| `BOOTSTRAP_INSTALLER_LANGUAGE` | Language of the invitation e-mail and link: `en`, `pt-BR` or `es`. Default `en` |
+| `LOCALIZATION_MODE` | `multi` shows the language selector, `single` hides it. Default `multi` |
+| `LOCALIZATION_LANGUAGE` | Language used in `single` mode and as the default: `en`, `pt-BR` or `es`. Default `en` |
+| `SMTP_HOST` | SMTP server host name (required) |
+| `SMTP_PORT` | SMTP server port. Default `587` |
+| `SMTP_SECURE_SOCKET_OPTIONS` | `StartTls` or `SslOnConnect` only; the deploy fails on any other value. Default `StartTls` |
+| `SMTP_USERNAME` | SMTP login; leave empty when the server needs none |
+| `SMTP_FROM_ADDRESS` | Sender address of the e-mails (required) |
+| `SMTP_FROM_NAME` | Sender name. Default `aspiready` |
+
+The deploy job writes these names into `.env` (`BOOTSTRAP_INSTALLER_EMAIL` as `INSTALLER_EMAIL` and
+`BOOTSTRAP_INSTALLER_LANGUAGE` as `INSTALLER_LANGUAGE`, the others with the same name) and stops with
+an error when a required value is empty or an enumerated value is not one of the allowed ones. The compose file maps
+them to the .NET configuration keys read by the `bootstrap`, `worker` and `api` services:
+
+| `.env` name | Configuration key | Service |
+|---|---|---|
+| `INSTALLER_EMAIL` | `Bootstrap__InstallerEmail` | bootstrap |
+| `INSTALLER_LANGUAGE` | `Bootstrap__InstallerLanguage` | bootstrap |
+| `LOCALIZATION_MODE`, `LOCALIZATION_LANGUAGE` | `Localization__Mode`, `Localization__Language` | api, bootstrap, worker |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE_SOCKET_OPTIONS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | `Smtp__Host`, `Smtp__Port`, `Smtp__SecureSocketOptions`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | bootstrap, worker |
+| `SITE_ADDRESS` | `Site__PublicUrl` (`https://<site address>`), `Passkeys__ServerDomain` | bootstrap, worker, api |
 
 Repository variable (Settings, Secrets and variables, Actions, Variables):
 
@@ -103,8 +134,9 @@ Repository variable (Settings, Secrets and variables, Actions, Variables):
 | `STAGING_ENABLED` | `true` to deploy to `staging` before `production`. Unset or any other value skips staging |
 
 Rules for secret values: generate them with a password manager, use letters and digits only (the generated
-`.env` wraps values in single quotes, so a single quote or a line break breaks it), and never reuse a value
-between environments. The workflow never prints them. If one leaks, rotate it and delete the affected log.
+`.env` wraps values in single quotes, so a single quote or a line break breaks it: the deploy job stops with an
+error, naming the setting but never its value, when any rendered value contains a single quote or a line
+break), and never reuse a value between environments. The workflow never prints them. If one leaks, rotate it and delete the affected log.
 
 Approval rules for the `production` Environment: add required reviewers (Settings, Environments,
 `production`, Required reviewers). The reviewer rule lives only in GitHub settings, not in the workflow.
@@ -130,7 +162,7 @@ If you want approval only when staging is on, use one of these options.
    the workflows request the permissions they need.
 2. Protect `main` (Settings, Branches, add a branch protection rule or ruleset): require a pull request and
    require these status checks before merging: `backend`, `contract drift`, `frontend`,
-   `e2e (no stack in CI)`, `proxy (local)`, `proxy (staging)`, `proxy (production)`,
+   `e2e`, `proxy (local)`, `proxy (staging)`, `proxy (production)`,
    `osv-scanner v2.7.1 / osv-scan` and `gitleaks`.
 3. Optional: add a CODEOWNERS entry for `.github/workflows/` so workflow changes need your approval.
 4. Enable Dependabot alerts. `.github/dependabot.yml` already schedules weekly updates for GitHub Actions,
@@ -146,16 +178,54 @@ If you want approval only when staging is on, use one of these options.
 4. If the `publish` job created the packages as private, confirm that the VPS login from step 1 can read
    them.
 5. Approve the deployment when GitHub asks (required reviewers on `staging` or `production`).
-6. Verify:
+6. Accept the installer invitation (next section).
+7. Verify:
    - `https://<site address>/` answers over HTTPS and redirects to the language path.
    - `https://<dashboard address>/login?t=<DASHBOARD_BROWSER_TOKEN>` opens the dashboard and lists the API
      and the worker.
    - On the VPS, `docker compose ps` in the deployment directory shows every service running.
 
+### The installer invitation
+
+There is no default account. The first deploy creates an invitation for `BOOTSTRAP_INSTALLER_EMAIL` and the
+worker sends it to that address through your SMTP server. Open the link in the e-mail, enter your name,
+create a passkey, save the recovery key (shown once) and confirm that you saved it. The account is ready and
+you are signed in.
+
+- The link is valid for 24 hours and works once. The invitation stores only a hash of the token.
+- `bootstrap` runs on every deploy of a new commit. When the pending invitation expired, it marks it
+  expired and the worker sends a new invitation to the same address (automatic re-invite). After the
+  installer account exists, it neither invites nor sends anything.
+- If the e-mail could not be sent (for example the SMTP server was down and the message was dead-lettered),
+  the next `bootstrap` run sends it again: a pending invitation that is still valid and was never sent is
+  re-sent, while one that was already sent is left alone.
+- Residual risk of send-then-commit: the worker sends the e-mail first and then records the send. If the
+  record fails after the e-mail left, a first e-mail can be delivered for a token that was not stored, so
+  that link does not work. The next `bootstrap` run sends the invitation again with a new token.
+- If the e-mail does not arrive, check `docker compose logs worker` and your SMTP settings. After the
+  invitation expires, deploy a new commit, or run `docker compose run --rm --no-deps bootstrap` on the
+  server, to get a new one.
+- Residual risk: whoever can read the mailbox of `BOOTSTRAP_INSTALLER_EMAIL` during those 24 hours can create
+  the installer account, so use an address only you control, with its own sign-in protection, and accept the
+  invitation as soon as it arrives.
+
 The first start of the proxy requests certificates; the final workflow step retries for about two minutes.
 If it fails, check `docker compose logs proxy` for ACME errors (DNS, ports 80 and 443, or rate limits).
 
 The dashboard keeps telemetry in memory only, so traces and logs are lost when its container restarts.
+
+### Rate limiting
+
+The invitation endpoints count requests per client address in Valkey, in two separate policies, both over a
+15-minute window by default:
+
+| Policy | Endpoints | Default limit | Configuration keys |
+|---|---|---|---|
+| Token exchange | `POST /api/invitations/exchange` | 10 | `RateLimiting__TokenExchange__PermitLimit`, `RateLimiting__TokenExchange__Window` |
+| Other invitation endpoints | `GET /api/invitations/current`, passkey options, acceptance | 30 | `RateLimiting__Invitations__PermitLimit`, `RateLimiting__Invitations__Window` |
+
+Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
+503 and does not let the request through.
 
 ## 5. Backups
 

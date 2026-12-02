@@ -1,20 +1,42 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base } from '@playwright/test';
+import { expect, mergeTests, test as base } from '@playwright/test';
 
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { test as installationTest } from './support/installation';
+import { test as mailboxTest } from './support/mailbox';
+import {
+  type AppLocale,
+  type InvitationStrings,
+  type LocaleOptions,
+  strings,
+} from './support/strings';
+import { test as virtualAuthenticatorTest } from './support/virtual-authenticator';
 
-export const test = base.extend<{ accessibilityScan: undefined }>({
+const accessibilityTest = base.extend<{ accessibilityScan: undefined }>({
   accessibilityScan: [
     async ({ page }, use) => {
       await use(undefined);
       if (page.url() === 'about:blank') {
         return;
       }
-      const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAccessibilityViolations(page);
     },
     { auto: true },
   ],
 });
+
+const localeTest = base.extend<LocaleOptions & { copy: InvitationStrings }>({
+  appLocale: ['en' satisfies AppLocale, { option: true }],
+  copy: async ({ appLocale }, use) => {
+    await use(strings[appLocale]);
+  },
+});
+
+export const test = mergeTests(
+  accessibilityTest,
+  localeTest,
+  mailboxTest,
+  installationTest,
+  virtualAuthenticatorTest,
+);
 
 export { expect };

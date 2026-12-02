@@ -15,6 +15,27 @@
    requires exactly one organization, counting suspended ones; otherwise startup is rejected with a
    diagnostic explaining the count and the developer action needed.
 7. Invitation preparation and delivery are durable, restartable and concurrency-safe.
+7a. At most one installer invitation is pending at a time. It is valid for 24 hours and works once. While it
+    is pending and valid, running bootstrap again changes nothing; when it expired, bootstrap marks it
+    expired and prepares and sends a new one to the configured e-mail (automatic re-invite). Once a platform
+    administrator exists, bootstrap never invites again.
+7b. The invitation link carries a random token in the URL fragment. Only the token's SHA-256 hash is stored
+    and it is created when the e-mail is sent, so the raw token exists only in the e-mail and in the browser
+    until the page removes it from the address. An invalid, used or unknown link shows the same generic
+    localized screen.
+7c. Accepting the installer invitation creates, in one transaction, the account (name, confirmed e-mail,
+    passkey with user verification), the platform administrator grant, the organization administrator
+    membership in the initial organization, the recovery key hash, the invitation state change and the audit
+    entry. If any part fails nothing is saved. The person is signed in afterwards.
+7d. The recovery key is shown once, right after acceptance, and the person confirms that they saved it; the
+    confirmation is stored as a timestamp on the account and is recorded in the audit. Reloading the page
+    never shows the key again.
+7e. Audit entries record bootstrap completion, invitation preparation, sending and acceptance, and recovery
+    key acknowledgment, with the actor, the time and the subject. A client address appears only as an HMAC
+    hash made with the installation secret; tokens, e-mail addresses and recovery keys never appear in audit
+    entries, logs or traces.
+7f. The installation secret is a random key created once by the first bootstrap and stored only in the
+    platform database. It is never logged and never changes while the installation exists.
 
 ## Memberships and authority
 

@@ -1,0 +1,20 @@
+<app-account-panel>
+  <h1 panelTitle appFocusOnRender i18n="@@invitation.done.title">Your account is ready</h1>
+  <p panelBody i18n="@@invitation.done.body">
+    Next, you'll configure your organization when that step becomes available.
+  </p>
+  @if (account(); as created) {
+    <dl class="flex flex-col">
+      <dt class="text-sm/5 font-medium text-muted" i18n="@@invitation.done.signedInAs">
+        Signed in as
+      </dt>
+      <dd class="m-0 text-base/[25px] break-words">{{ created.name }}</dd>
+      <dd class="m-0 text-sm/5 break-all text-muted">{{ created.email }}</dd>
+    </dl>
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

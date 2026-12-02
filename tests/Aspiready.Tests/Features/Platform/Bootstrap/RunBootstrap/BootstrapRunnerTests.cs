@@ -1,0 +1,344 @@
+using Aspiready.Core.Features.Audit;
+using Aspiready.Core.Features.Invitations;
+using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Features.Platform.Bootstrap.RunBootstrap;
+using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Tenancy;
+using Aspiready.Tests.Infrastructure;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+using Npgsql;
+
+namespace Aspiready.Tests.Features.Platform.Bootstrap.RunBootstrap;
+
+[Trait("Category", "Integration")]
+public sealed class BootstrapRunnerTests : IAsyncLifetime
+{
+    private const string InstallerEmail = "installer@example.test";
+
+    private const string OrganizationDatabasesSql = "SELECT count(*) FROM pg_database WHERE datname LIKE 'org\\_%'";
+
+    private const string MigrationHistorySql = "SELECT count(*) FROM public.\"__EFMigrationsHistory\"";
+
+    private const string OrganizationOutboxTableSql = "SELECT count(*) FROM information_schema.tables WHERE table_name IN ('wolverine_outgoing_envelopes', 'wolverine_incoming_envelopes')";
+
+    public async ValueTask InitializeAsync()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(false);
+        _ = await fixture.GetWorkerAsync().ConfigureAwait(false);
+
+        await fixture.ResetAsync().ConfigureAwait(false);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task FirstRunCreatesTheOrganizationItsDatabaseTheInvitationAndTheEmail()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.True(result.Succeeded);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Organization organization = await platform.Organizations.SingleAsync(cancellationToken).ConfigureAwait(true);
+            DatabaseLocation location = await platform.DatabaseLocations.SingleAsync(cancellationToken).ConfigureAwait(true);
+            Invitation invitation = await platform.Invitations.SingleAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.True(organization.IsInitial);
+            Assert.Equal(OrganizationStatus.NeedsConfiguration, organization.Status);
+            Assert.Equal(OrganizationDatabaseName.For(organization.Id), location.DatabaseName);
+            Assert.False(string.IsNullOrEmpty(location.SchemaVersion));
+            _ = Assert.NotNull(location.LastMigratedAt);
+            Assert.Null(location.LastFailure);
+            Assert.Equal(InvitationKind.Installer, invitation.Kind);
+            Assert.Equal(InvitationState.Pending, invitation.State);
+            Assert.True(invitation.GrantsPlatformAdministrator);
+            Assert.Equal(MembershipRole.Administrator, invitation.OrganizationRole);
+            Assert.Equal(organization.Id, invitation.OrganizationId);
+            Assert.Equal(fixture.Time.GetUtcNow().AddHours(24), invitation.ExpiresAt);
+            Assert.Equal(1, await platform.InstallationSecrets.CountAsync(cancellationToken).ConfigureAwait(true));
+
+            string[] actions = await platform.AuditEntries.Select(entry => entry.Action).OrderBy(action => action).ToArrayAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.Contains(AuditActions.BootstrapCompleted, actions, StringComparer.Ordinal);
+            Assert.Contains(AuditActions.InvitationPrepared, actions, StringComparer.Ordinal);
+
+            NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = location.DatabaseName };
+
+            Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+        }
+
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the installer invitation e-mail is delivered").ConfigureAwait(true);
+
+        Assert.Equal(InstallerEmail, fixture.Emails.Delivered[0].RecipientAddress);
+        Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains(InstallerEmail, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("not-an-address")]
+    public async Task MissingOrInvalidInstallerEmailFailsNamingTheSettingNeverTheValue(string? installerEmail)
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = installerEmail })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Contains("Bootstrap__InstallerEmail", StringComparison.Ordinal));
+
+        if (!string.IsNullOrWhiteSpace(installerEmail))
+        {
+            Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Contains(installerEmail, StringComparison.Ordinal));
+            Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains(installerEmail, StringComparison.Ordinal));
+        }
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Assert.Equal(0, await platform.Organizations.CountAsync(cancellationToken).ConfigureAwait(true));
+            Assert.Equal(0, await platform.Invitations.CountAsync(cancellationToken).ConfigureAwait(true));
+        }
+
+        Assert.Equal(0, await PlatformData.OutgoingEnvelopesAsync(fixture, cancellationToken).ConfigureAwait(true));
+    }
+
+    [Fact]
+    public async Task UnsupportedInstallerLanguageFailsNamingTheSetting()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail, InstallerLanguage = "fr" })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Contains("Bootstrap__InstallerLanguage", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task RunningAgainCreatesNothingNew()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        BootstrapRunner runner = BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail });
+
+        Assert.True((await runner.RunAsync(cancellationToken).ConfigureAwait(true)).Succeeded);
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the first e-mail is delivered").ConfigureAwait(true);
+        Assert.True((await runner.RunAsync(cancellationToken).ConfigureAwait(true)).Succeeded);
+
+        await AssertSingleSetupAsync(fixture, expectedEmails: 1, cancellationToken).ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task ConcurrentRunsCreateOneOrganizationOneDatabaseOneInvitationAndOneEmail()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        BootstrapResult[] results = await Task.WhenAll(
+            BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken),
+            BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken)).ConfigureAwait(true);
+
+        Assert.All(results, result => Assert.True(result.Succeeded));
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "one e-mail is delivered").ConfigureAwait(true);
+
+        await AssertSingleSetupAsync(fixture, expectedEmails: 1, cancellationToken).ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task ExistingAdministratorIgnoresTheInstallerEmailAndCreatesNoInvitation()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        await BootstrapTestSupport.AddPlatformAdministratorAsync(fixture, cancellationToken).ConfigureAwait(true);
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = null })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.True(result.Succeeded);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Assert.Equal(1, await platform.Organizations.CountAsync(cancellationToken).ConfigureAwait(true));
+            Assert.Equal(0, await platform.Invitations.CountAsync(cancellationToken).ConfigureAwait(true));
+        }
+
+        Assert.Empty(fixture.Emails.Delivered);
+        Assert.Equal(0, await PlatformData.OutgoingEnvelopesAsync(fixture, cancellationToken).ConfigureAwait(true));
+    }
+
+    [Fact]
+    public async Task ExpiredInstallerInvitationIsReplacedByANewOneForTheSameAddress()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        BootstrapRunner runner = BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail });
+
+        Assert.True((await runner.RunAsync(cancellationToken).ConfigureAwait(true)).Succeeded);
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the first e-mail is delivered").ConfigureAwait(true);
+
+        fixture.Time.Advance(TimeSpan.FromHours(25));
+
+        Assert.True((await runner.RunAsync(cancellationToken).ConfigureAwait(true)).Succeeded);
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 2, "the replacement e-mail is delivered").ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            List<Invitation> invitations = await platform.Invitations.OrderBy(invitation => invitation.CreatedAt).ToListAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(2, invitations.Count);
+            Assert.Equal(InvitationState.Expired, invitations[0].State);
+            Assert.Equal(InvitationState.Pending, invitations[1].State);
+            Assert.Equal(invitations[0].NormalizedEmail, invitations[1].NormalizedEmail);
+            Assert.Equal(1, invitations.Count(invitation => invitation.State == InvitationState.Pending));
+        }
+    }
+
+    [Fact]
+    public async Task BrokenOrganizationDatabaseIsRecordedAndDoesNotStopTheOthers()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        Guid brokenId = Guid.CreateVersion7();
+        string brokenName = OrganizationDatabaseName.For(brokenId);
+        Guid healthyId = Guid.CreateVersion7();
+        OrganizationDatabaseProvisioner provisioner = worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>();
+        string healthyName = await provisioner.ProvisionAsync(healthyId, cancellationToken).ConfigureAwait(true);
+
+        await Sql.ExecuteAsync(fixture.ServerConnectionString, $"CREATE DATABASE \"{brokenName}\" WITH ALLOW_CONNECTIONS false", cancellationToken).ConfigureAwait(true);
+
+        try
+        {
+            await AddOrganizationAsync(fixture, brokenId, brokenName, cancellationToken).ConfigureAwait(true);
+            await AddOrganizationAsync(fixture, healthyId, healthyName, cancellationToken).ConfigureAwait(true);
+
+            BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail })
+                .RunAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.True(result.Succeeded);
+
+            PlatformDbContext platform = PlatformData.Open(fixture);
+            await using (platform.ConfigureAwait(true))
+            {
+                DatabaseLocation broken = await platform.DatabaseLocations.SingleAsync(location => location.OrganizationId == brokenId, cancellationToken).ConfigureAwait(true);
+                DatabaseLocation healthy = await platform.DatabaseLocations.SingleAsync(location => location.OrganizationId == healthyId, cancellationToken).ConfigureAwait(true);
+
+                Assert.False(string.IsNullOrEmpty(broken.LastFailure));
+                Assert.Null(healthy.LastFailure);
+                _ = Assert.NotNull(healthy.LastMigratedAt);
+                Assert.True(await platform.Organizations.AnyAsync(organization => organization.IsInitial, cancellationToken).ConfigureAwait(true));
+            }
+        }
+        finally
+        {
+            await Sql.ExecuteAsync(fixture.ServerConnectionString, $"DROP DATABASE IF EXISTS \"{brokenName}\" WITH (FORCE)", CancellationToken.None).ConfigureAwait(true);
+            await fixture.DiscardWorkerAsync().ConfigureAwait(true);
+        }
+    }
+
+    [Fact]
+    public async Task ProvisioningTheSameOrganizationConcurrentlyCreatesOneDatabaseOneMigration()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        Guid organizationId = Guid.CreateVersion7();
+
+        OrganizationDatabaseProvisioner provisioner = worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>();
+        string[] names = await Task.WhenAll(
+            provisioner.ProvisionAsync(organizationId, cancellationToken),
+            provisioner.ProvisionAsync(organizationId, cancellationToken)).ConfigureAwait(true);
+
+        Assert.Equal(names[0], names[1]);
+
+        NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = names[0] };
+
+        Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+        Assert.Equal(1, await Sql.ScalarAsync<long>(fixture.ServerConnectionString, $"SELECT count(*) FROM pg_database WHERE datname = '{names[0]}'", cancellationToken).ConfigureAwait(true));
+    }
+
+    [Fact]
+    public async Task OrganizationDatabaseCreatedWhileTheHostRunsHasItsOwnMessageStorage()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        Assert.True((await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken).ConfigureAwait(true)).Succeeded);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            DatabaseLocation location = await platform.DatabaseLocations.SingleAsync(cancellationToken).ConfigureAwait(true);
+            NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = location.DatabaseName };
+
+            await Eventually.HoldsAsync(
+                async () => await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, OrganizationOutboxTableSql, cancellationToken).ConfigureAwait(false) == 2,
+                "Wolverine creates the inbox and outbox tables in the organization database").ConfigureAwait(true);
+        }
+
+        Assert.True(await Sql.ScalarAsync<long>(fixture.ServerConnectionString, OrganizationDatabasesSql, cancellationToken).ConfigureAwait(true) >= 1);
+    }
+
+    private static async Task AddOrganizationAsync(IntegrationFixture fixture, Guid organizationId, string databaseName, CancellationToken cancellationToken)
+    {
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            _ = platform.Organizations.Add(new Organization { Id = organizationId, Status = OrganizationStatus.Active, CreatedAt = fixture.Time.GetUtcNow() });
+            _ = platform.DatabaseLocations.Add(new DatabaseLocation { OrganizationId = organizationId, DatabaseName = databaseName });
+            _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task AssertSingleSetupAsync(IntegrationFixture fixture, int expectedEmails, CancellationToken cancellationToken)
+    {
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            Assert.Equal(1, await platform.Organizations.CountAsync(cancellationToken).ConfigureAwait(false));
+            Assert.Equal(1, await platform.DatabaseLocations.CountAsync(cancellationToken).ConfigureAwait(false));
+            Assert.Equal(1, await platform.Invitations.CountAsync(cancellationToken).ConfigureAwait(false));
+            Assert.Equal(1, await platform.InstallationSecrets.CountAsync(cancellationToken).ConfigureAwait(false));
+            Assert.Equal(1, await platform.AuditEntries.CountAsync(entry => entry.Action == AuditActions.BootstrapCompleted, cancellationToken).ConfigureAwait(false));
+            Assert.Equal(1, await platform.AuditEntries.CountAsync(entry => entry.Action == AuditActions.InvitationPrepared, cancellationToken).ConfigureAwait(false));
+        }
+
+        Assert.Equal(expectedEmails, fixture.Emails.Delivered.Count);
+        PlatformDbContext locations = PlatformData.Open(fixture);
+        await using (locations.ConfigureAwait(false))
+        {
+            string databaseName = await locations.DatabaseLocations.Select(location => location.DatabaseName).SingleAsync(cancellationToken).ConfigureAwait(false);
+
+            Assert.Equal(1, await Sql.ScalarAsync<long>(fixture.ServerConnectionString, $"SELECT count(*) FROM pg_database WHERE datname = '{databaseName}'", cancellationToken).ConfigureAwait(false));
+        }
+    }
+}

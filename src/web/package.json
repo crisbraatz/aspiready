@@ -9,7 +9,11 @@
     "test": "ng test --no-watch",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "e2e": "playwright test --pass-with-no-tests",
+    "e2e": "playwright test",
+    "e2e:visual": "E2E_VISUAL=1 playwright test",
+    "e2e:stack:images": "bash ../../.github/e2e/stack.sh images",
+    "e2e:stack:up": "bash ../../.github/e2e/stack.sh up",
+    "e2e:stack:down": "bash ../../.github/e2e/stack.sh down",
     "api:generate": "orval --config orval.config.ts"
   },
   "private": true,

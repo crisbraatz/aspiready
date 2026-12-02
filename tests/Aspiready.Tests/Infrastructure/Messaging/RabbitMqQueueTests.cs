@@ -1,0 +1,32 @@
+using Aspiready.Core.Infrastructure.Messaging;
+
+using Microsoft.Extensions.Hosting;
+
+namespace Aspiready.Tests.Infrastructure.Messaging;
+
+[Trait("Category", "Integration")]
+public sealed class RabbitMqQueueTests : IAsyncLifetime
+{
+    public async ValueTask InitializeAsync()
+    {
+        await IntegrationFixture.ResetSharedAsync().ConfigureAwait(false);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task InvitationEmailQueueIsAQuorumQueue()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        Assert.NotNull(worker);
+
+        string queues = await fixture.ListRabbitMqQueuesAsync().ConfigureAwait(true);
+
+        Assert.Matches($@"{MessagingHostingExtensions.InvitationEmailQueue}\s+quorum", queues);
+    }
+}

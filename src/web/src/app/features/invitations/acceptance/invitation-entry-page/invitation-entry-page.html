@@ -1,0 +1,12 @@
+<app-account-panel>
+  <app-invitation-state
+    [kind]="linkState()"
+    [retryAfterSeconds]="acceptance.retryAfterSeconds()"
+    (retry)="openInvitation()"
+  />
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

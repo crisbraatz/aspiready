@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Accounts.RecoveryKey.AcknowledgeRecoveryKey;
+
+public sealed record AcknowledgeRecoveryKeyResult(AcknowledgeRecoveryKeyOutcome Outcome);

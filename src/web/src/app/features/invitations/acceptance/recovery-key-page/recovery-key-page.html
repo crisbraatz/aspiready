@@ -1,0 +1,53 @@
+<app-account-panel>
+  <app-step-progress [current]="3" />
+  <h1 panelTitle appFocusOnRender i18n="@@invitation.recoveryKey.title">Save your recovery key</h1>
+  @if (recoveryKey() === null) {
+    <p panelBody i18n="@@invitation.recoveryKey.unavailable">
+      This key can't be shown again. You can create a new one after signing in.
+    </p>
+  } @else {
+    <p panelBody i18n="@@invitation.recoveryKey.body">
+      You'll need it if you lose all your passkeys. It's shown only once.
+    </p>
+  }
+  @if (groups().length > 0) {
+    <div
+      role="group"
+      class="grid grid-cols-4 justify-items-center gap-x-4 gap-y-1 rounded-control border border-outline bg-surface p-4 font-mono text-base/6 font-medium tracking-[0.06em]"
+      [attr.aria-label]="accessibleName()"
+    >
+      @for (group of groups(); track $index) {
+        <span aria-hidden="true">{{ group }}</span>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      <button mat-stroked-button type="button" (click)="copyRecoveryKey()">
+        <span i18n="@@invitation.recoveryKey.copy">Copy</span>
+      </button>
+      <span aria-live="polite" class="text-sm/5 text-success">
+        @if (copied()) {
+          <span i18n="@@invitation.recoveryKey.copied">Copied</span>
+        }
+      </span>
+    </div>
+    <mat-checkbox [checked]="saved()" (change)="saved.set($event.checked)">
+      <span i18n="@@invitation.recoveryKey.saved">I saved my recovery key</span>
+    </mat-checkbox>
+  }
+  @if (failure() !== null) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ failure() }}
+    </div>
+  }
+  <button
+    panelActions
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    class="w-full"
+    [disabled]="recoveryKey() !== null && (!saved() || submitting())"
+    (click)="continueToDone()"
+  >
+    <span i18n="@@invitation.recoveryKey.continue">Continue</span>
+  </button>
+</app-account-panel>

@@ -28,7 +28,15 @@ const int rustFsConsoleHostPort = 9001;
 const int mailPitSmtpHostPort = 1025;
 const int mailPitHttpHostPort = 8025;
 const int apiHostPort = 5080;
+const string localPublicUrl = "https://localhost";
+const string localPasskeyDomain = "localhost";
+const string localSmtpFromAddress = "no-reply@aspiready.localhost";
 const string composeRestartPolicy = "unless-stopped";
+const string composeNoRestartPolicy = "no";
+const string bootstrapServiceName = "bootstrap";
+const string postgresServiceName = "postgres";
+const string rabbitMqServiceName = "rabbitmq";
+const string composeServiceHealthy = "service_healthy";
 const string composeDashboardServiceName = "compose-dashboard";
 const string aspNetCoreForwardedHeadersKey = "ASPNETCORE_FORWARDEDHEADERS_ENABLED";
 const string composeNetworkName = "aspire";
@@ -36,6 +44,10 @@ const string composeNetworkSubnet = "172.30.0.0/24";
 const string composeDashboardUpstream = "compose-dashboard:18888";
 const string mailPitUiUsername = "aspiready";
 const string localDashboardUpstream = "https://host.containers.internal:17025";
+
+IResourceBuilder<ParameterResource> installerEmail = builder.AddParameter("installer-email", secret: builder.ExecutionContext.IsPublishMode);
+
+IResourceBuilder<ParameterResource> installerLanguage = builder.AddParameter("installer-language", "en", publishValueAsDefault: true);
 
 IResourceBuilder<ParameterResource> rustFsAccessKey = builder.AddParameter(
     "rustfs-access-key",
@@ -80,6 +92,26 @@ _ = compose.ConfigureComposeFile(composeFile =>
         _ = service.Environment.Remove(aspNetCoreForwardedHeadersKey);
     }
 
+    if (composeFile.Services.TryGetValue(postgresServiceName, out Service? postgresService))
+    {
+        postgresService.Healthcheck = CreateComposeHealthcheck("pg_isready --host 127.0.0.1 --username postgres");
+    }
+
+    if (composeFile.Services.TryGetValue(rabbitMqServiceName, out Service? rabbitMqService))
+    {
+        rabbitMqService.Healthcheck = CreateComposeHealthcheck("rabbitmq-diagnostics --quiet ping");
+    }
+
+    if (composeFile.Services.TryGetValue(bootstrapServiceName, out Service? bootstrapService))
+    {
+        bootstrapService.Restart = composeNoRestartPolicy;
+
+        foreach (string dependency in new[] { postgresServiceName, rabbitMqServiceName })
+        {
+            bootstrapService.DependsOn[dependency] = new ServiceDependency { Condition = composeServiceHealthy };
+        }
+    }
+
     if (composeFile.Services.TryGetValue(composeDashboardServiceName, out Service? dashboardService))
     {
         dashboardService.Ports.Clear();
@@ -118,7 +150,19 @@ IResourceBuilder<ContainerResource> rustFs = builder.AddContainer("rustfs", "rus
     .WithVolume("rustfs-data", "/data")
     .WithHttpHealthCheck("/health", endpointName: "s3");
 
+IResourceBuilder<DotnetProjectResource> bootstrap = builder.AddDotnetProject(bootstrapServiceName, "../Aspiready.Worker/Aspiready.Worker.csproj")
+    .WithArgs("bootstrap")
+    .WithReference(postgres)
+    .WithReference(platformDatabase)
+    .WithReference(rabbitMq)
+    .WithEnvironment("Bootstrap__InstallerEmail", installerEmail)
+    .WithEnvironment("Bootstrap__InstallerLanguage", installerLanguage)
+    .WaitFor(postgres)
+    .WaitFor(platformDatabase)
+    .WaitFor(rabbitMq);
+
 IResourceBuilder<DotnetProjectResource> api = builder.AddDotnetProject("api", "../Aspiready.Api/Aspiready.Api.csproj")
+    .WithReference(postgres)
     .WithReference(platformDatabase)
     .WithReference(rabbitMq)
     .WithReference(valkey)
@@ -130,9 +174,11 @@ IResourceBuilder<DotnetProjectResource> api = builder.AddDotnetProject("api", ".
     .WaitFor(rabbitMq)
     .WaitFor(valkey)
     .WaitFor(rustFs)
+    .WaitForCompletion(bootstrap)
     .WithHttpHealthCheck("/health/ready");
 
 IResourceBuilder<DotnetProjectResource> worker = builder.AddDotnetProject("worker", "../Aspiready.Worker/Aspiready.Worker.csproj")
+    .WithReference(postgres)
     .WithReference(platformDatabase)
     .WithReference(rabbitMq)
     .WithReference(valkey)
@@ -143,6 +189,7 @@ IResourceBuilder<DotnetProjectResource> worker = builder.AddDotnetProject("worke
     .WaitFor(rabbitMq)
     .WaitFor(valkey)
     .WaitFor(rustFs)
+    .WaitForCompletion(bootstrap)
     .PublishAsDockerComposeService((_, service) => service.Healthcheck = new Healthcheck
     {
         Test = ["CMD", "/app/Aspiready.Worker", "health"],
@@ -162,7 +209,40 @@ if (builder.ExecutionContext.IsPublishMode)
     IResourceBuilder<ParameterResource> acmeEmail = builder.AddParameter("acme-email");
     IResourceBuilder<ParameterResource> apiReferenceEnabled = builder.AddParameter("api-reference-enabled");
 
+    IResourceBuilder<ParameterResource> localizationMode = builder.AddParameter("localization-mode", "multi", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> localizationLanguage = builder.AddParameter("localization-language", "en", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> smtpHost = builder.AddParameter("smtp-host");
+    IResourceBuilder<ParameterResource> smtpPort = builder.AddParameter("smtp-port", "587", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> smtpSecureSocketOptions = builder.AddParameter("smtp-secure-socket-options", "StartTls", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> smtpUserName = builder.AddParameter("smtp-username", string.Empty, publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> smtpPassword = builder.AddParameter("smtp-password", secret: true);
+    IResourceBuilder<ParameterResource> smtpFromAddress = builder.AddParameter("smtp-from-address");
+    IResourceBuilder<ParameterResource> smtpFromName = builder.AddParameter("smtp-from-name", "aspiready", publishValueAsDefault: true);
+
+    ReferenceExpression publicUrl = ReferenceExpression.Create($"https://{siteAddress}");
+
+    foreach (IResourceBuilder<DotnetProjectResource> mailSender in new[] { bootstrap, worker })
+    {
+        _ = mailSender
+            .WithEnvironment("Smtp__Host", smtpHost)
+            .WithEnvironment("Smtp__Port", smtpPort)
+            .WithEnvironment("Smtp__SecureSocketOptions", smtpSecureSocketOptions)
+            .WithEnvironment("Smtp__UserName", smtpUserName)
+            .WithEnvironment("Smtp__Password", smtpPassword)
+            .WithEnvironment("Smtp__FromAddress", smtpFromAddress)
+            .WithEnvironment("Smtp__FromName", smtpFromName)
+            .WithEnvironment("Site__PublicUrl", publicUrl);
+    }
+
+    foreach (IResourceBuilder<DotnetProjectResource> localized in new[] { api, bootstrap, worker })
+    {
+        _ = localized
+            .WithEnvironment("Localization__Mode", localizationMode)
+            .WithEnvironment("Localization__Language", localizationLanguage);
+    }
+
     _ = api
+        .WithEnvironment("Passkeys__ServerDomain", siteAddress)
         .WithEnvironment("ApiReference__Enabled", apiReferenceEnabled)
         .WithEnvironment("ForwardedHeaders__KnownNetworks__0", composeNetworkSubnet)
         .WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);
@@ -194,8 +274,30 @@ else
         .WithDataVolume("mailpit-data", isReadOnly: false)
         .WithEnvironment("MP_UI_AUTH", ReferenceExpression.Create($"{mailPitUiUsername}:{mailPitUiPassword}"));
 
+    EndpointReference smtpEndpoint = mailPit.GetEndpoint("smtp");
+
     _ = api.WithReference(mailPit).WaitFor(mailPit);
-    _ = worker.WithReference(mailPit).WaitFor(mailPit);
+
+    foreach (IResourceBuilder<DotnetProjectResource> mailSender in new[] { bootstrap, worker })
+    {
+        _ = mailSender
+            .WithReference(mailPit)
+            .WaitFor(mailPit)
+            .WithEnvironment("Smtp__Host", smtpEndpoint.Property(EndpointProperty.Host))
+            .WithEnvironment("Smtp__Port", smtpEndpoint.Property(EndpointProperty.Port))
+            .WithEnvironment("Smtp__SecureSocketOptions", "None")
+            .WithEnvironment("Smtp__FromAddress", localSmtpFromAddress)
+            .WithEnvironment("Site__PublicUrl", localPublicUrl);
+    }
+
+    foreach (IResourceBuilder<DotnetProjectResource> localized in new[] { api, bootstrap, worker })
+    {
+        _ = localized
+            .WithEnvironment("Localization__Mode", "multi")
+            .WithEnvironment("Localization__Language", "en");
+    }
+
+    _ = api.WithEnvironment("Passkeys__ServerDomain", localPasskeyDomain);
 
     IResourceBuilder<JavaScriptAppResource> web = builder.AddJavaScriptApp("web", "../web", "start")
         .WithNpm(install: true, installCommand: "ci")
@@ -221,3 +323,15 @@ else
 }
 
 builder.Build().Run();
+
+static Healthcheck CreateComposeHealthcheck(string command)
+{
+    return new Healthcheck
+    {
+        Test = ["CMD-SHELL", command],
+        Interval = "5s",
+        Timeout = "5s",
+        Retries = 24,
+        StartPeriod = "10s",
+    };
+}

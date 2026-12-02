@@ -1,0 +1,31 @@
+using Aspiready.Core.Features.Invitations.Delivery;
+using Aspiready.Core.Features.Platform.Bootstrap;
+using Aspiready.Core.Infrastructure.Hosting;
+using Aspiready.Core.Infrastructure.Messaging;
+using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Worker.Email;
+
+namespace Aspiready.Worker.Hosting;
+
+internal static class WorkerHostingExtensions
+{
+    public static TBuilder AddWorkerServices<TBuilder>(this TBuilder builder, bool listenForMessages)
+        where TBuilder : IHostApplicationBuilder
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        _ = builder.AddPlatformPersistence();
+        _ = builder.AddMessaging();
+        _ = builder.AddInvitationDelivery();
+        _ = builder.AddBootstrap();
+        _ = builder.AddSmtpEmail();
+        _ = builder.AddPostgresAndRabbitMqReadiness();
+
+        if (listenForMessages)
+        {
+            _ = builder.AddMessageListeners();
+        }
+
+        return builder;
+    }
+}

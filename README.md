@@ -74,6 +74,35 @@ Docker Desktop and rootful Docker bind port 443 directly. Linux with rootless Po
 sudo sysctl net.ipv4.ip_unprivileged_port_start=443
 ```
 
+### First run
+
+The first start asks for the `installer-email` parameter: the address that receives the installer
+invitation. Enter it in the dashboard prompt (Aspire can save it to the AppHost user secrets), or set it
+beforehand:
+
+```bash
+dotnet user-secrets set "Parameters:installer-email" you@example.com --project src/Aspiready.AppHost
+```
+
+Locally nothing leaves your machine. The `bootstrap` step runs before the API and the worker, creates
+the installer invitation and the worker sends the e-mail to Mailpit.
+
+1. Open Mailpit at https://mailpit.localhost (or http://localhost:8025) and sign in with the user
+   `aspiready` and the `mailpit-ui-password` parameter from the dashboard.
+2. Open the message "Set up your aspiready installation" and follow its link. The link is valid for 24 hours
+   and works once. The browser URL loses the `#token=` part as soon as the page loads.
+3. Enter your name, create a passkey with your device, save the recovery key (it is shown once) and tick the
+   confirmation. The account is ready and you are signed in. The name you type is kept in the browser's
+   `sessionStorage` (this tab only) until the account is created, so a reload does not lose it, and removed
+   at acceptance.
+
+If the link expires before you use it, restart the stack: `bootstrap` runs on every start and sends a fresh
+invitation to the same address while nobody has accepted one. It also sends again an invitation that is
+still valid but whose e-mail was never sent (for example the SMTP server was down). A first e-mail can in rare
+cases reach a token that was not stored (the send happens before the commit); the next `bootstrap` run then
+sends a new one. After the installer account exists, `bootstrap`
+does not invite again.
+
 ### Podman
 
 Aspire uses Podman automatically when Docker is not installed. To force it:
@@ -87,6 +116,15 @@ Give the Podman machine enough room for the whole stack:
 ```bash
 podman machine set --cpus 4 --memory 8192
 podman machine start
+```
+
+The integration tests (`dotnet test`) start containers with Testcontainers. On macOS, point them at the
+Podman socket and disable Ryuk, the cleanup container, which does not work reliably with Podman and
+makes the suite fail:
+
+```bash
+export DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')
+export TESTCONTAINERS_RYUK_DISABLED=true
 ```
 
 ### Trust the local HTTPS certificate
@@ -131,7 +169,7 @@ Backend:
 
 ```bash
 dotnet build
-dotnet test --ignore-exit-code 8
+dotnet test
 dotnet format --verify-no-changes
 ```
 
@@ -144,14 +182,71 @@ npm run lint
 npm run build
 ```
 
-End-to-end tests (from `src/web`, with the stack running and `NODE_EXTRA_CA_CERTS` set):
+End-to-end tests run against a separate Docker Compose stack that is generated with `aspire publish`
+(the published images, an internal Caddy certificate authority and Mailpit as the SMTP server, with
+no web interface login). CI uses the same scripts in `.github/e2e`. From `src/web`:
 
 ```bash
+npm ci
 npx playwright install chromium
-npm run e2e
+npm run e2e:stack:images
+npm run e2e:stack:up
 ```
 
-Set `E2E_BASE_URL` to test another address; the default is `https://localhost`.
+Then trust the stack's Caddy root certificate and run the tests. On Linux, `bash ../../.github/e2e/trust-caddy-root.sh`
+does it for Chromium (it needs `certutil` from `libnss3-tools`). On macOS the script extracts
+`caddy-root.crt` into the work folder (`E2E_WORK_DIR`) and prints the SPKI hash of the Caddy intermediate
+certificate. You can add the root to the keychain as described above, or skip the keychain and let Chromium
+trust only that key by exporting the printed `E2E_CADDY_SPKI` value; Playwright then passes
+`--ignore-certificate-errors-spki-list` to Chromium. Other certificate errors still fail the tests.
+
+```bash
+export E2E_RESET_COMMAND='bash ../../.github/e2e/reset-installation.sh'
+npm run e2e
+npm run e2e:stack:down
+```
+
+`npm run e2e:stack:down` deletes the stack and its volumes. With Podman, export these first, and use
+other host ports when the Aspire stack is running (it holds 443 and 8025):
+
+```bash
+export E2E_ENGINE=podman E2E_COMPOSE="podman compose" ASPIRE_CONTAINER_RUNTIME=podman
+export E2E_HTTPS_PORT=8443 E2E_MAILPIT_PORT=18025
+export E2E_BASE_URL=https://localhost:8443 E2E_MAILPIT_URL=http://localhost:18025
+```
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `E2E_BASE_URL` | Address of the site under test | `https://localhost` |
+| `E2E_MAILPIT_URL` | Mailpit API read by the `mailbox` fixture | `http://localhost:8025` |
+| `E2E_MAILPIT_USERNAME`, `E2E_MAILPIT_PASSWORD` | Basic-auth credentials when Mailpit asks for them (the Aspire stack does) | unset |
+| `E2E_INSTALLER_EMAIL` | Address that receives the installer invitation | `installer@example.test` |
+| `E2E_CADDY_SPKI` | SPKI hash of the stack's Caddy intermediate certificate, trusted by Chromium instead of the keychain (printed by `trust-caddy-root.sh` on macOS) | unset |
+| `E2E_RESET_COMMAND` | Command run by the `freshInstallation` fixture: drops the platform and organization databases, purges the queues, flushes Valkey and runs `bootstrap` again | required by happy-path specs |
+| `E2E_ENGINE`, `E2E_COMPOSE` | Container engine and compose command used by the scripts | `docker`, `docker compose` |
+| `E2E_HTTPS_PORT`, `E2E_MAILPIT_PORT` | Host ports of the proxy and of Mailpit | `443`, `8025` |
+| `E2E_WORK_DIR` | Folder for the generated compose file, `.env` and certificate | a temporary folder |
+
+Playwright runs one worker: the specs share one installation, and the happy-path specs reset it.
+
+### Running tests
+
+Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.1 and Valkey 9.2.1 with Testcontainers and share them
+across the whole test run. Before each test, Respawn empties the platform database (keeping
+`__EFMigrationsHistory`), Wolverine resets its resources and Valkey is flushed. Traits are `Unit` and `Integration`;
+run one kind with `dotnet test --filter-trait "Category=Integration"`.
+
+With Docker (CI and Docker Desktop) nothing needs configuring. With Podman, point Testcontainers at the machine
+socket and tell its resource reaper where the socket lives inside the machine:
+
+```bash
+export DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/run/podman/podman.sock
+dotnet test
+```
+
+The reaper needs a rootful Podman machine (`podman machine set --rootful`). If you prefer a rootless machine,
+set `TESTCONTAINERS_RYUK_DISABLED=true` on your computer only and remove leftover containers with `podman ps -a`.
 
 ## Deploy
 

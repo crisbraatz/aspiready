@@ -1,5 +1,3 @@
-using System.Reflection;
-
 using Microsoft.AspNetCore.HttpOverrides;
 
 using IPNetwork = System.Net.IPNetwork;
@@ -8,15 +6,12 @@ namespace Aspiready.Api.Infrastructure;
 
 internal static class ForwardedHeadersExtensions
 {
-    private const string OpenApiGeneratorAssemblyName = "GetDocument.Insider";
-
     public static WebApplicationBuilder AddForwardedHeadersDefaults(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
         ForwardedHeadersSettings settings = builder.Configuration.GetSection(ForwardedHeadersSettings.SectionName).Get<ForwardedHeadersSettings>() ?? new ForwardedHeadersSettings();
-        bool knownNetworksOptional = builder.Environment.IsDevelopment()
-            || string.Equals(Assembly.GetEntryAssembly()?.GetName().Name, OpenApiGeneratorAssemblyName, StringComparison.Ordinal);
+        bool knownNetworksOptional = builder.Environment.IsDevelopment() || OpenApiDocumentGeneration.IsRunning;
 
         _ = builder.Services.AddOptions<ForwardedHeadersOptions>()
             .Configure(options =>

@@ -1,5 +1,536 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="pt">
   <file id="ngi18n" original="ng.template">
+    <unit id="problem.generic">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:2</note>
+      </notes>
+      <segment>
+        <source>Something went wrong. Try again.</source>
+        <target>Algo deu errado. Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:3</note>
+      </notes>
+      <segment>
+        <source>This invitation link is not valid.</source>
+        <target>Este link de convite não é válido.</target>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.expired">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:4</note>
+      </notes>
+      <segment>
+        <source>This invitation link has expired.</source>
+        <target>Este link de convite expirou.</target>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.passkeyFailed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:5</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t create your passkey. Try again.</source>
+        <target>Não foi possível criar sua chave de acesso. Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.account.name.required">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:6</note>
+      </notes>
+      <segment>
+        <source>Enter your name.</source>
+        <target>Informe seu nome.</target>
+      </segment>
+    </unit>
+    <unit id="problem.account.name.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:7</note>
+      </notes>
+      <segment>
+        <source>Use 100 characters or fewer.</source>
+        <target>Use no máximo 100 caracteres.</target>
+      </segment>
+    </unit>
+    <unit id="problem.antiforgery.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:8</note>
+      </notes>
+      <segment>
+        <source>Your session check failed. Reload the page and try again.</source>
+        <target>A verificação da sessão falhou. Recarregue a página e tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.rateLimit.exceeded">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:9</note>
+      </notes>
+      <segment>
+        <source>Too many attempts. Try again later.</source>
+        <target>Muitas tentativas. Tente novamente mais tarde.</target>
+      </segment>
+    </unit>
+    <unit id="problem.rateLimit.unavailable">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:10</note>
+      </notes>
+      <segment>
+        <source>The service is unavailable right now. Try again soon.</source>
+        <target>O serviço está indisponível no momento. Tente novamente em instantes.</target>
+      </segment>
+    </unit>
+    <unit id="problem.authentication.required">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:11</note>
+      </notes>
+      <segment>
+        <source>Sign in to continue.</source>
+        <target>Entre para continuar.</target>
+      </segment>
+    </unit>
+    <unit id="common.language.label">
+      <notes>
+        <note category="location">src/app/core/language/language-selector.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Language</source>
+        <target>Idioma</target>
+      </segment>
+    </unit>
+    <unit id="common.language.en">
+      <notes>
+        <note category="location">src/app/core/language/language-selector.ts:54</note>
+      </notes>
+      <segment>
+        <source>English</source>
+        <target>English</target>
+      </segment>
+    </unit>
+    <unit id="common.language.ptBR">
+      <notes>
+        <note category="location">src/app/core/language/language-selector.ts:56</note>
+      </notes>
+      <segment>
+        <source>Português (Brasil)</source>
+        <target>Português (Brasil)</target>
+      </segment>
+    </unit>
+    <unit id="common.language.es">
+      <notes>
+        <note category="location">src/app/core/language/language-selector.ts:58</note>
+      </notes>
+      <segment>
+        <source>Español</source>
+        <target>Español</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source> You&apos;re invited to set up aspiready </source>
+        <target>Você foi convidado para configurar o aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:7,10</note>
+      </notes>
+      <segment>
+        <source> You&apos;ll administer the platform and its first organization. </source>
+        <target>Você vai administrar a plataforma e a primeira organização.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.emailLabel">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:17,19</note>
+      </notes>
+      <segment>
+        <source> Invitation for </source>
+        <target>Convite para</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.nameLabel">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Your name</source>
+        <target>Seu nome</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.nameHint">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:27,29</note>
+      </notes>
+      <segment>
+        <source>1–100 characters</source>
+        <target>1–100 caracteres</target>
+      </segment>
+    </unit>
+    <unit id="invitation.accept.continue">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:39,42</note>
+      </notes>
+      <segment>
+        <source> Continue </source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
+    <unit id="invitation.done.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Your account is ready</source>
+        <target>Sua conta está pronta</target>
+      </segment>
+    </unit>
+    <unit id="invitation.done.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source> Next, you&apos;ll configure your organization when that step becomes available. </source>
+        <target>Em seguida, você vai configurar sua organização quando essa etapa estiver disponível.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.done.signedInAs">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:9,11</note>
+      </notes>
+      <segment>
+        <source> Signed in as </source>
+        <target>Conectado como</target>
+      </segment>
+    </unit>
+    <unit id="invitation.pageTitle.entry">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:9</note>
+      </notes>
+      <segment>
+        <source>Your invitation – aspiready</source>
+        <target>Seu convite – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.pageTitle.name">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:15</note>
+      </notes>
+      <segment>
+        <source>Accept your invitation – aspiready</source>
+        <target>Aceitar seu convite – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.pageTitle.passkey">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:22</note>
+      </notes>
+      <segment>
+        <source>Create your passkey – aspiready</source>
+        <target>Criar sua chave de acesso – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.pageTitle.recoveryKey">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:29</note>
+      </notes>
+      <segment>
+        <source>Save your recovery key – aspiready</source>
+        <target>Salvar sua chave de recuperação – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.pageTitle.done">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:35</note>
+      </notes>
+      <segment>
+        <source>Your account is ready – aspiready</source>
+        <target>Sua conta está pronta – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.loading">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Checking your invitation… </source>
+        <target>Verificando seu convite…</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.invalid.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:20,22</note>
+      </notes>
+      <segment>
+        <source> This invitation link isn&apos;t valid </source>
+        <target>Este link de convite não é válido</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.invalid.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:23,27</note>
+      </notes>
+      <segment>
+        <source> It may have been used already or copied incompletely. Ask the person who installed aspiready for a new invitation. </source>
+        <target>Ele pode já ter sido usado ou ter sido copiado de forma incompleta. Peça um novo convite a quem instalou o aspiready.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.expired.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:33,35</note>
+      </notes>
+      <segment>
+        <source> This invitation has expired </source>
+        <target>Este convite expirou</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.expired.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:36,39</note>
+      </notes>
+      <segment>
+        <source> Installer invitations last 24 hours. A new one is sent the next time aspiready starts. </source>
+        <target>Os convites de instalação duram 24 horas. Um novo é enviado na próxima vez que o aspiready for iniciado.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.rateLimited.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:45,47</note>
+      </notes>
+      <segment>
+        <source> Too many attempts </source>
+        <target>Muitas tentativas</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.rateLimited.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:48,51</note>
+      </notes>
+      <segment>
+        <source> Try again in <ph id="0" equiv="ICU" disp="{retryMinutes(), plural, =1 {1 minute} other {{{ retryMinutes() }} minutes}}" subFlows="8187128296898282868"/>. </source>
+        <target>Tente novamente em <ph id="0" equiv="ICU" disp="{retryMinutes(), plural, =1 {1 minute} other {{{ retryMinutes() }} minutes}}" subFlows="8187128296898282868"/>.</target>
+      </segment>
+    </unit>
+    <unit id="5301180526721312048">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:48,49</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 minuto} other {<ph id="0" equiv="INTERPOLATION"/> minutos}}</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.unavailable.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:57,59</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t check invitations right now </source>
+        <target>Não foi possível verificar convites agora</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.unavailable.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:60,65</note>
+      </notes>
+      <segment>
+        <source> Try again in a few minutes. </source>
+        <target>Tente novamente em alguns minutos.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.error.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:69,71</note>
+      </notes>
+      <segment>
+        <source> Something went wrong </source>
+        <target>Algo deu errado</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.error.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:71,74</note>
+      </notes>
+      <segment>
+        <source>Try again.</source>
+        <target>Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.state.retry">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:79,82</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target>Tentar novamente</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:3,5</note>
+      </notes>
+      <segment>
+        <source>Save your recovery key</source>
+        <target>Guarde sua chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.unavailable">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:6,9</note>
+      </notes>
+      <segment>
+        <source> This key can&apos;t be shown again. You can create a new one after signing in. </source>
+        <target>Esta chave não pode ser exibida novamente. Você poderá criar uma nova depois de entrar.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:10,13</note>
+      </notes>
+      <segment>
+        <source> You&apos;ll need it if you lose all your passkeys. It&apos;s shown only once. </source>
+        <target>Você vai precisar dela se perder todas as suas chaves de acesso. Ela é exibida apenas uma vez.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.copy">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:25,27</note>
+      </notes>
+      <segment>
+        <source>Copy</source>
+        <target>Copiar</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.copied">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:29,33</note>
+      </notes>
+      <segment>
+        <source>Copied</source>
+        <target>Copiado</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.saved">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:34,37</note>
+      </notes>
+      <segment>
+        <source>I saved my recovery key</source>
+        <target>Guardei minha chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.continue">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:51,54</note>
+      </notes>
+      <segment>
+        <source>Continue</source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
+    <unit id="invitation.recoveryKey.label">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.ts:21</note>
+      </notes>
+      <segment>
+        <source>Your recovery key</source>
+        <target>Sua chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Create your passkey</source>
+        <target>Crie sua chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.html:5,8</note>
+      </notes>
+      <segment>
+        <source> A passkey signs you in with your device&apos;s screen lock or a security key. No password to remember. </source>
+        <target>Uma chave de acesso permite entrar com o bloqueio de tela do seu dispositivo ou com uma chave de segurança. Sem senha para lembrar.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.waiting">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.html:29,32</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.create">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.html:32,36</note>
+      </notes>
+      <segment>
+        <source>Create passkey</source>
+        <target>Criar chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.back">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source> Back </source>
+        <target>Voltar</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.cancelled">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.ts:34</note>
+      </notes>
+      <segment>
+        <source>Passkey creation was cancelled. Nothing was saved. Try again when ready.</source>
+        <target>A criação da chave de acesso foi cancelada. Nada foi salvo. Tente novamente quando quiser.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.failed">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.ts:36</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t create the passkey. Nothing was saved. Try again.</source>
+        <target>Não foi possível criar a chave de acesso. Nada foi salvo. Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="invitation.passkey.unsupported">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/register-passkey-page/register-passkey-page.ts:38</note>
+      </notes>
+      <segment>
+        <source>This browser can&apos;t create passkeys. Use a current browser or device.</source>
+        <target>Este navegador não consegue criar chaves de acesso. Use um navegador ou dispositivo atual.</target>
+      </segment>
+    </unit>
+    <unit id="common.brand.logoAlt">
+      <notes>
+        <note category="location">src/app/shared/account-panel/account-panel.html:10,14</note>
+      </notes>
+      <segment>
+        <source>aspiready</source>
+        <target>aspiready</target>
+      </segment>
+    </unit>
+    <unit id="invitation.progress.step">
+      <notes>
+        <note category="location">src/app/shared/step-progress/step-progress.ts:15</note>
+      </notes>
+      <segment>
+        <source>Step <ph id="0" equiv="current" disp="this.current()"/> of <ph id="1" equiv="total" disp="this.total()"/></source>
+        <target>Etapa <ph id="0" equiv="current" disp="this.current()"/> de <ph id="1" equiv="total" disp="this.total()"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

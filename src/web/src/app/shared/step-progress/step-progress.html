@@ -1,0 +1,10 @@
+<p class="text-xs/[17px] tracking-[0.005em] text-muted">{{ caption() }}</p>
+<div class="grid grid-flow-col gap-1" aria-hidden="true">
+  @for (step of steps(); track step) {
+    <span
+      class="h-1 rounded-full"
+      [class.bg-primary]="step <= current()"
+      [class.bg-outline-variant]="step > current()"
+    ></span>
+  }
+</div>

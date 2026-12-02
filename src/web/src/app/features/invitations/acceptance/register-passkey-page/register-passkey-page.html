@@ -1,0 +1,51 @@
+<app-account-panel>
+  <app-step-progress [current]="2" />
+  <h1 panelTitle appFocusOnRender i18n="@@invitation.passkey.title">Create your passkey</h1>
+  <p panelBody i18n="@@invitation.passkey.body">
+    A passkey signs you in with your device's screen lock or a security key. No password to
+    remember.
+  </p>
+  @if (alertMessage(); as message) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ message }}
+    </div>
+  }
+  <button
+    panelActions
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    class="w-full"
+    [disabled]="step() === 'waiting'"
+    [attr.aria-busy]="step() === 'waiting'"
+    (click)="createPasskey()"
+  >
+    @if (step() === 'waiting') {
+      <span class="inline-flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+        ></span>
+        <span i18n="@@invitation.passkey.waiting">Waiting for your device…</span>
+      </span>
+    } @else {
+      <span i18n="@@invitation.passkey.create">Create passkey</span>
+    }
+  </button>
+  <button
+    panelActions
+    mat-button
+    type="button"
+    class="w-full"
+    [disabled]="step() === 'waiting'"
+    i18n="@@invitation.passkey.back"
+    (click)="goBack()"
+  >
+    Back
+  </button>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

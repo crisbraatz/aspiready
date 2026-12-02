@@ -4,5 +4,533 @@
     "title": "Aspiready.Api | v1",
     "version": "1.0.0"
   },
-  "paths": { }
+  "paths": {
+    "/api/antiforgery/token": {
+      "get": {
+        "tags": [
+          "Antiforgery"
+        ],
+        "summary": "Issues the antiforgery token pair for the current visitor.",
+        "description": "Sets the readable `XSRF-TOKEN` cookie. The client copies its value into the `X-XSRF-TOKEN` header of every state-changing request.\nCall it again after signing in, because tokens are bound to the signed-in identity.",
+        "operationId": "GetAntiforgeryToken",
+        "responses": {
+          "204": {
+            "description": "The token cookie was issued."
+          }
+        }
+      }
+    },
+    "/api/localization": {
+      "get": {
+        "tags": [
+          "Localization"
+        ],
+        "summary": "Gets how the site is localized.",
+        "description": "In `single` mode the list holds only the configured language. In `multi` mode it holds every supported language.",
+        "operationId": "GetLocalizationSettings",
+        "responses": {
+          "200": {
+            "description": "The localization settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizationSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/exchange": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Exchanges the invitation token for an acceptance session.",
+        "description": "The token travels in the link fragment, so it never reaches a server log. The client posts it once and removes it from the address bar.\nOn success the server sets the HttpOnly `__Host-aspiready-invitation` cookie and the later steps never carry the token again.\nUnknown, malformed, used and revoked tokens all return the same `invitation.invalid` answer.",
+        "operationId": "ExchangeInvitationToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeInvitationTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The token is valid. The summary shows the invited e-mail address and the expiry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The token is not valid (code `invitation.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation has expired (code `invitation.expired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/current": {
+      "get": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Gets the invitation the visitor is accepting.",
+        "description": "Reads the acceptance cookie set by the token exchange and checks it against the stored invitation again.\nThe client calls it after a reload or a language switch to find the right step.",
+        "operationId": "GetCurrentInvitation",
+        "responses": {
+          "200": {
+            "description": "The invitation is still valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no acceptance session or the invitation is no longer valid (code `invitation.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation has expired (code `invitation.expired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/current/passkey-creation-options": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Creates the WebAuthn options for the passkey of the new account.",
+        "description": "The options require user verification and a discoverable credential. The user handle is the account id the server prepared for this invitation.\nThe browser passes the returned JSON to `PublicKeyCredential.parseCreationOptionsFromJSON` and then to `navigator.credentials.create`.\nThe ceremony state is kept in a protected cookie and can be used once.",
+        "operationId": "CreatePasskeyOptions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePasskeyOptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The WebAuthn creation options as JSON.",
+            "content": {
+              "application/json": {
+                "schema": { }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is invalid (codes `account.name.required` and `account.name.tooLong`), the invitation is not valid (code `invitation.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation has expired (code `invitation.expired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/current/acceptance": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Accepts the installer invitation and creates the first account.",
+        "description": "Verifies the passkey (user verification required, the user handle must be the account id the server prepared) and then creates the account\nin one transaction: account, passkey, platform administrator grant, administrator membership of the initial organization and the audit entry.\nThe e-mail address and the roles come only from the invitation; any value of that kind in the request body is ignored.\nOn success the server signs the new account in, issues a fresh antiforgery token and returns the recovery key once.\nIf two requests race, exactly one succeeds and the other gets `invitation.invalid`.",
+        "operationId": "AcceptInstallerInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInstallerInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The account was created. The body holds the recovery key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptInstallerInvitationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is invalid (codes `account.name.required` and `account.name.tooLong`), the passkey failed (code `invitation.passkeyFailed`), the invitation is not valid (code `invitation.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation has expired (code `invitation.expired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/recovery-key/acknowledgment": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Records that the signed-in account saved its recovery key.",
+        "description": "The first call stores the time and an audit entry. Repeating it changes nothing and still returns 204.\nUse the antiforgery token issued with the acceptance response: tokens are bound to the signed-in identity.",
+        "operationId": "AcknowledgeRecoveryKey",
+        "responses": {
+          "204": {
+            "description": "The acknowledgment is recorded."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptInstallerInvitationRequest": {
+        "required": [
+          "name",
+          "credential"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The display name of the new account. It is trimmed and must have 1 to 100 characters."
+          },
+          "credential": {
+            "type": "string",
+            "description": "The result of `navigator.credentials.create` converted with `toJSON()` and serialized as a JSON string."
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The locale of the page the invitee is using (`en`, `pt-BR` or `es`). It becomes the language of the account. Other values are ignored."
+          }
+        },
+        "description": "The name and the passkey of the new account."
+      },
+      "AcceptInstallerInvitationResponse": {
+        "required": [
+          "recoveryKey"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryKey": {
+            "type": "string",
+            "description": "The recovery key in groups of four characters. It is shown once and only its hash is stored."
+          }
+        },
+        "description": "The result of accepting the installer invitation."
+      },
+      "CreatePasskeyOptionsRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The display name of the new account. It is trimmed and must have 1 to 100 characters."
+          }
+        },
+        "description": "The name the invitee typed on the first step."
+      },
+      "ExchangeInvitationTokenRequest": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token exactly as it appears after `#token=` in the invitation link."
+          }
+        },
+        "description": "The invitation token taken from the link fragment."
+      },
+      "InvitationSummaryResponse": {
+        "required": [
+          "email",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The e-mail address the invitation was sent to. It cannot be changed by the invitee."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the invitation stops being valid.",
+            "format": "date-time"
+          }
+        },
+        "description": "The invitation that is being accepted."
+      },
+      "LocalizationSettingsResponse": {
+        "required": [
+          "mode",
+          "languages",
+          "defaultLanguage"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Either `single` (one fixed language) or `multi` (the visitor can switch language)."
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The languages the site offers, as locale codes such as `en`, `pt-BR` and `es`."
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "description": "The language used when the visitor has not chosen one."
+          }
+        },
+        "description": "How the site is localized."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "A stable machine-readable code such as invitation.invalid. Clients translate it instead of showing the title."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Field errors keyed by the field name. Each value lists the codes of that field."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Antiforgery"
+    },
+    {
+      "name": "Localization"
+    },
+    {
+      "name": "Invitations"
+    },
+    {
+      "name": "Account"
+    }
+  ]
 }

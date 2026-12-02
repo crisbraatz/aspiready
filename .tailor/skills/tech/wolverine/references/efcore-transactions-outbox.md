@@ -80,3 +80,19 @@ empty. Raise the question upstream (JasperFx Discord/GitHub) if you need a guara
 - `DurabilityMode` values are not described on the pages read; `opts.Durability.Mode = DurabilityMode.Solo`
   appears on the testing page.
 - Idempotency: database per tenant forces the "compensated claim" path (idempotency page).
+
+## Project note (aspiready)
+
+This section records what the project verified; the sections above stay as derived from the official docs.
+
+- **Decide first, mutate last is mandatory.** In the project's tests a handler that changed tracked entities
+  and then returned a failure result still committed: the transactional middleware saves whatever the context
+  tracks. A handler therefore reads and decides first and returns the failure before it adds, updates or
+  removes anything; only the success path touches the context and returns outgoing messages.
+- Proven with the real handlers (bootstrap, prepare installer invitation, accept installer invitation): a
+  failure decided before any change writes 0 rows and 0 outgoing envelopes; a `Validate` that stops writes
+  nothing; an exception rolls the whole transaction back; success writes the rows and exactly one envelope.
+  FluentValidation stops a request before the handler runs.
+- Every handler that can fail on business grounds gets an integration test asserting the row counts and the
+  outgoing envelopes after the failure, next to the success test.
+- Handler code is generated at startup (`TypeLoadMode.Dynamic`, `WolverineFx.RuntimeCompilation`, ADR 0023).
