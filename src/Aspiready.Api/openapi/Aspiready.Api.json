@@ -318,6 +318,303 @@
         }
       }
     },
+    "/api/auth/sign-in/passkey-options": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Creates the WebAuthn options for signing in with a discoverable passkey.",
+        "description": "The options carry no list of allowed credentials, so they reveal nothing about which accounts exist, and they require user verification.\nThe browser passes the returned JSON to `PublicKeyCredential.parseRequestOptionsFromJSON` and then to `navigator.credentials.get`.\nThe challenge is stored on the server and can be used for one sign-in within five minutes; the ceremony state is also kept in a protected cookie.",
+        "operationId": "CreateSignInOptions",
+        "responses": {
+          "200": {
+            "description": "The WebAuthn request options as JSON.",
+            "content": {
+              "application/json": {
+                "schema": { }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-in": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Signs in with a discoverable passkey.",
+        "description": "Verifies the assertion (user verification required) against the options of the same browser and consumes their server-side challenge, so an assertion can be used once.\nWithout TOTP the response sets the session cookie, ends the session the request carried and issues a fresh antiforgery token.\nWith TOTP enabled no session is created: the response sets the partial sign-in cookie, valid for five minutes, and the client continues at the challenge endpoints.\nEvery failure (unknown passkey, missing user verification, replayed or invalid assertion, blocked or unconfirmed account) answers the same `signIn.failed` problem.",
+        "operationId": "SignInWithPasskey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInWithPasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The assertion was accepted. The body says whether a TOTP code is still required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The sign-in failed (code `signIn.failed`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-in/challenge": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Reads the partial sign-in that waits for a TOTP code.",
+        "description": "The client calls it when the code page opens or reloads, for example after a language switch, to restore the remaining attempts and the expiry.\nIt reads the partial sign-in cookie and changes nothing.",
+        "operationId": "GetSignInChallenge",
+        "responses": {
+          "200": {
+            "description": "The partial sign-in is valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInChallengeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no valid partial sign-in: missing, expired or discarded (code `signIn.challengeInvalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Cancels the partial sign-in so the person can start again with the passkey.",
+        "description": "Deletes the server-side state and the partial sign-in cookie. It succeeds even when there is nothing to cancel.",
+        "operationId": "CancelSignInChallenge",
+        "responses": {
+          "204": {
+            "description": "The partial sign-in no longer exists."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-in/challenge/code": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Completes a sign-in with the TOTP code.",
+        "description": "Needs the partial sign-in cookie set by the passkey step. A correct code that was not used before creates the session, deletes the partial sign-in, ends the session the request carried and issues a fresh antiforgery token.\nA wrong or already used code counts as an attempt; the fifth wrong code discards the partial sign-in, and the response then reports zero attempts remaining.\nA code that is not six digits is rejected with `totp.code.format` and is not counted.",
+        "operationId": "VerifySignInCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifySignInCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The session was created and the cookie is set."
+          },
+          "400": {
+            "description": "The code is wrong or already used (code `totp.codeInvalid` with `attemptsRemaining`), it is not six digits (code `totp.code.format`), there is no valid partial sign-in (code `signIn.challengeInvalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts for this account or address (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-out": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Signs the account out of the current device.",
+        "description": "Deletes the current session, clears the session cookie and issues an antiforgery token for the anonymous visitor that follows.\nThe old cookie value no longer authenticates, even if someone kept a copy.",
+        "operationId": "SignOut",
+        "responses": {
+          "204": {
+            "description": "The session was ended."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/account/recovery-key/acknowledgment": {
       "post": {
         "tags": [
@@ -342,6 +639,670 @@
           },
           "401": {
             "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/security": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Returns the security summary of the signed-in account.",
+        "description": "The name and e-mail address belong to the signed-in account itself. The response is never stored by caches.",
+        "operationId": "GetAccountSecurity",
+        "responses": {
+          "200": {
+            "description": "The summary of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSecurityResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/sessions": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Lists the active sessions of the signed-in account.",
+        "description": "Sessions that passed their idle or absolute limit are not listed. The current session comes first, then the most recently used. At most 100 are returned.\nNo address or location is recorded or returned.",
+        "operationId": "ListSessions",
+        "responses": {
+          "200": {
+            "description": "The active sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceSessionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Ends one session of the signed-in account.",
+        "description": "The session is deleted at once, so its next request answers 401. No grant is needed.\nA session id of another account and an unknown id answer the same 404 and change nothing.\nEnding the current session works too, but the client should use sign-out for that.",
+        "operationId": "EndSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "description": "The public id of the session, as listed by the sessions endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The session was ended."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session does not exist for this account (code `session.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/sessions/end-others": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Ends every session of the signed-in account except the current one.",
+        "description": "No grant is needed. The call succeeds and records an audit entry even when there is no other session.",
+        "operationId": "EndOtherSessions",
+        "responses": {
+          "204": {
+            "description": "The other sessions were ended."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/grants": {
+      "post": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "Starts a grant for a sensitive operation.",
+        "description": "A grant proves that the person is present: a fresh passkey ceremony with user verification, restricted to the passkeys of the signed-in account, plus a TOTP code when TOTP is enabled.\nIt is valid for five minutes, can be used once and is bound to the account, the action, the resource and the organization (none for now).\nThe challenge of the returned options is stored on the server and can be used by this grant only, once.",
+        "operationId": "BeginGrant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeginGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The grant was started. The body holds its id and the passkey options.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeginGrantResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The action or the resource is invalid (code `validation.failed`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOTP is already enabled for `totp.enable` (code `totp.alreadyEnabled`) or not enabled for `totp.disable` (code `totp.notEnabled`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/grants/{grantId}/passkey": {
+      "post": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "Verifies the passkey of a grant ceremony.",
+        "description": "The assertion must come from a passkey of the signed-in account, with user verification, for the challenge issued to this grant; the challenge is consumed, so an assertion cannot be replayed.\nAny other assertion marks the grant as failed and a new grant is needed.\nWithout TOTP the grant becomes ready to use and the audit entry is written; with TOTP the client continues at the code endpoint.",
+        "operationId": "VerifyGrantPasskey",
+        "parameters": [
+          {
+            "name": "grantId",
+            "in": "path",
+            "description": "The grant started by the grants endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyGrantPasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The passkey was accepted. The body says whether a TOTP code is still required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantStepResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The ceremony failed and the grant is discarded (code `grant.ceremonyFailed`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is unknown, belongs to another account, expired or is not waiting for a passkey (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/grants/{grantId}/code": {
+      "post": {
+        "tags": [
+          "Grants"
+        ],
+        "summary": "Verifies the TOTP code of a grant ceremony.",
+        "description": "Only valid after the passkey step of an account with TOTP enabled. A correct code that was not used before makes the grant ready to use and writes the audit entry.\nA wrong or already used code counts as an attempt; the fifth wrong code fails the grant, and the response then reports zero attempts remaining.\nA code that is not six digits is rejected with `totp.code.format` and is not counted.",
+        "operationId": "VerifyGrantCode",
+        "parameters": [
+          {
+            "name": "grantId",
+            "in": "path",
+            "description": "The grant started by the grants endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyGrantCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The grant is ready to use."
+          },
+          "400": {
+            "description": "The code is wrong or already used (code `totp.codeInvalid` with `attemptsRemaining`), it is not six digits (code `totp.code.format`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is unknown, belongs to another account, expired, failed or is not waiting for a code (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts for this account or address (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/totp/enrollment": {
+      "post": {
+        "tags": [
+          "TOTP"
+        ],
+        "summary": "Creates a pending authenticator key and returns it for the enrollment dialog.",
+        "description": "Needs a ready grant for `totp.enable`; the grant is not consumed here. Calling it again replaces the pending key.\nThe key appears only in this response, which is never cached. TOTP stays off until the confirmation endpoint accepts a code.",
+        "operationId": "StartTotpEnrollment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTotpEnrollmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The pending key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpEnrollmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, of another account or for another action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOTP is already enabled (code `totp.alreadyEnabled`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this account or address (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/totp/enrollment/confirmation": {
+      "post": {
+        "tags": [
+          "TOTP"
+        ],
+        "summary": "Turns TOTP on with a code from the authenticator app.",
+        "description": "A correct code that was not used before consumes the grant, enables TOTP, writes the audit entry and queues the notification e-mail.\nA wrong or already used code keeps the pending key and the grant. A code that is not six digits is rejected with `totp.code.format`.\nWhen the grant has expired the pending key is discarded.",
+        "operationId": "ConfirmTotpEnrollment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTotpEnrollmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "TOTP is enabled."
+          },
+          "400": {
+            "description": "The code is wrong or already used (code `totp.codeInvalid`), it is not six digits (code `totp.code.format`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, of another account or for another action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOTP is already enabled (code `totp.alreadyEnabled`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts for this account or address (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/totp/disable": {
+      "post": {
+        "tags": [
+          "TOTP"
+        ],
+        "summary": "Turns TOTP off for the signed-in account.",
+        "description": "Needs a ready grant for `totp.disable`, which is consumed. The authenticator key is removed, every session stays signed in, the audit entry is written and the notification e-mail is queued.\nThe next sign-in asks for the passkey only.",
+        "operationId": "DisableTotp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableTotpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "TOTP is off."
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, used, of another account or for another action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOTP is not enabled (code `totp.notEnabled`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -394,6 +1355,94 @@
         },
         "description": "The result of accepting the installer invitation."
       },
+      "AccountSecurityResponse": {
+        "required": [
+          "name",
+          "email",
+          "totpEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The display name of the account."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address of the account."
+          },
+          "totpEnabled": {
+            "type": "boolean",
+            "description": "Whether sign-in and sensitive operations ask for a TOTP code."
+          }
+        },
+        "description": "The security summary of the signed-in account."
+      },
+      "BeginGrantRequest": {
+        "required": [
+          "action",
+          "resourceId"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "The operation: `totp.enable` or `totp.disable`."
+          },
+          "resourceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The resource the grant is bound to, up to 128 characters. It defaults to the account id."
+          }
+        },
+        "description": "The sensitive operation the person wants to confirm."
+      },
+      "BeginGrantResponse": {
+        "required": [
+          "grantId",
+          "passkeyOptions"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string",
+            "description": "The id to send with the following steps and with the operation itself.",
+            "format": "uuid"
+          },
+          "passkeyOptions": {
+            "description": "The WebAuthn request options, restricted to the passkeys of the signed-in account. The browser passes them to `PublicKeyCredential.parseRequestOptionsFromJSON`.",
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        },
+        "description": "The grant that was started and the passkey options that continue the ceremony."
+      },
+      "ConfirmTotpEnrollmentRequest": {
+        "required": [
+          "grantId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `totp.enable` ceremony.",
+            "format": "uuid"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Six digits from the authenticator app. Spaces are ignored."
+          }
+        },
+        "description": "Confirms the enrollment with a code from the authenticator app."
+      },
       "CreatePasskeyOptionsRequest": {
         "required": [
           "name"
@@ -407,6 +1456,64 @@
         },
         "description": "The name the invitee typed on the first step."
       },
+      "DeviceSessionResponse": {
+        "required": [
+          "id",
+          "browser",
+          "operatingSystem",
+          "createdAt",
+          "lastUsedAt",
+          "isCurrent"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The public id of the session. It is not the cookie value.",
+            "format": "uuid"
+          },
+          "browser": {
+            "type": "string",
+            "description": "The browser name derived from the User-Agent when the session was created."
+          },
+          "operatingSystem": {
+            "type": "string",
+            "description": "The operating system name derived from the User-Agent when the session was created."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the session was created.",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "description": "When the session was last used, at a granularity of five minutes.",
+            "format": "date-time"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "description": "`true` for the session that made this request."
+          }
+        },
+        "description": "One active session of the signed-in account."
+      },
+      "DisableTotpRequest": {
+        "required": [
+          "grantId"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `totp.disable` ceremony.",
+            "format": "uuid"
+          }
+        },
+        "description": "Turns TOTP off."
+      },
       "ExchangeInvitationTokenRequest": {
         "required": [
           "token"
@@ -419,6 +1526,19 @@
           }
         },
         "description": "The invitation token taken from the link fragment."
+      },
+      "GrantStepResponse": {
+        "required": [
+          "totpRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "totpRequired": {
+            "type": "boolean",
+            "description": "`true` when a TOTP code must still be sent to the code endpoint; `false` when the grant is ready to use."
+          }
+        },
+        "description": "The next step of a grant after the passkey was verified."
       },
       "InvitationSummaryResponse": {
         "required": [
@@ -439,6 +1559,7 @@
         },
         "description": "The invitation that is being accepted."
       },
+      "JsonElement": { },
       "LocalizationSettingsResponse": {
         "required": [
           "mode",
@@ -516,6 +1637,146 @@
             "description": "Field errors keyed by the field name. Each value lists the codes of that field."
           }
         }
+      },
+      "SignInChallengeResponse": {
+        "required": [
+          "attemptsRemaining",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptsRemaining": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many wrong codes are still allowed before the sign-in is discarded.",
+            "format": "int32"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the partial sign-in expires.",
+            "format": "date-time"
+          }
+        },
+        "description": "The state of the partial sign-in that waits for a TOTP code."
+      },
+      "SignInResponse": {
+        "required": [
+          "totpRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "totpRequired": {
+            "type": "boolean",
+            "description": "`true` when no session exists yet and a 6-digit code must be sent to the challenge endpoint; `false` when the session cookie is set."
+          }
+        },
+        "description": "The next step after a successful passkey assertion."
+      },
+      "SignInWithPasskeyRequest": {
+        "required": [
+          "credential"
+        ],
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "description": "The JSON of the `PublicKeyCredential` returned by `navigator.credentials.get` (`toJSON()`)."
+          }
+        },
+        "description": "The passkey assertion the browser produced."
+      },
+      "StartTotpEnrollmentRequest": {
+        "required": [
+          "grantId"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `totp.enable` ceremony.",
+            "format": "uuid"
+          }
+        },
+        "description": "Starts the enrollment of the authenticator app."
+      },
+      "TotpEnrollmentResponse": {
+        "required": [
+          "qrCode",
+          "manualKey",
+          "issuer",
+          "accountLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "qrCode": {
+            "type": "string",
+            "description": "An `image/svg+xml` data URI with the QR code of the key. Show it in an image element."
+          },
+          "manualKey": {
+            "type": "string",
+            "description": "The same key in groups of four characters, for typing it by hand."
+          },
+          "issuer": {
+            "type": "string",
+            "description": "The name the authenticator app shows for this service."
+          },
+          "accountLabel": {
+            "type": "string",
+            "description": "The account name the authenticator app shows."
+          }
+        },
+        "description": "The new authenticator key, ready to be added to an authenticator app."
+      },
+      "VerifyGrantCodeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Six digits from the authenticator app. Spaces are ignored."
+          }
+        },
+        "description": "The TOTP code of the grant ceremony."
+      },
+      "VerifyGrantPasskeyRequest": {
+        "required": [
+          "credential"
+        ],
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "description": "The JSON of the `PublicKeyCredential` returned by `navigator.credentials.get` (`toJSON()`)."
+          }
+        },
+        "description": "The passkey assertion of the grant ceremony."
+      },
+      "VerifySignInCodeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Six digits from the authenticator app. Spaces are ignored."
+          }
+        },
+        "description": "The TOTP code the person typed."
       }
     }
   },
@@ -530,7 +1791,16 @@
       "name": "Invitations"
     },
     {
+      "name": "Authentication"
+    },
+    {
       "name": "Account"
+    },
+    {
+      "name": "Grants"
+    },
+    {
+      "name": "TOTP"
     }
   ]
 }

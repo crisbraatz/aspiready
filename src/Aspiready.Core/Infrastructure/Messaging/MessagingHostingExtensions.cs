@@ -1,5 +1,6 @@
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Notifications.SendSecurityNotificationEmail;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
@@ -37,6 +38,8 @@ public static class MessagingHostingExtensions
 
     public const string InvitationEmailQueue = "invitation-email";
 
+    public const string SecurityNotificationEmailQueue = "security-notification-email";
+
     private const int RegistryMaxPoolSize = 2;
 
     public static TBuilder AddMessaging<TBuilder>(this TBuilder builder)
@@ -67,6 +70,7 @@ public static class MessagingHostingExtensions
             options.CodeGeneration.TypeLoadMode = TypeLoadMode.Dynamic;
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<UserManager<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserPasskeyStore<Account>>();
+            _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserAuthenticationTokenStore<Account>>();
             _ = options.Discovery.IncludeAssembly(typeof(MessagingHostingExtensions).Assembly);
 
             IPostgresqlBackedPersistence persistence = options.PersistMessagesWithPostgresqlUsingDataSourceFromContainer(
@@ -89,6 +93,7 @@ public static class MessagingHostingExtensions
                 .AutoProvision();
 
             _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
+            _ = options.PublishMessage<SendSecurityNotificationEmailCommand>().ToRabbitQueue(SecurityNotificationEmailQueue).UseDurableOutbox();
 
             _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();
             _ = options.OnException<TransientEmailDeliveryException>()
@@ -105,7 +110,10 @@ public static class MessagingHostingExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         _ = builder.Services.ConfigureWolverine(options =>
-            options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox());
+        {
+            _ = options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(SecurityNotificationEmailQueue).UseDurableInbox();
+        });
 
         return builder;
     }

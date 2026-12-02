@@ -12,6 +12,15 @@
       <dd class="m-0 text-sm/5 break-all text-muted">{{ created.email }}</dd>
     </dl>
   }
+  <a
+    panelActions
+    mat-flat-button
+    routerLink="/account/security"
+    class="w-full"
+    i18n="@@invitation.done.goToSecurity"
+  >
+    Go to Security
+  </a>
   <app-language-selector
     panelFooter
     [mode]="localization.mode()"

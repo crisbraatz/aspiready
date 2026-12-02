@@ -9,12 +9,14 @@ export class ProblemDetailsError extends Error {
   readonly code: ProblemCode;
   readonly fieldErrors: FieldErrors;
   readonly retryAfterSeconds: number | null;
+  readonly attemptsRemaining: number | null;
 
   constructor(init: {
     status: number;
     code: ProblemCode;
     fieldErrors: FieldErrors;
     retryAfterSeconds: number | null;
+    attemptsRemaining: number | null;
   }) {
     super(problemMessage(init.code));
     this.name = 'ProblemDetailsError';
@@ -22,6 +24,7 @@ export class ProblemDetailsError extends Error {
     this.code = init.code;
     this.fieldErrors = init.fieldErrors;
     this.retryAfterSeconds = init.retryAfterSeconds;
+    this.attemptsRemaining = init.attemptsRemaining;
   }
 
   static fromResponse(response: HttpErrorResponse): ProblemDetailsError {
@@ -33,6 +36,7 @@ export class ProblemDetailsError extends Error {
       code: toProblemCode(record['code']),
       fieldErrors: toFieldErrors(record['errors']),
       retryAfterSeconds: toRetryAfterSeconds(response.headers.get('Retry-After')),
+      attemptsRemaining: toAttemptsRemaining(record['attemptsRemaining']),
     });
   }
 }
@@ -62,4 +66,8 @@ function toRetryAfterSeconds(header: string | null): number | null {
   const seconds = Number(header);
 
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+}
+
+function toAttemptsRemaining(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
 }

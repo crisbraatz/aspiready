@@ -1576,6 +1576,7 @@
           "Microsoft.Extensions.Hosting": "[10.0.15, )",
           "Microsoft.Extensions.Http.Resilience": "[10.11.1, )",
           "Microsoft.Extensions.ServiceDiscovery": "[10.11.1, )",
+          "Net.Codecrete.QrCodeGenerator": "[3.2.1, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
           "Npgsql.OpenTelemetry": "[10.0.4, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.21.0, )",
@@ -2012,6 +2013,12 @@
           "Microsoft.Extensions.Http": "10.0.13",
           "Microsoft.Extensions.ServiceDiscovery.Abstractions": "10.11.1"
         }
+      },
+      "Net.Codecrete.QrCodeGenerator": {
+        "type": "CentralTransitive",
+        "requested": "[3.2.1, )",
+        "resolved": "3.2.1",
+        "contentHash": "MLseDo4x2T8+7gbXDt5vLjC4b6v4SavtrwoM+adKjlicnTHAqII4zAWy8VL5D94oB3VA8qz7bvMyOxfVLJnARg=="
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
         "type": "CentralTransitive",

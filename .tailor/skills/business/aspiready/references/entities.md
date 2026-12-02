@@ -6,9 +6,13 @@
 |---|---|
 | Account | Profile (name, optional photo), e-mail (confirmed), status (active, blocked), language and appearance preferences. No password. |
 | Passkey credential | Many per account; user verification required. |
-| TOTP authenticator | Optional, one per account. |
+| TOTP authenticator | Optional, one per account; the secret is stored encrypted. |
 | Recovery key | Exactly one active per account, hash only; the account also keeps when it was created and when the person confirmed saving it (acknowledgment). |
-| Device session | Persistent per environment configuration; current one labeled "this device". |
+| Device session | Server-side row: hash of the cookie value, browser and system description, sign-in, last use (written at most every 5 minutes), idle and absolute expiry; current one labeled "this device". |
+| Sign-in challenge | The 5-minute partial sign-in between the passkey and the TOTP code, with its remaining attempts. |
+| Passkey challenge | Hash of an issued sign-in or grant assertion challenge; consumed once. |
+| Sensitive-operation grant | Single-use authorization for one action on one resource of one account (organization when applicable), with state, attempts and a 5-minute expiry. |
+| TOTP code use | Record that a code was accepted for an account, so it cannot be replayed inside its window. |
 | Organization | Name, optional logo, status (`NeedsConfiguration`, active, suspended). Suspension preserves data. |
 | Membership | Account + organization + roles + access status. Historical attribution survives removal. |
 | Role and permission | Built-in Administrator and Member, plus custom roles with additive permissions per organization. |

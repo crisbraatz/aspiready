@@ -75,6 +75,25 @@ describe('problemDetailsInterceptor', () => {
     expect(error.retryAfterSeconds).toBe(120);
   });
 
+  it('reads attemptsRemaining from the ProblemDetails extension', async () => {
+    const error = await failWith({ code: 'totp.codeInvalid', attemptsRemaining: 3 }, 400);
+
+    expect(error.code).toBe('totp.codeInvalid');
+    expect(error.attemptsRemaining).toBe(3);
+  });
+
+  it.each([-1, 2.5, '3'])('ignores attemptsRemaining %j', async (value) => {
+    const error = await failWith({ code: 'totp.codeInvalid', attemptsRemaining: value }, 400);
+
+    expect(error.attemptsRemaining).toBeNull();
+  });
+
+  it('leaves attemptsRemaining empty when the response has none', async () => {
+    const error = await failWith({ code: 'signIn.failed' }, 400);
+
+    expect(error.attemptsRemaining).toBeNull();
+  });
+
   it('ignores an invalid Retry-After value', async () => {
     const error = await failWith({ code: 'rateLimit.exceeded' }, 429, { 'Retry-After': 'soon' });
 

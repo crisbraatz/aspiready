@@ -16,17 +16,34 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.TokenExchange.Window);
         Assert.Equal(30, options.Invitations.PermitLimit);
         Assert.Equal(TimeSpan.FromMinutes(15), options.Invitations.Window);
+        Assert.Equal(30, options.SignIn.PermitLimit);
+        Assert.Equal(10, options.TotpVerification.PermitLimit);
+        Assert.Equal(20, options.Grants.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.SignIn.Window);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.TotpVerification.Window);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.Grants.Window);
     }
 
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
     [InlineData(RateLimitPolicies.Invitations)]
+    [InlineData(RateLimitPolicies.SignIn)]
+    [InlineData(RateLimitPolicies.TotpVerification)]
+    [InlineData(RateLimitPolicies.Grants)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
         RateLimitingOptions options = new();
+        Dictionary<string, RateLimitPolicyOptions> expected = new(StringComparer.Ordinal)
+        {
+            [RateLimitPolicies.TokenExchange] = options.TokenExchange,
+            [RateLimitPolicies.Invitations] = options.Invitations,
+            [RateLimitPolicies.SignIn] = options.SignIn,
+            [RateLimitPolicies.TotpVerification] = options.TotpVerification,
+            [RateLimitPolicies.Grants] = options.Grants,
+        };
 
-        Assert.Same(string.Equals(policy, RateLimitPolicies.TokenExchange, StringComparison.Ordinal) ? options.TokenExchange : options.Invitations, options.For(policy));
+        Assert.Same(expected[policy], options.For(policy));
     }
 
     [Fact]

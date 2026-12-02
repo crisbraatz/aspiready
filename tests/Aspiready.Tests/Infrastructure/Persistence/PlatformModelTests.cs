@@ -1,3 +1,8 @@
+using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Grants;
+using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Core.Features.Accounts.SignIn;
+using Aspiready.Core.Features.Accounts.Totp;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -27,9 +32,14 @@ public sealed class PlatformModelTests : IAsyncLifetime
         "DatabaseLocations",
         "InstallationSecrets",
         "Invitations",
+        "DeviceSessions",
         "Memberships",
         "Organizations",
+        "PasskeyChallenges",
         "PlatformAdministrators",
+        "SensitiveOperationGrants",
+        "SignInChallenges",
+        "TotpCodeUses",
     ];
 
     public async ValueTask InitializeAsync()
@@ -140,6 +150,153 @@ public sealed class PlatformModelTests : IAsyncLifetime
 
             Assert.Equal(PostgresErrorCodes.UniqueViolation, Assert.IsType<PostgresException>(exception.InnerException).SqlState);
         }
+    }
+
+    [Fact]
+    public async Task DuplicateDeviceSessionTokenHashIsRejected()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Account account = NewAccount(fixture.Time.GetUtcNow());
+            _ = platform.Users.Add(account);
+            _ = platform.DeviceSessions.Add(NewDeviceSession(account.Id, "hash", fixture.Time.GetUtcNow()));
+            _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(true);
+
+            _ = platform.DeviceSessions.Add(NewDeviceSession(account.Id, "hash", fixture.Time.GetUtcNow()));
+
+            DbUpdateException exception = await Assert.ThrowsAsync<DbUpdateException>(() => platform.SaveChangesAsync(cancellationToken)).ConfigureAwait(true);
+
+            PostgresException postgres = Assert.IsType<PostgresException>(exception.InnerException);
+            Assert.Equal(PostgresErrorCodes.UniqueViolation, postgres.SqlState);
+            Assert.Equal("IX_DeviceSessions_TokenHash", postgres.ConstraintName);
+        }
+    }
+
+    [Fact]
+    public async Task ARepeatedTotpCodeForTheSameAccountIsRejectedButAnotherAccountMayUseIt()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        DateTimeOffset now = fixture.Time.GetUtcNow();
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Account first = NewAccount(now, "first@example.test");
+            Account second = NewAccount(now, "second@example.test");
+            platform.Users.AddRange(first, second);
+            _ = platform.TotpCodeUses.Add(new TotpCodeUse { AccountId = first.Id, CodeHash = "code", UsedAt = now, ExpiresAt = now.AddMinutes(5) });
+            _ = platform.TotpCodeUses.Add(new TotpCodeUse { AccountId = second.Id, CodeHash = "code", UsedAt = now, ExpiresAt = now.AddMinutes(5) });
+            _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(2, await platform.TotpCodeUses.CountAsync(cancellationToken).ConfigureAwait(true));
+
+            platform.ChangeTracker.Clear();
+            _ = platform.TotpCodeUses.Add(new TotpCodeUse { AccountId = first.Id, CodeHash = "code", UsedAt = now, ExpiresAt = now.AddMinutes(5) });
+
+            DbUpdateException exception = await Assert.ThrowsAsync<DbUpdateException>(() => platform.SaveChangesAsync(cancellationToken)).ConfigureAwait(true);
+
+            Assert.Equal(PostgresErrorCodes.UniqueViolation, Assert.IsType<PostgresException>(exception.InnerException).SqlState);
+        }
+    }
+
+    [Fact]
+    public async Task DeletingAnAccountCascadesToItsAuthenticationState()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Account account = await SeedAuthenticationStateAsync(platform, fixture.Time.GetUtcNow(), cancellationToken).ConfigureAwait(true);
+
+            _ = await platform.Users.Where(candidate => candidate.Id == account.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(0, await CountAuthenticationStateAsync(platform, cancellationToken).ConfigureAwait(true));
+        }
+    }
+
+    [Fact]
+    public async Task TheDatabaseResetEmptiesTheAuthenticationStateTables()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            _ = await SeedAuthenticationStateAsync(platform, fixture.Time.GetUtcNow(), cancellationToken).ConfigureAwait(true);
+            Assert.Equal(4, await CountAuthenticationStateAsync(platform, cancellationToken).ConfigureAwait(true));
+
+            await fixture.ResetAsync().ConfigureAwait(true);
+
+            Assert.Equal(0, await CountAuthenticationStateAsync(platform, cancellationToken).ConfigureAwait(true));
+        }
+    }
+
+    private static async Task<Account> SeedAuthenticationStateAsync(PlatformDbContext platform, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        Account account = NewAccount(now);
+
+        _ = platform.Users.Add(account);
+        _ = platform.DeviceSessions.Add(NewDeviceSession(account.Id, "hash", now));
+        _ = platform.SignInChallenges.Add(new SignInChallenge { Id = Guid.CreateVersion7(), AccountId = account.Id, CreatedAt = now, ExpiresAt = now.AddMinutes(5) });
+        _ = platform.SensitiveOperationGrants.Add(new SensitiveOperationGrant
+        {
+            Id = Guid.CreateVersion7(),
+            AccountId = account.Id,
+            Action = "totp.enable",
+            State = GrantState.Pending,
+            CreatedAt = now,
+            ExpiresAt = now.AddMinutes(5),
+        });
+        _ = platform.TotpCodeUses.Add(new TotpCodeUse { AccountId = account.Id, CodeHash = "code", UsedAt = now, ExpiresAt = now.AddMinutes(5) });
+        _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return account;
+    }
+
+    private static async Task<int> CountAuthenticationStateAsync(PlatformDbContext platform, CancellationToken cancellationToken)
+    {
+        int sessions = await platform.DeviceSessions.CountAsync(cancellationToken).ConfigureAwait(false);
+        int challenges = await platform.SignInChallenges.CountAsync(cancellationToken).ConfigureAwait(false);
+        int grants = await platform.SensitiveOperationGrants.CountAsync(cancellationToken).ConfigureAwait(false);
+        int codes = await platform.TotpCodeUses.CountAsync(cancellationToken).ConfigureAwait(false);
+
+        return sessions + challenges + grants + codes;
+    }
+
+    private static Account NewAccount(DateTimeOffset now, string email = "person@example.test")
+    {
+        return new Account
+        {
+            Id = Guid.CreateVersion7(),
+            UserName = email,
+            Email = email,
+            Name = "Person",
+            Language = "en",
+            Status = AccountStatus.Active,
+            CreatedAt = now,
+        };
+    }
+
+    private static DeviceSession NewDeviceSession(Guid accountId, string tokenHash, DateTimeOffset now)
+    {
+        return new DeviceSession
+        {
+            Id = Guid.CreateVersion7(),
+            AccountId = accountId,
+            TokenHash = tokenHash,
+            Browser = "Chrome",
+            OperatingSystem = "macOS",
+            CreatedAt = now,
+            LastUsedAt = now,
+        };
     }
 
     private static Invitation NewInvitation(Guid organizationId, DateTimeOffset now, InvitationState state)

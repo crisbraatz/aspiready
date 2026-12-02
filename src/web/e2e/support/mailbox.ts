@@ -9,6 +9,13 @@ export interface Mailbox {
   readonly installerEmail: string;
   clear(): Promise<void>;
   latestInvitationLink(): Promise<string>;
+  messageWithSubject(subject: string): Promise<MailMessage>;
+}
+
+export interface MailMessage {
+  readonly subject: string;
+  readonly text: string;
+  readonly html: string;
 }
 
 interface MailpitSearchResponse {
@@ -16,7 +23,9 @@ interface MailpitSearchResponse {
 }
 
 interface MailpitMessage {
+  readonly Subject: string;
   readonly Text: string;
+  readonly HTML: string;
 }
 
 const defaultMailpitUrl = 'http://localhost:8025';
@@ -71,6 +80,44 @@ async function latestInvitationLink(
   return found.link;
 }
 
+async function messageWithSubject(
+  mailpit: APIRequestContext,
+  installerEmail: string,
+  subject: string,
+): Promise<MailMessage> {
+  const found: { message: MailMessage | null } = { message: null };
+
+  await expect
+    .poll(
+      async () => {
+        const search = await mailpit.get('/api/v1/search', {
+          params: { query: `to:${installerEmail} subject:"${subject}"`, limit: 1 },
+        });
+        const results = (await search.json()) as MailpitSearchResponse;
+        const id = results.messages.at(0)?.ID;
+
+        if (id === undefined) {
+          return false;
+        }
+
+        const message = (await (
+          await mailpit.get(`/api/v1/message/${id}`)
+        ).json()) as MailpitMessage;
+        found.message = { subject: message.Subject, text: message.Text, html: message.HTML };
+
+        return true;
+      },
+      { message: `the e-mail "${subject}" arrives in the mailbox`, timeout: 60_000 },
+    )
+    .toBe(true);
+
+  if (found.message === null) {
+    throw new Error(`The e-mail "${subject}" was not read.`);
+  }
+
+  return found.message;
+}
+
 export const test = base.extend<{ mailbox: Mailbox }>({
   mailbox: async ({ playwright }, use) => {
     const installerEmail = process.env['E2E_INSTALLER_EMAIL'] ?? defaultInstallerEmail;
@@ -82,6 +129,8 @@ export const test = base.extend<{ mailbox: Mailbox }>({
         await mailpit.delete('/api/v1/messages');
       },
       latestInvitationLink: (): Promise<string> => latestInvitationLink(mailpit, installerEmail),
+      messageWithSubject: (subject: string): Promise<MailMessage> =>
+        messageWithSubject(mailpit, installerEmail, subject),
     });
     await mailpit.dispose();
   },

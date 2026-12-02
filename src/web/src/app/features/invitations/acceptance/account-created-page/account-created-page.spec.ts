@@ -2,7 +2,9 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LanguagePreference } from '../../../../core/language/language-preference';
@@ -18,6 +20,7 @@ describe('AccountCreatedPage', () => {
   ): Promise<{ loader: HarnessLoader; element: HTMLElement }> {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: InvitationAcceptance, useValue: { createdAccount: signal(account) } },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage } },
@@ -32,14 +35,22 @@ describe('AccountCreatedPage', () => {
     };
   }
 
-  it('confirms the account with the name and e-mail and offers no action', async () => {
+  it('confirms the account with the name and e-mail', async () => {
     const { element } = await render({ name: 'Ana', email: 'ana@example.com' });
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Your account is ready');
     expect(element.textContent).toContain('Ana');
     expect(element.textContent).toContain('ana@example.com');
     expect(element.querySelector('app-step-progress')).toBeNull();
-    expect(element.querySelector('button, a')).toBeNull();
+  });
+
+  it('offers Go to Security as the primary action, without signing in again', async () => {
+    const { element, loader } = await render({ name: 'Ana', email: 'ana@example.com' });
+
+    const button = await loader.getHarness(MatButtonHarness.with({ text: 'Go to Security' }));
+
+    expect(await (await button.host()).getAttribute('href')).toBe('/account/security');
+    expect(element.querySelectorAll('a[mat-flat-button]')).toHaveLength(1);
   });
 
   it('shows only the confirmation when the account is not known after a reload', async () => {

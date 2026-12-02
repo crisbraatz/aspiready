@@ -1,4 +1,5 @@
 using Aspiready.Api.Infrastructure;
+using Aspiready.Api.Infrastructure.Sessions;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Invitations.Acceptance;
 using Aspiready.Core.Features.Invitations.Acceptance.AcceptInstallerInvitation;
@@ -9,15 +10,16 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 using Wolverine;
+
+using SessionOptions = Aspiready.Core.Features.Accounts.Sessions.SessionOptions;
 
 namespace Aspiready.Api.Features.Invitations.Acceptance.AcceptInstallerInvitation;
 
 internal static partial class AcceptInstallerInvitationEndpoint
 {
-    private const int MaxCredentialLength = 65536;
-
     public static RouteGroupBuilder MapAcceptInstallerInvitation(this RouteGroupBuilder group)
     {
         ArgumentNullException.ThrowIfNull(group);
@@ -48,6 +50,7 @@ internal static partial class AcceptInstallerInvitationEndpoint
     /// <param name="acceptanceCookie">The acceptance cookie.</param>
     /// <param name="signInManager">Verifies the passkey and signs the account in.</param>
     /// <param name="antiforgery">Issues the antiforgery token for the new session.</param>
+    /// <param name="sessionOptions">The session lifetimes.</param>
     /// <param name="logger">Records why a passkey was refused, without personal data.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
@@ -63,6 +66,7 @@ internal static partial class AcceptInstallerInvitationEndpoint
         InvitationAcceptanceCookie acceptanceCookie,
         SignInManager<Account> signInManager,
         IAntiforgery antiforgery,
+        IOptions<SessionOptions> sessionOptions,
         ILogger<AcceptInstallerInvitationRequest> logger,
         HttpContext httpContext,
         CancellationToken cancellationToken)
@@ -73,6 +77,7 @@ internal static partial class AcceptInstallerInvitationEndpoint
         ArgumentNullException.ThrowIfNull(acceptanceCookie);
         ArgumentNullException.ThrowIfNull(signInManager);
         ArgumentNullException.ThrowIfNull(antiforgery);
+        ArgumentNullException.ThrowIfNull(sessionOptions);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(httpContext);
 
@@ -117,9 +122,7 @@ internal static partial class AcceptInstallerInvitationEndpoint
             return ApiProblems.InvitationInvalid();
         }
 
-        await SignInAsync(result.AccountId!.Value, signInManager, httpContext).ConfigureAwait(false);
-
-        AntiforgeryTokens.Issue(antiforgery, httpContext);
+        SessionSignIn.Complete(httpContext, antiforgery, sessionOptions.Value, result.SessionToken!, result.SessionId!.Value, result.AccountId!.Value);
         InvitationAcceptanceCookie.Delete(httpContext.Response);
 
         return TypedResults.Created(uri: (string?)null, new AcceptInstallerInvitationResponse(result.RecoveryKey!));
@@ -140,14 +143,16 @@ internal static partial class AcceptInstallerInvitationEndpoint
             request.Name,
             PageLanguage.Resolve(request.Language, httpContext.Request),
             passkey,
-            httpContext.Connection.RemoteIpAddress?.ToString());
+            httpContext.Connection.RemoteIpAddress?.ToString(),
+            httpContext.Request.Headers.UserAgent.ToString(),
+            SessionCookie.ReadHash(httpContext.Request));
 
         return await bus.InvokeAsync<AcceptInstallerInvitationResult>(command, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<UserPasskeyInfo?> VerifyPasskeyAsync(AcceptInstallerInvitationRequest request, InvitationAcceptanceState state, SignInManager<Account> signInManager, ILogger logger)
     {
-        if (string.IsNullOrWhiteSpace(request.Credential) || request.Credential.Length > MaxCredentialLength)
+        if (!PasskeyAssertion.IsUsable(request.Credential))
         {
             return null;
         }
@@ -160,29 +165,19 @@ internal static partial class AcceptInstallerInvitationEndpoint
         }
         catch (InvalidOperationException)
         {
-            LogPasskeyRefused(logger, "no passkey ceremony is underway");
+            LogPasskeyRefused(logger, "no_ceremony");
 
             return null;
         }
 
         if (!attestation.Succeeded)
         {
-            LogPasskeyRefused(logger, attestation.Failure?.Message ?? "no reason given");
+            LogPasskeyRefused(logger, "attestation_rejected");
         }
 
         bool isOwnedByPendingAccount = attestation.Succeeded && string.Equals(attestation.UserEntity?.Id, state.AccountId.ToString(), StringComparison.Ordinal);
 
         return isOwnedByPendingAccount && attestation.Passkey?.IsUserVerified == true ? attestation.Passkey : null;
-    }
-
-    private static async Task SignInAsync(Guid accountId, SignInManager<Account> signInManager, HttpContext httpContext)
-    {
-        Account account = await signInManager.UserManager.FindByIdAsync(accountId.ToString()).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("The account created by the acceptance was not found.");
-
-        await signInManager.SignInAsync(account, isPersistent: false).ConfigureAwait(false);
-
-        httpContext.User = await signInManager.CreateUserPrincipalAsync(account).ConfigureAwait(false);
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Passkey attestation refused: {Reason}")]

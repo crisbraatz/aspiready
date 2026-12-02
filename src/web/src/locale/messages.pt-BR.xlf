@@ -91,6 +91,105 @@
         <target>Entre para continuar.</target>
       </segment>
     </unit>
+    <unit id="problem.signIn.failed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:12</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t sign you in with that passkey. Try again.</source>
+        <target>Não foi possível entrar com essa chave de acesso. Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.signIn.challengeInvalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:13</note>
+      </notes>
+      <segment>
+        <source>This sign-in step has expired. Sign in with your passkey again.</source>
+        <target>Esta etapa de entrada expirou. Entre novamente com sua chave de acesso.</target>
+      </segment>
+    </unit>
+    <unit id="problem.totp.codeInvalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:14</note>
+      </notes>
+      <segment>
+        <source>That code isn&apos;t valid. Check your authenticator app and try again.</source>
+        <target>Esse código não é válido. Verifique seu app autenticador e tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.totp.code.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:15</note>
+      </notes>
+      <segment>
+        <source>Enter the 6-digit code from your authenticator app.</source>
+        <target>Digite o código de 6 dígitos do seu app autenticador.</target>
+      </segment>
+    </unit>
+    <unit id="problem.totp.alreadyEnabled">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:16</note>
+      </notes>
+      <segment>
+        <source>Two-step verification is already on.</source>
+        <target>A verificação em duas etapas já está ativada.</target>
+      </segment>
+    </unit>
+    <unit id="problem.totp.notEnabled">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:17</note>
+      </notes>
+      <segment>
+        <source>Two-step verification is already off.</source>
+        <target>A verificação em duas etapas já está desativada.</target>
+      </segment>
+    </unit>
+    <unit id="problem.grant.required">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:18</note>
+      </notes>
+      <segment>
+        <source>Confirm it&apos;s you first.</source>
+        <target>Confirme que é você primeiro.</target>
+      </segment>
+    </unit>
+    <unit id="problem.grant.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:19</note>
+      </notes>
+      <segment>
+        <source>Your confirmation has expired. Start again.</source>
+        <target>Sua confirmação expirou. Comece de novo.</target>
+      </segment>
+    </unit>
+    <unit id="problem.grant.ceremonyFailed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:20</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t confirm it&apos;s you. Start again.</source>
+        <target>Não foi possível confirmar que é você. Comece de novo.</target>
+      </segment>
+    </unit>
+    <unit id="problem.authorization.forbidden">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:21</note>
+      </notes>
+      <segment>
+        <source>You don&apos;t have permission to do this.</source>
+        <target>Você não tem permissão para fazer isso.</target>
+      </segment>
+    </unit>
+    <unit id="problem.session.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:22</note>
+      </notes>
+      <segment>
+        <source>This session no longer exists.</source>
+        <target>Esta sessão não existe mais.</target>
+      </segment>
+    </unit>
     <unit id="common.language.label">
       <notes>
         <note category="location">src/app/core/language/language-selector.html:3,4</note>
@@ -125,6 +224,638 @@
       <segment>
         <source>Español</source>
         <target>Español</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:9,12</note>
+      </notes>
+      <segment>
+        <source> Use your passkey to turn off two-step verification. </source>
+        <target>Use sua chave de acesso para desativar a verificação em duas etapas.</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.code.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:14,17</note>
+      </notes>
+      <segment>
+        <source> Enter the 6-digit code from your authenticator app to turn off two-step verification. </source>
+        <target>Digite o código de 6 dígitos do seu app autenticador para desativar a verificação em duas etapas.</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.code.label">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:36,38</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.code.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:52,55</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:63,64</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="totp.dialog.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:74,76</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:103,105</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.passkey.use">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:76,79</note>
+      </notes>
+      <segment>
+        <source>Use passkey</source>
+        <target>Usar chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.code.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:89,92</note>
+      </notes>
+      <segment>
+        <source> Turn off </source>
+        <target>Desativar</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.passkey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.ts:62</note>
+      </notes>
+      <segment>
+        <source>Confirm it&apos;s you</source>
+        <target>Confirme que é você</target>
+      </segment>
+    </unit>
+    <unit id="totp.disable.code.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.ts:63</note>
+      </notes>
+      <segment>
+        <source>Enter your code</source>
+        <target>Digite seu código</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:9,12</note>
+      </notes>
+      <segment>
+        <source> Use your passkey to turn on two-step verification. </source>
+        <target>Use sua chave de acesso para ativar a verificação em duas etapas.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:14,17</note>
+      </notes>
+      <segment>
+        <source> Scan the code with your authenticator app, then enter the code it shows. </source>
+        <target>Escaneie o código com seu app autenticador e digite o código que ele mostrar.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.done.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:19,22</note>
+      </notes>
+      <segment>
+        <source> After your passkey, you&apos;ll enter a code from your authenticator app each time you sign in. </source>
+        <target>Depois da chave de acesso, você digitará um código do seu app autenticador a cada entrada.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.qrAlt">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:34,35</note>
+      </notes>
+      <segment>
+        <source>QR code for your authenticator app</source>
+        <target>Código QR para o seu app autenticador</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.manual">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:40,42</note>
+      </notes>
+      <segment>
+        <source> Can&apos;t scan? Enter this key: </source>
+        <target>Não consegue escanear? Digite esta chave:</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.copy">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:51,53</note>
+      </notes>
+      <segment>
+        <source>Copy key</source>
+        <target>Copiar chave</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.copied">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:56,58</note>
+      </notes>
+      <segment>
+        <source>Key copied.</source>
+        <target>Chave copiada.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.account">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:60,62</note>
+      </notes>
+      <segment>
+        <source> Account: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/> </source>
+        <target>Conta: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/></target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.codeLabel">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:71,73</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="totp.dialog.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:92,94</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:111,113</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.passkey.use">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:105,108</note>
+      </notes>
+      <segment>
+        <source>Use passkey</source>
+        <target>Usar chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:122,125</note>
+      </notes>
+      <segment>
+        <source> Turn on </source>
+        <target>Ativar</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.done.close">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:127,130</note>
+      </notes>
+      <segment>
+        <source> Done </source>
+        <target>Concluir</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.passkey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:73</note>
+      </notes>
+      <segment>
+        <source>Confirm it&apos;s you</source>
+        <target>Confirme que é você</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:75</note>
+      </notes>
+      <segment>
+        <source>Scan the QR code</source>
+        <target>Escaneie o código QR</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.done.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:77</note>
+      </notes>
+      <segment>
+        <source>Two-step verification is on</source>
+        <target>A verificação em duas etapas está ativada</target>
+      </segment>
+    </unit>
+    <unit id="totp.dialog.cancelled">
+      <notes>
+        <note category="location">src/app/features/accounts/security/grant-notice.ts:14</note>
+      </notes>
+      <segment>
+        <source>Passkey confirmation was cancelled. Nothing was changed. Try again when ready.</source>
+        <target>A confirmação com a chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
+      </segment>
+    </unit>
+    <unit id="security.loading.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Loading your security settings… </source>
+        <target>Carregando suas configurações de segurança…</target>
+      </segment>
+    </unit>
+    <unit id="security.loading.label">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Carregando</target>
+      </segment>
+    </unit>
+    <unit id="security.error.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:24,26</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your security settings </source>
+        <target>Não foi possível carregar suas configurações de segurança</target>
+      </segment>
+    </unit>
+    <unit id="security.error.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:26,28</note>
+      </notes>
+      <segment>
+        <source>Try again.</source>
+        <target>Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="security.error.retry">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:34,37</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target>Tentar novamente</target>
+      </segment>
+    </unit>
+    <unit id="security.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source> Security </source>
+        <target>Segurança</target>
+      </segment>
+    </unit>
+    <unit id="security.signOut">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:59,61</note>
+      </notes>
+      <segment>
+        <source> Sign out </source>
+        <target>Sair</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:72,74</note>
+      </notes>
+      <segment>
+        <source> Two-step verification </source>
+        <target>Verificação em duas etapas</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.on">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:79,80</note>
+      </notes>
+      <segment>
+        <source>On</source>
+        <target>Ativada</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.off">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:84,86</note>
+      </notes>
+      <segment>
+        <source>Off</source>
+        <target>Desativada</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:89,91</note>
+      </notes>
+      <segment>
+        <source> Ask for a code from an authenticator app after your passkey. </source>
+        <target>Peça um código de um app autenticador depois da chave de acesso.</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.turnOff">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:100,102</note>
+      </notes>
+      <segment>
+        <source> Turn off </source>
+        <target>Desativar</target>
+      </segment>
+    </unit>
+    <unit id="security.totp.turnOn">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:110,111</note>
+      </notes>
+      <segment>
+        <source> Turn on </source>
+        <target>Ativar</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:127,129</note>
+      </notes>
+      <segment>
+        <source> Devices </source>
+        <target>Dispositivos</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.endOthers">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:137,139</note>
+      </notes>
+      <segment>
+        <source> End other sessions </source>
+        <target>Encerrar outras sessões</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.signedIn">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:151,153</note>
+      </notes>
+      <segment>
+        <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
+        <target>Entrou em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.lastUsedNow">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:156,158</note>
+      </notes>
+      <segment>
+        <source> Last used just now </source>
+        <target>Último uso agora mesmo</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.lastUsed">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:160,162</note>
+      </notes>
+      <segment>
+        <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
+        <target>Último uso em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.thisDevice">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:169,171</note>
+      </notes>
+      <segment>
+        <source>This device</source>
+        <target>Este dispositivo</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.end">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:181,183</note>
+      </notes>
+      <segment>
+        <source>End</source>
+        <target>Encerrar</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.endLabel">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:59</note>
+      </notes>
+      <segment>
+        <source>End session: <ph id="0" equiv="label" disp="label"/></source>
+        <target>Encerrar sessão: <ph id="0" equiv="label" disp="label"/></target>
+      </segment>
+    </unit>
+    <unit id="security.result.sessionEnded">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:73</note>
+      </notes>
+      <segment>
+        <source>Session ended.</source>
+        <target>Sessão encerrada.</target>
+      </segment>
+    </unit>
+    <unit id="security.result.otherSessionsEnded">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:75</note>
+      </notes>
+      <segment>
+        <source>Other sessions ended.</source>
+        <target>Outras sessões encerradas.</target>
+      </segment>
+    </unit>
+    <unit id="security.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security.routes.ts:8</note>
+      </notes>
+      <segment>
+        <source>Security – aspiready</source>
+        <target>Segurança – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.device">
+      <notes>
+        <note category="location">src/app/features/accounts/security/session-label.ts:12</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="browser" disp="browser"/> on <ph id="1" equiv="operatingSystem" disp="operatingSystem"/></source>
+        <target><ph id="0" equiv="browser" disp="browser"/> no <ph id="1" equiv="operatingSystem" disp="operatingSystem"/></target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.unknownBrowser">
+      <notes>
+        <note category="location">src/app/features/accounts/security/session-label.ts:20</note>
+      </notes>
+      <segment>
+        <source>Unknown browser on <ph id="0" equiv="operatingSystem" disp="operatingSystem"/></source>
+        <target>Navegador desconhecido no <ph id="0" equiv="operatingSystem" disp="operatingSystem"/></target>
+      </segment>
+    </unit>
+    <unit id="security.sessions.unknownDevice">
+      <notes>
+        <note category="location">src/app/features/accounts/security/session-label.ts:23</note>
+      </notes>
+      <segment>
+        <source>Unknown device</source>
+        <target>Dispositivo desconhecido</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.title">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Enter your code</source>
+        <target>Digite seu código</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.body">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Open your authenticator app and type the 6-digit code.</source>
+        <target>Abra seu app autenticador e digite o código de 6 dígitos.</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.loading">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Checking your sign-in</source>
+        <target>Verificando sua entrada</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.label">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:25,27</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:41,45</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.verifying">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:64,67</note>
+      </notes>
+      <segment>
+        <source>Verifying…</source>
+        <target>Verificando…</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.verify">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:67,70</note>
+      </notes>
+      <segment>
+        <source>Verify</source>
+        <target>Verificar</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.back">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:79,81</note>
+      </notes>
+      <segment>
+        <source> Back </source>
+        <target>Voltar</target>
+      </segment>
+    </unit>
+    <unit id="signIn.title">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Sign in</source>
+        <target>Entrar</target>
+      </segment>
+    </unit>
+    <unit id="signIn.body">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Use the passkey on this device or a security key.</source>
+        <target>Use a chave de acesso deste dispositivo ou uma chave de segurança.</target>
+      </segment>
+    </unit>
+    <unit id="signIn.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.html:33,35</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="signIn.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.html:36,39</note>
+      </notes>
+      <segment>
+        <source>Sign in with passkey</source>
+        <target>Entrar com chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="signIn.cancelled">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:39</note>
+      </notes>
+      <segment>
+        <source>Sign-in was cancelled. Nothing was changed. Try again when ready.</source>
+        <target>A entrada foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
+      </segment>
+    </unit>
+    <unit id="signIn.attemptsExhausted">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:87</note>
+      </notes>
+      <segment>
+        <source>Too many wrong codes. Sign in with your passkey again.</source>
+        <target>Muitos códigos incorretos. Entre novamente com sua chave de acesso.</target>
+      </segment>
+    </unit>
+    <unit id="signIn.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in.routes.ts:7</note>
+      </notes>
+      <segment>
+        <source>Sign in – aspiready</source>
+        <target>Entrar – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="signIn.code.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in.routes.ts:12</note>
+      </notes>
+      <segment>
+        <source>Enter your code – aspiready</source>
+        <target>Digite seu código – aspiready</target>
       </segment>
     </unit>
     <unit id="invitation.accept.title">
@@ -206,6 +937,15 @@
       <segment>
         <source> Signed in as </source>
         <target>Conectado como</target>
+      </segment>
+    </unit>
+    <unit id="invitation.done.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:22,25</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+        <target>Ir para Segurança</target>
       </segment>
     </unit>
     <unit id="invitation.pageTitle.entry">
@@ -319,6 +1059,7 @@
     <unit id="5301180526721312048">
       <notes>
         <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:48,49</note>
+        <note category="location">src/app/shared/rate-limit-notice/rate-limit-notice.html:5</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 minute} other {<ph id="0" equiv="INTERPOLATION"/> minutes}}</source>
@@ -516,11 +1257,36 @@
     </unit>
     <unit id="common.brand.logoAlt">
       <notes>
-        <note category="location">src/app/shared/account-panel/account-panel.html:10,14</note>
+        <note category="location">src/app/shared/account-panel/account-panel.html:8,12</note>
       </notes>
       <segment>
         <source>aspiready</source>
         <target>aspiready</target>
+      </segment>
+    </unit>
+    <unit id="passkey.unsupported">
+      <notes>
+        <note category="location">src/app/shared/passkeys/passkey-messages.ts:2</note>
+      </notes>
+      <segment>
+        <source>This browser can&apos;t use passkeys. Use a current browser or device.</source>
+        <target>Este navegador não pode usar chaves de acesso. Use um navegador ou dispositivo atual.</target>
+      </segment>
+    </unit>
+    <unit id="common.rateLimit.notice">
+      <notes>
+        <note category="location">src/app/shared/rate-limit-notice/rate-limit-notice.html:2,8</note>
+      </notes>
+      <segment>
+        <source> Too many attempts. Try again in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time class=&quot;tabular-nums&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ countdown() }}"/></pc><pc id="2" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span
+    class=&quot;sr-only&quot;
+    &gt;" dispEnd="&lt;/span
+  &gt;"><ph id="3" equiv="ICU" disp="{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}" subFlows="8187128296898282868"/></pc>.
+</source>
+        <target>Muitas tentativas. Tente novamente em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time class=&quot;tabular-nums&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ countdown() }}"/></pc><pc id="2" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span
+    class=&quot;sr-only&quot;
+    &gt;" dispEnd="&lt;/span
+  &gt;"><ph id="3" equiv="ICU" disp="{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}" subFlows="8187128296898282868"/></pc>.</target>
       </segment>
     </unit>
     <unit id="invitation.progress.step">

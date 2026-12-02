@@ -1,11 +1,17 @@
 import { expect, test } from '../fixtures';
 import {
+  createAccountWithTotp,
+  signInWithPasskey,
+  signOut,
+  submitCode,
+} from '../support/account-flow';
+import {
   chooseLanguage,
   languageCookieName,
   openInvitation,
   submitName,
 } from '../support/invitation-flow';
-import { appLocales, strings } from '../support/strings';
+import { accountStrings, appLocales, strings } from '../support/strings';
 
 test.describe('language switch', () => {
   test.skip(
@@ -59,5 +65,45 @@ test.describe('language switch', () => {
 
     await submitName(page, copy, '   ');
     await expect(page.getByText(copy.nameRequired)).toBeVisible();
+  });
+
+  test('keeps the code step when the language changes', async ({
+    page,
+    context,
+    mailbox,
+    virtualAuthenticator,
+    appLocale,
+    copy,
+    account,
+  }) => {
+    const target = appLocales.find((locale) => locale !== appLocale) ?? 'en';
+    const targetCopy = strings[target];
+    const targetAccount = accountStrings[target];
+    const device = await createAccountWithTotp({
+      page,
+      context,
+      mailbox,
+      virtualAuthenticator,
+      appLocale,
+      copy,
+      account,
+    });
+
+    await signOut(page, { appLocale, copy, account });
+    await signInWithPasskey(page, { appLocale, copy, account });
+    await expect(page.getByRole('heading', { name: account.codeTitle })).toBeVisible();
+
+    await chooseLanguage(page, copy, targetCopy.languageName);
+    await expect(page).toHaveURL(new RegExp(`/${target}/sign-in/code$`, 'u'));
+    await expect(page.getByRole('heading', { name: targetAccount.codeTitle })).toBeVisible();
+
+    await submitCode(
+      page,
+      { appLocale: target, copy: targetCopy, account: targetAccount },
+      device.nextCode(),
+    );
+
+    await expect(page).toHaveURL(new RegExp(`/${target}/account/security$`, 'u'));
+    await expect(page.getByRole('heading', { name: targetAccount.securityTitle })).toBeVisible();
   });
 });

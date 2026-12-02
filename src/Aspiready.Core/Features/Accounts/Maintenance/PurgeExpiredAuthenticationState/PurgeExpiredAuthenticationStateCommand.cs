@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Accounts.Maintenance.PurgeExpiredAuthenticationState;
+
+public sealed record PurgeExpiredAuthenticationStateCommand;

@@ -22,7 +22,7 @@ internal static class RateLimitingHostingExtensions
         _ = builder.Services.AddOptions<RateLimitingOptions>()
             .Bind(builder.Configuration.GetSection(RateLimitingOptions.SectionName))
             .Validate(options => options.CommandTimeout > TimeSpan.Zero, "RateLimiting__CommandTimeout must be greater than zero.")
-            .Validate(IsPolicyValid, "RateLimiting__TokenExchange and RateLimiting__Invitations must have a positive PermitLimit and a Window of at least one second.")
+            .Validate(IsPolicyValid, "Every RateLimiting policy (TokenExchange, Invitations, SignIn, TotpVerification, Grants) must have a positive PermitLimit and a Window of at least one second.")
             .ValidateOnStart();
 
         _ = builder.Services.AddSingleton<IConnectionMultiplexer>(serviceProvider =>
@@ -35,6 +35,7 @@ internal static class RateLimitingHostingExtensions
             return ConnectionMultiplexer.Connect(configuration);
         });
         _ = builder.Services.AddSingleton<ValkeyRateLimiter>();
+        _ = builder.Services.AddSingleton<IRateLimitAccountSource, SessionRateLimitAccountSource>();
 
         _ = builder.Services.AddHealthChecks()
             .AddCheck<ValkeyReadinessCheck>("valkey", tags: [ReadinessHostingExtensions.ReadyTag]);
@@ -44,7 +45,11 @@ internal static class RateLimitingHostingExtensions
 
     private static bool IsPolicyValid(RateLimitingOptions options)
     {
-        return IsValid(options.TokenExchange) && IsValid(options.Invitations);
+        return IsValid(options.TokenExchange)
+            && IsValid(options.Invitations)
+            && IsValid(options.SignIn)
+            && IsValid(options.TotpVerification)
+            && IsValid(options.Grants);
     }
 
     private static bool IsValid(RateLimitPolicyOptions policy)

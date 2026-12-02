@@ -83,6 +83,34 @@ public sealed class AntiforgeryTests : IAsyncLifetime
         using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
     }
 
+    [Theory]
+    [InlineData("POST", "/api/auth/sign-in/passkey-options")]
+    [InlineData("POST", "/api/auth/sign-in")]
+    [InlineData("POST", "/api/auth/sign-in/challenge/code")]
+    [InlineData("DELETE", "/api/auth/sign-in/challenge")]
+    [InlineData("POST", "/api/auth/sign-out")]
+    [InlineData("DELETE", "/api/account/sessions/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10")]
+    [InlineData("POST", "/api/account/sessions/end-others")]
+    [InlineData("POST", "/api/account/recovery-key/acknowledgment")]
+    [InlineData("POST", "/api/account/grants")]
+    [InlineData("POST", "/api/account/grants/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/passkey")]
+    [InlineData("POST", "/api/account/grants/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/code")]
+    [InlineData("POST", "/api/account/totp/enrollment")]
+    [InlineData("POST", "/api/account/totp/enrollment/confirmation")]
+    [InlineData("POST", "/api/account/totp/disable")]
+    public async Task EveryStateChangingRouteOfTheAuthenticationFeatureRejectsARequestWithoutTheAntiforgeryToken(string method, string path)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true)).ConfigureAwait(true);
+        using HttpRequestMessage request = new(new HttpMethod(method), new Uri(path, UriKind.Relative)) { Content = JsonContent.Create(new { }) };
+
+        using HttpResponseMessage response = await session.SendAsync(request).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
+    }
+
     [Fact]
     public async Task ValidHeaderPassesTheFilterAndReachesTheEndpoint()
     {

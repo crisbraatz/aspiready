@@ -9,4 +9,6 @@ public sealed record AcceptInstallerInvitationCommand(
     string Name,
     string? Language,
     UserPasskeyInfo Passkey,
-    string? ClientAddress);
+    string? ClientAddress,
+    string? UserAgent,
+    string? PreviousSessionTokenHash);

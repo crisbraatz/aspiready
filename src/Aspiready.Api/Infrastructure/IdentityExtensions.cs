@@ -1,10 +1,16 @@
+using Aspiready.Api.Features.Accounts.SignIn;
 using Aspiready.Api.Features.Invitations.Acceptance;
+using Aspiready.Api.Infrastructure.RateLimiting;
+using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Core.Features.Accounts.Totp;
 using Aspiready.Core.Features.Invitations.Acceptance;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Aspiready.Api.Infrastructure;
@@ -13,8 +19,6 @@ internal static class IdentityExtensions
 {
     public const string ApplicationName = "aspiready";
 
-    public const string SessionCookieName = "__Host-aspiready-session";
-
     public const string PasskeyStateCookieName = "__Host-aspiready-passkey-state";
 
     public const string AntiforgeryCookieName = "__Host-aspiready-antiforgery";
@@ -22,8 +26,6 @@ internal static class IdentityExtensions
     public const string AntiforgeryHeaderName = "X-XSRF-TOKEN";
 
     public const string RequestTokenCookieName = "XSRF-TOKEN";
-
-    public static readonly TimeSpan SessionIdleTimeout = TimeSpan.FromHours(8);
 
     public static WebApplicationBuilder AddApiIdentity(this WebApplicationBuilder builder)
     {
@@ -39,11 +41,15 @@ internal static class IdentityExtensions
             .PersistKeysToDbContext<PlatformDbContext>();
 
         _ = builder.AddInvitationAcceptance().AddSignInManager();
+        _ = builder.AddTotp();
 
-        _ = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
-        _ = builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigurePasskeyStateCookie);
+        _ = builder.AddSessionOptions();
+        builder.Services.TryAddScoped<SessionAuthenticator>();
+
+        _ = builder.Services.AddAuthentication(SessionAuthenticationDefaults.Scheme)
+            .AddScheme<SessionAuthenticationOptions, SessionAuthenticationHandler>(SessionAuthenticationDefaults.Scheme, configureOptions: null)
+            .AddCookie(IdentityConstants.TwoFactorUserIdScheme, ConfigurePasskeyStateCookie);
         _ = builder.Services.AddAuthorization();
-        _ = builder.Services.ConfigureApplicationCookie(ConfigureSessionCookie);
 
         _ = builder.Services.AddOptions<IdentityPasskeyOptions>()
             .Configure<IOptions<PasskeySettings>>((options, settings) =>
@@ -62,36 +68,18 @@ internal static class IdentityExtensions
         });
 
         _ = builder.Services.AddSingleton<InvitationAcceptanceCookie>();
+        _ = builder.Services.AddSingleton<SignInChallengeCookie>();
+        _ = builder.Services.AddSingleton<IRateLimitAccountSource, SignInChallengeRateLimitAccountSource>();
 
         return builder;
     }
 
     private static void ConfigurePasskeyStateCookie(CookieAuthenticationOptions options)
     {
-        ConfigureCookie(options.Cookie, PasskeyStateCookieName, SameSiteMode.Strict);
-    }
-
-    private static void ConfigureCookie(CookieBuilder cookie, string name, SameSiteMode sameSite)
-    {
-        cookie.Name = name;
-        cookie.HttpOnly = true;
-        cookie.SecurePolicy = CookieSecurePolicy.Always;
-        cookie.SameSite = sameSite;
-        cookie.Path = "/";
-    }
-
-    private static void ConfigureSessionCookie(CookieAuthenticationOptions options)
-    {
-        ConfigureCookie(options.Cookie, SessionCookieName, SameSiteMode.Lax);
-        options.ExpireTimeSpan = SessionIdleTimeout;
-        options.SlidingExpiration = true;
-
-        options.Events.OnRedirectToLogin = context => ApiProblems.AuthenticationRequired().ExecuteAsync(context.HttpContext);
-        options.Events.OnRedirectToAccessDenied = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-
-            return Task.CompletedTask;
-        };
+        options.Cookie.Name = PasskeyStateCookieName;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.Path = "/";
     }
 }

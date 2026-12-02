@@ -1,0 +1,7 @@
+<span i18n="@@common.rateLimit.notice">
+  Too many attempts. Try again in
+  <time class="tabular-nums" aria-hidden="true">{{ countdown() }}</time><span
+    class="sr-only"
+    >{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}</span
+  >.
+</span>

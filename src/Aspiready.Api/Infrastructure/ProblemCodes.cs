@@ -8,11 +8,33 @@ internal static class ProblemCodes
 
     public const string InvitationPasskeyFailed = "invitation.passkeyFailed";
 
+    public const string SignInFailed = "signIn.failed";
+
+    public const string SignInChallengeInvalid = "signIn.challengeInvalid";
+
+    public const string TotpCodeInvalid = "totp.codeInvalid";
+
+    public const string TotpCodeFormat = "totp.code.format";
+
+    public const string TotpAlreadyEnabled = "totp.alreadyEnabled";
+
+    public const string TotpNotEnabled = "totp.notEnabled";
+
+    public const string GrantRequired = "grant.required";
+
+    public const string GrantInvalid = "grant.invalid";
+
+    public const string GrantCeremonyFailed = "grant.ceremonyFailed";
+
+    public const string SessionNotFound = "session.notFound";
+
     public const string AntiforgeryInvalid = "antiforgery.invalid";
 
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
     public const string RateLimitUnavailable = "rateLimit.unavailable";
+
+    public const string Forbidden = "authorization.forbidden";
 
     public const string AuthenticationRequired = "authentication.required";
 

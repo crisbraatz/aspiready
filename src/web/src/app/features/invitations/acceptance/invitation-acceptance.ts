@@ -6,12 +6,14 @@ import { AccountService } from '../../../api/generated/account/account.service';
 import { AntiforgeryService } from '../../../api/generated/antiforgery/antiforgery.service';
 import { InvitationsService } from '../../../api/generated/invitations/invitations.service';
 import { InvitationSummaryResponse } from '../../../api/generated/model';
+import { problemCodeOf, problemOf } from '../../../core/http/problem-code-of';
 import { ProblemDetailsError } from '../../../core/http/problem-details-error';
 import { ProblemCode } from '../../../core/http/problem-messages';
+import { serviceFailureOf } from '../../../core/http/service-failure';
 import { toLanguageCode } from '../../../core/language/language-code';
-import { PasskeyError, PasskeyFailure } from './passkey-error';
+import { PasskeyError, PasskeyFailure } from '../../../shared/passkeys/passkey-error';
+import { Passkeys } from '../../../shared/passkeys/passkeys';
 import { PasskeyOptionsCache } from './passkey-options-cache';
-import { Passkeys } from './passkeys';
 
 export type InvitationLinkState =
   'loading' | 'ready' | 'invalid' | 'expired' | 'rateLimited' | 'unavailable' | 'error';
@@ -199,7 +201,7 @@ export class InvitationAcceptance {
   }
 
   private failLink(error: unknown): void {
-    const problem = error instanceof ProblemDetailsError ? error : null;
+    const problem = problemOf(error);
     const state = linkStateOf(problem);
 
     if (state === 'invalid' || state === 'expired') {
@@ -226,13 +228,15 @@ export class InvitationAcceptance {
       return error.failure;
     }
 
-    if (!(error instanceof ProblemDetailsError)) {
+    const problem = problemOf(error);
+
+    if (problem === null) {
       this.problemCodeSignal.set('problem.generic');
 
       return 'error';
     }
 
-    const nameProblems = nameProblemsOf(error);
+    const nameProblems = nameProblemsOf(problem);
 
     if (nameProblems.length > 0) {
       this.nameProblemsSignal.set(nameProblems);
@@ -240,17 +244,17 @@ export class InvitationAcceptance {
       return 'name';
     }
 
-    if (error.code === 'invitation.passkeyFailed') {
+    if (problem.code === 'invitation.passkeyFailed') {
       return 'failed';
     }
 
-    if (linkStateOf(error) !== 'error') {
-      this.failLink(error);
+    if (linkStateOf(problem) !== 'error') {
+      this.failLink(problem);
 
       return 'link';
     }
 
-    this.problemCodeSignal.set(error.code);
+    this.problemCodeSignal.set(problem.code);
 
     return 'error';
   }
@@ -293,15 +297,7 @@ function linkStateOf(problem: ProblemDetailsError | null): InvitationLinkState {
     return 'expired';
   }
 
-  if (problem.code === 'rateLimit.exceeded' || problem.status === 429) {
-    return 'rateLimited';
-  }
-
-  if (problem.code === 'rateLimit.unavailable' || problem.status === 503) {
-    return 'unavailable';
-  }
-
-  return 'error';
+  return serviceFailureOf(problem);
 }
 
 function nameProblemsOf(problem: ProblemDetailsError): readonly ProblemCode[] {
@@ -310,8 +306,4 @@ function nameProblemsOf(problem: ProblemDetailsError): readonly ProblemCode[] {
   );
 
   return entry?.[1] ?? [];
-}
-
-function problemCodeOf(error: unknown): ProblemCode {
-  return error instanceof ProblemDetailsError ? error.code : 'problem.generic';
 }

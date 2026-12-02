@@ -1,0 +1,60 @@
+using System.Net;
+using System.Text.Json;
+
+using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Tests.Infrastructure;
+using Aspiready.Tests.Support;
+
+namespace Aspiready.Tests.Features.Accounts.Security;
+
+[Trait("Category", "Integration")]
+public sealed class GetAccountSecurityTests : IAsyncLifetime
+{
+    private const string Path = "/api/account/security";
+
+    public async ValueTask InitializeAsync()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(false);
+        await fixture.ResetAsync().ConfigureAwait(false);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task TheSummaryShowsTheNameTheEmailAndWhetherTotpIsOn()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services, "security-summary@example.test").ConfigureAwait(true);
+        StartedDeviceSession started = await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, started).ConfigureAwait(true);
+
+        using HttpResponseMessage without = await session.GetAsync(Path).ConfigureAwait(true);
+        _ = await TotpSeed.EnableAsync(api.Services, accountId).ConfigureAwait(true);
+        using HttpResponseMessage with = await session.GetAsync(Path).ConfigureAwait(true);
+
+        using JsonDocument first = JsonDocument.Parse(await without.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        using JsonDocument second = JsonDocument.Parse(await with.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        Assert.Equal(HttpStatusCode.OK, without.StatusCode);
+        Assert.Equal("no-store", without.Headers.CacheControl?.ToString());
+        Assert.Equal("Totp Person", first.RootElement.GetProperty("name").GetString());
+        Assert.Equal("security-summary@example.test", first.RootElement.GetProperty("email").GetString());
+        Assert.False(first.RootElement.GetProperty("totpEnabled").GetBoolean());
+        Assert.True(second.RootElement.GetProperty("totpEnabled").GetBoolean());
+    }
+
+    [Fact]
+    public async Task AnAnonymousRequestGets401()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using ApiSession anonymous = new(api);
+
+        using HttpResponseMessage response = await anonymous.GetAsync(Path).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.Unauthorized, "authentication.required").ConfigureAwait(true);
+    }
+}

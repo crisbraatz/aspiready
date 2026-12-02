@@ -102,3 +102,199 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
     expiredTitle: 'Esta invitación ha caducado',
   },
 };
+
+export interface AccountStrings {
+  readonly signInTitle: string;
+  readonly signInSubmit: string;
+  readonly signInCancelled: string;
+  readonly signInFailed: string;
+  readonly signInExpired: string;
+  readonly attemptsExhausted: string;
+  readonly codeTitle: string;
+  readonly codeLabel: string;
+  readonly codeVerify: string;
+  readonly codeBack: string;
+  readonly codeInvalid: string;
+  readonly codeFormat: string;
+  readonly attemptsLeft: (count: number) => string;
+  readonly securityTitle: string;
+  readonly signOut: string;
+  readonly totpTitle: string;
+  readonly totpOn: string;
+  readonly totpOff: string;
+  readonly turnOn: string;
+  readonly turnOff: string;
+  readonly devicesTitle: string;
+  readonly thisDevice: string;
+  readonly endOthers: string;
+  readonly endSession: string;
+  readonly endSessionLabel: string;
+  readonly sessionEnded: string;
+  readonly otherSessionsEnded: string;
+  readonly goToSecurity: string;
+  readonly enableConfirmTitle: string;
+  readonly enableScanTitle: string;
+  readonly enableDoneTitle: string;
+  readonly disableConfirmTitle: string;
+  readonly disableCodeTitle: string;
+  readonly passkeyUse: string;
+  readonly keyLabel: string;
+  readonly copyKey: string;
+  readonly dialogCancel: string;
+  readonly dialogCancelled: string;
+  readonly grantExpired: string;
+  readonly done: string;
+  readonly authenticationRequired: string;
+  readonly emailEnabledSubject: string;
+  readonly emailDisabledSubject: string;
+  readonly emailSecurityLink: string;
+}
+
+export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
+  en: {
+    signInTitle: 'Sign in',
+    signInSubmit: 'Sign in with passkey',
+    signInCancelled: 'Sign-in was cancelled. Nothing was changed. Try again when ready.',
+    signInFailed: "We couldn't sign you in with that passkey. Try again.",
+    signInExpired: 'This sign-in step has expired. Sign in with your passkey again.',
+    attemptsExhausted: 'Too many wrong codes. Sign in with your passkey again.',
+    codeTitle: 'Enter your code',
+    codeLabel: 'Code',
+    codeVerify: 'Verify',
+    codeBack: 'Back',
+    codeInvalid: "That code isn't valid. Check your authenticator app and try again.",
+    codeFormat: 'Enter the 6-digit code from your authenticator app.',
+    attemptsLeft: (count) => (count === 1 ? '1 attempt left' : `${String(count)} attempts left`),
+    securityTitle: 'Security',
+    signOut: 'Sign out',
+    totpTitle: 'Two-step verification',
+    totpOn: 'On',
+    totpOff: 'Off',
+    turnOn: 'Turn on',
+    turnOff: 'Turn off',
+    devicesTitle: 'Devices',
+    thisDevice: 'This device',
+    endOthers: 'End other sessions',
+    endSession: 'End',
+    endSessionLabel: 'End session:',
+    sessionEnded: 'Session ended.',
+    otherSessionsEnded: 'Other sessions ended.',
+    goToSecurity: 'Go to Security',
+    enableConfirmTitle: "Confirm it's you",
+    enableScanTitle: 'Scan the QR code',
+    enableDoneTitle: 'Two-step verification is on',
+    disableConfirmTitle: "Confirm it's you",
+    disableCodeTitle: 'Enter your code',
+    passkeyUse: 'Use passkey',
+    keyLabel: "Can't scan? Enter this key:",
+    copyKey: 'Copy key',
+    dialogCancel: 'Cancel',
+    dialogCancelled:
+      'Passkey confirmation was cancelled. Nothing was changed. Try again when ready.',
+    grantExpired: 'Your confirmation has expired. Start again.',
+    done: 'Done',
+    authenticationRequired: 'Sign in to continue.',
+    emailEnabledSubject: 'Two-step verification was turned on',
+    emailDisabledSubject: 'Two-step verification was turned off',
+    emailSecurityLink: 'Review your security settings',
+  },
+  'pt-BR': {
+    signInTitle: 'Entrar',
+    signInSubmit: 'Entrar com chave de acesso',
+    signInCancelled: 'A entrada foi cancelada. Nada foi alterado. Tente novamente quando quiser.',
+    signInFailed: 'Não foi possível entrar com essa chave de acesso. Tente novamente.',
+    signInExpired: 'Esta etapa de entrada expirou. Entre novamente com sua chave de acesso.',
+    attemptsExhausted: 'Muitos códigos incorretos. Entre novamente com sua chave de acesso.',
+    codeTitle: 'Digite seu código',
+    codeLabel: 'Código',
+    codeVerify: 'Verificar',
+    codeBack: 'Voltar',
+    codeInvalid: 'Esse código não é válido. Verifique seu app autenticador e tente novamente.',
+    codeFormat: 'Digite o código de 6 dígitos do seu app autenticador.',
+    attemptsLeft: (count) =>
+      count === 1 ? '1 tentativa restante' : `${String(count)} tentativas restantes`,
+    securityTitle: 'Segurança',
+    signOut: 'Sair',
+    totpTitle: 'Verificação em duas etapas',
+    totpOn: 'Ativada',
+    totpOff: 'Desativada',
+    turnOn: 'Ativar',
+    turnOff: 'Desativar',
+    devicesTitle: 'Dispositivos',
+    thisDevice: 'Este dispositivo',
+    endOthers: 'Encerrar outras sessões',
+    endSession: 'Encerrar',
+    endSessionLabel: 'Encerrar sessão:',
+    sessionEnded: 'Sessão encerrada.',
+    otherSessionsEnded: 'Outras sessões encerradas.',
+    goToSecurity: 'Ir para Segurança',
+    enableConfirmTitle: 'Confirme que é você',
+    enableScanTitle: 'Escaneie o código QR',
+    enableDoneTitle: 'A verificação em duas etapas está ativada',
+    disableConfirmTitle: 'Confirme que é você',
+    disableCodeTitle: 'Digite seu código',
+    passkeyUse: 'Usar chave de acesso',
+    keyLabel: 'Não consegue escanear? Digite esta chave:',
+    copyKey: 'Copiar chave',
+    dialogCancel: 'Cancelar',
+    dialogCancelled:
+      'A confirmação com a chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.',
+    grantExpired: 'Sua confirmação expirou. Comece de novo.',
+    done: 'Concluir',
+    authenticationRequired: 'Entre para continuar.',
+    emailEnabledSubject: 'A verificação em duas etapas foi ativada',
+    emailDisabledSubject: 'A verificação em duas etapas foi desativada',
+    emailSecurityLink: 'Revisar suas configurações de segurança',
+  },
+  es: {
+    signInTitle: 'Iniciar sesión',
+    signInSubmit: 'Iniciar sesión con llave de acceso',
+    signInCancelled:
+      'Se canceló el inicio de sesión. No se cambió nada. Inténtalo de nuevo cuando quieras.',
+    signInFailed: 'No pudimos iniciar tu sesión con esa llave de acceso. Inténtalo de nuevo.',
+    signInExpired:
+      'Este paso de inicio de sesión ha caducado. Inicia sesión de nuevo con tu llave de acceso.',
+    attemptsExhausted:
+      'Demasiados códigos incorrectos. Inicia sesión de nuevo con tu llave de acceso.',
+    codeTitle: 'Introduce tu código',
+    codeLabel: 'Código',
+    codeVerify: 'Verificar',
+    codeBack: 'Atrás',
+    codeInvalid: 'Ese código no es válido. Revisa tu app de autenticación e inténtalo de nuevo.',
+    codeFormat: 'Introduce el código de 6 dígitos de tu app de autenticación.',
+    attemptsLeft: (count) =>
+      count === 1 ? '1 intento restante' : `${String(count)} intentos restantes`,
+    securityTitle: 'Seguridad',
+    signOut: 'Cerrar sesión',
+    totpTitle: 'Verificación en dos pasos',
+    totpOn: 'Activada',
+    totpOff: 'Desactivada',
+    turnOn: 'Activar',
+    turnOff: 'Desactivar',
+    devicesTitle: 'Dispositivos',
+    thisDevice: 'Este dispositivo',
+    endOthers: 'Cerrar otras sesiones',
+    endSession: 'Cerrar',
+    endSessionLabel: 'Cerrar sesión:',
+    sessionEnded: 'Sesión cerrada.',
+    otherSessionsEnded: 'Otras sesiones cerradas.',
+    goToSecurity: 'Ir a Seguridad',
+    enableConfirmTitle: 'Confirma que eres tú',
+    enableScanTitle: 'Escanea el código QR',
+    enableDoneTitle: 'La verificación en dos pasos está activada',
+    disableConfirmTitle: 'Confirma que eres tú',
+    disableCodeTitle: 'Introduce tu código',
+    passkeyUse: 'Usar llave de acceso',
+    keyLabel: '¿No puedes escanear? Introduce esta clave:',
+    copyKey: 'Copiar clave',
+    dialogCancel: 'Cancelar',
+    dialogCancelled:
+      'Se canceló la confirmación con la llave de acceso. No se cambió nada. Inténtalo de nuevo cuando quieras.',
+    grantExpired: 'Tu confirmación ha caducado. Empieza de nuevo.',
+    done: 'Listo',
+    authenticationRequired: 'Inicia sesión para continuar.',
+    emailEnabledSubject: 'La verificación en dos pasos se activó',
+    emailDisabledSubject: 'La verificación en dos pasos se desactivó',
+    emailSecurityLink: 'Revisa tu configuración de seguridad',
+  },
+};

@@ -3,6 +3,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
+import { authenticationRedirectInterceptor } from './core/auth/authentication-redirect-interceptor';
 import { problemDetailsInterceptor } from './core/http/problem-details-interceptor';
 import { xsrfConfiguration } from './core/http/xsrf-configuration';
 
@@ -12,7 +13,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withXsrfConfiguration(xsrfConfiguration),
-      withInterceptors([problemDetailsInterceptor]),
+      withInterceptors([problemDetailsInterceptor, authenticationRedirectInterceptor]),
     ),
   ],
 };

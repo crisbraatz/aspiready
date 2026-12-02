@@ -22,6 +22,8 @@ internal sealed class SoftwareAuthenticator(bool userVerified = true, string ori
 
     public byte[] CredentialId { get; } = RandomNumberGenerator.GetBytes(32);
 
+    public byte[] CosePublicKey => BuildCoseKey();
+
     public string Create(string optionsJson, string? challengeOverride = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(optionsJson);
@@ -52,9 +54,50 @@ internal sealed class SoftwareAuthenticator(bool userVerified = true, string ori
         return JsonSerializer.Serialize(credential);
     }
 
+    public string Get(string optionsJson, string userHandle, uint signCount = 1, bool? userVerifiedOverride = null, string? challengeOverride = null, string? originOverride = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(optionsJson);
+        ArgumentException.ThrowIfNullOrEmpty(userHandle);
+
+        using JsonDocument options = JsonDocument.Parse(optionsJson);
+        string challenge = challengeOverride ?? options.RootElement.GetProperty("challenge").GetString()!;
+        byte[] authenticatorData = BuildAssertionData(signCount, userVerifiedOverride ?? userVerified);
+        byte[] clientData = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { type = "webauthn.get", challenge, origin = originOverride ?? origin, crossOrigin = false }));
+        byte[] signedData = [.. authenticatorData, .. SHA256.HashData(clientData)];
+        byte[] signature = _key.SignData(signedData, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
+
+        object credential = new
+        {
+            id = Base64Url.EncodeToString(CredentialId),
+            rawId = Base64Url.EncodeToString(CredentialId),
+            type = "public-key",
+            authenticatorAttachment = "platform",
+            clientExtensionResults = new { },
+            response = new
+            {
+                clientDataJSON = Base64Url.EncodeToString(clientData),
+                authenticatorData = Base64Url.EncodeToString(authenticatorData),
+                signature = Base64Url.EncodeToString(signature),
+                userHandle = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(userHandle)),
+            },
+        };
+
+        return JsonSerializer.Serialize(credential);
+    }
+
     public void Dispose()
     {
         _key.Dispose();
+    }
+
+    private byte[] BuildAssertionData(uint signCount, bool isUserVerified)
+    {
+        byte flags = (byte)(UserPresentFlag | (isUserVerified ? UserVerifiedFlag : 0));
+        byte[] counter = new byte[4];
+
+        BinaryPrimitives.WriteUInt32BigEndian(counter, signCount);
+
+        return [.. SHA256.HashData(Encoding.UTF8.GetBytes(relyingPartyId)), flags, .. counter];
     }
 
     private static byte[] BuildAttestationObject(byte[] authenticatorData)

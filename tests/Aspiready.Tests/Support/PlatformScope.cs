@@ -1,0 +1,49 @@
+using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Infrastructure.Persistence;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Aspiready.Tests.Support;
+
+internal static class PlatformScope
+{
+    public static async Task<T> RunAsync<T>(IServiceProvider services, Func<IServiceProvider, Task<T>> action)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(action);
+
+        AsyncServiceScope scope = services.CreateAsyncScope();
+
+        await using (scope.ConfigureAwait(false))
+        {
+            T result = await action(scope.ServiceProvider).ConfigureAwait(false);
+            _ = await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+
+            return result;
+        }
+    }
+
+    public static async Task<Guid> CreateAccountAsync(IServiceProvider services, string email = "totp@example.test")
+    {
+        return await RunAsync(services, async provider =>
+        {
+            Account account = new()
+            {
+                Id = Guid.CreateVersion7(),
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                Name = "Totp Person",
+                Language = "en",
+                Status = AccountStatus.Active,
+                CreatedAt = DateTimeOffset.UnixEpoch,
+            };
+
+            IdentityResult created = await provider.GetRequiredService<UserManager<Account>>().CreateAsync(account).ConfigureAwait(false);
+            Assert.True(created.Succeeded);
+
+            return account.Id;
+        }).ConfigureAwait(false);
+    }
+}

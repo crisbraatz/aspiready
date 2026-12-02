@@ -4,7 +4,12 @@ using StackExchange.Redis;
 
 namespace Aspiready.Api.Infrastructure.RateLimiting;
 
-internal sealed partial class RateLimitEndpointFilter(string policy, ValkeyRateLimiter limiter, ILogger<RateLimitEndpointFilter> logger) : IEndpointFilter
+internal sealed partial class RateLimitEndpointFilter(
+    string policy,
+    RateLimitPartitions partitions,
+    ValkeyRateLimiter limiter,
+    IReadOnlyList<IRateLimitAccountSource> accountSources,
+    ILogger<RateLimitEndpointFilter> logger) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
@@ -12,11 +17,11 @@ internal sealed partial class RateLimitEndpointFilter(string policy, ValkeyRateL
         ArgumentNullException.ThrowIfNull(next);
 
         HttpContext httpContext = context.HttpContext;
-        RateLimitDecision decision;
+        IReadOnlyList<RateLimitDecision> decisions;
 
         try
         {
-            decision = await limiter.AcquireAsync(policy, httpContext.Connection.RemoteIpAddress?.ToString(), httpContext.RequestAborted).ConfigureAwait(false);
+            decisions = await AcquireAsync(httpContext).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is RedisException or TimeoutException)
         {
@@ -25,14 +30,39 @@ internal sealed partial class RateLimitEndpointFilter(string policy, ValkeyRateL
             return ApiProblems.RateLimitUnavailable();
         }
 
-        if (decision.Allowed)
+        if (decisions.All(decision => decision.Allowed))
         {
             return await next(context).ConfigureAwait(false);
         }
 
-        httpContext.Response.Headers.RetryAfter = decision.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        int retryAfterSeconds = decisions.Where(decision => !decision.Allowed).Max(decision => decision.RetryAfterSeconds);
+        httpContext.Response.Headers.RetryAfter = retryAfterSeconds.ToString(CultureInfo.InvariantCulture);
 
         return ApiProblems.RateLimitExceeded();
+    }
+
+    private async Task<IReadOnlyList<RateLimitDecision>> AcquireAsync(HttpContext httpContext)
+    {
+        List<RateLimitDecision> decisions = [];
+
+        if (partitions.HasFlag(RateLimitPartitions.ClientAddress))
+        {
+            decisions.Add(await limiter.AcquireForClientAddressAsync(policy, httpContext.Connection.RemoteIpAddress?.ToString(), httpContext.RequestAborted).ConfigureAwait(false));
+        }
+
+        Guid? accountId = partitions.HasFlag(RateLimitPartitions.Account) ? FindAccount(httpContext) : null;
+
+        if (accountId is not null)
+        {
+            decisions.Add(await limiter.AcquireForAccountAsync(policy, accountId.Value, httpContext.RequestAborted).ConfigureAwait(false));
+        }
+
+        return decisions;
+    }
+
+    private Guid? FindAccount(HttpContext httpContext)
+    {
+        return accountSources.Select(source => source.Find(httpContext)).FirstOrDefault(accountId => accountId is not null);
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Warning, Message = "Rate limit policy {Policy} could not reach Valkey ({ExceptionType}); answering 503.")]

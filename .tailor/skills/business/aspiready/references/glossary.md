@@ -14,6 +14,8 @@
 | Passkey | WebAuthn credential with user verification; the only primary sign-in factor. An account may have many. |
 | TOTP | Optional time-based one-time password, required after the passkey when enabled. |
 | Recovery key | The single active secret per account, stored as a hash and shown only on creation or regeneration. |
+| Partial sign-in | The short state after a valid passkey when TOTP is enabled; it only allows entering the code. |
+| Device session | One signed-in browser, kept on the server and listed in Account → Security. |
 | Recovery session | A restricted session that only allows registering a new passkey and reconfiguring enabled TOTP. |
 | Sensitive operation | An action that requires a recent single-use grant bound to actor, organization (when applicable), action and resource. |
 | Grant | The single-use authorization produced by a fresh passkey (plus TOTP when enabled) ceremony for a sensitive operation. |

@@ -227,6 +227,39 @@ The invitation endpoints count requests per client address in Valkey, in two sep
 Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
 503 and does not let the request through.
 
+### Sign-in, sessions and TOTP
+
+Signed-in devices have a server-side session, ended after 8 hours without use or 24 hours after sign-in,
+whichever comes first. A person can end any session, or all the others, on the Security page. The settings
+below keep their defaults: the deploy workflow does not expose them, so to change one add the variable to the
+service in a Compose override file (`docker-compose.override.yaml` in the deployment directory).
+
+| Configuration key | Service | Default | Holds |
+|---|---|---|---|
+| `Sessions__IdleTimeout` | api, worker | `08:00:00` | Time without use after which a session ends. Must be greater than zero |
+| `Sessions__AbsoluteLifetime` | api, worker | `1.00:00:00` | Time after sign-in after which a session ends. Must not be shorter than the idle timeout |
+| `RateLimiting__SignIn__PermitLimit`, `RateLimiting__SignIn__Window` | api | `30`, `00:15:00` | Sign-in options, passkey assertions and challenge reads, per client address |
+| `RateLimiting__TotpVerification__PermitLimit`, `RateLimiting__TotpVerification__Window` | api | `10`, `00:15:00` | TOTP code checks (sign-in, grant, enrollment), counted separately per account and per client address |
+| `RateLimiting__Grants__PermitLimit`, `RateLimiting__Grants__Window` | api | `20`, `00:15:00` | Passkey step of sensitive operations, counted separately per account and per client address |
+| `Totp__Issuer` | api | `aspiready` | Name that authenticator apps show for the account. Must not be empty |
+| `Maintenance__PurgeInterval` | worker | `00:15:00` | How often the worker deletes expired sessions, sign-in challenges, grants, used TOTP codes and pending TOTP keys. At least one second |
+
+Use the same `Sessions__*` values on the API and the worker: the worker uses them to decide which sessions
+expired. The rate limits answer 429 with `Retry-After`, and 503 when Valkey cannot be reached, as above.
+There is no account lockout: five wrong codes discard the partial sign-in or fail the grant, and the person
+starts again.
+
+Requirements and risks:
+
+- Keep the server clock synchronized with NTP (for example `chrony` or `systemd-timesyncd`). TOTP codes
+  depend on the time; a skewed clock rejects correct codes and widens the window for old ones.
+- A TOTP secret is stored encrypted with ASP.NET Core Data Protection, and the key ring is kept in the
+  platform database (ADR 0022). Residual risk: a copy of the platform database, such as a backup or a dump,
+  holds both the encrypted secrets and the keys that decrypt them, so it reveals every TOTP secret. Treat
+  every database backup as a secret, as in section 5.
+- Sessions, challenges and codes never appear in logs or audit entries. Audit entries keep identifiers and a
+  hash of the client address, not the address.
+
 ## 5. Backups
 
 Automated backup routines are a next step. Until they arrive, take backups manually on the VPS from the

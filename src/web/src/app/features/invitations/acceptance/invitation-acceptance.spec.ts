@@ -9,9 +9,9 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
+import { PasskeyError } from '../../../shared/passkeys/passkey-error';
+import { Passkeys } from '../../../shared/passkeys/passkeys';
 import { InvitationAcceptance } from './invitation-acceptance';
-import { PasskeyError } from './passkey-error';
-import { Passkeys } from './passkeys';
 
 const summary = { email: 'ana@example.com', expiresAt: '2026-12-02T10:00:00Z' };
 const creationOptions = { challenge: 'challenge' };

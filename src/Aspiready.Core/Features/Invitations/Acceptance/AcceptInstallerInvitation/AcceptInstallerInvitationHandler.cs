@@ -1,6 +1,7 @@
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.RecoveryKey;
+using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform;
@@ -62,7 +63,10 @@ public static partial class AcceptInstallerInvitationHandler
         await passkeyStore.AddOrUpdatePasskeyAsync(account, command.Passkey, cancellationToken).ConfigureAwait(false);
         Record(platform, accepted, account, clientAddressHash, now);
 
-        return new AcceptInstallerInvitationResult(AcceptInstallerInvitationOutcome.Created, account.Id, recoveryKey.Value);
+        StartedDeviceSession session = DeviceSessionStarter.Start(platform, account.Id, command.UserAgent, clientAddressHash, now);
+        await DeviceSessionEnder.EndByTokenHashAsync(platform, command.PreviousSessionTokenHash, cancellationToken).ConfigureAwait(false);
+
+        return new AcceptInstallerInvitationResult(AcceptInstallerInvitationOutcome.Created, account.Id, recoveryKey.Value, session.SessionId, session.Token);
     }
 
     private static async Task<AcceptInstallerInvitationResult?> DecideAsync(

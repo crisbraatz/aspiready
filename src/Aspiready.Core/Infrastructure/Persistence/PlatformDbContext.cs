@@ -1,4 +1,9 @@
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Grants;
+using Aspiready.Core.Features.Accounts.Passkeys;
+using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Core.Features.Accounts.SignIn;
+using Aspiready.Core.Features.Accounts.Totp;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
@@ -29,6 +34,16 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<AuditEntry> AuditEntries { get; set; } = null!;
 
     public DbSet<InstallationSecret> InstallationSecrets { get; set; } = null!;
+
+    public DbSet<DeviceSession> DeviceSessions { get; set; } = null!;
+
+    public DbSet<SignInChallenge> SignInChallenges { get; set; } = null!;
+
+    public DbSet<PasskeyChallenge> PasskeyChallenges { get; set; } = null!;
+
+    public DbSet<SensitiveOperationGrant> SensitiveOperationGrants { get; set; } = null!;
+
+    public DbSet<TotpCodeUse> TotpCodeUses { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -32,6 +32,8 @@ services:
     environment:
       RateLimiting__TokenExchange__PermitLimit: "1000"
       RateLimiting__Invitations__PermitLimit: "1000"
+      RateLimiting__SignIn__PermitLimit: "1000"
+      RateLimiting__Grants__PermitLimit: "1000"
       Passkeys__ServerDomain: "localhost"
   proxy:
     ports: !override

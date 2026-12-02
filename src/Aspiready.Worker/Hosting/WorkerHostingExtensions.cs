@@ -1,9 +1,12 @@
+using Aspiready.Core.Features.Accounts.Notifications;
+using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Invitations.Delivery;
 using Aspiready.Core.Features.Platform.Bootstrap;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Worker.Email;
+using Aspiready.Worker.Maintenance;
 
 namespace Aspiready.Worker.Hosting;
 
@@ -17,6 +20,9 @@ internal static class WorkerHostingExtensions
         _ = builder.AddPlatformPersistence();
         _ = builder.AddMessaging();
         _ = builder.AddInvitationDelivery();
+        _ = builder.AddSessionOptions();
+        _ = builder.AddAuthenticationStatePurge();
+        _ = builder.AddSecurityNotificationDelivery();
         _ = builder.AddBootstrap();
         _ = builder.AddSmtpEmail();
         _ = builder.AddPostgresAndRabbitMqReadiness();

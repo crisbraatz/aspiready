@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -29,6 +29,18 @@ class PanelHost {}
   `,
 })
 class TitleOnlyHost {}
+
+@Component({
+  imports: [AccountPanel],
+  template: `
+    <app-account-panel [width]="width()">
+      <h1 panelTitle>Wide title</h1>
+    </app-account-panel>
+  `,
+})
+class WidthHost {
+  readonly width = signal<'narrow' | 'wide'>('narrow');
+}
 
 describe('AccountPanel', () => {
   it('projects every slot inside the main landmark', async () => {
@@ -64,5 +76,22 @@ describe('AccountPanel', () => {
     const empty = (fixture.nativeElement as HTMLElement).querySelectorAll('.empty\\:hidden:empty');
 
     expect(empty).toHaveLength(3);
+  });
+
+  it('keeps the narrow width by default and widens on request', async () => {
+    await TestBed.configureTestingModule({ imports: [WidthHost] }).compileComponents();
+    const fixture = TestBed.createComponent(WidthHost);
+    await fixture.whenStable();
+    const main = (fixture.nativeElement as HTMLElement).querySelector('main');
+
+    expect(main?.classList.contains('md:max-w-122')).toBe(true);
+    expect(main?.classList.contains('md:max-w-180')).toBe(false);
+
+    fixture.componentInstance.width.set('wide');
+    await fixture.whenStable();
+
+    expect(main?.classList.contains('md:max-w-180')).toBe(true);
+    expect(main?.classList.contains('md:max-w-122')).toBe(false);
+    expect(main?.classList.contains('max-w-118')).toBe(true);
   });
 });

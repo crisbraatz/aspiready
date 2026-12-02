@@ -21,6 +21,7 @@ test.describe('accept the installer invitation', () => {
     virtualAuthenticator,
     appLocale,
     copy,
+    account,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await virtualAuthenticator.approve();
@@ -52,6 +53,12 @@ test.describe('accept the installer invitation', () => {
     await expect(page.getByRole('heading', { name: copy.doneTitle })).toBeVisible();
     await expect(page.getByText(installerName)).toBeVisible();
     await expect(page.getByText(mailbox.installerEmail)).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    await page.getByRole('link', { name: account.goToSecurity }).click();
+    await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
+    await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await page.goto(`/${appLocale}/invitation/recovery-key`);

@@ -1,9 +1,19 @@
+extern alias ApiAssembly;
+
 using System.Globalization;
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
+
+using ApiAssembly::Aspiready.Api.Infrastructure.RateLimiting;
 
 using Aspiready.Tests.Infrastructure;
 using Aspiready.Tests.Support;
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Aspiready.Tests.Api.Infrastructure.RateLimiting;
 
@@ -13,6 +23,10 @@ public sealed class ValkeyRateLimitTests : IAsyncLifetime
     private const string LimitedPath = "/api/invitations/current";
 
     private const string ExchangePath = "/api/invitations/exchange";
+
+    private const RateLimitPartitions ClientAndAccount = RateLimitPartitions.ClientAddress | RateLimitPartitions.Account;
+
+    private static readonly object Allowed = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -163,6 +177,169 @@ public sealed class ValkeyRateLimitTests : IAsyncLifetime
             Assert.Contains(fixture.Logs.Messages, message => message.Contains("could not reach Valkey", StringComparison.Ordinal));
             Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains("203.0.113.15", StringComparison.Ordinal));
         }
+    }
+
+    [Fact]
+    public async Task TheAccountPartitionLimitsOneAccountAcrossDifferentClientAddresses()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = TotpApi(fixture, permitLimit: 2, window: "00:00:30");
+        await using (api.ConfigureAwait(true))
+        {
+            Guid account = Guid.CreateVersion7();
+
+            int first = await InvokeAsync(api, ClientAndAccount, "203.0.113.20", account).ConfigureAwait(true);
+            int second = await InvokeAsync(api, ClientAndAccount, "203.0.113.21", account).ConfigureAwait(true);
+            int third = await InvokeAsync(api, ClientAndAccount, "203.0.113.22", account).ConfigureAwait(true);
+            int otherAccount = await InvokeAsync(api, ClientAndAccount, "203.0.113.23", Guid.CreateVersion7()).ConfigureAwait(true);
+
+            Assert.Equal([StatusCodes.Status200OK, StatusCodes.Status200OK, StatusCodes.Status429TooManyRequests, StatusCodes.Status200OK], [first, second, third, otherAccount]);
+        }
+    }
+
+    [Fact]
+    public async Task TheClientAddressPartitionLimitsOneAddressAcrossDifferentAccounts()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = TotpApi(fixture, permitLimit: 2, window: "00:00:30");
+        await using (api.ConfigureAwait(true))
+        {
+            int first = await InvokeAsync(api, ClientAndAccount, "203.0.113.30", Guid.CreateVersion7()).ConfigureAwait(true);
+            int second = await InvokeAsync(api, ClientAndAccount, "203.0.113.30", Guid.CreateVersion7()).ConfigureAwait(true);
+            int third = await InvokeAsync(api, ClientAndAccount, "203.0.113.30", Guid.CreateVersion7()).ConfigureAwait(true);
+            int otherAddress = await InvokeAsync(api, ClientAndAccount, "203.0.113.31", Guid.CreateVersion7()).ConfigureAwait(true);
+
+            Assert.Equal([StatusCodes.Status200OK, StatusCodes.Status200OK, StatusCodes.Status429TooManyRequests, StatusCodes.Status200OK], [first, second, third, otherAddress]);
+        }
+    }
+
+    [Fact]
+    public async Task WithoutAnAccountOnlyTheClientAddressIsCounted()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = TotpApi(fixture, permitLimit: 1, window: "00:00:30");
+        await using (api.ConfigureAwait(true))
+        {
+            int first = await InvokeAsync(api, ClientAndAccount, "203.0.113.40", accountId: null).ConfigureAwait(true);
+            int second = await InvokeAsync(api, ClientAndAccount, "203.0.113.40", accountId: null).ConfigureAwait(true);
+            int otherAddress = await InvokeAsync(api, ClientAndAccount, "203.0.113.41", accountId: null).ConfigureAwait(true);
+
+            Assert.Equal([StatusCodes.Status200OK, StatusCodes.Status429TooManyRequests, StatusCodes.Status200OK], [first, second, otherAddress]);
+        }
+    }
+
+    [Fact]
+    public async Task AnAccountPolicyThatAsksOnlyForTheClientAddressIgnoresTheAccount()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = TotpApi(fixture, permitLimit: 1, window: "00:00:30");
+        await using (api.ConfigureAwait(true))
+        {
+            Guid account = Guid.CreateVersion7();
+
+            int first = await InvokeAsync(api, RateLimitPartitions.ClientAddress, "203.0.113.50", account).ConfigureAwait(true);
+            int otherAddressSameAccount = await InvokeAsync(api, RateLimitPartitions.ClientAddress, "203.0.113.51", account).ConfigureAwait(true);
+
+            Assert.Equal(StatusCodes.Status200OK, first);
+            Assert.Equal(StatusCodes.Status200OK, otherAddressSameAccount);
+        }
+    }
+
+    [Fact]
+    public async Task WhenBothPartitionsAreExhaustedRetryAfterIsTheLargestRemainingTime()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = TotpApi(fixture, permitLimit: 1, window: "00:00:30");
+        await using (api.ConfigureAwait(true))
+        {
+            Guid olderAccount = Guid.CreateVersion7();
+            _ = await InvokeAsync(api, ClientAndAccount, "203.0.113.60", olderAccount).ConfigureAwait(true);
+            await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken).ConfigureAwait(true);
+            _ = await InvokeAsync(api, ClientAndAccount, "203.0.113.61", Guid.CreateVersion7()).ConfigureAwait(true);
+
+            (int status, int? retryAfter) = await InvokeWithRetryAfterAsync(api, ClientAndAccount, "203.0.113.61", olderAccount).ConfigureAwait(true);
+
+            Assert.Equal(StatusCodes.Status429TooManyRequests, status);
+            Assert.InRange(retryAfter!.Value, 29, 30);
+        }
+    }
+
+    [Fact]
+    public async Task UnreachableValkeyAnswers503ForAnAccountPartitionedPolicy()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:valkey"] = "127.0.0.1:1" });
+        await using (api.ConfigureAwait(true))
+        {
+            int status = await InvokeAsync(api, ClientAndAccount, "203.0.113.70", Guid.CreateVersion7()).ConfigureAwait(true);
+
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, status);
+        }
+    }
+
+    [Fact]
+    public async Task PolicyOptionsCanBeOverriddenPerPolicy()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["RateLimiting:SignIn:PermitLimit"] = "7",
+            ["RateLimiting:Grants:Window"] = "00:01:00",
+        });
+        await using (api.ConfigureAwait(true))
+        {
+            RateLimitingOptions options = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<RateLimitingOptions>>().Value;
+
+            Assert.Equal(7, options.SignIn.PermitLimit);
+            Assert.Equal(10, options.TotpVerification.PermitLimit);
+            Assert.Equal(20, options.Grants.PermitLimit);
+            Assert.Equal(TimeSpan.FromMinutes(1), options.Grants.Window);
+        }
+    }
+
+    private static ApiFactory TotpApi(IntegrationFixture fixture, int permitLimit, string window)
+    {
+        return fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["RateLimiting:TotpVerification:PermitLimit"] = permitLimit.ToString(CultureInfo.InvariantCulture),
+            ["RateLimiting:TotpVerification:Window"] = window,
+        });
+    }
+
+    private static async Task<int> InvokeAsync(ApiFactory api, RateLimitPartitions partitions, string clientAddress, Guid? accountId)
+    {
+        (int status, _) = await InvokeWithRetryAfterAsync(api, partitions, clientAddress, accountId).ConfigureAwait(false);
+
+        return status;
+    }
+
+    private static async Task<(int Status, int? RetryAfter)> InvokeWithRetryAfterAsync(ApiFactory api, RateLimitPartitions partitions, string clientAddress, Guid? accountId)
+    {
+        RateLimitEndpointFilter filter = new(
+            RateLimitPolicies.TotpVerification,
+            partitions,
+            api.Services.GetRequiredService<ValkeyRateLimiter>(),
+            [new SessionRateLimitAccountSource()],
+            api.Services.GetRequiredService<ILogger<RateLimitEndpointFilter>>());
+        DefaultHttpContext httpContext = new();
+        httpContext.Connection.RemoteIpAddress = IPAddress.Parse(clientAddress);
+
+        if (accountId is not null)
+        {
+            httpContext.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, accountId.Value.ToString())], "test"));
+        }
+
+        object? result = await filter.InvokeAsync(new DefaultEndpointFilterInvocationContext(httpContext), _ => ValueTask.FromResult<object?>(Allowed)).ConfigureAwait(false);
+
+        if (ReferenceEquals(result, Allowed))
+        {
+            return (StatusCodes.Status200OK, null);
+        }
+
+        int status = ((ProblemHttpResult)result!).StatusCode;
+        int? retryAfter = httpContext.Response.Headers.RetryAfter.Count == 0 ? null : int.Parse(httpContext.Response.Headers.RetryAfter.ToString(), CultureInfo.InvariantCulture);
+
+        return (status, retryAfter);
     }
 
     private static ApiFactory LimitedApi(IntegrationFixture fixture, int permitLimit, string window)

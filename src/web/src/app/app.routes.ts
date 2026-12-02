@@ -2,6 +2,16 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'sign-in',
+    loadChildren: () =>
+      import('./features/accounts/sign-in/sign-in.routes').then((m) => m.signInRoutes),
+  },
+  {
+    path: 'account',
+    loadChildren: () =>
+      import('./features/accounts/security/security.routes').then((m) => m.securityRoutes),
+  },
+  {
     path: 'invitation',
     loadChildren: () =>
       import('./features/invitations/acceptance/invitation-acceptance.routes').then(

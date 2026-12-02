@@ -55,8 +55,19 @@
 
 15. Every account is passwordless and requires a verified passkey with user verification. Multiple passkeys
     are supported.
+15a. Sign-in uses one "Sign in with passkey" button with a discoverable credential and no e-mail field. Each
+     assertion challenge is stored on the server and works once. An unknown passkey, a blocked account or a
+     missing user verification all get the same generic failure.
 16. When TOTP is enabled it is required after the passkey on every sign-in, before the normal session is
     issued, and in every sensitive-operation ceremony.
+16a. After the passkey, a TOTP account gets a 5-minute partial sign-in that only the code step accepts; five
+     wrong codes discard it and the person starts again with the passkey. An accepted code cannot be used
+     again within 5 minutes. There is no account lockout and no "remember this device".
+16b. Turning TOTP on or off needs a single-use grant (5 minutes, bound to account, action and resource) from a
+     fresh passkey ceremony, plus a code when TOTP is on. Both changes are audited and send a localized
+     notification e-mail with no secret and no state-changing link. Turning TOTP off keeps every session.
+16c. The TOTP secret is stored encrypted and shown only while an enrollment is pending; an abandoned pending
+     secret is removed once its grant expires.
 17. Recovery requires a confirmed e-mail code and the saved recovery key. The restricted recovery session
     allows registering a new passkey and reconfiguring enabled TOTP. Completion rotates the key, shows the
     new one once, revokes previous sessions and replaced credentials, and sends a notification.
@@ -65,6 +76,10 @@
 19. E-mail changes keep the previous address until the new one is confirmed, then notify the previous one.
 20. Session management ends other sessions; sign-out ends the current one; recovery invalidates previous
     sessions.
+20a. Device sessions live on the server and are checked on every request: 8 hours idle and 24 hours at most
+     by default, configurable per environment. Every sign-in starts a new session and ends the one the
+     browser carried. The list shows browser and system, sign-in time, last use and "This device", never an IP
+     address or location; another account's session cannot be seen or ended.
 21. Public recovery and confirmation-resend responses use generic localized wording regardless of account
     eligibility.
 

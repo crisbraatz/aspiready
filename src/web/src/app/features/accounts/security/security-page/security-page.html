@@ -1,0 +1,196 @@
+<app-account-panel width="wide">
+  @let state = security.state();
+  @switch (state) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@security.loading.title"
+      >
+        Loading your security settings…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@security.loading.label"
+      />
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@security.error.title"
+      >
+        We can't load your security settings
+      </h1>
+      <p class="text-base/[25px] text-muted" i18n="@@security.error.body">Try again.</p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@security.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      <header class="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-[1fr_auto]">
+        <h1
+          appFocusOnRender
+          class="text-2xl/8 font-bold tracking-[-0.015em] md:col-start-1"
+          i18n="@@security.title"
+        >
+          Security
+        </h1>
+        <div class="flex min-w-0 flex-col md:col-start-1">
+          <p class="m-0 text-base/[25px] break-words">{{ security.summary()?.name }}</p>
+          <p class="m-0 text-sm/5 break-all text-muted">{{ security.summary()?.email }}</p>
+        </div>
+        <button
+          mat-stroked-button
+          disabledInteractive
+          type="button"
+          class="w-full md:col-start-2 md:row-start-1 md:w-auto"
+          [disabled]="busy()"
+          i18n="@@security.signOut"
+          (click)="signOut()"
+        >
+          Sign out
+        </button>
+      </header>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="security-totp-title"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <h2
+            id="security-totp-title"
+            class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+            i18n="@@security.totp.title"
+          >
+            Two-step verification
+          </h2>
+          @if (security.summary()?.totpEnabled) {
+            <span
+              class="rounded-full border border-success px-3 text-sm/6 font-medium text-success"
+              i18n="@@security.totp.on"
+              >On</span
+            >
+          } @else {
+            <span
+              class="rounded-full border border-outline px-3 text-sm/6 font-medium text-muted"
+              i18n="@@security.totp.off"
+              >Off</span
+            >
+          }
+        </div>
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@security.totp.body">
+          Ask for a code from an authenticator app after your passkey.
+        </p>
+        <div class="flex flex-col md:flex-row md:justify-end">
+          @if (security.summary()?.totpEnabled) {
+            <button
+              #turnOffButton
+              mat-stroked-button
+              type="button"
+              i18n="@@security.totp.turnOff"
+              (click)="turnOff()"
+            >
+              Turn off
+            </button>
+          } @else {
+            <button
+              #turnOnButton
+              mat-flat-button
+              type="button"
+              i18n="@@security.totp.turnOn"
+              (click)="turnOn()"
+            >
+              Turn on
+            </button>
+          }
+        </div>
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="security-devices-title"
+      >
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <h2
+            #devicesHeading
+            id="security-devices-title"
+            tabindex="-1"
+            class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em] outline-none"
+            i18n="@@security.sessions.title"
+          >
+            Devices
+          </h2>
+          <button
+            mat-stroked-button
+            disabledInteractive
+            type="button"
+            [disabled]="!hasOtherSessions() || busy()"
+            i18n="@@security.sessions.endOthers"
+            (click)="endOtherSessions()"
+          >
+            End other sessions
+          </button>
+        </div>
+        <div role="status" class="empty:hidden">
+          @if (resultMessage(); as message) {
+            <p class="m-0 text-sm/5">{{ message }}</p>
+          }
+        </div>
+        <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+          @for (row of rows(); track row.id) {
+            <li class="flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
+              <div class="flex min-w-0 flex-col gap-1">
+                <p class="m-0 text-base/[25px] font-medium break-words">{{ row.label }}</p>
+                <p class="m-0 text-sm/5 text-muted" i18n="@@security.sessions.signedIn">
+                  Signed in
+                  <time [attr.datetime]="row.createdAt">{{ row.createdLabel }}</time>
+                </p>
+                @if (row.isCurrent) {
+                  <p class="m-0 text-sm/5 text-muted" i18n="@@security.sessions.lastUsedNow">
+                    Last used just now
+                  </p>
+                } @else {
+                  <p class="m-0 text-sm/5 text-muted" i18n="@@security.sessions.lastUsed">
+                    Last used
+                    <time [attr.datetime]="row.lastUsedAt">{{ row.lastUsedLabel }}</time>
+                  </p>
+                }
+              </div>
+              @if (row.isCurrent) {
+                <span
+                  class="self-start rounded-full bg-surface px-3 py-0.5 text-xs/[17px] font-normal tracking-[0.005em] text-muted md:self-center"
+                  i18n="@@security.sessions.thisDevice"
+                  >This device</span
+                >
+              } @else {
+                <button
+                  mat-stroked-button
+                  disabledInteractive
+                  type="button"
+                  class="w-full md:w-auto"
+                  [attr.aria-label]="row.endLabel"
+                  [disabled]="busy()"
+                  (click)="endSession(row.id)"
+                >
+                  <span i18n="@@security.sessions.end">End</span>
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

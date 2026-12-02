@@ -1,0 +1,132 @@
+@let currentStep = step();
+<h2 #heading mat-dialog-title tabindex="-1" class="outline-none">{{ title() }}</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <app-step-progress [current]="stepNumber()" />
+    @switch (currentStep) {
+      @case ('passkey') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@totp.enable.passkey.body">
+          Use your passkey to turn on two-step verification.
+        </p>
+      }
+      @case ('scan') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@totp.enable.scan.body">
+          Scan the code with your authenticator app, then enter the code it shows.
+        </p>
+      }
+      @case ('done') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@totp.enable.done.body">
+          After your passkey, you'll enter a code from your authenticator app each time you sign in.
+        </p>
+      }
+      @default never;
+    }
+    @if (noticeMessage(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+    @if (currentStep === 'scan') {
+      @if (enrollment(); as current) {
+        <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <img
+            class="size-40 shrink-0 self-center rounded-control bg-surface-container p-2 [color-scheme:light] md:self-start"
+            alt="QR code for your authenticator app"
+            i18n-alt="@@totp.enable.scan.qrAlt"
+            [src]="current.qrCode"
+          />
+          <div class="flex min-w-0 flex-col gap-2">
+            <p class="m-0 text-sm/5 font-medium" i18n="@@totp.enable.scan.manual">
+              Can't scan? Enter this key:
+            </p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p
+                class="m-0 flex flex-wrap gap-x-3 font-mono text-base/6 font-medium tracking-[0.06em]"
+              >
+                @for (group of keyGroups(); track $index) {
+                  <span>{{ group }}</span>
+                }
+              </p>
+              <button mat-stroked-button type="button" (click)="copyKey()">
+                <span i18n="@@totp.enable.scan.copy">Copy key</span>
+              </button>
+            </div>
+            <div role="status" class="text-sm/5 text-muted empty:hidden">
+              @if (copied()) {
+                <span i18n="@@totp.enable.scan.copied">Key copied.</span>
+              }
+            </div>
+            <p class="m-0 text-xs/4 break-all text-muted" i18n="@@totp.enable.scan.account">
+              Account: {{ current.accountLabel }}
+            </p>
+          </div>
+        </div>
+      }
+      <form id="enable-totp-form" class="flex flex-col" novalidate (submit)="confirm($event)">
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="[--mat-form-field-container-text-font:var(--font-mono)] [--mat-form-field-container-text-tracking:0.06em] [--mat-form-field-container-text-weight:500]"
+        >
+          <mat-label i18n="@@totp.enable.scan.codeLabel">Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [errorStateMatcher]="code.errorStateMatcher"
+            [formField]="code.form.code"
+          />
+          @if (code.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+      </form>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @switch (currentStep) {
+    @case ('passkey') {
+      <button mat-button type="button" i18n="@@totp.dialog.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        (click)="usePasskey()"
+      >
+        @if (busy()) {
+          <span i18n="@@totp.dialog.waiting">Waiting for your device…</span>
+        } @else {
+          <span i18n="@@totp.enable.passkey.use">Use passkey</span>
+        }
+      </button>
+    }
+    @case ('scan') {
+      <button mat-button type="button" i18n="@@totp.dialog.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="enable-totp-form"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        i18n="@@totp.enable.scan.submit"
+      >
+        Turn on
+      </button>
+    }
+    @case ('done') {
+      <button mat-flat-button type="button" i18n="@@totp.enable.done.close" (click)="done()">
+        Done
+      </button>
+    }
+    @default never;
+  }
+</mat-dialog-actions>

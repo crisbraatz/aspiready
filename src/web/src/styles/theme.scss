@@ -106,6 +106,14 @@ html {
   @include mat.dialog-overrides(
     (
       container-shape: 24px,
+      container-color: var(--mat-sys-surface-container),
+      container-elevation-shadow: 0 24px 64px -16px
+        light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.65)),
+      subhead-size: 18px,
+      subhead-line-height: 26px,
+      subhead-weight: 600,
+      subhead-tracking: -0.01em,
+      supporting-text-tracking: 0,
     )
   );
 }
@@ -115,4 +123,25 @@ body {
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+}
+
+.cdk-overlay-container .cdk-overlay-dark-backdrop {
+  background: light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.6));
+}
+
+.mat-mdc-dialog-container {
+  .mat-mdc-dialog-inner-container,
+  .mat-mdc-dialog-surface {
+    transition-timing-function: var(--ease-enter);
+  }
+
+  &.mdc-dialog--closing {
+    .mat-mdc-dialog-inner-container {
+      transition: opacity var(--mat-dialog-transition-duration, 0ms) var(--ease-exit);
+    }
+
+    .mat-mdc-dialog-surface {
+      transition-timing-function: var(--ease-exit);
+    }
+  }
 }

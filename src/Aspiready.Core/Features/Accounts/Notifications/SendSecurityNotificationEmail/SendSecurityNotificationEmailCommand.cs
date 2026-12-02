@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Accounts.Notifications.SendSecurityNotificationEmail;
+
+public sealed record SendSecurityNotificationEmailCommand(Guid AccountId, SecurityNotificationKind Kind, DateTimeOffset OccurredAt);

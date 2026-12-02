@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
@@ -56,6 +57,80 @@ public sealed partial class AcceptInstallerInvitationTests : IAsyncLifetime
         await AssertAccountCreatedAsync(fixture, seeded, recoveryKey, authenticator.CredentialId).ConfigureAwait(true);
         AssertSessionIssued(session, seeded.Token);
         Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains(recoveryKey, StringComparison.Ordinal) || message.Contains(seeded.Token, StringComparison.Ordinal) || message.Contains(InvitationSeed.DefaultEmail, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task AcceptanceRecordsADeviceSessionThatTheCookieAuthenticatesAndAuditsTheSignIn()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        SeededInvitation seeded = await InvitationSeed.InstallerAsync(fixture).ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using ApiSession session = new(api, clientAddress: "203.0.113.78");
+        _ = await InvitationFlow.CompleteAsync(fixture, session, seeded).ConfigureAwait(true);
+        string cookieValue = session.CookieValue("__Host-aspiready-session")!;
+
+        using HttpResponseMessage acknowledgment = await session.PostAsync("/api/account/recovery-key/acknowledgment", body: null).ConfigureAwait(true);
+
+        Assert.Equal(HttpStatusCode.NoContent, acknowledgment.StatusCode);
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Account account = await platform.Users.SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+            DeviceSession stored = await platform.DeviceSessions.SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+            AuditEntry signedIn = await platform.AuditEntries.SingleAsync(entry => entry.Action == AuditActions.SignedIn, TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(account.Id, stored.AccountId);
+            Assert.Equal(TokenHasher.Hash(cookieValue), stored.TokenHash, StringComparer.Ordinal);
+            Assert.Equal(43, cookieValue.Length);
+            Assert.Equal(fixture.Time.GetUtcNow(), stored.CreatedAt);
+            Assert.Equal(account.Id, signedIn.ActorAccountId);
+            Assert.Equal(stored.Id, signedIn.SubjectId);
+            Assert.Equal(44, signedIn.ClientAddressHash!.Length);
+        }
+    }
+
+    [Fact]
+    public async Task AcceptanceEndsTheSessionTheRequestCarriedAndIssuesANewValue()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        SeededInvitation seeded = await InvitationSeed.InstallerAsync(fixture).ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        string previousToken = SessionToken.Generate();
+        Guid otherAccountId = Guid.CreateVersion7();
+        PlatformDbContext seedContext = PlatformData.Open(fixture);
+        await using (seedContext.ConfigureAwait(true))
+        {
+            _ = seedContext.Users.Add(new Account
+            {
+                Id = otherAccountId,
+                UserName = "previous@example.test",
+                NormalizedUserName = "PREVIOUS@EXAMPLE.TEST",
+                Email = "previous@example.test",
+                NormalizedEmail = "PREVIOUS@EXAMPLE.TEST",
+                Name = "Previous",
+                Language = "en",
+                Status = AccountStatus.Active,
+                CreatedAt = fixture.Time.GetUtcNow(),
+            });
+            _ = DeviceSessionStarter.Start(seedContext, otherAccountId, userAgent: null, "hashed", fixture.Time.GetUtcNow());
+            _ = await seedContext.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+            _ = await seedContext.DeviceSessions.ExecuteUpdateAsync(setters => setters.SetProperty(row => row.TokenHash, SessionToken.Hash(previousToken)), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+
+        using ApiSession session = new(api);
+        session.AddCookie("__Host-aspiready-session", previousToken);
+
+        _ = await InvitationFlow.CompleteAsync(fixture, session, seeded).ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            DeviceSession remaining = await platform.DeviceSessions.SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.NotEqual(otherAccountId, remaining.AccountId);
+            Assert.NotEqual(SessionToken.Hash(previousToken), remaining.TokenHash, StringComparer.Ordinal);
+            Assert.NotEqual(previousToken, session.CookieValue("__Host-aspiready-session"), StringComparer.Ordinal);
+        }
     }
 
     [Fact]
@@ -479,7 +554,8 @@ public sealed partial class AcceptInstallerInvitationTests : IAsyncLifetime
 
         Assert.Contains("secure", sessionCookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("httponly", sessionCookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("samesite=lax", sessionCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", sessionCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("max-age=86400", sessionCookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("path=/", sessionCookie, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("domain=", sessionCookie, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(token, sessionCookie, StringComparison.Ordinal);

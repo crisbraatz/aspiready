@@ -1,4 +1,20 @@
+using Aspiready.Api.Features.Accounts.Grants.BeginGrant;
+using Aspiready.Api.Features.Accounts.Grants.VerifyGrantCode;
+using Aspiready.Api.Features.Accounts.Grants.VerifyGrantPasskey;
 using Aspiready.Api.Features.Accounts.RecoveryKey.AcknowledgeRecoveryKey;
+using Aspiready.Api.Features.Accounts.Security.GetAccountSecurity;
+using Aspiready.Api.Features.Accounts.Sessions.EndOtherSessions;
+using Aspiready.Api.Features.Accounts.Sessions.EndSession;
+using Aspiready.Api.Features.Accounts.Sessions.ListSessions;
+using Aspiready.Api.Features.Accounts.Sessions.SignOut;
+using Aspiready.Api.Features.Accounts.SignIn.CancelSignInChallenge;
+using Aspiready.Api.Features.Accounts.SignIn.CreateSignInOptions;
+using Aspiready.Api.Features.Accounts.SignIn.GetSignInChallenge;
+using Aspiready.Api.Features.Accounts.SignIn.SignInWithPasskey;
+using Aspiready.Api.Features.Accounts.SignIn.VerifySignInCode;
+using Aspiready.Api.Features.Accounts.Totp.ConfirmTotpEnrollment;
+using Aspiready.Api.Features.Accounts.Totp.DisableTotp;
+using Aspiready.Api.Features.Accounts.Totp.StartTotpEnrollment;
 using Aspiready.Api.Features.Invitations.Acceptance.AcceptInstallerInvitation;
 using Aspiready.Api.Features.Invitations.Acceptance.CreatePasskeyOptions;
 using Aspiready.Api.Features.Invitations.Acceptance.ExchangeInvitationToken;
@@ -56,11 +72,68 @@ _ = invitations.MapGetCurrentInvitation();
 _ = invitations.MapCreatePasskeyOptions();
 _ = invitations.MapAcceptInstallerInvitation();
 
+RouteGroupBuilder signIn = app.MapGroup("/api/auth/sign-in")
+    .WithTags("Authentication")
+    .RequireRateLimit(RateLimitPolicies.SignIn)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = signIn.MapCreateSignInOptions();
+_ = signIn.MapSignInWithPasskey();
+_ = signIn.MapGetSignInChallenge();
+_ = signIn.MapCancelSignInChallenge();
+
+RouteGroupBuilder signInCode = app.MapGroup("/api/auth/sign-in")
+    .WithTags("Authentication")
+    .RequireRateLimit(RateLimitPolicies.TotpVerification, RateLimitPartitions.ClientAddressAndAccount)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = signInCode.MapVerifySignInCode();
+
+RouteGroupBuilder authenticated = app.MapGroup("/api/auth")
+    .WithTags("Authentication")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = authenticated.MapSignOut();
+
 RouteGroupBuilder account = app.MapGroup("/api/account")
     .WithTags("Account")
     .RequireAuthorization()
     .AddEndpointFilter<AntiforgeryEndpointFilter>();
 
 _ = account.MapAcknowledgeRecoveryKey();
+_ = account.MapGetAccountSecurity();
+_ = account.MapListSessions();
+_ = account.MapEndSession();
+_ = account.MapEndOtherSessions();
+
+RouteGroupBuilder grants = account.MapGroup("/grants")
+    .WithTags("Grants")
+    .RequireRateLimit(RateLimitPolicies.Grants, RateLimitPartitions.ClientAddressAndAccount);
+
+_ = grants.MapBeginGrant();
+_ = grants.MapVerifyGrantPasskey();
+
+RouteGroupBuilder grantCodes = account.MapGroup("/grants")
+    .WithTags("Grants")
+    .RequireRateLimit(RateLimitPolicies.TotpVerification, RateLimitPartitions.ClientAddressAndAccount);
+
+_ = grantCodes.MapVerifyGrantCode();
+
+RouteGroupBuilder totpGrants = account.MapGroup("/totp")
+    .WithTags("TOTP")
+    .RequireRateLimit(RateLimitPolicies.Grants, RateLimitPartitions.ClientAddressAndAccount);
+
+_ = totpGrants.MapStartTotpEnrollment();
+
+RouteGroupBuilder totpCodes = account.MapGroup("/totp")
+    .WithTags("TOTP")
+    .RequireRateLimit(RateLimitPolicies.TotpVerification, RateLimitPartitions.ClientAddressAndAccount);
+
+_ = totpCodes.MapConfirmTotpEnrollment();
+
+RouteGroupBuilder totp = account.MapGroup("/totp").WithTags("TOTP");
+
+_ = totp.MapDisableTotp();
 
 await app.RunAsync().ConfigureAwait(false);

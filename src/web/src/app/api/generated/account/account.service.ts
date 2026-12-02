@@ -1,11 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import type { HttpContext, HttpEvent, HttpParams } from '@angular/common/http';
 
-import type { HttpHeaders, HttpResponse as AngularHttpResponse } from '@angular/common/http';
-
 import { Injectable, inject } from '@angular/core';
 
 import type { Observable } from 'rxjs';
+
+import type { AccountSecurityResponse, DeviceSessionResponse } from '../model';
+
+import type { HttpHeaders, HttpResponse as AngularHttpResponse } from '@angular/common/http';
 
 interface HttpClientOptions {
   readonly headers?: HttpHeaders | Record<string, string | string[]>;
@@ -80,6 +82,148 @@ export class AccountService {
       observe: 'body',
     });
   }
+  /**
+   * The name and e-mail address belong to the signed-in account itself. The response is never stored by caches.
+   * @summary Returns the security summary of the signed-in account.
+   */
+  getAccountSecurity<TData = AccountSecurityResponse>(
+    options?: HttpClientBodyOptions,
+  ): Observable<TData>;
+  getAccountSecurity<TData = AccountSecurityResponse>(
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  getAccountSecurity<TData = AccountSecurityResponse>(
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  getAccountSecurity<TData = AccountSecurityResponse>(
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(`/api/account/security`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(`/api/account/security`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.get<TData>(`/api/account/security`, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
+  /**
+   * Sessions that passed their idle or absolute limit are not listed. The current session comes first, then the most recently used. At most 100 are returned.
+   * No address or location is recorded or returned.
+   * @summary Lists the active sessions of the signed-in account.
+   */
+  listSessions<TData = DeviceSessionResponse[]>(options?: HttpClientBodyOptions): Observable<TData>;
+  listSessions<TData = DeviceSessionResponse[]>(
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  listSessions<TData = DeviceSessionResponse[]>(
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  listSessions<TData = DeviceSessionResponse[]>(
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(`/api/account/sessions`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(`/api/account/sessions`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.get<TData>(`/api/account/sessions`, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
+  /**
+   * The session is deleted at once, so its next request answers 401. No grant is needed.
+   * A session id of another account and an unknown id answer the same 404 and change nothing.
+   * Ending the current session works too, but the client should use sign-out for that.
+   * @summary Ends one session of the signed-in account.
+   */
+  endSession<TData = void>(sessionId: string, options?: HttpClientBodyOptions): Observable<TData>;
+  endSession<TData = void>(
+    sessionId: string,
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  endSession<TData = void>(
+    sessionId: string,
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  endSession<TData = void>(
+    sessionId: string,
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.delete<TData>(`/api/account/sessions/${sessionId}`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.delete<TData>(`/api/account/sessions/${sessionId}`, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.delete<TData>(`/api/account/sessions/${sessionId}`, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
+  /**
+   * No grant is needed. The call succeeds and records an audit entry even when there is no other session.
+   * @summary Ends every session of the signed-in account except the current one.
+   */
+  endOtherSessions<TData = void>(options?: HttpClientBodyOptions): Observable<TData>;
+  endOtherSessions<TData = void>(options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+  endOtherSessions<TData = void>(
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  endOtherSessions<TData = void>(
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.post<TData>(`/api/account/sessions/end-others`, undefined, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.post<TData>(`/api/account/sessions/end-others`, undefined, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.post<TData>(`/api/account/sessions/end-others`, undefined, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
 }
 
 export type AcknowledgeRecoveryKeyClientResult = NonNullable<void>;
+export type GetAccountSecurityClientResult = NonNullable<AccountSecurityResponse>;
+export type ListSessionsClientResult = NonNullable<DeviceSessionResponse[]>;
+export type EndSessionClientResult = NonNullable<void>;
+export type EndOtherSessionsClientResult = NonNullable<void>;
