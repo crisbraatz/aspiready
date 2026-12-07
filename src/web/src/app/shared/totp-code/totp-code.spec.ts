@@ -1,19 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
-import { isTotpCode, normalizeTotpCode, totpCodeForm } from './totp-code';
+import { isSixDigitCode, normalizeSixDigitCode, totpCodeForm } from './totp-code';
 
 describe('TOTP code', () => {
   it('removes spaces', () => {
-    expect(normalizeTotpCode(' 123 456 ')).toBe('123456');
+    expect(normalizeSixDigitCode(' 123 456 ')).toBe('123456');
   });
 
   it.each(['123456', '123 456', '000000'])('accepts %j', (value) => {
-    expect(isTotpCode(value)).toBe(true);
+    expect(isSixDigitCode(value)).toBe(true);
   });
 
   it.each(['', '12345', '1234567', 'abcdef', '12345a', '123-456'])('rejects %j', (value) => {
-    expect(isTotpCode(value)).toBe(false);
+    expect(isSixDigitCode(value)).toBe(false);
   });
 });
 
@@ -37,7 +37,7 @@ describe('totpCodeForm', () => {
     code.submit(action);
     await Promise.resolve();
 
-    expect(code.errorMessage()).toBe('Enter the 6-digit code from your authenticator app.');
+    expect(code.errorMessage()).toBe('Enter the 6‑digit code from your authenticator app.');
     expect(action).not.toHaveBeenCalled();
   });
 

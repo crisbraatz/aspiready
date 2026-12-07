@@ -18,6 +18,7 @@ public static class InvitationAcceptanceHostingExtensions
         _ = builder.AddLocalizationSettings();
         _ = builder.AddInvitationOptions();
 
+        builder.Services.TryAddSingleton<InstallationSecretKey>();
         builder.Services.TryAddSingleton<ClientAddressHasher>();
 
         return builder.Services.AddPlatformIdentity();

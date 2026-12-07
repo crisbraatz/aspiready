@@ -1,0 +1,30 @@
+@let current = enrollment();
+<img
+  class="size-40 shrink-0 self-center rounded-control bg-surface-container p-2 [color-scheme:light] md:self-start"
+  alt="QR code for your authenticator app"
+  i18n-alt="@@totp.enable.scan.qrAlt"
+  [src]="current.qrCode"
+/>
+<div class="flex min-w-0 flex-col gap-2">
+  <p class="m-0 text-sm/5 font-medium" i18n="@@totp.enable.scan.manual">
+    Can't scan? Enter this key:
+  </p>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <p class="m-0 flex flex-wrap gap-x-3 font-mono text-base/6 font-medium tracking-[0.06em]">
+      @for (group of keyGroups(); track $index) {
+        <span>{{ group }}</span>
+      }
+    </p>
+    <button mat-stroked-button type="button" (click)="copyKey()">
+      <span i18n="@@totp.enable.scan.copy">Copy key</span>
+    </button>
+  </div>
+  <div role="status" class="text-sm/5 text-muted empty:hidden">
+    @if (copied()) {
+      <span i18n="@@totp.enable.scan.copied">Key copied.</span>
+    }
+  </div>
+  <p class="m-0 text-xs/4 break-all text-muted" i18n="@@totp.enable.scan.account">
+    Account: {{ current.accountLabel }}
+  </p>
+</div>

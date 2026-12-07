@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./features/accounts/security/security.routes').then((m) => m.securityRoutes),
   },
   {
+    path: 'recovery',
+    loadChildren: () =>
+      import('./features/accounts/recovery/recovery.routes').then((m) => m.recoveryRoutes),
+  },
+  {
     path: 'invitation',
     loadChildren: () =>
       import('./features/invitations/acceptance/invitation-acceptance.routes').then(

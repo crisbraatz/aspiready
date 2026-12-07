@@ -21,6 +21,7 @@ import { LocalizationSettings } from '../../../../core/language/localization-set
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { AccountSecurity } from '../account-security';
+import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { describeSession } from '../session-label';
 import { TotpDialogs } from '../totp-dialogs';
 
@@ -33,19 +34,25 @@ import { TotpDialogs } from '../totp-dialogs';
 export class SecurityPage implements OnInit {
   private readonly router = inject(Router);
   private readonly dialogs = inject(TotpDialogs);
+  private readonly recoveryKeyDialogs = inject(RecoveryKeyDialogs);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly injector = inject(Injector);
 
   protected readonly security = inject(AccountSecurity);
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
 
-  private readonly dateTime = new Intl.DateTimeFormat(inject(LOCALE_ID), {
+  private readonly dateTime = new Intl.DateTimeFormat(this.locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-  private readonly injector = inject(Injector);
+  private readonly date = new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' });
   private readonly devicesHeading = viewChild('devicesHeading', { read: ElementRef<HTMLElement> });
   private readonly turnOnButton = viewChild('turnOnButton', { read: ElementRef<HTMLElement> });
   private readonly turnOffButton = viewChild('turnOffButton', { read: ElementRef<HTMLElement> });
+  private readonly generateKeyButton = viewChild('generateKeyButton', {
+    read: ElementRef<HTMLElement>,
+  });
 
   protected readonly rows = computed(() =>
     this.security.sessions().map((session) => {
@@ -63,6 +70,13 @@ export class SecurityPage implements OnInit {
   protected readonly hasOtherSessions = computed(() =>
     this.security.sessions().some((session) => !session.isCurrent),
   );
+  protected readonly recoveryKeyCreatedLabel = computed(() => {
+    const createdAt = this.security.summary()?.recoveryKeyCreatedAt;
+
+    return createdAt === null || createdAt === undefined
+      ? null
+      : this.date.format(new Date(createdAt));
+  });
   protected readonly busy = computed(() => this.security.pending() !== null);
 
   protected readonly resultMessage = computed(() => {
@@ -94,6 +108,13 @@ export class SecurityPage implements OnInit {
 
   protected async turnOff(): Promise<void> {
     await this.changeTotp(await this.dialogs.disable());
+  }
+
+  protected async generateRecoveryKey(): Promise<void> {
+    if (await this.recoveryKeyDialogs.regenerate()) {
+      await this.security.refresh();
+      this.focusAfterRender(this.generateKeyButton);
+    }
   }
 
   protected async endSession(sessionId: string): Promise<void> {

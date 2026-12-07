@@ -190,6 +190,74 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.ToTable("PasskeyChallenges");
                 });
 
+            modelBuilder.Entity("Aspiready.Core.Features.Accounts.Recovery.AccountRecovery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("CodeIssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CodeRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PasskeyChallengeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PendingPasskey")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PendingTotpKey")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("StateVersion")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("TotpConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TotpFailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("TotpRequired")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.ToTable("AccountRecoveries");
+                });
+
             modelBuilder.Entity("Aspiready.Core.Features.Accounts.Sessions.DeviceSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -634,6 +702,14 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.HasOne("Aspiready.Core.Features.Accounts.Grants.SensitiveOperationGrant", null)
                         .WithMany()
                         .HasForeignKey("GrantId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Aspiready.Core.Features.Accounts.Recovery.AccountRecovery", b =>
+                {
+                    b.HasOne("Aspiready.Core.Features.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 

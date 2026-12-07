@@ -36,6 +36,9 @@
       <span i18n="@@signIn.submit">Sign in with passkey</span>
     }
   </button>
+  <a panelActions mat-button routerLink="/recovery" class="w-full" i18n="@@signIn.lostAccess">
+    Lost access?
+  </a>
   <app-language-selector
     panelFooter
     [mode]="localization.mode()"

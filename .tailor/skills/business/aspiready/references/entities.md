@@ -8,6 +8,7 @@
 | Passkey credential | Many per account; user verification required. |
 | TOTP authenticator | Optional, one per account; the secret is stored encrypted. |
 | Recovery key | Exactly one active per account, hash only; the account also keeps when it was created and when the person confirmed saving it (acknowledgment). |
+| Account recovery | One row per recovery attempt: HMAC of the normalized e-mail, the account when eligible, stage (`ProofPending`, then `SessionOpen`), state version, code hash and request/issue times, failed attempts (max 5), pending passkey, pending TOTP secret (encrypted) with its own attempts and confirmation, 15-minute expiry. Deleted on completion, cancel, exhaustion, regeneration or purge; abandoned rows never touch the account. |
 | Device session | Server-side row: hash of the cookie value, browser and system description, sign-in, last use (written at most every 5 minutes), idle and absolute expiry; current one labeled "this device". |
 | Sign-in challenge | The 5-minute partial sign-in between the passkey and the TOTP code, with its remaining attempts. |
 | Passkey challenge | Hash of an issued sign-in or grant assertion challenge; consumed once. |

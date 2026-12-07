@@ -45,6 +45,8 @@ jobs:
       SMTP_USERNAME: ${{ vars.SMTP_USERNAME }}
       SMTP_FROM_ADDRESS: ${{ vars.SMTP_FROM_ADDRESS }}
       SMTP_FROM_NAME: ${{ vars.SMTP_FROM_NAME }}
+      SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+      SUPPORT_URL: ${{ vars.SUPPORT_URL }}
     steps:
       - name: Download the Compose file (actions/download-artifact v8.0.2)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -125,7 +127,7 @@ jobs:
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}"
           done > "$RUNNER_TEMP/deploy.env"
-          for name in SMTP_USERNAME SMTP_PASSWORD; do
+          for name in SMTP_USERNAME SMTP_PASSWORD SUPPORT_EMAIL SUPPORT_URL; do
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}" >> "$RUNNER_TEMP/deploy.env"
           done

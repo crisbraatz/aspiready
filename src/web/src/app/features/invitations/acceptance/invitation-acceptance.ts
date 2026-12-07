@@ -3,9 +3,9 @@ import { inject, Injectable, LOCALE_ID, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../../../api/generated/account/account.service';
-import { AntiforgeryService } from '../../../api/generated/antiforgery/antiforgery.service';
 import { InvitationsService } from '../../../api/generated/invitations/invitations.service';
 import { InvitationSummaryResponse } from '../../../api/generated/model';
+import { AntiforgeryToken } from '../../../core/http/antiforgery-token';
 import { problemCodeOf, problemOf } from '../../../core/http/problem-code-of';
 import { ProblemDetailsError } from '../../../core/http/problem-details-error';
 import { ProblemCode } from '../../../core/http/problem-messages';
@@ -31,7 +31,7 @@ const nameStorageKey = 'aspiready.invitation.name';
 export class InvitationAcceptance {
   private readonly document = inject(DOCUMENT);
   private readonly localeId = inject(LOCALE_ID);
-  private readonly antiforgery = inject(AntiforgeryService);
+  private readonly antiforgery = inject(AntiforgeryToken);
   private readonly invitations = inject(InvitationsService);
   private readonly accounts = inject(AccountService);
   private readonly passkeys = inject(Passkeys);
@@ -47,7 +47,6 @@ export class InvitationAcceptance {
   private readonly createdAccountSignal = signal<CreatedAccount | null>(null);
 
   private pendingToken: string | null = null;
-  private antiforgeryReady: Promise<unknown> | null = null;
   private nameStorageAvailable = true;
 
   readonly state = this.stateSignal.asReadonly();
@@ -135,7 +134,7 @@ export class InvitationAcceptance {
   private async requestPasskeyOptions(
     name: string,
   ): Promise<PublicKeyCredentialCreationOptionsJSON> {
-    await this.ensureAntiforgery();
+    await this.antiforgery.ensure();
 
     return firstValueFrom(
       this.invitations.createPasskeyOptions<PublicKeyCredentialCreationOptionsJSON>({ name }),
@@ -157,7 +156,7 @@ export class InvitationAcceptance {
 
   private async exchange(token: string): Promise<boolean> {
     try {
-      await this.ensureAntiforgery();
+      await this.antiforgery.ensure();
       this.summarySignal.set(
         await firstValueFrom(this.invitations.exchangeInvitationToken({ token })),
       );
@@ -170,17 +169,6 @@ export class InvitationAcceptance {
 
       return false;
     }
-  }
-
-  private async ensureAntiforgery(): Promise<void> {
-    this.antiforgeryReady ??= firstValueFrom(this.antiforgery.getAntiforgeryToken()).catch(
-      (error: unknown) => {
-        this.antiforgeryReady = null;
-        throw error;
-      },
-    );
-
-    await this.antiforgeryReady;
   }
 
   private takeTokenFromFragment(): string | null {

@@ -9,6 +9,8 @@ import {
   output,
 } from '@angular/core';
 
+import { formatCountdown } from '../countdown/format-countdown';
+
 const defaultSeconds = 60;
 
 @Component({
@@ -30,12 +32,7 @@ export class RateLimitNotice {
   private readonly remaining = linkedSignal(() => this.startSeconds());
 
   protected readonly spokenMinutes = computed(() => Math.ceil(this.startSeconds() / 60));
-  protected readonly countdown = computed(() => {
-    const minutes = Math.floor(this.remaining() / 60);
-    const seconds = String(this.remaining() % 60).padStart(2, '0');
-
-    return `${String(minutes)}:${seconds}`;
-  });
+  protected readonly countdown = computed(() => formatCountdown(this.remaining()));
 
   constructor() {
     const timer = setInterval(() => {

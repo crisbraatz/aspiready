@@ -40,3 +40,9 @@
 
   --spacing: 4px;
 }
+
+@utility code-field {
+  --mat-form-field-container-text-font: var(--font-mono);
+  --mat-form-field-container-text-tracking: 0.06em;
+  --mat-form-field-container-text-weight: 500;
+}

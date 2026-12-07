@@ -48,6 +48,15 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("RateLimitExceeded", 429, "rateLimit.exceeded")]
     [InlineData("RateLimitUnavailable", 503, "rateLimit.unavailable")]
     [InlineData("AuthenticationRequired", 401, "authentication.required")]
+    [InlineData("RecoveryInvalid", 400, "recovery.invalid")]
+    [InlineData("RecoveryEmailFormat", 400, "recovery.email.format")]
+    [InlineData("RecoveryResendTooSoon", 429, "recovery.resendTooSoon")]
+    [InlineData("RecoveryAttemptsExhausted", 400, "recovery.attemptsExhausted")]
+    [InlineData("RecoveryCodeFormat", 400, "recovery.code.format")]
+    [InlineData("RecoveryKeyFormat", 400, "recovery.key.format")]
+    [InlineData("RecoveryPasskeyFailed", 400, "recovery.passkeyFailed")]
+    [InlineData("RecoveryTotpNotRequired", 409, "recovery.totpNotRequired")]
+    [InlineData("RecoveryIncomplete", 409, "recovery.incomplete")]
     public async Task EveryProblemCarriesItsStatusAndStableCode(string factory, int status, string code)
     {
         ProblemHttpResult problem = (ProblemHttpResult)typeof(ApiProblems).GetMethod(factory)!.Invoke(obj: null, parameters: null)!;
@@ -62,6 +71,45 @@ public sealed class ProblemDetailsMappingTests
 
         Assert.Equal(status, context.Response.StatusCode);
         Assert.Equal(code, body.RootElement.GetProperty("code").GetString());
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData("RecoveryEmailFormat", "email", "recovery.email.format")]
+    [InlineData("RecoveryCodeFormat", "code", "recovery.code.format")]
+    [InlineData("RecoveryKeyFormat", "recoveryKey", "recovery.key.format")]
+    public async Task RecoveryFormatProblemsNameTheirField(string factory, string field, string code)
+    {
+        ProblemHttpResult problem = (ProblemHttpResult)typeof(ApiProblems).GetMethod(factory)!.Invoke(obj: null, parameters: null)!;
+        DefaultHttpContext context = new();
+        using MemoryStream stream = new();
+        context.Response.Body = stream;
+        context.RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider();
+
+        await problem.ExecuteAsync(context).ConfigureAwait(true);
+        stream.Position = 0;
+        using JsonDocument body = await JsonDocument.ParseAsync(stream, cancellationToken: TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        Assert.Equal([code], body.RootElement.GetProperty("errors").GetProperty(field).EnumerateArray().Select(item => item.GetString()).ToArray());
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task RecoveryProofInvalidCarriesTheAttemptsRemaining()
+    {
+        ProblemHttpResult problem = ApiProblems.RecoveryProofInvalid(2);
+        DefaultHttpContext context = new();
+        using MemoryStream stream = new();
+        context.Response.Body = stream;
+        context.RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider();
+
+        await problem.ExecuteAsync(context).ConfigureAwait(true);
+        stream.Position = 0;
+        using JsonDocument body = await JsonDocument.ParseAsync(stream, cancellationToken: TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.Equal("recovery.proofInvalid", body.RootElement.GetProperty("code").GetString());
+        Assert.Equal(2, body.RootElement.GetProperty("attemptsRemaining").GetInt32());
     }
 
     [Theory]

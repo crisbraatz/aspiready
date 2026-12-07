@@ -1,0 +1,125 @@
+@let currentStep = step();
+<h2 #heading mat-dialog-title tabindex="-1" class="outline-none">{{ title() }}</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <app-step-progress [current]="stepNumber()" [total]="totalSteps()" />
+    @switch (currentStep) {
+      @case ('passkey') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@recoveryKey.regenerate.passkey.body">
+          Your current key stops working as soon as the new one is created.
+        </p>
+      }
+      @case ('code') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@recoveryKey.regenerate.code.body">
+          Enter the 6‑digit code from your authenticator app to generate a new recovery key.
+        </p>
+      }
+      @case ('key') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@recoveryKey.regenerate.key.body">
+          It replaces your old key. It's shown only once.
+        </p>
+      }
+      @default never;
+    }
+    @if (noticeMessage() ?? failure(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+    @if (currentStep === 'code') {
+      <form
+        id="regenerate-recovery-key-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="generate($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+          <mat-label i18n="@@recoveryKey.regenerate.code.label">Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [errorStateMatcher]="code.errorStateMatcher"
+            [formField]="code.form.code"
+          />
+          @if (code.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+        <div role="status" class="text-sm/5 text-muted empty:hidden">
+          @let attempts = attemptsRemaining();
+          @if (attempts !== null) {
+            <span i18n="@@recoveryKey.regenerate.code.attempts">{attempts, plural,
+              =1 {1 attempt left}
+              other {{{ attempts }} attempts left}
+            }</span>
+          }
+        </div>
+      </form>
+    }
+    @if (currentStep === 'key') {
+      @if (recoveryKey(); as key) {
+        <app-recovery-key-display [recoveryKey]="key" />
+      }
+      <mat-checkbox class="-ms-2.5" [checked]="saved()" (change)="saved.set($event.checked)">
+        <span i18n="@@recoveryKey.regenerate.key.saved">I saved my recovery key</span>
+      </mat-checkbox>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @switch (currentStep) {
+    @case ('passkey') {
+      <button mat-button type="button" i18n="@@recoveryKey.regenerate.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        (click)="usePasskey()"
+      >
+        @if (busy()) {
+          <span i18n="@@recoveryKey.regenerate.waiting">Waiting for your device…</span>
+        } @else {
+          <span i18n="@@recoveryKey.regenerate.passkey.use">Confirm with passkey</span>
+        }
+      </button>
+    }
+    @case ('code') {
+      <button mat-button type="button" i18n="@@recoveryKey.regenerate.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="regenerate-recovery-key-form"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        i18n="@@recoveryKey.regenerate.code.submit"
+      >
+        Generate new key
+      </button>
+    }
+    @case ('key') {
+      <button mat-button type="button" i18n="@@recoveryKey.regenerate.key.close" (click)="close()">
+        Close without saving
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        [disabled]="!saved() || acknowledging()"
+        i18n="@@recoveryKey.regenerate.key.done"
+        (click)="done()"
+      >
+        Done
+      </button>
+    }
+    @default never;
+  }
+</mat-dialog-actions>

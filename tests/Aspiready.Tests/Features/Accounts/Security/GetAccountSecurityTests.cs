@@ -47,6 +47,30 @@ public sealed class GetAccountSecurityTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheSummaryShowsWhenTheRecoveryKeyWasCreatedAndWhetherItWasAcknowledged()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services, "security-key@example.test").ConfigureAwait(true);
+        StartedDeviceSession started = await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, started).ConfigureAwait(true);
+        using HttpResponseMessage without = await session.GetAsync(Path).ConfigureAwait(true);
+        await Sql.ExecuteAsync(fixture.PlatformConnectionString, $"UPDATE \"AspNetUsers\" SET \"RecoveryKeyCreatedAt\" = '2026-11-30T10:00:00Z' WHERE \"Id\" = '{accountId}'", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        using HttpResponseMessage created = await session.GetAsync(Path).ConfigureAwait(true);
+        await Sql.ExecuteAsync(fixture.PlatformConnectionString, $"UPDATE \"AspNetUsers\" SET \"RecoveryKeyAcknowledgedAt\" = '2026-11-30T11:00:00Z' WHERE \"Id\" = '{accountId}'", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        using HttpResponseMessage acknowledged = await session.GetAsync(Path).ConfigureAwait(true);
+
+        using JsonDocument first = JsonDocument.Parse(await without.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        using JsonDocument second = JsonDocument.Parse(await created.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        using JsonDocument third = JsonDocument.Parse(await acknowledged.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        Assert.Equal(JsonValueKind.Null, first.RootElement.GetProperty("recoveryKeyCreatedAt").ValueKind);
+        Assert.False(first.RootElement.GetProperty("recoveryKeyAcknowledged").GetBoolean());
+        Assert.Equal(new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero), second.RootElement.GetProperty("recoveryKeyCreatedAt").GetDateTimeOffset());
+        Assert.False(second.RootElement.GetProperty("recoveryKeyAcknowledged").GetBoolean());
+        Assert.True(third.RootElement.GetProperty("recoveryKeyAcknowledged").GetBoolean());
+    }
+
+    [Fact]
     public async Task AnAnonymousRequestGets401()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);

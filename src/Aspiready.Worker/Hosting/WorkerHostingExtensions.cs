@@ -1,4 +1,5 @@
 using Aspiready.Core.Features.Accounts.Notifications;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Invitations.Delivery;
 using Aspiready.Core.Features.Platform.Bootstrap;
@@ -23,6 +24,7 @@ internal static class WorkerHostingExtensions
         _ = builder.AddSessionOptions();
         _ = builder.AddAuthenticationStatePurge();
         _ = builder.AddSecurityNotificationDelivery();
+        _ = builder.AddRecoveryCodeDelivery();
         _ = builder.AddBootstrap();
         _ = builder.AddSmtpEmail();
         _ = builder.AddPostgresAndRabbitMqReadiness();

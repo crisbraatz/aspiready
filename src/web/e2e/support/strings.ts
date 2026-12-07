@@ -163,7 +163,7 @@ export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
     codeVerify: 'Verify',
     codeBack: 'Back',
     codeInvalid: "That code isn't valid. Check your authenticator app and try again.",
-    codeFormat: 'Enter the 6-digit code from your authenticator app.',
+    codeFormat: 'Enter the 6‑digit code from your authenticator app.',
     attemptsLeft: (count) => (count === 1 ? '1 attempt left' : `${String(count)} attempts left`),
     securityTitle: 'Security',
     signOut: 'Sign out',
@@ -296,5 +296,236 @@ export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
     emailEnabledSubject: 'La verificación en dos pasos se activó',
     emailDisabledSubject: 'La verificación en dos pasos se desactivó',
     emailSecurityLink: 'Revisa tu configuración de seguridad',
+  },
+};
+
+export interface RecoveryStrings {
+  readonly lostAccess: string;
+  readonly emailTitle: string;
+  readonly emailLabel: string;
+  readonly emailSubmit: string;
+  readonly emailFormat: string;
+  readonly back: string;
+  readonly proofTitle: string;
+  readonly codeLabel: string;
+  readonly keyLabel: string;
+  readonly proofSubmit: string;
+  readonly resendLabel: string;
+  readonly resendIn: RegExp;
+  readonly resendAvailable: string;
+  readonly resent: string;
+  readonly noKey: string;
+  readonly proofInvalid: string;
+  readonly codeFormat: string;
+  readonly keyFormat: string;
+  readonly expired: string;
+  readonly supportTitle: string;
+  readonly supportLead: string;
+  readonly supportEmail: string;
+  readonly supportUrl: string;
+  readonly supportMessage: string;
+  readonly passkeyTitle: string;
+  readonly passkeyCreate: string;
+  readonly passkeyCreated: string;
+  readonly passkeyContinue: string;
+  readonly passkeyFinish: string;
+  readonly totpTitle: string;
+  readonly totpConfirmed: string;
+  readonly totpContinue: string;
+  readonly totpFinish: string;
+  readonly keyTitle: string;
+  readonly keyUnavailableTitle: string;
+  readonly keySaved: string;
+  readonly keyContinue: string;
+  readonly doneTitle: string;
+  readonly doneGoToSecurity: string;
+  readonly emailSubject: string;
+  readonly codeLine: RegExp;
+  readonly recoveredSubject: string;
+  readonly replacedSubject: string;
+  readonly keySection: string;
+  readonly keyChipSaved: string;
+  readonly keyChipNotConfirmed: string;
+  readonly keyReminder: string;
+  readonly generate: string;
+  readonly regenerateTitle: string;
+  readonly regenerateUse: string;
+  readonly regenerateKeyTitle: string;
+  readonly regenerateClose: string;
+  readonly regenerateDone: string;
+}
+
+const supportEmail = 'support@aspiready.test';
+const supportUrl = 'https://help.aspiready.test/contact';
+
+export const recoveryStrings: Readonly<Record<AppLocale, RecoveryStrings>> = {
+  en: {
+    lostAccess: 'Lost access?',
+    emailTitle: 'Recover your account',
+    emailLabel: 'E-mail',
+    emailSubmit: 'Send code',
+    emailFormat: 'Enter a valid e-mail address.',
+    back: 'Back to sign in',
+    proofTitle: 'Enter your code and key',
+    codeLabel: 'Code',
+    keyLabel: 'Recovery key',
+    proofSubmit: 'Continue',
+    resendLabel: 'Send a new code',
+    resendIn: /^Send a new code in \d+:\d{2}$/u,
+    resendAvailable: 'You can send a new code now.',
+    resent: 'If the address belongs to an account, a new code is on its way.',
+    noKey: "I don't have my key",
+    proofInvalid: 'The code or the recovery key is incorrect.',
+    codeFormat: 'Enter the 6‑digit code from your e-mail.',
+    keyFormat: 'Enter all 32 characters of your recovery key.',
+    expired: 'Your recovery expired. Start again.',
+    supportTitle: 'Contact support',
+    supportLead: 'To get back into your account, contact the people who run this site.',
+    supportEmail,
+    supportUrl,
+    supportMessage: 'Our team answers on weekdays, usually within one business day.',
+    passkeyTitle: 'Create a new passkey',
+    passkeyCreate: 'Create passkey',
+    passkeyCreated: 'Passkey created',
+    passkeyContinue: 'Continue',
+    passkeyFinish: 'Finish recovery',
+    totpTitle: 'Set up two-step verification',
+    totpConfirmed: 'Code confirmed',
+    totpContinue: 'Continue',
+    totpFinish: 'Finish recovery',
+    keyTitle: 'Save your new recovery key',
+    keyUnavailableTitle: "Your new key can't be shown again",
+    keySaved: 'I saved my recovery key',
+    keyContinue: 'Continue',
+    doneTitle: "You're back in",
+    doneGoToSecurity: 'Go to Security',
+    emailSubject: 'Your aspiready recovery code',
+    codeLine: /Your code: (\d{6})/u,
+    recoveredSubject: 'Your account was recovered',
+    replacedSubject: 'Your recovery key was replaced',
+    keySection: 'Recovery key',
+    keyChipSaved: 'Saved',
+    keyChipNotConfirmed: 'Not confirmed',
+    keyReminder:
+      "You haven't confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe.",
+    generate: 'Generate new key',
+    regenerateTitle: 'Generate a new recovery key',
+    regenerateUse: 'Confirm with passkey',
+    regenerateKeyTitle: 'Save your new recovery key',
+    regenerateClose: 'Close without saving',
+    regenerateDone: 'Done',
+  },
+  'pt-BR': {
+    lostAccess: 'Perdeu o acesso?',
+    emailTitle: 'Recupere sua conta',
+    emailLabel: 'E-mail',
+    emailSubmit: 'Enviar código',
+    emailFormat: 'Informe um endereço de e-mail válido.',
+    back: 'Voltar para o login',
+    proofTitle: 'Informe seu código e sua chave',
+    codeLabel: 'Código',
+    keyLabel: 'Chave de recuperação',
+    proofSubmit: 'Continuar',
+    resendLabel: 'Enviar um novo código',
+    resendIn: /^Enviar um novo código em \d+:\d{2}$/u,
+    resendAvailable: 'Você já pode enviar um novo código.',
+    resent: 'Se o endereço pertencer a uma conta, um novo código está a caminho.',
+    noKey: 'Não tenho minha chave',
+    proofInvalid: 'O código ou a chave de recuperação está incorreto.',
+    codeFormat: 'Informe o código de 6 dígitos enviado ao seu e-mail.',
+    keyFormat: 'Informe os 32 caracteres da sua chave de recuperação.',
+    expired: 'Sua recuperação expirou. Comece de novo.',
+    supportTitle: 'Fale com o suporte',
+    supportLead: 'Para voltar a acessar sua conta, fale com as pessoas que administram este site.',
+    supportEmail,
+    supportUrl,
+    supportMessage: 'Nossa equipe responde em dias úteis, normalmente em até um dia útil.',
+    passkeyTitle: 'Crie uma nova chave de acesso',
+    passkeyCreate: 'Criar chave de acesso',
+    passkeyCreated: 'Chave de acesso criada',
+    passkeyContinue: 'Continuar',
+    passkeyFinish: 'Concluir recuperação',
+    totpTitle: 'Configure a verificação em duas etapas',
+    totpConfirmed: 'Código confirmado',
+    totpContinue: 'Continuar',
+    totpFinish: 'Concluir recuperação',
+    keyTitle: 'Guarde sua nova chave de recuperação',
+    keyUnavailableTitle: 'A nova chave não pode ser mostrada de novo',
+    keySaved: 'Guardei minha chave de recuperação',
+    keyContinue: 'Continuar',
+    doneTitle: 'Você voltou',
+    doneGoToSecurity: 'Ir para Segurança',
+    emailSubject: 'Seu código de recuperação do aspiready',
+    codeLine: /Seu código: (\d{6})/u,
+    recoveredSubject: 'Sua conta foi recuperada',
+    replacedSubject: 'Sua chave de recuperação foi substituída',
+    keySection: 'Chave de recuperação',
+    keyChipSaved: 'Guardada',
+    keyChipNotConfirmed: 'Não confirmada',
+    keyReminder:
+      'Você não confirmou que guardou sua chave de recuperação. Gere uma nova e guarde-a em um lugar seguro.',
+    generate: 'Gerar nova chave',
+    regenerateTitle: 'Gerar uma nova chave de recuperação',
+    regenerateUse: 'Confirmar com chave de acesso',
+    regenerateKeyTitle: 'Guarde sua nova chave de recuperação',
+    regenerateClose: 'Fechar sem salvar',
+    regenerateDone: 'Concluir',
+  },
+  es: {
+    lostAccess: '¿Perdiste el acceso?',
+    emailTitle: 'Recupera tu cuenta',
+    emailLabel: 'Correo electrónico',
+    emailSubmit: 'Enviar código',
+    emailFormat: 'Introduce una dirección de correo electrónico válida.',
+    back: 'Volver a iniciar sesión',
+    proofTitle: 'Introduce tu código y tu clave',
+    codeLabel: 'Código',
+    keyLabel: 'Clave de recuperación',
+    proofSubmit: 'Continuar',
+    resendLabel: 'Enviar un código nuevo',
+    resendIn: /^Enviar un código nuevo en \d+:\d{2}$/u,
+    resendAvailable: 'Ya puedes enviar un código nuevo.',
+    resent: 'Si la dirección pertenece a una cuenta, un código nuevo va en camino.',
+    noKey: 'No tengo mi clave',
+    proofInvalid: 'El código o la clave de recuperación no es correcto.',
+    codeFormat: 'Introduce el código de 6 dígitos de tu correo electrónico.',
+    keyFormat: 'Introduce los 32 caracteres de tu clave de recuperación.',
+    expired: 'Tu recuperación caducó. Empieza de nuevo.',
+    supportTitle: 'Contacta con el soporte',
+    supportLead:
+      'Para volver a entrar en tu cuenta, contacta con las personas que administran este sitio.',
+    supportEmail,
+    supportUrl,
+    supportMessage: 'Nuestro equipo responde en días hábiles, normalmente en un día hábil.',
+    passkeyTitle: 'Crea una nueva llave de acceso',
+    passkeyCreate: 'Crear llave de acceso',
+    passkeyCreated: 'Llave de acceso creada',
+    passkeyContinue: 'Continuar',
+    passkeyFinish: 'Finalizar recuperación',
+    totpTitle: 'Configura la verificación en dos pasos',
+    totpConfirmed: 'Código confirmado',
+    totpContinue: 'Continuar',
+    totpFinish: 'Finalizar recuperación',
+    keyTitle: 'Guarda tu nueva clave de recuperación',
+    keyUnavailableTitle: 'Tu nueva clave no se puede mostrar de nuevo',
+    keySaved: 'He guardado mi clave de recuperación',
+    keyContinue: 'Continuar',
+    doneTitle: 'Ya estás de vuelta',
+    doneGoToSecurity: 'Ir a Seguridad',
+    emailSubject: 'Tu código de recuperación de aspiready',
+    codeLine: /Tu código: (\d{6})/u,
+    recoveredSubject: 'Tu cuenta fue recuperada',
+    replacedSubject: 'Tu clave de recuperación fue reemplazada',
+    keySection: 'Clave de recuperación',
+    keyChipSaved: 'Guardada',
+    keyChipNotConfirmed: 'Sin confirmar',
+    keyReminder:
+      'No has confirmado que guardaste tu clave de recuperación. Genera una nueva y guárdala en un lugar seguro.',
+    generate: 'Generar nueva clave',
+    regenerateTitle: 'Generar una nueva clave de recuperación',
+    regenerateUse: 'Confirmar con llave de acceso',
+    regenerateKeyTitle: 'Guarda tu nueva clave de recuperación',
+    regenerateClose: 'Cerrar sin guardar',
+    regenerateDone: 'Listo',
   },
 };

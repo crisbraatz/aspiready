@@ -29,6 +29,7 @@ test('@visual account screens in every state', async ({
   appLocale,
   copy,
   account,
+  recovery,
 }) => {
   expect(freshInstallation).toBeUndefined();
   test.skip(!test.info().project.name.endsWith('-desktop'), 'The sweep sets its own viewports.');
@@ -102,6 +103,34 @@ test('@visual account screens in every state', async ({
 
   await dialog.getByRole('button', { name: account.dialogCancel }).click();
   await expect(dialog).toHaveCount(0);
+  await captureAllSizes(page, prefix, 'security-recovery-key-confirmed');
+
+  await page.getByRole('button', { name: recovery.generate }).click();
+  await expect(dialog.getByRole('heading', { name: recovery.regenerateTitle })).toBeVisible();
+  await captureAllSizes(page, prefix, 'regenerate-passkey', inDialog);
+
+  await dialog.getByRole('button', { name: recovery.regenerateUse }).click();
+  await expect(dialog.getByRole('heading', { name: account.codeTitle })).toBeVisible();
+  await captureAllSizes(page, prefix, 'regenerate-code', inDialog);
+
+  await dialog.getByLabel(account.codeLabel).fill(totp.wrongCode());
+  await dialog.getByRole('button', { name: recovery.generate }).click();
+  await expect(dialog.getByText(account.codeInvalid)).toBeVisible();
+  await captureAllSizes(page, prefix, 'regenerate-code-wrong', inDialog);
+
+  await dialog.getByLabel(account.codeLabel).fill(totp.nextCode());
+  await dialog.getByRole('button', { name: recovery.generate }).click();
+  await expect(dialog.getByRole('heading', { name: recovery.regenerateKeyTitle })).toBeVisible();
+  await captureAllSizes(page, prefix, 'regenerate-key', inDialog);
+
+  await dialog.getByRole('checkbox', { name: recovery.keySaved }).check();
+  await captureAllSizes(page, prefix, 'regenerate-key-saved', inDialog);
+
+  await dialog.getByRole('button', { name: recovery.regenerateClose }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText(recovery.keyReminder)).toBeVisible();
+  await captureAllSizes(page, prefix, 'security-recovery-key-reminder');
+
   await signOut(page, screens);
   await captureAllSizes(page, prefix, 'sign-in');
 

@@ -1,0 +1,160 @@
+<app-account-panel>
+  <app-step-progress [current]="2" [total]="3" />
+  <h1 #heading panelTitle appFocusOnRender i18n="@@recovery.totp.title">
+    Set up two-step verification
+  </h1>
+  <p panelBody>
+    @if (confirmed()) {
+      <span i18n="@@recovery.totp.confirmedBody">Your authenticator app is ready.</span>
+    } @else {
+      <span i18n="@@recovery.totp.body">
+        Scan the code with your authenticator app, then enter the code it shows.
+      </span>
+    }
+  </p>
+  @if (restarted() && !confirmed()) {
+    <p
+      role="status"
+      class="rounded-control border border-outline p-3 text-sm/5"
+      i18n="@@recovery.totp.restarted"
+    >
+      Too many wrong codes. We made a new key. Scan it again.
+    </p>
+  }
+  @if (alertMessage(); as message) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ message }}
+    </div>
+  }
+  @if (step() === 'rateLimited') {
+    <app-rate-limit-notice [seconds]="retryAfterSeconds()" (elapsed)="allowRetry()" />
+  }
+  @if (step() === 'loading') {
+    <mat-progress-bar
+      mode="indeterminate"
+      aria-label="Preparing your new authenticator key"
+      i18n-aria-label="@@recovery.totp.loading"
+    />
+  }
+  @if (confirmed()) {
+    <div role="status">
+      <p
+        class="m-0 rounded-control border border-success p-3 text-sm/5 text-success"
+        i18n="@@recovery.totp.confirmed"
+      >
+        Code confirmed
+      </p>
+    </div>
+  } @else {
+    @if (enrollment(); as current) {
+      <app-totp-enrollment-details [enrollment]="current" />
+    }
+    @if (enrollment() !== null) {
+      <form
+        id="recovery-totp-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="confirm($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+          <mat-label i18n="@@recovery.totp.codeLabel">Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [errorStateMatcher]="code.errorStateMatcher"
+            [formField]="code.form.code"
+          />
+          @if (code.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+        <div role="status" class="text-sm/5 text-muted empty:hidden">
+          @let attempts = attemptsRemaining();
+          @if (attempts !== null) {
+            <span i18n="@@recovery.totp.attempts">{attempts, plural,
+              =1 {1 attempt left}
+              other {{{ attempts }} attempts left}
+            }</span>
+          }
+        </div>
+      </form>
+    }
+  }
+  @if (confirmed()) {
+    <button
+      panelActions
+      mat-flat-button
+      disabledInteractive
+      type="button"
+      class="w-full"
+      [disabled]="busy()"
+      [attr.aria-busy]="step() === 'finishing'"
+      (click)="finishRecovery()"
+    >
+      @if (step() === 'finishing') {
+        <span class="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+          ></span>
+          <span i18n="@@recovery.totp.finishing">Finishing…</span>
+        </span>
+      } @else {
+        <span i18n="@@recovery.totp.finish">Finish recovery</span>
+      }
+    </button>
+  } @else if (canRetryStart()) {
+    <button
+      panelActions
+      mat-flat-button
+      type="button"
+      class="w-full"
+      i18n="@@recovery.totp.retry"
+      (click)="startEnrollment()"
+    >
+      Try again
+    </button>
+  } @else {
+    <button
+      panelActions
+      mat-flat-button
+      disabledInteractive
+      type="submit"
+      form="recovery-totp-form"
+      class="w-full"
+      [disabled]="busy() || enrollment() === null"
+      [attr.aria-busy]="step() === 'submitting'"
+    >
+      @if (step() === 'submitting') {
+        <span class="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+          ></span>
+          <span i18n="@@recovery.totp.verifying">Checking…</span>
+        </span>
+      } @else {
+        <span i18n="@@recovery.totp.continue">Continue</span>
+      }
+    </button>
+  }
+  <button
+    panelActions
+    mat-button
+    disabledInteractive
+    type="button"
+    class="w-full"
+    [disabled]="busy()"
+    i18n="@@recovery.totp.cancel"
+    (click)="cancel()"
+  >
+    Cancel
+  </button>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

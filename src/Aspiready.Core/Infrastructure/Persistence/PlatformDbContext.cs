@@ -1,6 +1,7 @@
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Features.Accounts.Passkeys;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Accounts.SignIn;
 using Aspiready.Core.Features.Accounts.Totp;
@@ -44,6 +45,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<SensitiveOperationGrant> SensitiveOperationGrants { get; set; } = null!;
 
     public DbSet<TotpCodeUse> TotpCodeUses { get; set; } = null!;
+
+    public DbSet<AccountRecovery> AccountRecoveries { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

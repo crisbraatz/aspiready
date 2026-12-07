@@ -261,6 +261,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
         {
             await Sql.ExecuteAsync(fixture.ServerConnectionString, $"DROP DATABASE IF EXISTS \"{brokenName}\" WITH (FORCE)", CancellationToken.None).ConfigureAwait(true);
             await fixture.DiscardWorkerAsync().ConfigureAwait(true);
+            await fixture.ResetAsync().ConfigureAwait(true);
         }
     }
 

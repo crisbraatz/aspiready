@@ -1,0 +1,65 @@
+<app-account-panel>
+  <h1 panelTitle appFocusOnRender i18n="@@recovery.email.title">Recover your account</h1>
+  <p panelBody i18n="@@recovery.email.body">
+    Enter the e-mail of your account. If it belongs to an account, we'll send a code.
+  </p>
+  @if (notice; as message) {
+    <p role="status" class="rounded-control border border-outline p-3 text-sm/5">
+      {{ message }}
+    </p>
+  }
+  @if (alertMessage(); as message) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ message }}
+    </div>
+  }
+  @if (step() === 'rateLimited') {
+    <app-rate-limit-notice [seconds]="retryAfterSeconds()" (elapsed)="allowRetry()" />
+  }
+  <form id="recovery-email-form" class="flex flex-col" novalidate (submit)="sendCode($event)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label i18n="@@recovery.email.label">E-mail</mat-label>
+      <input
+        matInput
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        spellcheck="false"
+        [formField]="emailForm.email"
+      />
+      @if (emailError(); as message) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+  <button
+    panelActions
+    mat-flat-button
+    disabledInteractive
+    type="submit"
+    form="recovery-email-form"
+    class="w-full"
+    [disabled]="step() === 'submitting' || step() === 'rateLimited'"
+    [attr.aria-busy]="step() === 'submitting'"
+  >
+    @if (step() === 'submitting') {
+      <span class="inline-flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+        ></span>
+        <span i18n="@@recovery.email.sending">Sending…</span>
+      </span>
+    } @else {
+      <span i18n="@@recovery.email.submit">Send code</span>
+    }
+  </button>
+  <a panelActions mat-button routerLink="/sign-in" class="w-full" i18n="@@recovery.email.back">
+    Back to sign in
+  </a>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

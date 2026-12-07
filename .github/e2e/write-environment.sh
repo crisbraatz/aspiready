@@ -39,4 +39,6 @@ random_value() {
   printf "SMTP_PASSWORD=''\n"
   printf "SMTP_FROM_ADDRESS='no-reply@example.test'\n"
   printf "SMTP_FROM_NAME='aspiready'\n"
+  printf "SUPPORT_EMAIL=''\n"
+  printf "SUPPORT_URL=''\n"
 } > "$E2E_WORK_DIR/.env"

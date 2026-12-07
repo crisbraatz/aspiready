@@ -6,8 +6,10 @@ public static class SensitiveOperations
 
     public const string TotpDisable = "totp.disable";
 
+    public const string RecoveryKeyRegenerate = "recoveryKey.regenerate";
+
     public static bool IsKnown(string? action)
     {
-        return action is TotpEnable or TotpDisable;
+        return action is TotpEnable or TotpDisable or RecoveryKeyRegenerate;
     }
 }

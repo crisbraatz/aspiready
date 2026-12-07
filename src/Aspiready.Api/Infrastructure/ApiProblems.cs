@@ -86,6 +86,62 @@ internal static class ApiProblems
         return Create(ProblemCodes.AntiforgeryInvalid, StatusCodes.Status400BadRequest, "The antiforgery token is missing or invalid.");
     }
 
+    public static ProblemHttpResult RecoveryInvalid()
+    {
+        return Create(ProblemCodes.RecoveryInvalid, StatusCodes.Status400BadRequest, "The recovery is not valid.");
+    }
+
+    public static ProblemHttpResult RecoveryEmailFormat()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["email"] = [ProblemCodes.RecoveryEmailFormat] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult RecoveryResendTooSoon()
+    {
+        return Create(ProblemCodes.RecoveryResendTooSoon, StatusCodes.Status429TooManyRequests, "A new code was requested too soon.");
+    }
+
+    public static ProblemHttpResult RecoveryProofInvalid(int attemptsRemaining)
+    {
+        return Create(ProblemCodes.RecoveryProofInvalid, StatusCodes.Status400BadRequest, "The proof is not valid.", attemptsRemaining: attemptsRemaining);
+    }
+
+    public static ProblemHttpResult RecoveryAttemptsExhausted()
+    {
+        return Create(ProblemCodes.RecoveryAttemptsExhausted, StatusCodes.Status400BadRequest, "No attempts remain for this recovery.");
+    }
+
+    public static ProblemHttpResult RecoveryCodeFormat()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["code"] = [ProblemCodes.RecoveryCodeFormat] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult RecoveryKeyFormat()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["recoveryKey"] = [ProblemCodes.RecoveryKeyFormat] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult RecoveryPasskeyFailed()
+    {
+        return Create(ProblemCodes.RecoveryPasskeyFailed, StatusCodes.Status400BadRequest, "The passkey could not be verified.");
+    }
+
+    public static ProblemHttpResult RecoveryTotpNotRequired()
+    {
+        return Create(ProblemCodes.RecoveryTotpNotRequired, StatusCodes.Status409Conflict, "TOTP is not required for this recovery.");
+    }
+
+    public static ProblemHttpResult RecoveryIncomplete()
+    {
+        return Create(ProblemCodes.RecoveryIncomplete, StatusCodes.Status409Conflict, "The recovery is not ready to complete.");
+    }
+
     public static ProblemHttpResult RateLimitExceeded()
     {
         return Create(ProblemCodes.RateLimitExceeded, StatusCodes.Status429TooManyRequests, "Too many requests.");

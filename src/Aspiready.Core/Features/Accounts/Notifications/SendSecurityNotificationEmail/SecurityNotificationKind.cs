@@ -4,4 +4,6 @@ public enum SecurityNotificationKind
 {
     TotpEnabled,
     TotpDisabled,
+    AccountRecovered,
+    RecoveryKeyRegenerated,
 }

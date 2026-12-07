@@ -36,3 +36,11 @@ export async function chooseLanguage(
   await page.getByRole('combobox', { name: copy.languageLabel }).click();
   await page.getByRole('option', { name: languageName }).click();
 }
+
+export async function readRecoveryKey(page: Page): Promise<string> {
+  const groups = page.locator('app-recovery-key-display [role="group"] span');
+
+  await expect(groups).toHaveCount(8);
+
+  return (await groups.allInnerTexts()).join('');
+}

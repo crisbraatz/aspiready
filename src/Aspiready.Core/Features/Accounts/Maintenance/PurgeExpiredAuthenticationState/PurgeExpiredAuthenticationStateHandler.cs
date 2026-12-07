@@ -69,11 +69,16 @@ public static partial class PurgeExpiredAuthenticationStateHandler
             .ExecuteDeleteAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        LogPurged(logger, endedSessions, challenges, passkeyChallenges, grants, codeUses, pendingKeys);
+        int recoveries = await platform.AccountRecoveries
+            .Where(recovery => recovery.ExpiresAt <= now)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
 
-        return new PurgeExpiredAuthenticationStateResult(endedSessions, challenges, passkeyChallenges, grants, codeUses, pendingKeys);
+        LogPurged(logger, endedSessions, challenges, passkeyChallenges, grants, codeUses, pendingKeys, recoveries);
+
+        return new PurgeExpiredAuthenticationStateResult(endedSessions, challenges, passkeyChallenges, grants, codeUses, pendingKeys, recoveries);
     }
 
-    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Purged expired authentication state: {Sessions} sessions, {Challenges} sign-in challenges, {PasskeyChallenges} passkey challenges, {Grants} grants, {CodeUses} TOTP code uses, {PendingKeys} pending TOTP keys.")]
-    private static partial void LogPurged(ILogger logger, int sessions, int challenges, int passkeyChallenges, int grants, int codeUses, int pendingKeys);
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Purged expired authentication state: {Sessions} sessions, {Challenges} sign-in challenges, {PasskeyChallenges} passkey challenges, {Grants} grants, {CodeUses} TOTP code uses, {PendingKeys} pending TOTP keys, {Recoveries} account recoveries.")]
+    private static partial void LogPurged(ILogger logger, int sessions, int challenges, int passkeyChallenges, int grants, int codeUses, int pendingKeys, int recoveries);
 }

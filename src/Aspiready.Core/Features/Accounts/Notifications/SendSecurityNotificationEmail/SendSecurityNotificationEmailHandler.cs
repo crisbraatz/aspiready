@@ -48,7 +48,7 @@ public static partial class SendSecurityNotificationEmailHandler
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(envelope);
 
-        string language = ChooseLanguage(localization.Value, account);
+        string language = AccountEmailLanguage.Choose(localization.Value, account);
         EmailContent content = composer.Compose(account.Email!, account.Name, language, command.Kind, command.OccurredAt);
 
         LogSending(logger, account.Id, command.Kind, TemplateName, language, envelope.Attempts);
@@ -56,13 +56,6 @@ public static partial class SendSecurityNotificationEmailHandler
         await sender.SendAsync(content, cancellationToken).ConfigureAwait(false);
 
         LogSent(logger, account.Id, command.Kind, TemplateName, language);
-    }
-
-    private static string ChooseLanguage(LocalizationOptions localization, Account account)
-    {
-        return string.Equals(localization.Mode, LocalizationMode.SingleLanguage, StringComparison.Ordinal)
-            ? localization.Language
-            : account.Language;
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Sending security notification {Kind} to account {AccountId} with template {Template} in {Language}, attempt {Attempt}.")]

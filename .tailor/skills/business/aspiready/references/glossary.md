@@ -16,7 +16,11 @@
 | Recovery key | The single active secret per account, stored as a hash and shown only on creation or regeneration. |
 | Partial sign-in | The short state after a valid passkey when TOTP is enabled; it only allows entering the code. |
 | Device session | One signed-in browser, kept on the server and listed in Account → Security. |
-| Recovery session | A restricted session that only allows registering a new passkey and reconfiguring enabled TOTP. |
+| Recovery | The flow that restores access after losing every passkey: e-mail code plus recovery key, then a new passkey (and TOTP when enabled). |
+| Recovery code | The 6-digit code e-mailed to start a recovery; valid 15 minutes, single use, replaced by a resend. |
+| Recovery proof | The e-mail code and the recovery key submitted together; both are required. |
+| Recovery session | The 15-minute restricted session opened by a correct proof; it only allows registering a new passkey and reconfiguring enabled TOTP, and ends on completion, cancel or expiry. |
+| Support contacts | The optional e-mail, URL and per-language message from configuration shown when recovery proof fails. |
 | Sensitive operation | An action that requires a recent single-use grant bound to actor, organization (when applicable), action and resource. |
 | Grant | The single-use authorization produced by a fresh passkey (plus TOTP when enabled) ceremony for a sensitive operation. |
 | Invitation | A durable, restartable offer to join an organization (or to administer the platform and the initial organization). |

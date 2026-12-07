@@ -10,7 +10,7 @@ import { ProblemCode } from '../../../core/http/problem-messages';
 import { FreshRequest } from '../../../shared/passkeys/fresh-request';
 import { PasskeyError } from '../../../shared/passkeys/passkey-error';
 import { Passkeys } from '../../../shared/passkeys/passkeys';
-import { normalizeTotpCode } from '../../../shared/totp-code/totp-code';
+import { normalizeSixDigitCode } from '../../../shared/totp-code/totp-code';
 
 export type PasskeyStepOutcome =
   'granted' | 'codeRequired' | 'cancelled' | 'unsupported' | 'failed' | 'error';
@@ -75,7 +75,9 @@ export class GrantCeremony {
     }
 
     try {
-      await firstValueFrom(this.grants.verifyGrantCode(grantId, { code: normalizeTotpCode(code) }));
+      await firstValueFrom(
+        this.grants.verifyGrantCode(grantId, { code: normalizeSixDigitCode(code) }),
+      );
 
       return 'granted';
     } catch (error) {

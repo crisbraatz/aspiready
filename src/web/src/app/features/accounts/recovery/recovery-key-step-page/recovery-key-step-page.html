@@ -1,0 +1,23 @@
+<app-account-panel>
+  @if (shown()) {
+    <app-step-progress [current]="stepTotal" [total]="stepTotal" />
+  }
+  <h1 panelTitle appFocusOnRender>{{ title() }}</h1>
+  <app-recovery-key-save
+    [recoveryKey]="recoveryKey()"
+    [failure]="failure()"
+    [submitting]="submitting()"
+    (continued)="continueToDone()"
+  >
+    @if (shown()) {
+      <ng-container i18n="@@recovery.key.body">
+        It replaces your old key. You'll need it if you lose all your passkeys. It's shown only
+        once.
+      </ng-container>
+    } @else {
+      <ng-container i18n="@@recovery.key.unavailable">
+        You can create a new one in Security.
+      </ng-container>
+    }
+  </app-recovery-key-save>
+</app-account-panel>

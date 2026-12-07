@@ -11,6 +11,7 @@ import { DeviceSessionResponse } from '../../../../api/generated/model';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountSecurity, SecurityResult, SecurityState } from '../account-security';
+import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { TotpDialogs } from '../totp-dialogs';
 import { SecurityPage } from './security-page';
 
@@ -39,12 +40,19 @@ describe('SecurityPage', () => {
   const signOut = vi.fn<() => Promise<boolean>>();
   const enable = vi.fn<() => Promise<boolean>>();
   const disable = vi.fn<() => Promise<boolean>>();
+  const regenerate = vi.fn<() => Promise<boolean>>();
   const switchLanguage = vi.fn<(code: string) => void>();
 
   async function render(
     options: {
       state?: SecurityState;
-      summary?: { name: string; email: string; totpEnabled: boolean };
+      summary?: {
+        name: string;
+        email: string;
+        totpEnabled: boolean;
+        recoveryKeyCreatedAt?: string | null;
+        recoveryKeyAcknowledged?: boolean;
+      };
       sessions?: DeviceSessionResponse[];
       result?: SecurityResult;
       pending?: string;
@@ -68,6 +76,8 @@ describe('SecurityPage', () => {
                 name: 'Ana Installer',
                 email: 'installer@example.test',
                 totpEnabled: false,
+                recoveryKeyCreatedAt: '2026-12-01T12:12:00Z',
+                recoveryKeyAcknowledged: true,
               },
             ),
             sessions: signal(options.sessions ?? [current, other]),
@@ -81,6 +91,7 @@ describe('SecurityPage', () => {
           },
         },
         { provide: TotpDialogs, useValue: { enable, disable } },
+        { provide: RecoveryKeyDialogs, useValue: { regenerate } },
         { provide: LocalizationSettings, useValue: { mode: signal(options.mode ?? 'multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage } },
       ],
@@ -114,7 +125,7 @@ describe('SecurityPage', () => {
     expect(element.textContent).toContain('installer@example.test');
     expect(
       Array.from(element.querySelectorAll('h2')).map((heading) => heading.textContent.trim()),
-    ).toEqual(['Two-step verification', 'Devices']);
+    ).toEqual(['Two-step verification', 'Recovery key', 'Devices']);
     expect(element.querySelector('main')?.classList.contains('md:max-w-180')).toBe(true);
   });
 
@@ -209,6 +220,84 @@ describe('SecurityPage', () => {
 
       expect(disable).toHaveBeenCalledOnce();
       expect(refresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('recovery key', () => {
+    it('shows the Saved chip, the creation date without a time and a stroked button', async () => {
+      const { loader, element } = await render();
+      const section = element.querySelector('[aria-labelledby="security-recovery-key-title"]');
+
+      expect(section?.textContent).toContain('Saved');
+      expect(section?.textContent).toMatch(/Created\s+Dec 1, 2026(?!,)/u);
+      expect(section?.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-01T12:12:00Z');
+      expect(section?.textContent).not.toContain("You haven't confirmed");
+      expect(
+        await (
+          await (await button(loader, 'Generate new key')).host()
+        ).hasClass('mat-mdc-outlined-button'),
+      ).toBe(true);
+    });
+
+    it('shows the reminder, the Not confirmed chip and a flat button when unconfirmed', async () => {
+      const { loader, element } = await render({
+        summary: {
+          name: 'Ana',
+          email: 'ana@example.test',
+          totpEnabled: false,
+          recoveryKeyCreatedAt: '2026-12-01T12:12:00Z',
+          recoveryKeyAcknowledged: false,
+        },
+      });
+      const section = element.querySelector('[aria-labelledby="security-recovery-key-title"]');
+
+      expect(section?.textContent).toContain('Not confirmed');
+      expect(section?.textContent).toContain(
+        "You haven't confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe.",
+      );
+      expect(
+        await (
+          await (await button(loader, 'Generate new key')).host()
+        ).hasClass('mat-mdc-unelevated-button'),
+      ).toBe(true);
+    });
+
+    it('omits the creation time when there is none', async () => {
+      const { element } = await render({
+        summary: {
+          name: 'Ana',
+          email: 'ana@example.test',
+          totpEnabled: false,
+          recoveryKeyCreatedAt: null,
+          recoveryKeyAcknowledged: true,
+        },
+      });
+
+      expect(
+        element.querySelector('[aria-labelledby="security-recovery-key-title"] time'),
+      ).toBeNull();
+    });
+
+    it('refreshes and focuses the button when the dialog changed the key', async () => {
+      refresh.mockClear();
+      regenerate.mockResolvedValue(true);
+      const { loader } = await render();
+
+      await (await button(loader, 'Generate new key')).click();
+
+      expect(regenerate).toHaveBeenCalledOnce();
+      expect(refresh).toHaveBeenCalledOnce();
+      expect(await (await button(loader, 'Generate new key')).isFocused()).toBe(true);
+    });
+
+    it('does not refresh when the dialog was dismissed', async () => {
+      refresh.mockClear();
+      regenerate.mockResolvedValue(false);
+      const { loader } = await render();
+
+      await (await button(loader, 'Generate new key')).click();
+
+      expect(refresh).not.toHaveBeenCalled();
     });
   });
 

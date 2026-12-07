@@ -1,0 +1,39 @@
+@let current = contacts();
+<p class="m-0 text-base/[25px] text-muted" i18n="@@support.lead">
+  To get back into your account, contact the people who run this site.
+</p>
+@if (current.message; as message) {
+  <p class="m-0 text-base/[25px] break-words whitespace-pre-line">{{ message }}</p>
+}
+@if (current.email !== null || current.link !== null) {
+  <dl class="m-0 flex flex-col gap-3">
+    @if (current.email; as email) {
+      <div class="flex flex-col">
+        <dt class="text-sm/5 font-medium text-muted" i18n="@@support.email">E-mail</dt>
+        <dd class="m-0 text-base/[25px] break-all">
+          <a class="text-primary underline underline-offset-2" [href]="'mailto:' + email">{{
+            email
+          }}</a>
+        </dd>
+      </div>
+    }
+    @if (current.link; as link) {
+      <div class="flex flex-col">
+        <dt class="text-sm/5 font-medium text-muted" i18n="@@support.link">Help</dt>
+        <dd class="m-0 text-base/[25px] break-all">
+          <a
+            class="text-primary underline underline-offset-2"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="link"
+            >{{ link }}<span class="sr-only" i18n="@@support.newTab"> (opens in a new tab)</span></a
+          >
+        </dd>
+      </div>
+    }
+  </dl>
+} @else {
+  <p class="m-0 text-base/[25px]" i18n="@@support.administrator">
+    Contact the administrator of this installation.
+  </p>
+}

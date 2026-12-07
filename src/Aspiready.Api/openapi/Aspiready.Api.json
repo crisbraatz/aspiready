@@ -42,6 +42,38 @@
         }
       }
     },
+    "/api/support": {
+      "get": {
+        "tags": [
+          "Support"
+        ],
+        "summary": "Gets how to contact the people who run this installation.",
+        "description": "The e-mail address, the web address and the message come from the installation configuration and each one is `null` when it is not configured.\nThe message is the one written for the requested language; in `single` mode the configured language is used whatever the request says, and an unsupported language falls back to the default language.",
+        "operationId": "GetSupportContacts",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "description": "The page language: `en`, `pt-BR` or `es`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The support contacts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContactsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/invitations/exchange": {
       "post": {
         "tags": [
@@ -580,6 +612,569 @@
         }
       }
     },
+    "/api/auth/recovery": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Starts the recovery of an account from its e-mail address.",
+        "description": "Every valid address gets the same answer, the same headers and a recovery cookie with the same attributes, whether or not it belongs to an account that can be recovered.\nOnly an active account with a confirmed address receives a code by e-mail, and at most three codes per address and hour are sent; the response never reveals whether a code was sent.\nA recovery cookie from an earlier request is replaced.",
+        "operationId": "StartRecovery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRecoveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "The request was accepted and the recovery cookie is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodeRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The address is not valid (code `recovery.email.format`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Reads the state of the recovery the browser carries.",
+        "description": "The client calls it when a recovery page opens or reloads, for example after a language switch, to restore the stage, the expiry and the remaining attempts.\nIt reads the recovery cookie and changes nothing.",
+        "operationId": "GetRecovery",
+        "responses": {
+          "200": {
+            "description": "The recovery is valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no valid recovery: missing, expired, cancelled or discarded (code `recovery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Cancels the recovery so the person can start again.",
+        "description": "Deletes the server-side recovery, including anything pending, and the recovery cookie. It succeeds even when there is nothing to cancel. The account is not changed.",
+        "operationId": "CancelRecovery",
+        "responses": {
+          "204": {
+            "description": "The recovery no longer exists."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/code": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Requests a new recovery code.",
+        "description": "Accepted only 60 seconds or more after the previous code request, for every address alike; earlier requests answer 429 with the seconds to wait in `Retry-After`.\nThe new code replaces the previous one once it is sent, the failed attempts are kept and the recovery cookie is issued again with a new expiry.\nLike the first request, the answer never reveals whether a code was sent, and at most three codes per address and hour are sent.",
+        "operationId": "ResendRecoveryCode",
+        "responses": {
+          "202": {
+            "description": "The request was accepted and the recovery cookie is issued again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodeRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no recovery in the proof stage (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A code was requested less than 60 seconds ago (code `recovery.resendTooSoon`) or there are too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/proof": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Proves ownership of the account with the e-mail code and the recovery key, and opens the recovery session.",
+        "description": "Both proofs are always required together; neither opens a session alone. Every wrong, expired, replaced or unusable proof, including those for unknown or blocked accounts, answers the same `recovery.proofInvalid` problem with the attempts that remain.\nAt most five attempts are allowed per recovery; the fifth failure deletes the recovery and its cookie and answers `recovery.attemptsExhausted`.\nValues that are not six digits or not a recovery key are rejected with field errors and do not count as an attempt.\nSuccess moves the recovery to the session stage for 15 minutes, issues the recovery cookie again with a new state version and issues a fresh antiforgery token.",
+        "operationId": "VerifyRecoveryProof",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRecoveryProofRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The proof was accepted and the recovery session is open.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoverySessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The proof is wrong (code `recovery.proofInvalid` with `attemptsRemaining`), the attempts are exhausted (code `recovery.attemptsExhausted`), there is no valid recovery (code `recovery.invalid`), a value has the wrong format (codes `recovery.code.format` and `recovery.key.format`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/passkey-creation-options": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Creates the WebAuthn options for the new passkey of the account being recovered.",
+        "description": "Requires an open recovery session. The options require user verification and a discoverable credential, and the user handle is the account id.\nThe credentials the account already has are not listed as excluded, so the same authenticator can register again; the old passkeys stay in place until the recovery is completed.\nThe browser passes the returned JSON to `PublicKeyCredential.parseCreationOptionsFromJSON` and then to `navigator.credentials.create`.\nThe challenge can be used once and a new request replaces it.",
+        "operationId": "CreateRecoveryPasskeyOptions",
+        "responses": {
+          "200": {
+            "description": "The WebAuthn creation options as JSON.",
+            "content": {
+              "application/json": {
+                "schema": { }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no open recovery session (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/passkey": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Verifies the new passkey and keeps it with the recovery until the recovery is completed.",
+        "description": "The passkey must answer the challenge of the last creation options, verify the user and belong to the account being recovered, and must not be registered already.\nNothing changes on the account yet: its current passkeys keep working. Registering again replaces the passkey that was kept before.",
+        "operationId": "RegisterRecoveryPasskey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRecoveryPasskeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The passkey was verified and kept."
+          },
+          "400": {
+            "description": "The passkey could not be verified (code `recovery.passkeyFailed`), there is no open recovery session (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/totp": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Creates the new authenticator key of the account being recovered.",
+        "description": "Requires an open recovery session of an account that has TOTP. The key is kept with the recovery, never on the account, until the recovery is completed.\nCalling it again replaces the pending key, clears an earlier confirmation and resets the attempts. The key appears only in this response, which is never cached.",
+        "operationId": "StartRecoveryTotp",
+        "responses": {
+          "200": {
+            "description": "The pending key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpEnrollmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no open recovery session (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account does not have TOTP (code `recovery.totpNotRequired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/completion": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Completes the recovery: replaces the credentials of the account, signs the person in and returns a new recovery key.",
+        "description": "Requires an open recovery session with a registered passkey and, when the account has TOTP, a confirmed new authenticator key.\nIn one transaction every previous passkey is removed and the new one stored, the authenticator key is replaced when applicable, the recovery key is rotated, every session, pending sign-in step and grant of the account ends, every recovery of the account is deleted and a new session starts.\nThe audit entry is written and the notification e-mail is queued. The session cookie is issued, the recovery cookie is removed and the new recovery key appears only in this response, which is never cached.\nA forced failure changes nothing.",
+        "operationId": "CompleteRecovery",
+        "responses": {
+          "201": {
+            "description": "The recovery is complete. The body holds the new recovery key and the new session cookie is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteRecoveryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no open recovery session or the account cannot be recovered (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The new passkey, or the confirmed new authenticator key of an account with TOTP, is still missing (code `recovery.incomplete`). Nothing was changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery/totp/confirmation": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Confirms the new authenticator key with a code from the authenticator app.",
+        "description": "A correct code that was not used before marks the key as confirmed. The account keeps its current key until the recovery is completed.\nEach wrong or already used code spends one of five attempts; the fifth failure discards the pending key and a new one must be started.\nA code that is not six digits is rejected with `totp.code.format` and does not spend an attempt.",
+        "operationId": "ConfirmRecoveryTotp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRecoveryTotpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The key is confirmed."
+          },
+          "400": {
+            "description": "The code is wrong or already used (code `totp.codeInvalid` with `attemptsRemaining`), it is not six digits (code `totp.code.format`), there is no open recovery session or no pending key (code `recovery.invalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account does not have TOTP (code `recovery.totpNotRequired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts from this address (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/sign-out": {
       "post": {
         "tags": [
@@ -639,6 +1234,68 @@
           },
           "401": {
             "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/recovery-key": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Replaces the recovery key of the signed-in account.",
+        "description": "Needs a ready grant for `recoveryKey.regenerate`, which is consumed. The old key stops working immediately and the new key is returned once; only its hash is stored.\nThe key counts as not acknowledged until the acknowledgment endpoint is called again. Every session stays signed in, the audit entry is written and the notification e-mail is queued.\nThe response is never stored by caches.",
+        "operationId": "RegenerateRecoveryKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegenerateRecoveryKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The new recovery key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegenerateRecoveryKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, used, of another account or for another action (code `grant.invalid`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1359,7 +2016,9 @@
         "required": [
           "name",
           "email",
-          "totpEnabled"
+          "totpEnabled",
+          "recoveryKeyCreatedAt",
+          "recoveryKeyAcknowledged"
         ],
         "type": "object",
         "properties": {
@@ -1374,6 +2033,18 @@
           "totpEnabled": {
             "type": "boolean",
             "description": "Whether sign-in and sensitive operations ask for a TOTP code."
+          },
+          "recoveryKeyCreatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the current recovery key was created. It is null for an account without a recovery key.",
+            "format": "date-time"
+          },
+          "recoveryKeyAcknowledged": {
+            "type": "boolean",
+            "description": "Whether the person confirmed that the current recovery key was saved. A new or replaced key starts as not acknowledged."
           }
         },
         "description": "The security summary of the signed-in account."
@@ -1387,7 +2058,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "description": "The operation: `totp.enable` or `totp.disable`."
+            "description": "The operation: `totp.enable`, `totp.disable` or `recoveryKey.regenerate`."
           },
           "resourceId": {
             "type": [
@@ -1417,6 +2088,35 @@
           }
         },
         "description": "The grant that was started and the passkey options that continue the ceremony."
+      },
+      "CompleteRecoveryResponse": {
+        "required": [
+          "recoveryKey"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryKey": {
+            "type": "string",
+            "description": "The new recovery key in groups of four characters. It is shown once and only its hash is stored."
+          }
+        },
+        "description": "The result of completing the recovery."
+      },
+      "ConfirmRecoveryTotpRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Six digits from the authenticator app. Spaces are ignored."
+          }
+        },
+        "description": "Confirms the new authenticator key with a code from the authenticator app."
       },
       "ConfirmTotpEnrollmentRequest": {
         "required": [
@@ -1638,6 +2338,151 @@
           }
         }
       },
+      "RecoveryCodeRequestResponse": {
+        "required": [
+          "resendAvailableAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "resendAvailableAt": {
+            "type": "string",
+            "description": "When a new code can be requested.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the recovery expires if the code is not used.",
+            "format": "date-time"
+          }
+        },
+        "description": "The timing of a recovery code request."
+      },
+      "RecoverySessionResponse": {
+        "required": [
+          "totpRequired",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "totpRequired": {
+            "type": "boolean",
+            "description": "Whether the account has TOTP enabled, so a new authenticator secret must be set up before completing."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the recovery session expires.",
+            "format": "date-time"
+          }
+        },
+        "description": "The recovery session that the accepted proof opened."
+      },
+      "RecoveryStateResponse": {
+        "required": [
+          "stage",
+          "expiresAt",
+          "resendAvailableAt",
+          "attemptsRemaining",
+          "passkeyRegistered",
+          "totpRequired",
+          "totpConfirmed"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "description": "Either `proof` (waiting for the code and the recovery key) or `session` (proof accepted)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the recovery expires.",
+            "format": "date-time"
+          },
+          "resendAvailableAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "In the proof stage, when a new code can be requested. Otherwise null.",
+            "format": "date-time"
+          },
+          "attemptsRemaining": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "In the proof stage, how many wrong proofs are still allowed. Otherwise null.",
+            "format": "int32"
+          },
+          "passkeyRegistered": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "In the session stage, whether the new passkey was registered. Otherwise null."
+          },
+          "totpRequired": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "In the session stage, whether a new authenticator secret is needed. Otherwise null."
+          },
+          "totpConfirmed": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "In the session stage, whether the new authenticator secret was confirmed. Otherwise null."
+          }
+        },
+        "description": "The state of the recovery the browser carries."
+      },
+      "RegenerateRecoveryKeyRequest": {
+        "required": [
+          "grantId"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `recoveryKey.regenerate` ceremony.",
+            "format": "uuid"
+          }
+        },
+        "description": "Confirms the replacement of the recovery key."
+      },
+      "RegenerateRecoveryKeyResponse": {
+        "required": [
+          "recoveryKey"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryKey": {
+            "type": "string",
+            "description": "The recovery key in groups of four characters. It is shown once and only its hash is stored."
+          }
+        },
+        "description": "The new recovery key."
+      },
+      "RegisterRecoveryPasskeyRequest": {
+        "required": [
+          "credential"
+        ],
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "description": "The result of `navigator.credentials.create` converted with `toJSON()` and serialized as a JSON string."
+          }
+        },
+        "description": "The new passkey of the account being recovered."
+      },
       "SignInChallengeResponse": {
         "required": [
           "attemptsRemaining",
@@ -1688,6 +2533,22 @@
         },
         "description": "The passkey assertion the browser produced."
       },
+      "StartRecoveryRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A valid e-mail address of at most 256 characters."
+          }
+        },
+        "description": "The e-mail address of the account to recover."
+      },
       "StartTotpEnrollmentRequest": {
         "required": [
           "grantId"
@@ -1704,6 +2565,39 @@
           }
         },
         "description": "Starts the enrollment of the authenticator app."
+      },
+      "SupportContactsResponse": {
+        "required": [
+          "email",
+          "link",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The support e-mail address, or `null` when none is configured."
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The support web address, or `null` when none is configured.",
+            "format": "uri"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A message written by the administrator in the requested language, or `null` when none is configured for it."
+          }
+        },
+        "description": "How to reach the people who run this installation."
       },
       "TotpEnrollmentResponse": {
         "required": [
@@ -1762,6 +2656,30 @@
         },
         "description": "The passkey assertion of the grant ceremony."
       },
+      "VerifyRecoveryProofRequest": {
+        "required": [
+          "code",
+          "recoveryKey"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The six digits from the e-mail. Spaces are ignored."
+          },
+          "recoveryKey": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The recovery key of the account. Case, hyphens and spaces are ignored."
+          }
+        },
+        "description": "The two proofs of ownership: the code from the e-mail and the recovery key of the account."
+      },
       "VerifySignInCodeRequest": {
         "required": [
           "code"
@@ -1788,10 +2706,16 @@
       "name": "Localization"
     },
     {
+      "name": "Support"
+    },
+    {
       "name": "Invitations"
     },
     {
       "name": "Authentication"
+    },
+    {
+      "name": "Recovery"
     },
     {
       "name": "Account"

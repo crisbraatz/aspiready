@@ -1,0 +1,131 @@
+<app-account-panel>
+  <h1 panelTitle appFocusOnRender i18n="@@recovery.proof.title">Enter your code and key</h1>
+  <p panelBody i18n="@@recovery.proof.body">
+    If the address belongs to an account, a 6‑digit code is on its way. It expires in 15 minutes.
+  </p>
+  @if (rejectionMessage(); as message) {
+    <div
+      id="recovery-proof-rejection"
+      role="alert"
+      class="rounded-control border border-error p-3 text-sm/5 text-error"
+    >
+      {{ message }}
+    </div>
+  }
+  @if (alertMessage(); as message) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ message }}
+    </div>
+  }
+  @if (step() === 'rateLimited') {
+    <app-rate-limit-notice [seconds]="retryAfterSeconds()" (elapsed)="allowRetry()" />
+  }
+  <form id="recovery-proof-form" class="flex flex-col gap-4" novalidate (submit)="verify($event)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+      <mat-label i18n="@@recovery.proof.codeLabel">Code</mat-label>
+      <input
+        matInput
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        spellcheck="false"
+        [aria-describedby]="rejectionMessage() === null ? '' : 'recovery-proof-rejection'"
+        [errorStateMatcher]="proof.codeErrorStateMatcher"
+        [formField]="proof.form.code"
+      />
+      @if (proof.codeError(); as message) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="code-field [--mat-form-field-container-text-size:14px] [--mat-form-field-container-text-tracking:0]!"
+    >
+      <mat-label i18n="@@recovery.proof.keyLabel">Recovery key</mat-label>
+      <input
+        matInput
+        type="text"
+        autocapitalize="characters"
+        autocomplete="off"
+        spellcheck="false"
+        [errorStateMatcher]="proof.keyErrorStateMatcher"
+        [formField]="proof.form.recoveryKey"
+      />
+      @if (proof.keyError(); as message) {
+        <mat-error>{{ message }}</mat-error>
+      } @else {
+        <mat-hint i18n="@@recovery.proof.keyHint">Hyphens and spaces are optional</mat-hint>
+      }
+    </mat-form-field>
+    <div role="status" class="text-sm/5 text-muted empty:hidden">
+      @let attempts = attemptsRemaining();
+      @if (attempts !== null) {
+        <span i18n="@@recovery.proof.attempts">{attempts, plural,
+          =1 {1 attempt left}
+          other {{{ attempts }} attempts left}
+        }</span>
+      }
+    </div>
+  </form>
+  <button
+    panelActions
+    mat-flat-button
+    disabledInteractive
+    type="submit"
+    form="recovery-proof-form"
+    class="w-full"
+    [disabled]="busy()"
+    [attr.aria-busy]="step() === 'submitting'"
+  >
+    @if (step() === 'submitting') {
+      <span class="inline-flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+        ></span>
+        <span i18n="@@recovery.proof.verifying">Checking…</span>
+      </span>
+    } @else {
+      <span i18n="@@recovery.proof.submit">Continue</span>
+    }
+  </button>
+  @if (remainingSeconds() > 0) {
+    <p panelActions class="m-0 text-center text-sm/5 text-muted tabular-nums">
+      <span i18n="@@recovery.proof.resendIn">Send a new code in {{ countdown() }}</span>
+    </p>
+  } @else {
+    <button
+      panelActions
+      mat-button
+      disabledInteractive
+      type="button"
+      class="w-full"
+      [disabled]="busy()"
+      i18n="@@recovery.proof.resend"
+      (click)="resendCode()"
+    >
+      Send a new code
+    </button>
+  }
+  <div role="status" class="text-center text-sm/5 text-muted empty:hidden">
+    @if (statusMessage(); as message) {
+      <span>{{ message }}</span>
+    }
+  </div>
+  <button
+    panelActions
+    mat-button
+    type="button"
+    class="w-full"
+    i18n="@@recovery.proof.noKey"
+    (click)="openSupport()"
+  >
+    I don't have my key
+  </button>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

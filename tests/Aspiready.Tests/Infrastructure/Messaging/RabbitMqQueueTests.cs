@@ -42,4 +42,17 @@ public sealed class RabbitMqQueueTests : IAsyncLifetime
 
         Assert.Matches($@"{MessagingHostingExtensions.SecurityNotificationEmailQueue}\s+quorum", queues);
     }
+
+    [Fact]
+    public async Task RecoveryCodeEmailQueueIsAQuorumQueue()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        Assert.NotNull(worker);
+
+        string queues = await fixture.ListRabbitMqQueuesAsync().ConfigureAwait(true);
+
+        Assert.Matches($@"{MessagingHostingExtensions.RecoveryCodeEmailQueue}\s+quorum", queues);
+    }
 }

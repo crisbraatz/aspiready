@@ -123,7 +123,7 @@
         <note category="location">src/app/core/http/problem-messages.ts:15</note>
       </notes>
       <segment>
-        <source>Enter the 6-digit code from your authenticator app.</source>
+        <source>Enter the 6‑digit code from your authenticator app.</source>
         <target>Digite o código de 6 dígitos do seu app autenticador.</target>
       </segment>
     </unit>
@@ -181,9 +181,99 @@
         <target>Você não tem permissão para fazer isso.</target>
       </segment>
     </unit>
-    <unit id="problem.session.notFound">
+    <unit id="problem.recovery.invalid">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:22</note>
+      </notes>
+      <segment>
+        <source>Your recovery expired. Start again.</source>
+        <target>Sua recuperação expirou. Comece de novo.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.email.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:23</note>
+      </notes>
+      <segment>
+        <source>Enter a valid e-mail address.</source>
+        <target>Informe um endereço de e-mail válido.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.resendTooSoon">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:24</note>
+      </notes>
+      <segment>
+        <source>Wait a moment before asking for a new code.</source>
+        <target>Aguarde um instante antes de pedir um novo código.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.proofInvalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:25</note>
+      </notes>
+      <segment>
+        <source>The code or the recovery key is incorrect.</source>
+        <target>O código ou a chave de recuperação está incorreto.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.attemptsExhausted">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:26</note>
+      </notes>
+      <segment>
+        <source>Too many wrong attempts. Contact support to get back into your account.</source>
+        <target>Muitas tentativas incorretas. Fale com o suporte para recuperar o acesso à sua conta.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.code.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:27</note>
+      </notes>
+      <segment>
+        <source>Enter the 6‑digit code from your e-mail.</source>
+        <target>Informe o código de 6 dígitos enviado ao seu e-mail.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.key.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:28</note>
+      </notes>
+      <segment>
+        <source>Enter all 32 characters of your recovery key.</source>
+        <target>Informe os 32 caracteres da sua chave de recuperação.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.passkeyFailed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:29</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t create your new passkey. Try again.</source>
+        <target>Não foi possível criar sua nova chave de acesso. Tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.totpNotRequired">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:30</note>
+      </notes>
+      <segment>
+        <source>This account doesn&apos;t use two-step verification, so this step isn&apos;t needed.</source>
+        <target>Esta conta não usa verificação em duas etapas, então esta etapa não é necessária.</target>
+      </segment>
+    </unit>
+    <unit id="problem.recovery.incomplete">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:31</note>
+      </notes>
+      <segment>
+        <source>Finish the earlier steps before completing your recovery.</source>
+        <target>Conclua as etapas anteriores antes de finalizar a recuperação.</target>
+      </segment>
+    </unit>
+    <unit id="problem.session.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:32</note>
       </notes>
       <segment>
         <source>This session no longer exists.</source>
@@ -226,6 +316,555 @@
         <target>Español</target>
       </segment>
     </unit>
+    <unit id="recovery.done.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-done-page/recovery-done-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>You&apos;re back in</source>
+        <target>Você voltou</target>
+      </segment>
+    </unit>
+    <unit id="recovery.done.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-done-page/recovery-done-page.html:3,6</note>
+      </notes>
+      <segment>
+        <source>Your old passkeys, codes and sessions no longer work.</source>
+        <target>Suas chaves de acesso, códigos e sessões antigos não funcionam mais.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.done.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-done-page/recovery-done-page.html:11,14</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+        <target>Ir para Segurança</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Recover your account</source>
+        <target>Recupere sua conta</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source> Enter the e-mail of your account. If it belongs to an account, we&apos;ll send a code. </source>
+        <target>Informe o e-mail da sua conta. Se ele pertencer a uma conta, enviaremos um código.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.label">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:21,23</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+        <target>E-mail</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.sending">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:51,54</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+        <target>Enviando…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:54,57</note>
+      </notes>
+      <segment>
+        <source>Send code</source>
+        <target>Enviar código</target>
+      </segment>
+    </unit>
+    <unit id="recovery.email.back">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-email-page/recovery-email-page.html:58,60</note>
+      </notes>
+      <segment>
+        <source> Back to sign in </source>
+        <target>Voltar para o login</target>
+      </segment>
+    </unit>
+    <unit id="recovery.key.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-key-step-page/recovery-key-step-page.html:14,16</note>
+      </notes>
+      <segment>
+        <source> It replaces your old key. You&apos;ll need it if you lose all your passkeys. It&apos;s shown only once. </source>
+        <target>Ela substitui sua chave antiga. Você vai precisar dela se perder todas as suas chaves de acesso. Ela é mostrada só uma vez.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.key.unavailable">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-key-step-page/recovery-key-step-page.html:19,22</note>
+      </notes>
+      <segment>
+        <source> You can create a new one in Security. </source>
+        <target>Você pode criar uma nova em Segurança.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.key.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-key-step-page/recovery-key-step-page.ts:32</note>
+      </notes>
+      <segment>
+        <source>Save your new recovery key</source>
+        <target>Guarde sua nova chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recovery.key.unavailableTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-key-step-page/recovery-key-step-page.ts:33</note>
+      </notes>
+      <segment>
+        <source>Your new key can&apos;t be shown again</source>
+        <target>A nova chave não pode ser mostrada de novo</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Create a new passkey</source>
+        <target>Crie uma nova chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:5,7</note>
+      </notes>
+      <segment>
+        <source> Your old passkeys stop working when you finish. Finish within 15 minutes. </source>
+        <target>Suas chaves de acesso antigas deixam de funcionar quando você terminar. Termine em até 15 minutos.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.created">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:13,17</note>
+      </notes>
+      <segment>
+        <source> Passkey created </source>
+        <target>Chave de acesso criada</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:42,44</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.create">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:45,48</note>
+      </notes>
+      <segment>
+        <source>Create passkey</source>
+        <target>Criar chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.continue">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:57,60</note>
+      </notes>
+      <segment>
+        <source> Continue </source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.finishing">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:76,79</note>
+      </notes>
+      <segment>
+        <source>Finishing…</source>
+        <target>Concluindo…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.finish">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:79,83</note>
+      </notes>
+      <segment>
+        <source>Finish recovery</source>
+        <target>Concluir recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.html:93,95</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="recovery.passkey.cancelled">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-passkey-page/recovery-passkey-page.ts:68</note>
+      </notes>
+      <segment>
+        <source>Passkey creation was cancelled. Nothing was changed. Try again when ready.</source>
+        <target>A criação da chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Enter your code and key</source>
+        <target>Informe seu código e sua chave</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source> If the address belongs to an account, a 6‑digit code is on its way. It expires in 15 minutes. </source>
+        <target>Se o endereço pertencer a uma conta, um código de 6 dígitos está a caminho. Ele expira em 15 minutos.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.codeLabel">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:25,27</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.keyLabel">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:45,47</note>
+      </notes>
+      <segment>
+        <source>Recovery key</source>
+        <target>Chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.keyHint">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:58,60</note>
+      </notes>
+      <segment>
+        <source>Hyphens and spaces are optional</source>
+        <target>Hífens e espaços são opcionais</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:64,68</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.verifying">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:87,90</note>
+      </notes>
+      <segment>
+        <source>Checking…</source>
+        <target>Verificando…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:90,93</note>
+      </notes>
+      <segment>
+        <source>Continue</source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.resendIn">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:95,97</note>
+      </notes>
+      <segment>
+        <source>Send a new code in <ph id="0" equiv="INTERPOLATION" disp="{{ countdown() }}"/></source>
+        <target>Enviar um novo código em <ph id="0" equiv="INTERPOLATION" disp="{{ countdown() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.resend">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:108,111</note>
+      </notes>
+      <segment>
+        <source> Send a new code </source>
+        <target>Enviar um novo código</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.noKey">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.html:124,126</note>
+      </notes>
+      <segment>
+        <source> I don&apos;t have my key </source>
+        <target>Não tenho minha chave</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.resent">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.ts:87</note>
+      </notes>
+      <segment>
+        <source>If the address belongs to an account, a new code is on its way.</source>
+        <target>Se o endereço pertencer a uma conta, um novo código está a caminho.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.proof.resendAvailable">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-proof-page/recovery-proof-page.ts:91</note>
+      </notes>
+      <segment>
+        <source>You can send a new code now.</source>
+        <target>Você já pode enviar um novo código.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.support.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:2,4</note>
+      </notes>
+      <segment>
+        <source>Contact support</source>
+        <target>Fale com o suporte</target>
+      </segment>
+    </unit>
+    <unit id="recovery.support.loading">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:12,13</note>
+      </notes>
+      <segment>
+        <source>Loading the support contacts</source>
+        <target>Carregando os contatos de suporte</target>
+      </segment>
+    </unit>
+    <unit id="recovery.support.retry">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:32,36</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target>Tentar novamente</target>
+      </segment>
+    </unit>
+    <unit id="recovery.support.back">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:37,40</note>
+      </notes>
+      <segment>
+        <source> Back to sign in </source>
+        <target>Voltar para o login</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.title">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:4,7</note>
+      </notes>
+      <segment>
+        <source> Set up two-step verification </source>
+        <target>Configure a verificação em duas etapas</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.confirmedBody">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>Your authenticator app is ready.</source>
+        <target>Seu app autenticador está pronto.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.body">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:11,14</note>
+      </notes>
+      <segment>
+        <source> Scan the code with your authenticator app, then enter the code it shows. </source>
+        <target>Escaneie o código com seu app autenticador e digite o código que ele mostrar.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.restarted">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:21,24</note>
+      </notes>
+      <segment>
+        <source> Too many wrong codes. We made a new key. Scan it again. </source>
+        <target>Muitos códigos incorretos. Criamos uma nova chave. Escaneie-a de novo.</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.loading">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:35,36</note>
+      </notes>
+      <segment>
+        <source>Preparing your new authenticator key</source>
+        <target>Preparando sua nova chave do autenticador</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.confirmed">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:45,48</note>
+      </notes>
+      <segment>
+        <source> Code confirmed </source>
+        <target>Código confirmado</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.codeLabel">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:60,62</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:76,79</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.finishing">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:102,104</note>
+      </notes>
+      <segment>
+        <source>Finishing…</source>
+        <target>Concluindo…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.finish">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:105,108</note>
+      </notes>
+      <segment>
+        <source>Finish recovery</source>
+        <target>Concluir recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.retry">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:117,120</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target>Tentar novamente</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.verifying">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:136,138</note>
+      </notes>
+      <segment>
+        <source>Checking…</source>
+        <target>Verificando…</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.continue">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:139,143</note>
+      </notes>
+      <segment>
+        <source>Continue</source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
+    <unit id="recovery.totp.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery-totp-page/recovery-totp-page.html:153,155</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.email">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:9</note>
+      </notes>
+      <segment>
+        <source>Recover your account – aspiready</source>
+        <target>Recupere sua conta – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.proof">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:15</note>
+      </notes>
+      <segment>
+        <source>Enter your code and key – aspiready</source>
+        <target>Informe seu código e sua chave – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.support">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:22</note>
+      </notes>
+      <segment>
+        <source>Contact support – aspiready</source>
+        <target>Fale com o suporte – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.passkey">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:28</note>
+      </notes>
+      <segment>
+        <source>Create a new passkey – aspiready</source>
+        <target>Crie uma nova chave de acesso – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.totp">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:35</note>
+      </notes>
+      <segment>
+        <source>Set up two-step verification – aspiready</source>
+        <target>Configure a verificação em duas etapas – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.key">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:42</note>
+      </notes>
+      <segment>
+        <source>Save your new recovery key – aspiready</source>
+        <target>Guarde sua nova chave de recuperação – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="recovery.pageTitle.done">
+      <notes>
+        <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:48</note>
+      </notes>
+      <segment>
+        <source>You&apos;re back in – aspiready</source>
+        <target>Você voltou – aspiready</target>
+      </segment>
+    </unit>
     <unit id="totp.disable.passkey.body">
       <notes>
         <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:9,12</note>
@@ -240,13 +879,13 @@
         <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:14,17</note>
       </notes>
       <segment>
-        <source> Enter the 6-digit code from your authenticator app to turn off two-step verification. </source>
+        <source> Enter the 6‑digit code from your authenticator app to turn off two-step verification. </source>
         <target>Digite o código de 6 dígitos do seu app autenticador para desativar a verificação em duas etapas.</target>
       </segment>
     </unit>
     <unit id="totp.disable.code.label">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:36,38</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:32,34</note>
       </notes>
       <segment>
         <source>Code</source>
@@ -255,7 +894,7 @@
     </unit>
     <unit id="totp.disable.code.attempts">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:52,55</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:48,51</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
@@ -264,7 +903,7 @@
     </unit>
     <unit id="totp.disable.cancel">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:63,64</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:59,60</note>
       </notes>
       <segment>
         <source>Cancel</source>
@@ -273,8 +912,8 @@
     </unit>
     <unit id="totp.dialog.waiting">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:74,76</note>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:103,105</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:70,72</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:67,69</note>
       </notes>
       <segment>
         <source>Waiting for your device…</source>
@@ -283,7 +922,7 @@
     </unit>
     <unit id="totp.disable.passkey.use">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:76,79</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:72,75</note>
       </notes>
       <segment>
         <source>Use passkey</source>
@@ -292,7 +931,7 @@
     </unit>
     <unit id="totp.disable.code.submit">
       <notes>
-        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:89,92</note>
+        <note category="location">src/app/features/accounts/security/disable-totp-dialog/disable-totp-dialog.html:85,88</note>
       </notes>
       <segment>
         <source> Turn off </source>
@@ -344,54 +983,9 @@
         <target>Depois da chave de acesso, você digitará um código do seu app autenticador a cada entrada.</target>
       </segment>
     </unit>
-    <unit id="totp.enable.scan.qrAlt">
-      <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:34,35</note>
-      </notes>
-      <segment>
-        <source>QR code for your authenticator app</source>
-        <target>Código QR para o seu app autenticador</target>
-      </segment>
-    </unit>
-    <unit id="totp.enable.scan.manual">
-      <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:40,42</note>
-      </notes>
-      <segment>
-        <source> Can&apos;t scan? Enter this key: </source>
-        <target>Não consegue escanear? Digite esta chave:</target>
-      </segment>
-    </unit>
-    <unit id="totp.enable.scan.copy">
-      <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:51,53</note>
-      </notes>
-      <segment>
-        <source>Copy key</source>
-        <target>Copiar chave</target>
-      </segment>
-    </unit>
-    <unit id="totp.enable.scan.copied">
-      <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:56,58</note>
-      </notes>
-      <segment>
-        <source>Key copied.</source>
-        <target>Chave copiada.</target>
-      </segment>
-    </unit>
-    <unit id="totp.enable.scan.account">
-      <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:60,62</note>
-      </notes>
-      <segment>
-        <source> Account: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/> </source>
-        <target>Conta: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/></target>
-      </segment>
-    </unit>
     <unit id="totp.enable.scan.codeLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:71,73</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:35,37</note>
       </notes>
       <segment>
         <source>Code</source>
@@ -400,8 +994,8 @@
     </unit>
     <unit id="totp.dialog.cancel">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:92,94</note>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:111,113</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:56,58</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:75,77</note>
       </notes>
       <segment>
         <source> Cancel </source>
@@ -410,7 +1004,7 @@
     </unit>
     <unit id="totp.enable.passkey.use">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:105,108</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:69,72</note>
       </notes>
       <segment>
         <source>Use passkey</source>
@@ -419,7 +1013,7 @@
     </unit>
     <unit id="totp.enable.scan.submit">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:122,125</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:86,89</note>
       </notes>
       <segment>
         <source> Turn on </source>
@@ -428,7 +1022,7 @@
     </unit>
     <unit id="totp.enable.done.close">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:127,130</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.html:91,94</note>
       </notes>
       <segment>
         <source> Done </source>
@@ -437,7 +1031,7 @@
     </unit>
     <unit id="totp.enable.passkey.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:73</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:66</note>
       </notes>
       <segment>
         <source>Confirm it&apos;s you</source>
@@ -446,7 +1040,7 @@
     </unit>
     <unit id="totp.enable.scan.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:75</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:68</note>
       </notes>
       <segment>
         <source>Scan the QR code</source>
@@ -455,7 +1049,7 @@
     </unit>
     <unit id="totp.enable.done.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:77</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:70</note>
       </notes>
       <segment>
         <source>Two-step verification is on</source>
@@ -469,6 +1063,142 @@
       <segment>
         <source>Passkey confirmation was cancelled. Nothing was changed. Try again when ready.</source>
         <target>A confirmação com a chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:9,12</note>
+      </notes>
+      <segment>
+        <source> Your current key stops working as soon as the new one is created. </source>
+        <target>Sua chave atual deixa de funcionar assim que a nova é criada.</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.code.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:14,17</note>
+      </notes>
+      <segment>
+        <source> Enter the 6‑digit code from your authenticator app to generate a new recovery key. </source>
+        <target>Digite o código de 6 dígitos do seu app autenticador para gerar uma nova chave de recuperação.</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.key.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:19,22</note>
+      </notes>
+      <segment>
+        <source> It replaces your old key. It&apos;s shown only once. </source>
+        <target>Ela substitui sua chave antiga. É mostrada apenas uma vez.</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.code.label">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:37,39</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.code.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:53,57</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.key.saved">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:66,70</note>
+      </notes>
+      <segment>
+        <source>I saved my recovery key</source>
+        <target>Guardei minha chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:75,78</note>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:94,97</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:86,88</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.passkey.use">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:88,92</note>
+      </notes>
+      <segment>
+        <source>Confirm with passkey</source>
+        <target>Confirmar com chave de acesso</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.code.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:105,108</note>
+      </notes>
+      <segment>
+        <source> Generate new key </source>
+        <target>Gerar nova chave</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.key.close">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:110,113</note>
+      </notes>
+      <segment>
+        <source> Close without saving </source>
+        <target>Fechar sem salvar</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.key.done">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.html:120,123</note>
+      </notes>
+      <segment>
+        <source> Done </source>
+        <target>Concluir</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.passkey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.ts:87</note>
+      </notes>
+      <segment>
+        <source>Generate a new recovery key</source>
+        <target>Gerar uma nova chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.code.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.ts:89</note>
+      </notes>
+      <segment>
+        <source>Enter your code</source>
+        <target>Digite seu código</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.regenerate.key.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/regenerate-recovery-key-dialog/regenerate-recovery-key-dialog.ts:91</note>
+      </notes>
+      <segment>
+        <source>Save your new recovery key</source>
+        <target>Guarde sua nova chave de recuperação</target>
       </segment>
     </unit>
     <unit id="security.loading.title">
@@ -588,9 +1318,63 @@
         <target>Ativar</target>
       </segment>
     </unit>
+    <unit id="security.recoveryKey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:125,127</note>
+      </notes>
+      <segment>
+        <source> Recovery key </source>
+        <target>Chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="security.recoveryKey.saved">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:131,134</note>
+      </notes>
+      <segment>
+        <source>Saved</source>
+        <target>Guardada</target>
+      </segment>
+    </unit>
+    <unit id="security.recoveryKey.notConfirmed">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:137,141</note>
+      </notes>
+      <segment>
+        <source>Not confirmed</source>
+        <target>Não confirmada</target>
+      </segment>
+    </unit>
+    <unit id="security.recoveryKey.created">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:143,146</note>
+      </notes>
+      <segment>
+        <source> Created <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;security.summary()?.recoveryKeyCreatedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ created }}"/></pc></source>
+        <target> Criada em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;security.summary()?.recoveryKeyCreatedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ created }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="security.recoveryKey.reminder">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:152,155</note>
+      </notes>
+      <segment>
+        <source> You haven&apos;t confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe. </source>
+        <target> Você não confirmou que guardou sua chave de recuperação. Gere uma nova e guarde-a em um lugar seguro. </target>
+      </segment>
+    </unit>
+    <unit id="security.recoveryKey.generate">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:164,166</note>
+      </notes>
+      <segment>
+        <source> Generate new key </source>
+        <target>Gerar nova chave</target>
+      </segment>
+    </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:127,129</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:180,182</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -599,7 +1383,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:137,139</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:190,192</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -608,7 +1392,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:151,153</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:204,206</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -617,7 +1401,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:156,158</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:209,211</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -626,7 +1410,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:160,162</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:213,215</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -635,7 +1419,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:169,171</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:222,224</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -644,7 +1428,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:181,183</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:234,236</note>
       </notes>
       <segment>
         <source>End</source>
@@ -653,7 +1437,7 @@
     </unit>
     <unit id="security.sessions.endLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:59</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:66</note>
       </notes>
       <segment>
         <source>End session: <ph id="0" equiv="label" disp="label"/></source>
@@ -662,7 +1446,7 @@
     </unit>
     <unit id="security.result.sessionEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:73</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:87</note>
       </notes>
       <segment>
         <source>Session ended.</source>
@@ -671,7 +1455,7 @@
     </unit>
     <unit id="security.result.otherSessionsEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:75</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:89</note>
       </notes>
       <segment>
         <source>Other sessions ended.</source>
@@ -728,7 +1512,7 @@
         <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:3,4</note>
       </notes>
       <segment>
-        <source>Open your authenticator app and type the 6-digit code.</source>
+        <source>Open your authenticator app and type the 6‑digit code.</source>
         <target>Abra seu app autenticador e digite o código de 6 dígitos.</target>
       </segment>
     </unit>
@@ -743,7 +1527,7 @@
     </unit>
     <unit id="signIn.code.label">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:25,27</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:21,23</note>
       </notes>
       <segment>
         <source>Code</source>
@@ -752,7 +1536,7 @@
     </unit>
     <unit id="signIn.code.attempts">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:41,45</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:37,41</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
@@ -761,7 +1545,7 @@
     </unit>
     <unit id="signIn.code.verifying">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:64,67</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:60,63</note>
       </notes>
       <segment>
         <source>Verifying…</source>
@@ -770,7 +1554,7 @@
     </unit>
     <unit id="signIn.code.verify">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:67,70</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:63,66</note>
       </notes>
       <segment>
         <source>Verify</source>
@@ -779,7 +1563,7 @@
     </unit>
     <unit id="signIn.code.back">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:79,81</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-code-page/sign-in-code-page.html:75,77</note>
       </notes>
       <segment>
         <source> Back </source>
@@ -822,9 +1606,18 @@
         <target>Entrar com chave de acesso</target>
       </segment>
     </unit>
+    <unit id="signIn.lostAccess">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.html:40,42</note>
+      </notes>
+      <segment>
+        <source> Lost access? </source>
+        <target>Perdeu o acesso?</target>
+      </segment>
+    </unit>
     <unit id="signIn.cancelled">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:39</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:46</note>
       </notes>
       <segment>
         <source>Sign-in was cancelled. Nothing was changed. Try again when ready.</source>
@@ -833,7 +1626,7 @@
     </unit>
     <unit id="signIn.attemptsExhausted">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:87</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:94</note>
       </notes>
       <segment>
         <source>Too many wrong codes. Sign in with your passkey again.</source>
@@ -1122,7 +1915,7 @@
     </unit>
     <unit id="invitation.recoveryKey.unavailable">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:6,9</note>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:12,15</note>
       </notes>
       <segment>
         <source> This key can&apos;t be shown again. You can create a new one after signing in. </source>
@@ -1131,56 +1924,11 @@
     </unit>
     <unit id="invitation.recoveryKey.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:10,13</note>
+        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:16,19</note>
       </notes>
       <segment>
         <source> You&apos;ll need it if you lose all your passkeys. It&apos;s shown only once. </source>
         <target>Você vai precisar dela se perder todas as suas chaves de acesso. Ela é exibida apenas uma vez.</target>
-      </segment>
-    </unit>
-    <unit id="invitation.recoveryKey.copy">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:25,27</note>
-      </notes>
-      <segment>
-        <source>Copy</source>
-        <target>Copiar</target>
-      </segment>
-    </unit>
-    <unit id="invitation.recoveryKey.copied">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:29,33</note>
-      </notes>
-      <segment>
-        <source>Copied</source>
-        <target>Copiado</target>
-      </segment>
-    </unit>
-    <unit id="invitation.recoveryKey.saved">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:34,37</note>
-      </notes>
-      <segment>
-        <source>I saved my recovery key</source>
-        <target>Guardei minha chave de recuperação</target>
-      </segment>
-    </unit>
-    <unit id="invitation.recoveryKey.continue">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.html:51,54</note>
-      </notes>
-      <segment>
-        <source>Continue</source>
-        <target>Continuar</target>
-      </segment>
-    </unit>
-    <unit id="invitation.recoveryKey.label">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/recovery-key-page/recovery-key-page.ts:21</note>
-      </notes>
-      <segment>
-        <source>Your recovery key</source>
-        <target>Sua chave de recuperação</target>
       </segment>
     </unit>
     <unit id="invitation.passkey.title">
@@ -1289,6 +2037,51 @@
   &gt;"><ph id="3" equiv="ICU" disp="{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}" subFlows="8187128296898282868"/></pc>.</target>
       </segment>
     </unit>
+    <unit id="recoveryKey.copy">
+      <notes>
+        <note category="location">src/app/shared/recovery-key/recovery-key-display.html:12,14</note>
+      </notes>
+      <segment>
+        <source>Copy</source>
+        <target>Copiar</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.copied">
+      <notes>
+        <note category="location">src/app/shared/recovery-key/recovery-key-display.html:16,20</note>
+      </notes>
+      <segment>
+        <source>Copied</source>
+        <target>Copiado</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.label">
+      <notes>
+        <note category="location">src/app/shared/recovery-key/recovery-key-display.ts:14</note>
+      </notes>
+      <segment>
+        <source>Your recovery key</source>
+        <target>Sua chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.saved">
+      <notes>
+        <note category="location">src/app/shared/recovery-key/recovery-key-save.html:7,10</note>
+      </notes>
+      <segment>
+        <source>I saved my recovery key</source>
+        <target>Guardei minha chave de recuperação</target>
+      </segment>
+    </unit>
+    <unit id="recoveryKey.continue">
+      <notes>
+        <note category="location">src/app/shared/recovery-key/recovery-key-save.html:23,25</note>
+      </notes>
+      <segment>
+        <source>Continue</source>
+        <target>Continuar</target>
+      </segment>
+    </unit>
     <unit id="invitation.progress.step">
       <notes>
         <note category="location">src/app/shared/step-progress/step-progress.ts:15</note>
@@ -1296,6 +2089,97 @@
       <segment>
         <source>Step <ph id="0" equiv="current" disp="this.current()"/> of <ph id="1" equiv="total" disp="this.total()"/></source>
         <target>Etapa <ph id="0" equiv="current" disp="this.current()"/> de <ph id="1" equiv="total" disp="this.total()"/></target>
+      </segment>
+    </unit>
+    <unit id="support.lead">
+      <notes>
+        <note category="location">src/app/shared/support-contacts/support-contacts.html:3,5</note>
+      </notes>
+      <segment>
+        <source> To get back into your account, contact the people who run this site.
+</source>
+        <target>Para voltar a acessar sua conta, fale com as pessoas que administram este site.</target>
+      </segment>
+    </unit>
+    <unit id="support.email">
+      <notes>
+        <note category="location">src/app/shared/support-contacts/support-contacts.html:12,13</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+        <target>E-mail</target>
+      </segment>
+    </unit>
+    <unit id="support.link">
+      <notes>
+        <note category="location">src/app/shared/support-contacts/support-contacts.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Help</source>
+        <target>Ajuda</target>
+      </segment>
+    </unit>
+    <unit id="support.newTab">
+      <notes>
+        <note category="location">src/app/shared/support-contacts/support-contacts.html:29,31</note>
+      </notes>
+      <segment>
+        <source> (opens in a new tab)</source>
+        <target> (abre em uma nova aba)</target>
+      </segment>
+    </unit>
+    <unit id="support.administrator">
+      <notes>
+        <note category="location">src/app/shared/support-contacts/support-contacts.html:37,40</note>
+      </notes>
+      <segment>
+        <source> Contact the administrator of this installation. </source>
+        <target>Fale com o administrador desta instalação.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.qrAlt">
+      <notes>
+        <note category="location">src/app/shared/totp-enrollment/totp-enrollment-details.html:4,5</note>
+      </notes>
+      <segment>
+        <source>QR code for your authenticator app</source>
+        <target>Código QR para o seu app autenticador</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.manual">
+      <notes>
+        <note category="location">src/app/shared/totp-enrollment/totp-enrollment-details.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Can&apos;t scan? Enter this key: </source>
+        <target>Não consegue escanear? Digite esta chave:</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.copy">
+      <notes>
+        <note category="location">src/app/shared/totp-enrollment/totp-enrollment-details.html:19,22</note>
+      </notes>
+      <segment>
+        <source>Copy key</source>
+        <target>Copiar chave</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.copied">
+      <notes>
+        <note category="location">src/app/shared/totp-enrollment/totp-enrollment-details.html:24,27</note>
+      </notes>
+      <segment>
+        <source>Key copied.</source>
+        <target>Chave copiada.</target>
+      </segment>
+    </unit>
+    <unit id="totp.enable.scan.account">
+      <notes>
+        <note category="location">src/app/shared/totp-enrollment/totp-enrollment-details.html:28,31</note>
+      </notes>
+      <segment>
+        <source> Account: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/> </source>
+        <target>Conta: <ph id="0" equiv="INTERPOLATION" disp="{{ current.accountLabel }}"/></target>
       </segment>
     </unit>
   </file>

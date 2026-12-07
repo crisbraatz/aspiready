@@ -1,4 +1,5 @@
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Tests.Infrastructure;
@@ -36,6 +37,7 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         DateTimeOffset now = fixture.Time.GetUtcNow();
         Guid sessionId = Guid.CreateVersion7();
+        Guid recoveryId = Guid.CreateVersion7();
         PlatformDbContext platform = PlatformData.Open(fixture);
         await using (platform.ConfigureAwait(true))
         {
@@ -63,6 +65,17 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
                 CreatedAt = now - TimeSpan.FromDays(2),
                 LastUsedAt = now - TimeSpan.FromDays(2),
             });
+            _ = platform.AccountRecoveries.Add(new AccountRecovery
+            {
+                Id = recoveryId,
+                AccountId = account.Id,
+                EmailHash = "service-recovery-hash",
+                Stage = RecoveryStage.ProofPending,
+                StateVersion = Guid.NewGuid(),
+                CodeRequestedAt = now,
+                CreatedAt = now,
+                ExpiresAt = now + TimeSpan.FromMinutes(5),
+            });
             _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
         }
 
@@ -73,8 +86,9 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
             PlatformDbContext check = PlatformData.Open(fixture);
             await using (check.ConfigureAwait(false))
             {
-                return !await check.DeviceSessions.AnyAsync(session => session.Id == sessionId, TestContext.Current.CancellationToken).ConfigureAwait(false);
+                return !await check.DeviceSessions.AnyAsync(session => session.Id == sessionId, TestContext.Current.CancellationToken).ConfigureAwait(false)
+                    && !await check.AccountRecoveries.AnyAsync(recovery => recovery.Id == recoveryId, TestContext.Current.CancellationToken).ConfigureAwait(false);
             }
-        }, "the purge service removes the expired session").ConfigureAwait(true);
+        }, "the purge service removes the expired session and the expired recovery").ConfigureAwait(true);
     }
 }

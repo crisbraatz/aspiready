@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Infrastructure.Persistence;
 
@@ -55,23 +53,8 @@ public static class StartTotpEnrollmentHandler
         }
 
         string key = (await userManager.GetAuthenticatorKeyAsync(account).ConfigureAwait(false))!;
-        string issuer = options.Value.Issuer;
-        string label = account.Email!;
+        TotpAuthenticatorContent content = TotpAuthenticatorContent.Create(options.Value.Issuer, account.Email!, key);
 
-        return new StartTotpEnrollmentResult(
-            StartTotpEnrollmentOutcome.Started,
-            TotpQrCode.RenderSvg(BuildUri(issuer, label, key)),
-            TotpKeyFormat.Group(key),
-            issuer,
-            label);
-    }
-
-    private static string BuildUri(string issuer, string label, string key)
-    {
-        string escapedIssuer = Uri.EscapeDataString(issuer);
-
-        return string.Create(
-            CultureInfo.InvariantCulture,
-            $"otpauth://totp/{escapedIssuer}:{Uri.EscapeDataString(label)}?secret={key}&issuer={escapedIssuer}&digits={TotpCodeVerifier.CodeLength}&period=30");
+        return new StartTotpEnrollmentResult(StartTotpEnrollmentOutcome.Started, content.QrCode, content.ManualKey, content.Issuer, content.AccountLabel);
     }
 }

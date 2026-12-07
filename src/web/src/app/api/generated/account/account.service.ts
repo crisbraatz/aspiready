@@ -5,7 +5,12 @@ import { Injectable, inject } from '@angular/core';
 
 import type { Observable } from 'rxjs';
 
-import type { AccountSecurityResponse, DeviceSessionResponse } from '../model';
+import type {
+  AccountSecurityResponse,
+  DeviceSessionResponse,
+  RegenerateRecoveryKeyRequest,
+  RegenerateRecoveryKeyResponse,
+} from '../model';
 
 import type { HttpHeaders, HttpResponse as AngularHttpResponse } from '@angular/common/http';
 
@@ -78,6 +83,47 @@ export class AccountService {
     }
 
     return this.http.post<TData>(`/api/account/recovery-key/acknowledgment`, undefined, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
+  /**
+   * Needs a ready grant for `recoveryKey.regenerate`, which is consumed. The old key stops working immediately and the new key is returned once; only its hash is stored.
+   * The key counts as not acknowledged until the acknowledgment endpoint is called again. Every session stays signed in, the audit entry is written and the notification e-mail is queued.
+   * The response is never stored by caches.
+   * @summary Replaces the recovery key of the signed-in account.
+   */
+  regenerateRecoveryKey<TData = RegenerateRecoveryKeyResponse>(
+    regenerateRecoveryKeyRequest: RegenerateRecoveryKeyRequest,
+    options?: HttpClientBodyOptions,
+  ): Observable<TData>;
+  regenerateRecoveryKey<TData = RegenerateRecoveryKeyResponse>(
+    regenerateRecoveryKeyRequest: RegenerateRecoveryKeyRequest,
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  regenerateRecoveryKey<TData = RegenerateRecoveryKeyResponse>(
+    regenerateRecoveryKeyRequest: RegenerateRecoveryKeyRequest,
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  regenerateRecoveryKey<TData = RegenerateRecoveryKeyResponse>(
+    regenerateRecoveryKeyRequest: RegenerateRecoveryKeyRequest,
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.post<TData>(`/api/account/recovery-key`, regenerateRecoveryKeyRequest, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.post<TData>(`/api/account/recovery-key`, regenerateRecoveryKeyRequest, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.post<TData>(`/api/account/recovery-key`, regenerateRecoveryKeyRequest, {
       ...(options as Omit<NonNullable<typeof options>, 'observe'>),
       observe: 'body',
     });
@@ -223,6 +269,7 @@ export class AccountService {
 }
 
 export type AcknowledgeRecoveryKeyClientResult = NonNullable<void>;
+export type RegenerateRecoveryKeyClientResult = NonNullable<RegenerateRecoveryKeyResponse>;
 export type GetAccountSecurityClientResult = NonNullable<AccountSecurityResponse>;
 export type ListSessionsClientResult = NonNullable<DeviceSessionResponse[]>;
 export type EndSessionClientResult = NonNullable<void>;

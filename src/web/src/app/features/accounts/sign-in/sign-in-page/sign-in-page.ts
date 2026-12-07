@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { resolveReturnUrl, toReturnUrl } from '../../../../core/auth/return-url';
 import { problemMessage } from '../../../../core/http/problem-messages';
@@ -16,7 +16,14 @@ import { SignIn, SignInFailure } from '../sign-in';
 type SignInStep = 'idle' | 'waiting' | SignInFailure;
 
 @Component({
-  imports: [AccountPanel, FocusOnRender, LanguageSelector, MatButtonModule, RateLimitNotice],
+  imports: [
+    AccountPanel,
+    FocusOnRender,
+    LanguageSelector,
+    MatButtonModule,
+    RateLimitNotice,
+    RouterLink,
+  ],
   selector: 'app-sign-in-page',
   templateUrl: './sign-in-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

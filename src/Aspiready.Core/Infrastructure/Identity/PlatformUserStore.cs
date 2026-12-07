@@ -35,6 +35,15 @@ public sealed class PlatformUserStore : UserOnlyStore<Account, PlatformDbContext
 
     public override async Task<string?> GetAuthenticatorKeyAsync(Account user, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(user);
+
+        string? pending = PendingAuthenticatorKeyScope.KeyFor(user.Id);
+
+        if (pending is not null)
+        {
+            return pending;
+        }
+
         string? stored = await base.GetAuthenticatorKeyAsync(user, cancellationToken).ConfigureAwait(false);
 
         return stored is null ? null : _authenticatorKeyProtector.Unprotect(stored);

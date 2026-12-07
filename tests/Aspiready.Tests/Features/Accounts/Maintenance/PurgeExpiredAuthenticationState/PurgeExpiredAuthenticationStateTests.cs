@@ -2,6 +2,7 @@ using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Features.Accounts.Maintenance.PurgeExpiredAuthenticationState;
 using Aspiready.Core.Features.Accounts.Passkeys;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Accounts.SignIn;
 using Aspiready.Core.Features.Accounts.Totp;
@@ -132,6 +133,44 @@ public sealed class PurgeExpiredAuthenticationStateTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExpiredRecoveriesAreRemovedLiveOnesAndTheAccountAreKept()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        DateTimeOffset now = fixture.Time.GetUtcNow();
+        Guid accountId = await AddAccountAsync(fixture, "recoveries@example.test").ConfigureAwait(true);
+        Guid expiredProof = Guid.CreateVersion7();
+        Guid expiredSession = Guid.CreateVersion7();
+        Guid expiringNow = Guid.CreateVersion7();
+        Guid liveProof = Guid.CreateVersion7();
+        Guid liveSession = Guid.CreateVersion7();
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            platform.AccountRecoveries.AddRange(
+                Recovery(expiredProof, accountId, RecoveryStage.ProofPending, now, now - TimeSpan.FromMinutes(1)),
+                Recovery(expiredSession, accountId, RecoveryStage.SessionOpen, now, now - TimeSpan.FromHours(1)),
+                Recovery(expiringNow, accountId: null, RecoveryStage.ProofPending, now, now),
+                Recovery(liveProof, accountId, RecoveryStage.ProofPending, now, now + TimeSpan.FromMinutes(1)),
+                Recovery(liveSession, accountId, RecoveryStage.SessionOpen, now, now + TimeSpan.FromMinutes(15)));
+            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+
+        PurgeExpiredAuthenticationStateResult result = await PurgeAsync(fixture).ConfigureAwait(true);
+
+        Assert.Equal(3, result.Recoveries);
+        PlatformDbContext verification = PlatformData.Open(fixture);
+        await using (verification.ConfigureAwait(true))
+        {
+            Guid[] remaining = [.. (await verification.AccountRecoveries.Select(recovery => recovery.Id).ToArrayAsync(TestContext.Current.CancellationToken).ConfigureAwait(true)).Order()];
+
+            Assert.Equal([.. new[] { liveProof, liveSession }.Order()], remaining);
+            Assert.Equal(1, await verification.Users.CountAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        }
+
+        Assert.Contains(fixture.Logs.Messages, message => message.Contains("3 account recoveries", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task RunningTwiceIsIdempotent()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
@@ -143,7 +182,22 @@ public sealed class PurgeExpiredAuthenticationStateTests : IAsyncLifetime
         PurgeExpiredAuthenticationStateResult second = await PurgeAsync(fixture).ConfigureAwait(true);
 
         Assert.Equal(1, first.Sessions);
-        Assert.Equal(new PurgeExpiredAuthenticationStateResult(0, 0, 0, 0, 0, 0), second);
+        Assert.Equal(new PurgeExpiredAuthenticationStateResult(0, 0, 0, 0, 0, 0, 0), second);
+    }
+
+    private static AccountRecovery Recovery(Guid id, Guid? accountId, RecoveryStage stage, DateTimeOffset createdAt, DateTimeOffset expiresAt)
+    {
+        return new AccountRecovery
+        {
+            Id = id,
+            AccountId = accountId,
+            EmailHash = "purge-recovery-hash",
+            Stage = stage,
+            StateVersion = Guid.NewGuid(),
+            CodeRequestedAt = createdAt,
+            CreatedAt = createdAt,
+            ExpiresAt = expiresAt,
+        };
     }
 
     private static SensitiveOperationGrant Grant(Guid accountId, GrantState state, DateTimeOffset createdAt, DateTimeOffset expiresAt, string action = SensitiveOperations.TotpEnable)

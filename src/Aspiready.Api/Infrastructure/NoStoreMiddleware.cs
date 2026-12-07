@@ -6,7 +6,7 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
 {
     private const string NoStore = "no-store";
 
-    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth"];
+    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth", "/api/support"];
 
     public Task InvokeAsync(HttpContext context)
     {

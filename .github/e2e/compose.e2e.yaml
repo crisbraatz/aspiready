@@ -34,7 +34,16 @@ services:
       RateLimiting__Invitations__PermitLimit: "1000"
       RateLimiting__SignIn__PermitLimit: "1000"
       RateLimiting__Grants__PermitLimit: "1000"
+      RateLimiting__RecoveryRequests__PermitLimit: "1000"
+      RateLimiting__RecoveryEmail__PermitLimit: "1000"
+      RateLimiting__RecoveryVerification__PermitLimit: "1000"
+      RateLimiting__RecoverySession__PermitLimit: "1000"
       Passkeys__ServerDomain: "localhost"
+      Support__Email: "support@aspiready.test"
+      Support__Url: "https://help.aspiready.test/contact"
+      Support__Message__en: "Our team answers on weekdays, usually within one business day."
+      Support__Message__pt-BR: "Nossa equipe responde em dias úteis, normalmente em até um dia útil."
+      Support__Message__es: "Nuestro equipo responde en días hábiles, normalmente en un día hábil."
   proxy:
     ports: !override
       - "127.0.0.1:${E2E_HTTPS_PORT:-443}:443"

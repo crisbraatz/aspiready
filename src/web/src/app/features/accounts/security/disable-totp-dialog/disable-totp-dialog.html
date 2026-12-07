@@ -11,7 +11,7 @@
       }
       @case ('code') {
         <p class="m-0 text-base/[25px] text-muted" i18n="@@totp.disable.code.body">
-          Enter the 6-digit code from your authenticator app to turn off two-step verification.
+          Enter the 6‑digit code from your authenticator app to turn off two-step verification.
         </p>
       }
       @default never;
@@ -28,11 +28,7 @@
         novalidate
         (submit)="turnOff($event)"
       >
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="[--mat-form-field-container-text-font:var(--font-mono)] [--mat-form-field-container-text-tracking:0.06em] [--mat-form-field-container-text-weight:500]"
-        >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
           <mat-label i18n="@@totp.disable.code.label">Code</mat-label>
           <input
             matInput

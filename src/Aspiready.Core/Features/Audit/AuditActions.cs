@@ -25,4 +25,12 @@ public static class AuditActions
     public const string TotpEnabled = "TotpEnabled";
 
     public const string TotpDisabled = "TotpDisabled";
+
+    public const string RecoveryCodeSent = "RecoveryCodeSent";
+
+    public const string RecoveryProofAccepted = "RecoveryProofAccepted";
+
+    public const string AccountRecovered = "AccountRecovered";
+
+    public const string RecoveryKeyRegenerated = "RecoveryKeyRegenerated";
 }

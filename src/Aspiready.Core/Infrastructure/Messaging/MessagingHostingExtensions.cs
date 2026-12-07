@@ -1,6 +1,7 @@
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Notifications.SendSecurityNotificationEmail;
+using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
@@ -40,6 +41,8 @@ public static class MessagingHostingExtensions
 
     public const string SecurityNotificationEmailQueue = "security-notification-email";
 
+    public const string RecoveryCodeEmailQueue = "recovery-code-email";
+
     private const int RegistryMaxPoolSize = 2;
 
     public static TBuilder AddMessaging<TBuilder>(this TBuilder builder)
@@ -71,6 +74,7 @@ public static class MessagingHostingExtensions
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<UserManager<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserPasskeyStore<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserAuthenticationTokenStore<Account>>();
+            _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserAuthenticatorKeyStore<Account>>();
             _ = options.Discovery.IncludeAssembly(typeof(MessagingHostingExtensions).Assembly);
 
             IPostgresqlBackedPersistence persistence = options.PersistMessagesWithPostgresqlUsingDataSourceFromContainer(
@@ -94,6 +98,7 @@ public static class MessagingHostingExtensions
 
             _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
             _ = options.PublishMessage<SendSecurityNotificationEmailCommand>().ToRabbitQueue(SecurityNotificationEmailQueue).UseDurableOutbox();
+            _ = options.PublishMessage<SendRecoveryCodeEmailCommand>().ToRabbitQueue(RecoveryCodeEmailQueue).UseDurableOutbox();
 
             _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();
             _ = options.OnException<TransientEmailDeliveryException>()
@@ -113,6 +118,7 @@ public static class MessagingHostingExtensions
         {
             _ = options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(SecurityNotificationEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(RecoveryCodeEmailQueue).UseDurableInbox();
         });
 
         return builder;

@@ -113,6 +113,8 @@ Environment variables:
 | `SMTP_USERNAME` | SMTP login; leave empty when the server needs none |
 | `SMTP_FROM_ADDRESS` | Sender address of the e-mails (required) |
 | `SMTP_FROM_NAME` | Sender name. Default `aspiready` |
+| `SUPPORT_EMAIL` | Optional. Support e-mail address shown on the account recovery screen. Empty is allowed |
+| `SUPPORT_URL` | Optional. Absolute `http` or `https` address of a support page shown on the account recovery screen. Empty is allowed |
 
 The deploy job writes these names into `.env` (`BOOTSTRAP_INSTALLER_EMAIL` as `INSTALLER_EMAIL` and
 `BOOTSTRAP_INSTALLER_LANGUAGE` as `INSTALLER_LANGUAGE`, the others with the same name) and stops with
@@ -126,6 +128,7 @@ them to the .NET configuration keys read by the `bootstrap`, `worker` and `api` 
 | `LOCALIZATION_MODE`, `LOCALIZATION_LANGUAGE` | `Localization__Mode`, `Localization__Language` | api, bootstrap, worker |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE_SOCKET_OPTIONS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | `Smtp__Host`, `Smtp__Port`, `Smtp__SecureSocketOptions`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | bootstrap, worker |
 | `SITE_ADDRESS` | `Site__PublicUrl` (`https://<site address>`), `Passkeys__ServerDomain` | bootstrap, worker, api |
+| `SUPPORT_EMAIL`, `SUPPORT_URL` | `Support__Email`, `Support__Url` | api |
 
 Repository variable (Settings, Secrets and variables, Actions, Variables):
 
@@ -242,12 +245,72 @@ service in a Compose override file (`docker-compose.override.yaml` in the deploy
 | `RateLimiting__TotpVerification__PermitLimit`, `RateLimiting__TotpVerification__Window` | api | `10`, `00:15:00` | TOTP code checks (sign-in, grant, enrollment), counted separately per account and per client address |
 | `RateLimiting__Grants__PermitLimit`, `RateLimiting__Grants__Window` | api | `20`, `00:15:00` | Passkey step of sensitive operations, counted separately per account and per client address |
 | `Totp__Issuer` | api | `aspiready` | Name that authenticator apps show for the account. Must not be empty |
-| `Maintenance__PurgeInterval` | worker | `00:15:00` | How often the worker deletes expired sessions, sign-in challenges, grants, used TOTP codes and pending TOTP keys. At least one second |
+| `Maintenance__PurgeInterval` | worker | `00:15:00` | How often the worker deletes expired sessions, sign-in challenges, grants, used TOTP codes, pending TOTP keys and abandoned recoveries. At least one second |
 
 Use the same `Sessions__*` values on the API and the worker: the worker uses them to decide which sessions
 expired. The rate limits answer 429 with `Retry-After`, and 503 when Valkey cannot be reached, as above.
 There is no account lockout: five wrong codes discard the partial sign-in or fail the grant, and the person
 starts again.
+
+### Account recovery
+
+A person who lost every passkey opens "Lost access?" on the sign-in page, enters the e-mail of the account and
+receives a 6-digit code (valid 15 minutes, one use). The code and the account's recovery key together open a
+15-minute recovery session, in which the person creates a new passkey (and a new authenticator secret when
+two-step verification is on). Completing the recovery replaces every passkey, the authenticator secret and
+the recovery key, ends every session of the account, and signs the person in on the current device. The new
+recovery key is shown once. The page answers the same way for every e-mail address, so it never reveals
+whether an account exists; the Worker alone decides whether a code e-mail is sent.
+
+When the proof fails five times, or the person has no recovery key, the screen shows the support contacts.
+They come from configuration and are all optional:
+
+| Configuration key | Service | Default | Holds |
+|---|---|---|---|
+| `Support__Email` | api | empty | Support e-mail address, shown as a `mailto:` link. The deploy workflow sets it from the `SUPPORT_EMAIL` variable |
+| `Support__Url` | api | empty | Absolute `http` or `https` address of a support page, shown as a link. The deploy workflow sets it from the `SUPPORT_URL` variable |
+| `Support__Message__en`, `Support__Message__pt-BR`, `Support__Message__es` | api | empty | Message shown for the page language, at most 500 characters. Not exposed by the deploy workflow |
+
+When neither an e-mail nor an address is set, the screen tells the person to contact the administrator of this
+installation. An invalid value (e-mail format, an address that is not absolute `http` or `https`, a message over
+500 characters) stops the API at startup with a message naming the key, never the value. To set the messages,
+add them to the `api` service in a Compose override file (`docker-compose.override.yaml` in the deployment
+directory):
+
+```yaml
+services:
+  api:
+    environment:
+      Support__Message__en: "Reply within one business day at the address below."
+      Support__Message__pt-BR: "Responderemos em até um dia útil no endereço abaixo."
+      Support__Message__es: "Responderemos en un día hábil a la dirección indicada."
+```
+
+The recovery limits count in Valkey and keep their defaults; add the keys to the `api` service in the same
+override file to change one. Over the limit the API answers 429 with `Retry-After`, and 503 when Valkey cannot
+be reached, as above. Each recovery also allows at most 5 wrong proofs, and the authenticator confirmation allows
+5 wrong codes per new secret.
+
+| Configuration key | Service | Default | Holds |
+|---|---|---|---|
+| `RateLimiting__RecoveryRequests__PermitLimit`, `RateLimiting__RecoveryRequests__Window` | api | `10`, `00:15:00` | Starting a recovery and asking for a new code, per client address |
+| `RateLimiting__RecoveryEmail__PermitLimit`, `RateLimiting__RecoveryEmail__Window` | api | `3`, `01:00:00` | Code e-mails per e-mail address, counted on start and resend. Beyond it the request still answers the same `202` and no e-mail is queued |
+| `RateLimiting__RecoveryVerification__PermitLimit`, `RateLimiting__RecoveryVerification__Window` | api | `10`, `00:15:00` | Proof submissions, per client address |
+| `RateLimiting__RecoverySession__PermitLimit`, `RateLimiting__RecoverySession__Window` | api | `30`, `00:15:00` | Calls made during the recovery session (new passkey, authenticator secret, completion), per client address |
+
+Residual risks:
+
+- Whoever holds both the mailbox of the account and its recovery key can recover the account: recovery always
+  needs both proofs and neither opens a session alone. Keep recovery keys offline and apart from the mailbox.
+- Anyone can spend the hourly code budget of an e-mail address by asking for codes in its name, which delays
+  that person's recovery by up to an hour. No account is locked and nothing changes on the account.
+- The code e-mail is sent first and its hash is committed afterwards, as for invitations. If the commit is lost
+  the person gets a code that never verifies and asks for a new one after 60 seconds. A code is never stored in
+  plain text.
+- Some platform authenticators replace a local passkey of the same account when the new passkey is created, even
+  if the recovery is then abandoned. The server never changes the account until completion, so the person can
+  still sign in on another device, or start the recovery again.
+- Abandoned recoveries are deleted by the Worker every `Maintenance__PurgeInterval` and never touch the account.
 
 Requirements and risks:
 

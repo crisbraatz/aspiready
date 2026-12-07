@@ -31,6 +31,8 @@ const int apiHostPort = 5080;
 const string localPublicUrl = "https://localhost";
 const string localPasskeyDomain = "localhost";
 const string localSmtpFromAddress = "no-reply@aspiready.localhost";
+const string localSupportEmail = "support@aspiready.localhost";
+const string localSupportUrl = "https://localhost/support";
 const string composeRestartPolicy = "unless-stopped";
 const string composeNoRestartPolicy = "no";
 const string bootstrapServiceName = "bootstrap";
@@ -218,6 +220,8 @@ if (builder.ExecutionContext.IsPublishMode)
     IResourceBuilder<ParameterResource> smtpPassword = builder.AddParameter("smtp-password", secret: true);
     IResourceBuilder<ParameterResource> smtpFromAddress = builder.AddParameter("smtp-from-address");
     IResourceBuilder<ParameterResource> smtpFromName = builder.AddParameter("smtp-from-name", "aspiready", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> supportEmail = builder.AddParameter("support-email", string.Empty, publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> supportUrl = builder.AddParameter("support-url", string.Empty, publishValueAsDefault: true);
 
     ReferenceExpression publicUrl = ReferenceExpression.Create($"https://{siteAddress}");
 
@@ -243,6 +247,8 @@ if (builder.ExecutionContext.IsPublishMode)
 
     _ = api
         .WithEnvironment("Passkeys__ServerDomain", siteAddress)
+        .WithEnvironment("Support__Email", supportEmail)
+        .WithEnvironment("Support__Url", supportUrl)
         .WithEnvironment("ApiReference__Enabled", apiReferenceEnabled)
         .WithEnvironment("ForwardedHeaders__KnownNetworks__0", composeNetworkSubnet)
         .WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);
@@ -297,7 +303,10 @@ else
             .WithEnvironment("Localization__Language", "en");
     }
 
-    _ = api.WithEnvironment("Passkeys__ServerDomain", localPasskeyDomain);
+    _ = api
+        .WithEnvironment("Passkeys__ServerDomain", localPasskeyDomain)
+        .WithEnvironment("Support__Email", localSupportEmail)
+        .WithEnvironment("Support__Url", localSupportUrl);
 
     IResourceBuilder<JavaScriptAppResource> web = builder.AddJavaScriptApp("web", "../web", "start")
         .WithNpm(install: true, installCommand: "ci")

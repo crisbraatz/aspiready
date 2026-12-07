@@ -7,6 +7,9 @@ using Microsoft.Extensions.Time.Testing;
 
 using Npgsql;
 
+using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
+
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
 using Testcontainers.Redis;
@@ -131,6 +134,37 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         string? line = result.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(row => row.StartsWith(queue + "\t", StringComparison.Ordinal));
 
         return line is null ? 0 : int.Parse(line.Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    public async Task<int> TakeRabbitMqMessagesAsync(string queue)
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ConnectionFactory factory = new() { Uri = new Uri(RabbitMqConnectionString) };
+        IConnection connection = await factory.CreateConnectionAsync(cancellationToken).ConfigureAwait(false);
+
+        await using (connection.ConfigureAwait(false))
+        {
+            IChannel channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+
+            await using (channel.ConfigureAwait(false))
+            {
+                int taken = 0;
+
+                try
+                {
+                    while (await channel.BasicGetAsync(queue, autoAck: true, cancellationToken).ConfigureAwait(false) is not null)
+                    {
+                        taken++;
+                    }
+                }
+                catch (OperationInterruptedException)
+                {
+                    return taken;
+                }
+
+                return taken;
+            }
+        }
     }
 
     public async Task<IHost> GetWorkerAsync()

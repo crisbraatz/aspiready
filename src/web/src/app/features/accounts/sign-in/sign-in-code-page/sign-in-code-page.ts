@@ -22,7 +22,7 @@ import { LocalizationSettings } from '../../../../core/language/localization-set
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
-import { normalizeTotpCode, totpCodeForm } from '../../../../shared/totp-code/totp-code';
+import { normalizeSixDigitCode, totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { CodeOutcome, SignIn } from '../sign-in';
 
 type CodeStep = 'loading' | 'ready' | 'submitting' | 'rateLimited' | 'unavailable' | 'error';
@@ -85,7 +85,7 @@ export class SignInCodePage implements OnInit {
 
     this.code.submit(async () => {
       this.step.set('submitting');
-      const outcome = await this.signIn.verifyCode(normalizeTotpCode(this.code.model().code));
+      const outcome = await this.signIn.verifyCode(normalizeSixDigitCode(this.code.model().code));
       await this.finish(outcome);
     });
   }

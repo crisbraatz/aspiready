@@ -171,7 +171,7 @@ describe('EnableTotpDialog', () => {
       await press(loader, 'Turn on');
 
       expect(await errorsOf(loader)).toEqual([
-        'Enter the 6-digit code from your authenticator app.',
+        'Enter the 6‑digit code from your authenticator app.',
       ]);
     });
 
@@ -263,7 +263,7 @@ describe('EnableTotpDialog', () => {
 
       expect(confirmEnrollment).not.toHaveBeenCalled();
       expect(await errorsOf(loader)).toEqual([
-        'Enter the 6-digit code from your authenticator app.',
+        'Enter the 6‑digit code from your authenticator app.',
       ]);
     });
 

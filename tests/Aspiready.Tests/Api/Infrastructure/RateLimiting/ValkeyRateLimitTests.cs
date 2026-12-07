@@ -278,6 +278,30 @@ public sealed class ValkeyRateLimitTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheEmailPartitionLimitsOneEmailHashAndKeepsOthersApart()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["RateLimiting:RecoveryEmail:PermitLimit"] = "2",
+            ["RateLimiting:RecoveryEmail:Window"] = "00:00:30",
+        });
+        await using (api.ConfigureAwait(true))
+        {
+            ValkeyRateLimiter limiter = api.Services.GetRequiredService<ValkeyRateLimiter>();
+            string emailHash = Guid.CreateVersion7().ToString("N");
+
+            RateLimitDecision first = await limiter.AcquireForEmailAsync(RateLimitPolicies.RecoveryEmail, emailHash, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            RateLimitDecision second = await limiter.AcquireForEmailAsync(RateLimitPolicies.RecoveryEmail, emailHash, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            RateLimitDecision third = await limiter.AcquireForEmailAsync(RateLimitPolicies.RecoveryEmail, emailHash, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            RateLimitDecision other = await limiter.AcquireForEmailAsync(RateLimitPolicies.RecoveryEmail, Guid.CreateVersion7().ToString("N"), TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.Equal([true, true, false, true], [first.Allowed, second.Allowed, third.Allowed, other.Allowed]);
+            Assert.InRange(third.RetryAfterSeconds, 1, 30);
+        }
+    }
+
+    [Fact]
     public async Task PolicyOptionsCanBeOverriddenPerPolicy()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);

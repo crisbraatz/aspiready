@@ -96,7 +96,7 @@ describe('SignInCodePage', () => {
     const { element, loader } = await render({ attempts: 3 });
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Enter your code');
-    expect(element.textContent).toContain('Open your authenticator app and type the 6-digit code.');
+    expect(element.textContent).toContain('Open your authenticator app and type the 6‑digit code.');
     expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe('3 attempts left');
     const input = await loader.getHarness(MatInputHarness);
     const host = await input.host();
@@ -170,7 +170,7 @@ describe('SignInCodePage', () => {
 
     await verify(loader, '123 45');
     expect(verifyCode).not.toHaveBeenCalledWith('123 45');
-    expect(await errorsOf(loader)).toEqual(['Enter the 6-digit code from your authenticator app.']);
+    expect(await errorsOf(loader)).toEqual(['Enter the 6‑digit code from your authenticator app.']);
   });
 
   it.each(['', '12345', 'abcdef'])('does not send the code %j', async (code) => {
@@ -180,7 +180,7 @@ describe('SignInCodePage', () => {
     await verify(loader, code);
 
     expect(verifyCode).not.toHaveBeenCalled();
-    expect(await errorsOf(loader)).toEqual(['Enter the 6-digit code from your authenticator app.']);
+    expect(await errorsOf(loader)).toEqual(['Enter the 6‑digit code from your authenticator app.']);
   });
 
   it('shows a wrong code with the attempts left and clears the error when typing again', async () => {
@@ -216,7 +216,7 @@ describe('SignInCodePage', () => {
 
     await verify(loader, '000000');
 
-    expect(await errorsOf(loader)).toEqual(['Enter the 6-digit code from your authenticator app.']);
+    expect(await errorsOf(loader)).toEqual(['Enter the 6‑digit code from your authenticator app.']);
   });
 
   it.each(['exhausted', 'invalid'] as const)(

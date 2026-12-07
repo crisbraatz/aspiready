@@ -14,7 +14,7 @@ public static class GetAccountSecurityHandler
         GetAccountSecurityResult? result = await platform.Users
             .AsNoTracking()
             .Where(account => account.Id == query.AccountId)
-            .Select(account => new GetAccountSecurityResult(GetAccountSecurityOutcome.Found, account.Name, account.Email, account.TwoFactorEnabled))
+            .Select(account => new GetAccountSecurityResult(GetAccountSecurityOutcome.Found, account.Name, account.Email, account.TwoFactorEnabled, account.RecoveryKeyCreatedAt, account.RecoveryKeyAcknowledgedAt != null))
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 

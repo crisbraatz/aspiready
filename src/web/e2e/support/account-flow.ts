@@ -1,6 +1,12 @@
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { createPasskey, openInvitation, sessionCookieName, submitName } from './invitation-flow';
+import {
+  createPasskey,
+  openInvitation,
+  readRecoveryKey,
+  sessionCookieName,
+  submitName,
+} from './invitation-flow';
 import { type Mailbox } from './mailbox';
 import { type AccountStrings, type AppLocale, type InvitationStrings } from './strings';
 import { TotpDevice } from './totp';
@@ -21,7 +27,7 @@ export interface InstallerSetup extends Screens {
   readonly virtualAuthenticator: VirtualAuthenticator;
 }
 
-export async function createInstallerAccount(setup: InstallerSetup): Promise<void> {
+export async function createInstallerAccount(setup: InstallerSetup): Promise<string> {
   const { page, context, mailbox, virtualAuthenticator, appLocale, copy } = setup;
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -30,11 +36,14 @@ export async function createInstallerAccount(setup: InstallerSetup): Promise<voi
   await submitName(page, copy, installerName);
   await createPasskey(page, copy);
   await expect(page.getByRole('heading', { name: copy.recoveryKeyTitle })).toBeVisible();
+  const recoveryKey = await readRecoveryKey(page);
   await page.getByRole('button', { name: copy.recoveryKeyCopy }).click();
   await page.getByRole('checkbox', { name: copy.recoveryKeySaved }).check();
   await page.getByRole('button', { name: copy.recoveryKeyContinue }).click();
   await expect(page.getByRole('heading', { name: copy.doneTitle })).toBeVisible();
   expect((await context.cookies()).map((cookie) => cookie.name)).toContain(sessionCookieName);
+
+  return recoveryKey;
 }
 
 export async function openSecurity(page: Page, screens: Screens): Promise<void> {

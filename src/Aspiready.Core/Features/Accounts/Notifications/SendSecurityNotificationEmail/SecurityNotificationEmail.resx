@@ -36,6 +36,12 @@
   <data name="Subject.TotpDisabled" xml:space="preserve">
     <value>Two-step verification was turned off</value>
   </data>
+  <data name="Subject.AccountRecovered" xml:space="preserve">
+    <value>Your account was recovered</value>
+  </data>
+  <data name="Subject.RecoveryKeyRegenerated" xml:space="preserve">
+    <value>Your recovery key was replaced</value>
+  </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hello {0},</value>
   </data>
@@ -44,6 +50,12 @@
   </data>
   <data name="Body.TotpDisabled" xml:space="preserve">
     <value>Two-step verification with an authenticator app was turned off for your aspiready account.</value>
+  </data>
+  <data name="Body.AccountRecovered" xml:space="preserve">
+    <value>Your aspiready account was recovered with an e-mail code and your recovery key. Your previous passkeys and sessions no longer work.</value>
+  </data>
+  <data name="Body.RecoveryKeyRegenerated" xml:space="preserve">
+    <value>The recovery key of your aspiready account was replaced. The previous key no longer works.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>When: {0:f} UTC</value>

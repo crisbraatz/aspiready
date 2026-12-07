@@ -1,0 +1,100 @@
+<app-account-panel>
+  <app-step-progress [current]="1" [total]="stepTotal()" />
+  <h1 #heading panelTitle appFocusOnRender i18n="@@recovery.passkey.title">Create a new passkey</h1>
+  <p panelBody i18n="@@recovery.passkey.body">
+    Your old passkeys stop working when you finish. Finish within 15 minutes.
+  </p>
+  <div role="status" class="empty:hidden">
+    @if (registered()) {
+      <p
+        class="m-0 rounded-control border border-success p-3 text-sm/5 text-success"
+        i18n="@@recovery.passkey.created"
+      >
+        Passkey created
+      </p>
+    }
+  </div>
+  @if (alertMessage(); as message) {
+    <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+      {{ message }}
+    </div>
+  }
+  @if (step() === 'rateLimited') {
+    <app-rate-limit-notice [seconds]="retryAfterSeconds()" (elapsed)="allowRetry()" />
+  }
+  @if (!registered()) {
+    <button
+      panelActions
+      mat-flat-button
+      disabledInteractive
+      type="button"
+      class="w-full"
+      [disabled]="busy()"
+      [attr.aria-busy]="step() === 'waiting'"
+      (click)="createPasskey()"
+    >
+      @if (step() === 'waiting') {
+        <span class="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+          ></span>
+          <span i18n="@@recovery.passkey.waiting">Waiting for your device…</span>
+        </span>
+      } @else {
+        <span i18n="@@recovery.passkey.create">Create passkey</span>
+      }
+    </button>
+  } @else if (totpRequired()) {
+    <button
+      panelActions
+      mat-flat-button
+      type="button"
+      class="w-full"
+      i18n="@@recovery.passkey.continue"
+      (click)="continueToTotp()"
+    >
+      Continue
+    </button>
+  } @else {
+    <button
+      panelActions
+      mat-flat-button
+      disabledInteractive
+      type="button"
+      class="w-full"
+      [disabled]="busy()"
+      [attr.aria-busy]="step() === 'finishing'"
+      (click)="finishRecovery()"
+    >
+      @if (step() === 'finishing') {
+        <span class="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="size-4.5 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+          ></span>
+          <span i18n="@@recovery.passkey.finishing">Finishing…</span>
+        </span>
+      } @else {
+        <span i18n="@@recovery.passkey.finish">Finish recovery</span>
+      }
+    </button>
+  }
+  <button
+    panelActions
+    mat-button
+    disabledInteractive
+    type="button"
+    class="w-full"
+    [disabled]="busy()"
+    i18n="@@recovery.passkey.cancel"
+    (click)="cancel()"
+  >
+    Cancel
+  </button>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

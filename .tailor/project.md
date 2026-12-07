@@ -116,6 +116,9 @@ feature that first uses them adds them at this version.
 - **Sessions**: server-side device sessions in the platform database; the `__Host-aspiready-session` cookie
   (SameSite=Strict) carries a random value whose hash is checked on every request, no cache (ADR 0025).
   Sensitive operations require a single-use grant from a fresh passkey (plus TOTP when enabled) ceremony.
+- **Storable time**: timestamps compared after a database round trip come from `GetStorableUtcNow`
+  (truncated to PostgreSQL's microseconds). Account credential changes lock the account row with
+  `AccountRowLock` and use store-level calls, never two `UserManager` updates in one unit of work.
 - **Handlers decide first, mutate last**: a Wolverine handler that returns a failure after changing
   tracked entities still commits them, so validation and every decision happen before the first mutation.
 - **Exemplar**: [.tailor/exemplar.md](exemplar.md), mandatory reference for every task.
@@ -137,6 +140,7 @@ feature that first uses them adds them at this version.
 |---|---|---|
 | Bootstrap and installer invitation with passkey account | [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md) | 2026-12-02 |
 | Sign-in with passkey, TOTP and device sessions | [features/sign-in-totp-sessions.md](features/sign-in-totp-sessions.md) | 2026-12-02 |
+| Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
 
 ## Pending
 
@@ -162,26 +166,27 @@ None (`warningsBaseline` is null).
    session of the account on block so an unblock does not revive them.
 6. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
    only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
-7. Remind accounts that never acknowledged their recovery key, together with recovery key regeneration.
-8. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
+7. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
    it; align both when the shells are built. Account → Security is the provisional signed-in destination
    until the app shell exists.
-9. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
+8. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
    registry mirror or authenticated pulls if they appear.
-10. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
+9. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
     secret). Staging and production send through the configured SMTP provider.
+10. Native-speaker review of the pt-BR and es copy of the recovery screens and e-mails.
+11. The support link opens in a new tab without a visible cue; add one.
 
 Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
 
-1. Recovery.
-2. Organizations and configuration.
-3. Members, invitations and roles.
-4. Platform administration.
-5. Profile and account.
-6. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+1. Organizations and configuration.
+2. Members, invitations and roles.
+3. Platform administration.
+4. Profile and account.
+5. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
 
 ## History
 
 - 2026-12-01 · tailor-new-project · scaffold
 - 2026-12-02 · tailor-add-feature · bootstrap and installer invitation with passkey account (exemplar)
 - 2026-12-02 · tailor-add-feature · sign-in with passkey, TOTP and device sessions
+- 2026-12-07 · tailor-add-feature · account recovery with e-mail code, recovery key and support contacts

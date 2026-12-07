@@ -1,0 +1,24 @@
+<div class="text-base/[25px] text-pretty text-muted empty:hidden">
+  <ng-content />
+</div>
+@if (recoveryKey(); as key) {
+  <app-recovery-key-display [recoveryKey]="key" />
+  <mat-checkbox class="-ms-2.5" [checked]="saved()" (change)="saved.set($event.checked)">
+    <span i18n="@@recoveryKey.saved">I saved my recovery key</span>
+  </mat-checkbox>
+}
+@if (failure(); as message) {
+  <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+    {{ message }}
+  </div>
+}
+<button
+  mat-flat-button
+  disabledInteractive
+  type="button"
+  class="w-full"
+  [disabled]="recoveryKey() !== null && (!saved() || submitting())"
+  (click)="continued.emit()"
+>
+  <span i18n="@@recoveryKey.continue">Continue</span>
+</button>

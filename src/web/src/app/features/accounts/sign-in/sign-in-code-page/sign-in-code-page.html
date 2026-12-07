@@ -1,6 +1,6 @@
 <app-account-panel>
   <h1 panelTitle appFocusOnRender i18n="@@signIn.code.title">Enter your code</h1>
-  <p panelBody i18n="@@signIn.code.body">Open your authenticator app and type the 6-digit code.</p>
+  <p panelBody i18n="@@signIn.code.body">Open your authenticator app and type the 6‑digit code.</p>
   @if (step() === 'loading') {
     <mat-progress-bar
       mode="indeterminate"
@@ -17,11 +17,7 @@
     <app-rate-limit-notice [seconds]="retryAfterSeconds()" (elapsed)="allowRetry()" />
   }
   <form id="sign-in-code-form" class="flex flex-col gap-2" novalidate (submit)="verify($event)">
-    <mat-form-field
-      appearance="outline"
-      subscriptSizing="dynamic"
-      class="[--mat-form-field-container-text-font:var(--font-mono)] [--mat-form-field-container-text-tracking:0.06em] [--mat-form-field-container-text-weight:500]"
-    >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
       <mat-label i18n="@@signIn.code.label">Code</mat-label>
       <input
         matInput

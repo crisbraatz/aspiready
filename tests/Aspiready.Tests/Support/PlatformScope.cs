@@ -1,7 +1,11 @@
+using System.Security.Cryptography;
+
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Platform;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Aspiready.Tests.Support;
@@ -22,6 +26,29 @@ internal static class PlatformScope
 
             return result;
         }
+    }
+
+    public static async Task EnsureInstallationSecretAsync(IServiceProvider services, TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(time);
+
+        _ = await RunAsync(services, async provider =>
+        {
+            PlatformDbContext platform = provider.GetRequiredService<PlatformDbContext>();
+
+            if (await platform.InstallationSecrets.AnyAsync(TestContext.Current.CancellationToken).ConfigureAwait(false))
+            {
+                return platform;
+            }
+
+            _ = platform.InstallationSecrets.Add(new InstallationSecret
+            {
+                Key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(InstallationSecret.KeyByteLength)),
+                CreatedAt = time.GetUtcNow(),
+            });
+
+            return platform;
+        }).ConfigureAwait(false);
     }
 
     public static async Task<Guid> CreateAccountAsync(IServiceProvider services, string email = "totp@example.test")

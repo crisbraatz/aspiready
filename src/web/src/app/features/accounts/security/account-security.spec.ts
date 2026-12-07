@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
 import { AccountSecurity } from './account-security';
 
-const summary = { name: 'Ana Installer', email: 'installer@example.test', totpEnabled: false };
+const summary = {
+  name: 'Ana Installer',
+  email: 'installer@example.test',
+  totpEnabled: false,
+  recoveryKeyCreatedAt: '2026-12-01T12:12:00Z',
+  recoveryKeyAcknowledged: true,
+};
 const sessions = [
   {
     id: 'current',

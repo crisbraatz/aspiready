@@ -1,0 +1,18 @@
+<app-account-panel>
+  <h1 panelTitle appFocusOnRender i18n="@@recovery.done.title">You're back in</h1>
+  <p panelBody i18n="@@recovery.done.body">Your old passkeys, codes and sessions no longer work.</p>
+  <a
+    panelActions
+    mat-flat-button
+    routerLink="/account/security"
+    class="w-full"
+    i18n="@@recovery.done.goToSecurity"
+  >
+    Go to Security
+  </a>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

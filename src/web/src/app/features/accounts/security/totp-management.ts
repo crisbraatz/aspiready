@@ -6,7 +6,8 @@ import { TotpService } from '../../../api/generated/totp/totp.service';
 import { hasFieldProblem } from '../../../core/http/field-problem';
 import { problemCodeOf } from '../../../core/http/problem-code-of';
 import { ProblemCode } from '../../../core/http/problem-messages';
-import { normalizeTotpCode } from '../../../shared/totp-code/totp-code';
+import { normalizeSixDigitCode } from '../../../shared/totp-code/totp-code';
+import { isExpiredGrant } from './expired-grant';
 
 export type EnrollmentStart =
   | { readonly kind: 'started'; readonly enrollment: TotpEnrollmentResponse }
@@ -41,7 +42,7 @@ export class TotpManagement {
   async confirmEnrollment(grantId: string, code: string): Promise<EnrollmentConfirmation> {
     try {
       await firstValueFrom(
-        this.totp.confirmTotpEnrollment({ grantId, code: normalizeTotpCode(code) }),
+        this.totp.confirmTotpEnrollment({ grantId, code: normalizeSixDigitCode(code) }),
       );
 
       return { kind: 'enabled' };
@@ -73,8 +74,4 @@ export class TotpManagement {
       return isExpiredGrant(code) ? { kind: 'expired' } : { kind: 'failed', problemCode: code };
     }
   }
-}
-
-function isExpiredGrant(code: ProblemCode): boolean {
-  return code === 'grant.invalid' || code === 'grant.required';
 }

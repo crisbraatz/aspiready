@@ -1,7 +1,18 @@
 using Aspiready.Api.Features.Accounts.Grants.BeginGrant;
 using Aspiready.Api.Features.Accounts.Grants.VerifyGrantCode;
 using Aspiready.Api.Features.Accounts.Grants.VerifyGrantPasskey;
+using Aspiready.Api.Features.Accounts.Recovery.CancelRecovery;
+using Aspiready.Api.Features.Accounts.Recovery.CompleteRecovery;
+using Aspiready.Api.Features.Accounts.Recovery.ConfirmRecoveryTotp;
+using Aspiready.Api.Features.Accounts.Recovery.CreateRecoveryPasskeyOptions;
+using Aspiready.Api.Features.Accounts.Recovery.GetRecovery;
+using Aspiready.Api.Features.Accounts.Recovery.RegisterRecoveryPasskey;
+using Aspiready.Api.Features.Accounts.Recovery.ResendRecoveryCode;
+using Aspiready.Api.Features.Accounts.Recovery.StartRecovery;
+using Aspiready.Api.Features.Accounts.Recovery.StartRecoveryTotp;
+using Aspiready.Api.Features.Accounts.Recovery.VerifyRecoveryProof;
 using Aspiready.Api.Features.Accounts.RecoveryKey.AcknowledgeRecoveryKey;
+using Aspiready.Api.Features.Accounts.RecoveryKey.RegenerateRecoveryKey;
 using Aspiready.Api.Features.Accounts.Security.GetAccountSecurity;
 using Aspiready.Api.Features.Accounts.Sessions.EndOtherSessions;
 using Aspiready.Api.Features.Accounts.Sessions.EndSession;
@@ -20,8 +31,10 @@ using Aspiready.Api.Features.Invitations.Acceptance.CreatePasskeyOptions;
 using Aspiready.Api.Features.Invitations.Acceptance.ExchangeInvitationToken;
 using Aspiready.Api.Features.Invitations.Acceptance.GetCurrentInvitation;
 using Aspiready.Api.Features.Platform.Localization.GetLocalizationSettings;
+using Aspiready.Api.Features.Platform.Support.GetSupportContacts;
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.RateLimiting;
+using Aspiready.Core.Features.Platform.Support;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -37,6 +50,7 @@ builder.AddForwardedHeadersDefaults();
 builder.AddPlatformPersistence();
 builder.AddMessaging();
 builder.AddApiIdentity();
+builder.AddSupportOptions();
 builder.AddValkeyRateLimiting();
 builder.AddPostgresAndRabbitMqReadiness();
 builder.AddApiProblemDetails();
@@ -55,6 +69,7 @@ app.MapHealthEndpoints();
 app.MapApiReference();
 app.MapAntiforgeryEndpoints();
 app.MapGetLocalizationSettings();
+app.MapGetSupportContacts();
 
 RouteGroupBuilder tokenExchange = app.MapGroup("/api/invitations")
     .WithTags("Invitations")
@@ -89,6 +104,40 @@ RouteGroupBuilder signInCode = app.MapGroup("/api/auth/sign-in")
 
 _ = signInCode.MapVerifySignInCode();
 
+RouteGroupBuilder recoveryRequests = app.MapGroup("/api/auth/recovery")
+    .WithTags("Recovery")
+    .RequireRateLimit(RateLimitPolicies.RecoveryRequests)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = recoveryRequests.MapStartRecovery();
+_ = recoveryRequests.MapResendRecoveryCode();
+
+RouteGroupBuilder recoveryVerification = app.MapGroup("/api/auth/recovery")
+    .WithTags("Recovery")
+    .RequireRateLimit(RateLimitPolicies.RecoveryVerification)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = recoveryVerification.MapVerifyRecoveryProof();
+
+RouteGroupBuilder recoverySession = app.MapGroup("/api/auth/recovery")
+    .WithTags("Recovery")
+    .RequireRateLimit(RateLimitPolicies.RecoverySession)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = recoverySession.MapGetRecovery();
+_ = recoverySession.MapCancelRecovery();
+_ = recoverySession.MapCreateRecoveryPasskeyOptions();
+_ = recoverySession.MapRegisterRecoveryPasskey();
+_ = recoverySession.MapStartRecoveryTotp();
+_ = recoverySession.MapCompleteRecovery();
+
+RouteGroupBuilder recoveryTotp = app.MapGroup("/api/auth/recovery")
+    .WithTags("Recovery")
+    .RequireRateLimit(RateLimitPolicies.TotpVerification)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = recoveryTotp.MapConfirmRecoveryTotp();
+
 RouteGroupBuilder authenticated = app.MapGroup("/api/auth")
     .WithTags("Authentication")
     .RequireAuthorization()
@@ -102,6 +151,7 @@ RouteGroupBuilder account = app.MapGroup("/api/account")
     .AddEndpointFilter<AntiforgeryEndpointFilter>();
 
 _ = account.MapAcknowledgeRecoveryKey();
+_ = account.MapRegenerateRecoveryKey();
 _ = account.MapGetAccountSecurity();
 _ = account.MapListSessions();
 _ = account.MapEndSession();

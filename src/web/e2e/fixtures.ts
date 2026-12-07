@@ -8,7 +8,9 @@ import {
   type AppLocale,
   type InvitationStrings,
   type LocaleOptions,
+  type RecoveryStrings,
   accountStrings,
+  recoveryStrings,
   strings,
 } from './support/strings';
 import { test as virtualAuthenticatorTest } from './support/virtual-authenticator';
@@ -27,7 +29,11 @@ const accessibilityTest = base.extend<{ accessibilityScan: undefined }>({
 });
 
 const localeTest = base.extend<
-  LocaleOptions & { copy: InvitationStrings; account: AccountStrings }
+  LocaleOptions & {
+    copy: InvitationStrings;
+    account: AccountStrings;
+    recovery: RecoveryStrings;
+  }
 >({
   appLocale: ['en' satisfies AppLocale, { option: true }],
   copy: async ({ appLocale }, use) => {
@@ -35,6 +41,9 @@ const localeTest = base.extend<
   },
   account: async ({ appLocale }, use) => {
     await use(accountStrings[appLocale]);
+  },
+  recovery: async ({ appLocale }, use) => {
+    await use(recoveryStrings[appLocale]);
   },
 });
 

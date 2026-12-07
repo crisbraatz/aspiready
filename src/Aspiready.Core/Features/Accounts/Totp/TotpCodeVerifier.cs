@@ -1,4 +1,5 @@
 using Aspiready.Core.Common.Security;
+using Aspiready.Core.Infrastructure.Identity;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Identity;
@@ -32,14 +33,29 @@ public sealed class TotpCodeVerifier(UserManager<Account> userManager, PlatformD
 
         bool matches = await userManager.VerifyTwoFactorTokenAsync(account, userManager.Options.Tokens.AuthenticatorTokenProvider, normalized).ConfigureAwait(false);
 
-        if (!matches)
+        return await ClaimIfMatchedAsync(account.Id, normalized, matches, now, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<TotpVerificationResult> VerifyPendingAsync(Account account, string pendingKey, string? code, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        ArgumentException.ThrowIfNullOrEmpty(pendingKey);
+
+        string? normalized = Normalize(code);
+
+        if (normalized is null)
         {
-            return TotpVerificationResult.Rejected;
+            return TotpVerificationResult.Malformed;
         }
 
-        bool claimed = await ClaimAsync(account.Id, normalized, now, cancellationToken).ConfigureAwait(false);
+        bool matches;
 
-        return claimed ? TotpVerificationResult.Valid : TotpVerificationResult.Rejected;
+        using (PendingAuthenticatorKeyScope.Begin(account.Id, pendingKey))
+        {
+            matches = await userManager.VerifyTwoFactorTokenAsync(account, userManager.Options.Tokens.AuthenticatorTokenProvider, normalized).ConfigureAwait(false);
+        }
+
+        return await ClaimIfMatchedAsync(account.Id, normalized, matches, now, cancellationToken).ConfigureAwait(false);
     }
 
     public static string? Normalize(string? code)
@@ -47,6 +63,18 @@ public sealed class TotpCodeVerifier(UserManager<Account> userManager, PlatformD
         string? withoutSpaces = code?.Replace(" ", string.Empty, StringComparison.Ordinal);
 
         return withoutSpaces is { Length: CodeLength } && withoutSpaces.All(char.IsAsciiDigit) ? withoutSpaces : null;
+    }
+
+    private async Task<TotpVerificationResult> ClaimIfMatchedAsync(Guid accountId, string code, bool matches, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (!matches)
+        {
+            return TotpVerificationResult.Rejected;
+        }
+
+        bool claimed = await ClaimAsync(accountId, code, now, cancellationToken).ConfigureAwait(false);
+
+        return claimed ? TotpVerificationResult.Valid : TotpVerificationResult.Rejected;
     }
 
     private async Task<bool> ClaimAsync(Guid accountId, string code, DateTimeOffset now, CancellationToken cancellationToken)

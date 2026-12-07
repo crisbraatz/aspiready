@@ -25,8 +25,22 @@ export function prepareScreensFolder(): void {
   mkdirSync(screensFolder, { recursive: true });
 }
 
-async function capture(page: Page, file: string, options: CaptureOptions): Promise<void> {
+async function capture(
+  page: Page,
+  file: string,
+  options: CaptureOptions,
+  keyboardFocus = false,
+): Promise<void> {
   await page.mouse.move(0, 0);
+
+  if (!keyboardFocus) {
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    });
+  }
+
   await page.screenshot({
     path: resolve(screensFolder, file),
     fullPage: options.dialog !== true,
@@ -53,7 +67,7 @@ async function captureKeyboardFocus(
     }
   }
 
-  await capture(page, `${prefix}-${state}-focus.png`, options);
+  await capture(page, `${prefix}-${state}-focus.png`, options, true);
 }
 
 export async function captureAllSizes(

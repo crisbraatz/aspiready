@@ -30,6 +30,26 @@ internal static class ProblemCodes
 
     public const string AntiforgeryInvalid = "antiforgery.invalid";
 
+    public const string RecoveryInvalid = "recovery.invalid";
+
+    public const string RecoveryEmailFormat = "recovery.email.format";
+
+    public const string RecoveryResendTooSoon = "recovery.resendTooSoon";
+
+    public const string RecoveryProofInvalid = "recovery.proofInvalid";
+
+    public const string RecoveryAttemptsExhausted = "recovery.attemptsExhausted";
+
+    public const string RecoveryCodeFormat = "recovery.code.format";
+
+    public const string RecoveryKeyFormat = "recovery.key.format";
+
+    public const string RecoveryPasskeyFailed = "recovery.passkeyFailed";
+
+    public const string RecoveryTotpNotRequired = "recovery.totpNotRequired";
+
+    public const string RecoveryIncomplete = "recovery.incomplete";
+
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
     public const string RateLimitUnavailable = "rateLimit.unavailable";

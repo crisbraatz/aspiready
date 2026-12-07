@@ -73,13 +73,13 @@
           </h2>
           @if (security.summary()?.totpEnabled) {
             <span
-              class="rounded-full border border-success px-3 text-sm/6 font-medium text-success"
+              class="shrink-0 rounded-full border border-success px-3 text-sm/6 font-medium whitespace-nowrap text-success"
               i18n="@@security.totp.on"
               >On</span
             >
           } @else {
             <span
-              class="rounded-full border border-outline px-3 text-sm/6 font-medium text-muted"
+              class="shrink-0 rounded-full border border-outline px-3 text-sm/6 font-medium whitespace-nowrap text-muted"
               i18n="@@security.totp.off"
               >Off</span
             >
@@ -110,6 +110,59 @@
               Turn on
             </button>
           }
+        </div>
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="security-recovery-key-title"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <h2
+            id="security-recovery-key-title"
+            class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+            i18n="@@security.recoveryKey.title"
+          >
+            Recovery key
+          </h2>
+          @if (security.summary()?.recoveryKeyAcknowledged) {
+            <span
+              class="shrink-0 rounded-full border border-success px-3 text-sm/6 font-medium whitespace-nowrap text-success"
+              i18n="@@security.recoveryKey.saved"
+              >Saved</span
+            >
+          } @else {
+            <span
+              class="shrink-0 rounded-full border border-outline px-3 text-sm/6 font-medium whitespace-nowrap text-muted"
+              i18n="@@security.recoveryKey.notConfirmed"
+              >Not confirmed</span
+            >
+          }
+        </div>
+        @if (recoveryKeyCreatedLabel(); as created) {
+          <p class="m-0 text-base/[25px] text-muted" i18n="@@security.recoveryKey.created">
+            Created
+            <time [attr.datetime]="security.summary()?.recoveryKeyCreatedAt">{{ created }}</time>
+          </p>
+        }
+        @if (!security.summary()?.recoveryKeyAcknowledged) {
+          <p
+            class="m-0 rounded-control border border-outline p-3 text-sm/5"
+            i18n="@@security.recoveryKey.reminder"
+          >
+            You haven't confirmed that you saved your recovery key. Generate a new one and keep it
+            somewhere safe.
+          </p>
+        }
+        <div class="flex flex-col md:flex-row md:justify-end">
+          <button
+            #generateKeyButton
+            type="button"
+            [matButton]="security.summary()?.recoveryKeyAcknowledged ? 'outlined' : 'filled'"
+            i18n="@@security.recoveryKey.generate"
+            (click)="generateRecoveryKey()"
+          >
+            Generate new key
+          </button>
         </div>
       </section>
       <section

@@ -194,7 +194,7 @@ describe('DisableTotpDialog', () => {
 
       expect(submitCode).not.toHaveBeenCalled();
       expect(await errorsOf(loader)).toEqual([
-        'Enter the 6-digit code from your authenticator app.',
+        'Enter the 6‑digit code from your authenticator app.',
       ]);
     });
 

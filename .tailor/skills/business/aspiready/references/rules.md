@@ -68,11 +68,23 @@
      notification e-mail with no secret and no state-changing link. Turning TOTP off keeps every session.
 16c. The TOTP secret is stored encrypted and shown only while an enrollment is pending; an abandoned pending
      secret is removed once its grant expires.
-17. Recovery requires a confirmed e-mail code and the saved recovery key. The restricted recovery session
-    allows registering a new passkey and reconfiguring enabled TOTP. Completion rotates the key, shows the
-    new one once, revokes previous sessions and replaced credentials, and sends a notification.
-18. Regenerating the recovery key requires recent full authentication. Insufficient recovery proof shows
-    the configured, localized support contacts.
+17. Recovery needs both proofs on one screen: a 6-digit e-mail code (valid 15 minutes, single use, resend
+    after 60 seconds, a new code replaces the previous one at once) and the saved recovery key. Neither
+    alone opens anything; five failures discard the recovery and show the support contacts. A correct proof
+    opens a 15-minute restricted session that only the recovery endpoints accept, in which the person
+    registers a new passkey and, when TOTP is enabled, a new authenticator secret. Both stay pending and
+    never replace anything until completion.
+17a. Completion is one transaction: it replaces every passkey, the TOTP secret (when enabled) and the
+     recovery key (shown once, acknowledgment cleared), ends every session, sign-in challenge, grant and
+     other recovery of the account, starts a new session and sends a notification. A blocked account cannot
+     complete. Abandoned recoveries are purged and never touch the account.
+18. Regenerating the recovery key requires a `recoveryKey.regenerate` grant (fresh passkey, plus TOTP when
+    enabled). It invalidates the old key immediately, ends the account's open recoveries, keeps sessions,
+    is audited and sends a notification. Account → Security shows when the key was created and whether
+    saving it was confirmed, and prompts to generate a new key when it was not.
+18a. When the proof is insufficient, or on request, the support screen shows contacts from configuration
+     (`Support:Email`, `Support:Url`, a message per language), or tells the person to contact the
+     administrator of the installation when none is configured.
 19. E-mail changes keep the previous address until the new one is confirmed, then notify the previous one.
 20. Session management ends other sessions; sign-out ends the current one; recovery invalidates previous
     sessions.
@@ -81,7 +93,9 @@
      browser carried. The list shows browser and system, sign-in time, last use and "This device", never an IP
      address or location; another account's session cannot be seen or ended.
 21. Public recovery and confirmation-resend responses use generic localized wording regardless of account
-    eligibility.
+    eligibility. Starting a recovery returns the same `202` and cookie for every valid address and does the
+    same work; only the Worker decides whether a code is sent. Code e-mails are also limited per address
+    (3 per hour) without changing the response.
 
 ## Localization and appearance
 

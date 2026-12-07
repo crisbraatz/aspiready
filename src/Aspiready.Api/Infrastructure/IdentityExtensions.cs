@@ -1,7 +1,9 @@
+using Aspiready.Api.Features.Accounts.Recovery;
 using Aspiready.Api.Features.Accounts.SignIn;
 using Aspiready.Api.Features.Invitations.Acceptance;
 using Aspiready.Api.Infrastructure.RateLimiting;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Accounts.Totp;
 using Aspiready.Core.Features.Invitations.Acceptance;
@@ -42,6 +44,7 @@ internal static class IdentityExtensions
 
         _ = builder.AddInvitationAcceptance().AddSignInManager();
         _ = builder.AddTotp();
+        _ = builder.AddRecovery();
 
         _ = builder.AddSessionOptions();
         builder.Services.TryAddScoped<SessionAuthenticator>();
@@ -69,6 +72,7 @@ internal static class IdentityExtensions
 
         _ = builder.Services.AddSingleton<InvitationAcceptanceCookie>();
         _ = builder.Services.AddSingleton<SignInChallengeCookie>();
+        _ = builder.Services.AddSingleton<RecoveryCookie>();
         _ = builder.Services.AddSingleton<IRateLimitAccountSource, SignInChallengeRateLimitAccountSource>();
 
         return builder;

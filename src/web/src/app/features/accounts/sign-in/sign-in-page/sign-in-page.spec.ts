@@ -88,6 +88,26 @@ describe('SignInPage', () => {
     expect(prepare).toHaveBeenCalled();
   });
 
+  it('offers the Lost access link to the recovery, after the passkey button', async () => {
+    const { element } = await render();
+
+    const link = element.querySelector<HTMLAnchorElement>('a[href="/recovery"]');
+    const button = element.querySelector('button');
+
+    expect(link?.textContent.trim()).toBe('Lost access?');
+    expect(link?.getAttribute('role')).toBeNull();
+    expect(button?.compareDocumentPosition(link as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('reaches the Lost access link by keyboard', async () => {
+    const { loader } = await render();
+
+    const link = await loader.getHarness(MatButtonHarness.with({ text: 'Lost access?' }));
+
+    expect(await link.isDisabled()).toBe(false);
+    expect(await (await link.host()).getAttribute('tabindex')).not.toBe('-1');
+  });
+
   it('goes to Account → Security after signing in without a return URL', async () => {
     signInWithPasskey.mockResolvedValue('signedIn');
     const { loader, navigateByUrl } = await render();

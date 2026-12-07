@@ -24,6 +24,22 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.Grants.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void RecoveryDefaultsLimitRequestsEmailsVerificationsAndSessions()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(10, options.RecoveryRequests.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.RecoveryRequests.Window);
+        Assert.Equal(3, options.RecoveryEmail.PermitLimit);
+        Assert.Equal(TimeSpan.FromHours(1), options.RecoveryEmail.Window);
+        Assert.Equal(10, options.RecoveryVerification.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.RecoveryVerification.Window);
+        Assert.Equal(30, options.RecoverySession.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.RecoverySession.Window);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
@@ -31,6 +47,10 @@ public sealed class RateLimitingOptionsTests
     [InlineData(RateLimitPolicies.SignIn)]
     [InlineData(RateLimitPolicies.TotpVerification)]
     [InlineData(RateLimitPolicies.Grants)]
+    [InlineData(RateLimitPolicies.RecoveryRequests)]
+    [InlineData(RateLimitPolicies.RecoveryEmail)]
+    [InlineData(RateLimitPolicies.RecoveryVerification)]
+    [InlineData(RateLimitPolicies.RecoverySession)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
         RateLimitingOptions options = new();
@@ -41,6 +61,10 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.SignIn] = options.SignIn,
             [RateLimitPolicies.TotpVerification] = options.TotpVerification,
             [RateLimitPolicies.Grants] = options.Grants,
+            [RateLimitPolicies.RecoveryRequests] = options.RecoveryRequests,
+            [RateLimitPolicies.RecoveryEmail] = options.RecoveryEmail,
+            [RateLimitPolicies.RecoveryVerification] = options.RecoveryVerification,
+            [RateLimitPolicies.RecoverySession] = options.RecoverySession,
         };
 
         Assert.Same(expected[policy], options.For(policy));

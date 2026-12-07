@@ -10,6 +10,14 @@ export interface Mailbox {
   clear(): Promise<void>;
   latestInvitationLink(): Promise<string>;
   messageWithSubject(subject: string): Promise<MailMessage>;
+  latestRecoveryCode(options: RecoveryCodeQuery): Promise<string>;
+  countMessages(subject: string): Promise<number>;
+}
+
+export interface RecoveryCodeQuery {
+  readonly subject: string;
+  readonly codeLine: RegExp;
+  readonly differentFrom?: string;
 }
 
 export interface MailMessage {
@@ -118,6 +126,49 @@ async function messageWithSubject(
   return found.message;
 }
 
+async function latestRecoveryCode(
+  mailpit: APIRequestContext,
+  installerEmail: string,
+  query: RecoveryCodeQuery,
+): Promise<string> {
+  const found = { code: '' };
+
+  await expect
+    .poll(
+      async () => {
+        const search = await mailpit.get('/api/v1/search', {
+          params: { query: `to:${installerEmail} subject:"${query.subject}"`, limit: 1 },
+        });
+        const results = (await search.json()) as MailpitSearchResponse;
+        const id = results.messages.at(0)?.ID;
+
+        if (id === undefined) {
+          return false;
+        }
+
+        const message = (await (
+          await mailpit.get(`/api/v1/message/${id}`)
+        ).json()) as MailpitMessage;
+        found.code = query.codeLine.exec(message.Text)?.[1] ?? '';
+
+        return found.code !== '' && found.code !== query.differentFrom;
+      },
+      { message: 'a new recovery code arrives in the mailbox', timeout: 60_000 },
+    )
+    .toBe(true);
+
+  return found.code;
+}
+
+async function countMessages(mailpit: APIRequestContext, subject: string): Promise<number> {
+  const search = await mailpit.get('/api/v1/search', {
+    params: { query: `subject:"${subject}"`, limit: 50 },
+  });
+  const results = (await search.json()) as MailpitSearchResponse;
+
+  return results.messages.length;
+}
+
 export const test = base.extend<{ mailbox: Mailbox }>({
   mailbox: async ({ playwright }, use) => {
     const installerEmail = process.env['E2E_INSTALLER_EMAIL'] ?? defaultInstallerEmail;
@@ -131,6 +182,9 @@ export const test = base.extend<{ mailbox: Mailbox }>({
       latestInvitationLink: (): Promise<string> => latestInvitationLink(mailpit, installerEmail),
       messageWithSubject: (subject: string): Promise<MailMessage> =>
         messageWithSubject(mailpit, installerEmail, subject),
+      latestRecoveryCode: (query: RecoveryCodeQuery): Promise<string> =>
+        latestRecoveryCode(mailpit, installerEmail, query),
+      countMessages: (subject: string): Promise<number> => countMessages(mailpit, subject),
     });
     await mailpit.dispose();
   },

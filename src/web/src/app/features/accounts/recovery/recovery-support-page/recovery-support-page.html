@@ -1,0 +1,44 @@
+<app-account-panel>
+  <h1 panelTitle appFocusOnRender i18n="@@recovery.support.title">Contact support</h1>
+  @if (notice; as message) {
+    <p role="status" class="rounded-control border border-outline p-3 text-sm/5">
+      {{ message }}
+    </p>
+  }
+  @switch (step()) {
+    @case ('loading') {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading the support contacts"
+        i18n-aria-label="@@recovery.support.loading"
+      />
+    }
+    @case ('ready') {
+      @if (contacts(); as current) {
+        <app-support-contacts [contacts]="current" />
+      }
+    }
+    @default {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ failureMessage() }}
+      </div>
+      <button
+        mat-stroked-button
+        type="button"
+        class="w-full"
+        i18n="@@recovery.support.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+  }
+  <a panelActions mat-button routerLink="/sign-in" class="w-full" i18n="@@recovery.support.back">
+    Back to sign in
+  </a>
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

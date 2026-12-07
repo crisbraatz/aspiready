@@ -98,6 +98,16 @@ public sealed class AntiforgeryTests : IAsyncLifetime
     [InlineData("POST", "/api/account/totp/enrollment")]
     [InlineData("POST", "/api/account/totp/enrollment/confirmation")]
     [InlineData("POST", "/api/account/totp/disable")]
+    [InlineData("POST", "/api/account/recovery-key")]
+    [InlineData("POST", "/api/auth/recovery")]
+    [InlineData("POST", "/api/auth/recovery/code")]
+    [InlineData("POST", "/api/auth/recovery/proof")]
+    [InlineData("DELETE", "/api/auth/recovery")]
+    [InlineData("POST", "/api/auth/recovery/passkey-creation-options")]
+    [InlineData("POST", "/api/auth/recovery/passkey")]
+    [InlineData("POST", "/api/auth/recovery/totp")]
+    [InlineData("POST", "/api/auth/recovery/totp/confirmation")]
+    [InlineData("POST", "/api/auth/recovery/completion")]
     public async Task EveryStateChangingRouteOfTheAuthenticationFeatureRejectsARequestWithoutTheAntiforgeryToken(string method, string path)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);

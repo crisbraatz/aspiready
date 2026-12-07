@@ -25,6 +25,12 @@ public sealed partial class SecurityNotificationEmailComposerTests
     [InlineData("pt-BR", SecurityNotificationKind.TotpDisabled, "A verificação em duas etapas foi desativada", "foi desativada na sua conta do aspiready")]
     [InlineData("es", SecurityNotificationKind.TotpEnabled, "La verificación en dos pasos se activó", "se activó en tu cuenta de aspiready")]
     [InlineData("es", SecurityNotificationKind.TotpDisabled, "La verificación en dos pasos se desactivó", "se desactivó en tu cuenta de aspiready")]
+    [InlineData("en", SecurityNotificationKind.AccountRecovered, "Your account was recovered", "was recovered with an e-mail code and your recovery key")]
+    [InlineData("en", SecurityNotificationKind.RecoveryKeyRegenerated, "Your recovery key was replaced", "The previous key no longer works")]
+    [InlineData("pt-BR", SecurityNotificationKind.AccountRecovered, "Sua conta foi recuperada", "foi recuperada com um código por e-mail")]
+    [InlineData("pt-BR", SecurityNotificationKind.RecoveryKeyRegenerated, "Sua chave de recuperação foi substituída", "A chave anterior deixou de funcionar")]
+    [InlineData("es", SecurityNotificationKind.AccountRecovered, "Tu cuenta fue recuperada", "fue recuperada con un código por correo electrónico")]
+    [InlineData("es", SecurityNotificationKind.RecoveryKeyRegenerated, "Tu clave de recuperación fue reemplazada", "La clave anterior ya no funciona")]
     public void ComposesTheLocalizedSubjectAndNoticeForEveryLanguageAndKind(string language, SecurityNotificationKind kind, string subject, string notice)
     {
         EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, kind, OccurredAt);
@@ -49,12 +55,18 @@ public sealed partial class SecurityNotificationEmailComposerTests
     }
 
     [Theory]
-    [InlineData("en")]
-    [InlineData("pt-BR")]
-    [InlineData("es")]
-    public void TheOnlyLinkIsThePlainSecurityPageOfTheLanguage(string language)
+    [InlineData("en", SecurityNotificationKind.TotpEnabled)]
+    [InlineData("pt-BR", SecurityNotificationKind.TotpEnabled)]
+    [InlineData("es", SecurityNotificationKind.TotpEnabled)]
+    [InlineData("en", SecurityNotificationKind.AccountRecovered)]
+    [InlineData("pt-BR", SecurityNotificationKind.AccountRecovered)]
+    [InlineData("es", SecurityNotificationKind.AccountRecovered)]
+    [InlineData("en", SecurityNotificationKind.RecoveryKeyRegenerated)]
+    [InlineData("pt-BR", SecurityNotificationKind.RecoveryKeyRegenerated)]
+    [InlineData("es", SecurityNotificationKind.RecoveryKeyRegenerated)]
+    public void TheOnlyLinkIsThePlainSecurityPageOfTheLanguage(string language, SecurityNotificationKind kind)
     {
-        EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, SecurityNotificationKind.TotpEnabled, OccurredAt);
+        EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, kind, OccurredAt);
         string expected = $"https://aspiready.example.test/{language}/account/security";
 
         string[] textLinks = [.. UrlPattern().Matches(content.TextBody).Select(match => match.Value)];

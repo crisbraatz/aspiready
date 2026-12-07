@@ -4,14 +4,14 @@ import { ErrorStateMatcher } from '@angular/material/core';
 
 import { ProblemCode, problemMessage } from '../../core/http/problem-messages';
 
-const totpCodePattern = /^\d{6}$/u;
+const sixDigitCodePattern = /^\d{6}$/u;
 
-export function normalizeTotpCode(value: string): string {
+export function normalizeSixDigitCode(value: string): string {
   return value.replaceAll(' ', '');
 }
 
-export function isTotpCode(value: string): boolean {
-  return totpCodePattern.test(normalizeTotpCode(value));
+export function isSixDigitCode(value: string): boolean {
+  return sixDigitCodePattern.test(normalizeSixDigitCode(value));
 }
 
 export interface TotpCodeModel {
@@ -28,7 +28,7 @@ export interface TotpCodeForm {
   reset(): void;
 }
 
-class AttemptedErrorStateMatcher extends ErrorStateMatcher {
+export class AttemptedErrorStateMatcher extends ErrorStateMatcher {
   constructor(private readonly shouldShowError: () => boolean) {
     super();
   }
@@ -51,7 +51,7 @@ export function totpCodeForm(): TotpCodeForm {
   });
   const codeForm = form(model, (path) => {
     validate(path.code, ({ value }) =>
-      isTotpCode(value())
+      isSixDigitCode(value())
         ? undefined
         : { kind: 'format', message: problemMessage('totp.code.format') },
     );

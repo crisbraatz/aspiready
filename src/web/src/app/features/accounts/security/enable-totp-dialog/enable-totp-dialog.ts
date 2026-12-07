@@ -1,4 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,6 +19,7 @@ import { TotpEnrollmentResponse } from '../../../../api/generated/model';
 import { focusHeadingAfterRender } from '../../../../shared/focus-on-render/focus-heading-after-render';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';
+import { TotpEnrollmentDetails } from '../../../../shared/totp-enrollment/totp-enrollment-details';
 import { GrantCeremony } from '../grant-ceremony';
 import { GrantNotice, grantNoticeMessage, noticeOfPasskeyFailure } from '../grant-notice';
 import { TotpManagement } from '../totp-management';
@@ -36,6 +36,7 @@ const stepNumbers: Record<EnableStep, number> = { passkey: 1, scan: 2, done: 3 }
     MatFormFieldModule,
     MatInputModule,
     StepProgress,
+    TotpEnrollmentDetails,
   ],
   providers: [GrantCeremony],
   selector: 'app-enable-totp-dialog',
@@ -47,7 +48,6 @@ export class EnableTotpDialog {
   private readonly injector = inject(Injector);
   private readonly ceremony = inject(GrantCeremony);
   private readonly management = inject(TotpManagement);
-  private readonly clipboard = inject(Clipboard);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly codeInput = viewChild(MatInput);
 
@@ -55,17 +55,10 @@ export class EnableTotpDialog {
   protected readonly busy = signal(false);
   protected readonly enrollment = signal<TotpEnrollmentResponse | null>(null);
   protected readonly notice = signal<GrantNotice | null>(null);
-  protected readonly copied = signal(false);
 
   protected readonly code = totpCodeForm();
 
   protected readonly stepNumber = computed(() => stepNumbers[this.step()]);
-  protected readonly keyGroups = computed(
-    () =>
-      this.enrollment()
-        ?.manualKey.split(' ')
-        .filter((group) => group !== '') ?? [],
-  );
 
   protected readonly title = computed(() => {
     switch (this.step()) {
@@ -119,14 +112,6 @@ export class EnableTotpDialog {
       await this.confirmCode();
       this.busy.set(false);
     });
-  }
-
-  protected copyKey(): void {
-    const key = this.keyGroups().join('');
-
-    if (key !== '' && this.clipboard.copy(key)) {
-      this.copied.set(true);
-    }
   }
 
   protected cancel(): void {
@@ -188,7 +173,6 @@ export class EnableTotpDialog {
     this.ceremony.reset();
     this.ceremony.prepare('totp.enable');
     this.code.reset();
-    this.copied.set(false);
     this.notice.set('expired');
     this.moveTo('passkey');
   }
