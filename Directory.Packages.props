@@ -15,6 +15,7 @@
     <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.Valkey" Version="17.0.0" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.4" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="MailKit" Version="5.0.0" />

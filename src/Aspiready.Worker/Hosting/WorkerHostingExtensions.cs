@@ -6,6 +6,7 @@ using Aspiready.Core.Features.Platform.Bootstrap;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Storage;
 using Aspiready.Worker.Email;
 using Aspiready.Worker.Maintenance;
 
@@ -19,6 +20,7 @@ internal static class WorkerHostingExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         _ = builder.AddPlatformPersistence();
+        _ = builder.AddObjectStorage();
         _ = builder.AddMessaging();
         _ = builder.AddInvitationDelivery();
         _ = builder.AddSessionOptions();

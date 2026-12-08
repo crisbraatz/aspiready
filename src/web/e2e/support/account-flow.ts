@@ -8,6 +8,8 @@ import {
   submitName,
 } from './invitation-flow';
 import { type Mailbox } from './mailbox';
+import { configureOrganization, installerOrganizationName } from './organization-flow';
+import { organizationStrings } from './organization-strings';
 import { type AccountStrings, type AppLocale, type InvitationStrings } from './strings';
 import { TotpDevice } from './totp';
 import { type VirtualAuthenticator } from './virtual-authenticator';
@@ -27,7 +29,7 @@ export interface InstallerSetup extends Screens {
   readonly virtualAuthenticator: VirtualAuthenticator;
 }
 
-export async function createInstallerAccount(setup: InstallerSetup): Promise<string> {
+export async function acceptInstallerInvitation(setup: InstallerSetup): Promise<string> {
   const { page, context, mailbox, virtualAuthenticator, appLocale, copy } = setup;
 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -40,8 +42,25 @@ export async function createInstallerAccount(setup: InstallerSetup): Promise<str
   await page.getByRole('button', { name: copy.recoveryKeyCopy }).click();
   await page.getByRole('checkbox', { name: copy.recoveryKeySaved }).check();
   await page.getByRole('button', { name: copy.recoveryKeyContinue }).click();
-  await expect(page.getByRole('heading', { name: copy.doneTitle })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: organizationStrings[appLocale].configureTitle }),
+  ).toBeVisible();
   expect((await context.cookies()).map((cookie) => cookie.name)).toContain(sessionCookieName);
+
+  return recoveryKey;
+}
+
+export async function createInstallerAccount(setup: InstallerSetup): Promise<string> {
+  const recoveryKey = await acceptInstallerInvitation(setup);
+
+  await configureOrganization(
+    setup.page,
+    organizationStrings[setup.appLocale],
+    installerOrganizationName,
+  );
+  await expect(
+    setup.page.getByRole('heading', { name: setup.account.securityTitle }),
+  ).toBeVisible();
 
   return recoveryKey;
 }

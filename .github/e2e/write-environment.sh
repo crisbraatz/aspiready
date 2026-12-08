@@ -26,6 +26,8 @@ random_value() {
   printf "VALKEY_PASSWORD='%s'\n" "$(random_value)"
   printf "RUSTFS_ACCESS_KEY='%s'\n" "$(random_value)"
   printf "RUSTFS_SECRET_KEY='%s'\n" "$(random_value)$(random_value)"
+  printf "STORAGE_BUCKET='aspiready'\n"
+  printf "ORGANIZATIONS_ALLOW_MULTIPLE='true'\n"
   printf "DASHBOARD_BROWSER_TOKEN='%s'\n" "$(random_value)"
   printf "DASHBOARD_OTLP_API_KEY='%s'\n" "$(random_value)"
   printf "INSTALLER_EMAIL='%s'\n" "${E2E_INSTALLER_EMAIL:-installer@example.test}"

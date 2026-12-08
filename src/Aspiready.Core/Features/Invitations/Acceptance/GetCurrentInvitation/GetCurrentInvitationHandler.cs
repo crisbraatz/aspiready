@@ -25,6 +25,6 @@ public static class GetCurrentInvitationHandler
         bool administratorExists = await platform.PlatformAdministrators.AnyAsync(cancellationToken).ConfigureAwait(false);
         bool matches = TokenHasher.AreEqual(invitation?.TokenHash, query.TokenHash);
 
-        return InvitationAccess.ToResult(matches ? invitation : null, administratorExists, timeProvider.GetUtcNow());
+        return await InvitationAccess.ToResultAsync(platform, matches ? invitation : null, administratorExists, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
     }
 }

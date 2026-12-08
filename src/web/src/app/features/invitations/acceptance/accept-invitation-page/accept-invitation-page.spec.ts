@@ -21,7 +21,12 @@ describe('AcceptInvitationPage', () => {
   const consumed = signal(false);
 
   async function render(
-    options: { name?: string; problems?: ProblemCode[]; mode?: string } = {},
+    options: {
+      name?: string;
+      problems?: ProblemCode[];
+      mode?: string;
+      organization?: string | null;
+    } = {},
   ): Promise<{
     loader: HarnessLoader;
     element: HTMLElement;
@@ -35,6 +40,7 @@ describe('AcceptInvitationPage', () => {
           provide: InvitationAcceptance,
           useValue: {
             summary: signal({ email: 'ana@example.com', expiresAt: '2026-12-02T10:00:00Z' }),
+            organizationName: signal(options.organization ?? null),
             name: signal(options.name ?? ''),
             setName,
             takeNameProblems: () => {
@@ -70,6 +76,14 @@ describe('AcceptInvitationPage', () => {
     const field = await loader.getHarness(MatFormFieldHarness);
     return field.getTextErrors();
   }
+
+  it('names the organization when the invitation is for one', async () => {
+    const { element } = await render({ organization: 'Acme' });
+
+    expect(element.querySelector('h1')?.textContent.trim()).toBe(
+      "You're invited to administer Acme",
+    );
+  });
 
   it('shows step 1, the invitation e-mail as read-only text and the hint', async () => {
     const { element, loader } = await render();

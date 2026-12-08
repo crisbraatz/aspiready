@@ -19,4 +19,12 @@ internal static class RateLimitPolicies
     public const string RecoveryVerification = "recovery-verification";
 
     public const string RecoverySession = "recovery-session";
+
+    public const string OrganizationCreation = "organization-creation";
+
+    public const string OrganizationInvitations = "organization-invitations";
+
+    public const string LogoUploads = "logo-uploads";
+
+    public const string OrganizationChanges = "organization-changes";
 }

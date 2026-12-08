@@ -4,7 +4,9 @@ using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations.Installer.PrepareInstallerInvitation;
 using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Features.Platform.Organizations.ProvisionOrganizationDatabase;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Storage;
 using Aspiready.Core.Infrastructure.Tenancy;
 
 using FluentValidation;
@@ -26,14 +28,20 @@ public sealed partial class BootstrapRunner(
     NpgsqlDataSource platformDataSource,
     OrganizationDatabaseProvisioner provisioner,
     OrganizationTenantSource tenants,
+    ObjectStorage storage,
     TimeProvider timeProvider,
     IOptions<BootstrapOptions> bootstrapOptions,
     IOptions<LocalizationOptions> localizationOptions,
+    IOptions<OrganizationOptions> organizationOptions,
     ILogger<BootstrapRunner> logger)
 {
     public const long LockKey = 0x4153_5049_0002;
 
     private const int FailureMaxLength = 200;
+
+    private const string StorageServiceUrlSetting = "Storage__ServiceUrl";
+
+    private const string StorageBucketSetting = "Storage__Bucket";
 
     public async Task<BootstrapResult> RunAsync(CancellationToken cancellationToken)
     {
@@ -72,14 +80,29 @@ public sealed partial class BootstrapRunner(
             return validation;
         }
 
+        BootstrapResult mode = await ValidateOrganizationModeAsync(platform, cancellationToken).ConfigureAwait(false);
+
+        if (!mode.Succeeded)
+        {
+            return mode;
+        }
+
+        BootstrapResult bucket = await EnsureBucketAsync(cancellationToken).ConfigureAwait(false);
+
+        if (!bucket.Succeeded)
+        {
+            return bucket;
+        }
+
         DateTimeOffset now = timeProvider.GetUtcNow();
 
         await EnsureInstallationSecretAsync(platform, now, cancellationToken).ConfigureAwait(false);
         (Organization initial, bool created) = await EnsureInitialOrganizationAsync(platform, now, cancellationToken).ConfigureAwait(false);
 
         _ = await provisioner.ProvisionAsync(initial.Id, cancellationToken).ConfigureAwait(false);
-        await MigrateOrganizationDatabasesAsync(platform, now, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<Guid> unprovisioned = await MigrateOrganizationDatabasesAsync(platform, initial.Id, now, cancellationToken).ConfigureAwait(false);
         await tenants.RefreshAsync().ConfigureAwait(false);
+        await QueueProvisioningAsync(services, unprovisioned).ConfigureAwait(false);
 
         if (!administratorExists)
         {
@@ -89,6 +112,43 @@ public sealed partial class BootstrapRunner(
         LogCompleted(logger, initial.Id, created, administratorExists);
 
         return BootstrapResult.Success;
+    }
+
+    private async Task<BootstrapResult> ValidateOrganizationModeAsync(PlatformDbContext platform, CancellationToken cancellationToken)
+    {
+        if (organizationOptions.Value.AllowMultiple)
+        {
+            return BootstrapResult.Success;
+        }
+
+        int count = await platform.Organizations.CountAsync(cancellationToken).ConfigureAwait(false);
+
+        if (count <= 1)
+        {
+            return BootstrapResult.Success;
+        }
+
+        string diagnostic = $"{OrganizationOptions.AllowMultipleSetting} is false but {count} organizations exist. Set it to true or remove the extra organizations.";
+        LogDiagnostic(logger, diagnostic);
+
+        return BootstrapResult.Failure([diagnostic]);
+    }
+
+    private async Task<BootstrapResult> EnsureBucketAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await storage.EnsureBucketAsync(cancellationToken).ConfigureAwait(false);
+
+            return BootstrapResult.Success;
+        }
+        catch (ObjectStorageUnavailableException)
+        {
+            string diagnostic = $"Object storage is unreachable. Check {StorageServiceUrlSetting} and {StorageBucketSetting}.";
+            LogDiagnostic(logger, diagnostic);
+
+            return BootstrapResult.Failure([diagnostic]);
+        }
     }
 
     private BootstrapResult Validate(bool administratorExists)
@@ -166,12 +226,20 @@ public sealed partial class BootstrapRunner(
         _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task MigrateOrganizationDatabasesAsync(PlatformDbContext platform, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Guid>> MigrateOrganizationDatabasesAsync(PlatformDbContext platform, Guid initialOrganizationId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         List<DatabaseLocation> locations = await platform.DatabaseLocations.ToListAsync(cancellationToken).ConfigureAwait(false);
+        List<Guid> unprovisioned = [];
 
         foreach (DatabaseLocation location in locations)
         {
+            if (location.LastMigratedAt is null && location.OrganizationId != initialOrganizationId)
+            {
+                unprovisioned.Add(location.OrganizationId);
+
+                continue;
+            }
+
             try
             {
                 location.SchemaVersion = await provisioner.MigrateAsync(location.DatabaseName, cancellationToken).ConfigureAwait(false);
@@ -186,6 +254,24 @@ public sealed partial class BootstrapRunner(
         }
 
         _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return unprovisioned;
+    }
+
+    private async Task QueueProvisioningAsync(IServiceProvider services, IReadOnlyList<Guid> organizationIds)
+    {
+        if (organizationIds.Count == 0)
+        {
+            return;
+        }
+
+        IMessageBus bus = services.GetRequiredService<IMessageBus>();
+
+        foreach (Guid organizationId in organizationIds)
+        {
+            await bus.PublishAsync(new ProvisionOrganizationDatabaseCommand(organizationId)).ConfigureAwait(false);
+            LogQueued(logger, organizationId);
+        }
     }
 
     private async Task PrepareInstallerInvitationAsync(IServiceProvider services, CancellationToken cancellationToken)
@@ -214,4 +300,7 @@ public sealed partial class BootstrapRunner(
 
     [LoggerMessage(EventId = 4, Level = LogLevel.Information, Message = "Bootstrap completed for initial organization {OrganizationId} (created: {Created}, administrator exists: {AdministratorExists}).")]
     private static partial void LogCompleted(ILogger logger, Guid organizationId, bool created, bool administratorExists);
+
+    [LoggerMessage(EventId = 5, Level = LogLevel.Information, Message = "Organization {OrganizationId} was never provisioned; its provisioning was queued again.")]
+    private static partial void LogQueued(ILogger logger, Guid organizationId);
 }

@@ -50,7 +50,7 @@ internal static class GetAccountSecurityEndpoint
             .ConfigureAwait(false);
 
         return result.Outcome == GetAccountSecurityOutcome.Found
-            ? TypedResults.Ok(new AccountSecurityResponse(result.Name!, result.Email!, result.TotpEnabled, result.RecoveryKeyCreatedAt, result.RecoveryKeyAcknowledged))
+            ? TypedResults.Ok(new AccountSecurityResponse(result.Name!, result.Email!, result.TotpEnabled, result.RecoveryKeyCreatedAt, result.RecoveryKeyAcknowledged, result.IsPlatformAdministrator))
             : ApiProblems.AuthenticationRequired();
     }
 }

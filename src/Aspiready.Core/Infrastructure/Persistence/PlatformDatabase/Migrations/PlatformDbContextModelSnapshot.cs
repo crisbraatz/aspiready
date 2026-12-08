@@ -451,10 +451,14 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                         .HasDatabaseName("IX_Invitations_PendingInstaller")
                         .HasFilter("\"Kind\" = 'Installer' AND \"State\" = 'Pending'");
 
-                    b.HasIndex("OrganizationId");
-
                     b.HasIndex("TokenHash")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "OrganizationId" }, "IX_Invitations_OrganizationId");
+
+                    b.HasIndex(new[] { "OrganizationId" }, "IX_Invitations_PendingOrganization")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'Organization' AND \"State\" = 'Pending'");
 
                     b.ToTable("Invitations");
                 });
@@ -492,13 +496,27 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("ConfiguredAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsInitial")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LogoContentType")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("LogoObjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NormalizedName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -518,6 +536,11 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.HasIndex("IsInitial")
                         .IsUnique()
                         .HasFilter("\"IsInitial\"");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Organizations_NormalizedName")
+                        .HasFilter("\"NormalizedName\" IS NOT NULL");
 
                     b.ToTable("Organizations");
                 });

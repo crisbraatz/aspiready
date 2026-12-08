@@ -12,6 +12,16 @@ export const routes: Routes = [
       import('./features/accounts/security/security.routes').then((m) => m.securityRoutes),
   },
   {
+    path: 'organizations',
+    loadChildren: () =>
+      import('./features/organizations/organizations.routes').then((m) => m.organizationsRoutes),
+  },
+  {
+    path: 'platform',
+    loadChildren: () =>
+      import('./features/platform/organizations/platform.routes').then((m) => m.platformRoutes),
+  },
+  {
     path: 'recovery',
     loadChildren: () =>
       import('./features/accounts/recovery/recovery.routes').then((m) => m.recoveryRoutes),

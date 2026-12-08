@@ -20,7 +20,7 @@ internal sealed class ValkeyReadinessCheck(IConnectionMultiplexer valkey) : IHea
         }
         catch (Exception exception) when (exception is RedisException or TimeoutException)
         {
-            return HealthCheckResult.Unhealthy("Valkey is unreachable.");
+            return HealthCheckResult.Degraded("Valkey is unreachable.");
         }
     }
 }

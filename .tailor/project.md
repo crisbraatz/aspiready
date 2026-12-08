@@ -66,7 +66,7 @@ feature that first uses them adds them at this version.
 | MailKit | 5.0.0 | SMTP sending from the Worker (ADR 0009) |
 | Mailpit | image `axllent/mailpit:v1.34.1` | Local SMTP catcher with basic-auth UI, local only |
 | RustFS | image `rustfs/rustfs:1.0.7` | S3-compatible object storage, Apache-2.0 (ADR 0010) |
-| AWSSDK.S3 | 4.x, not used yet | S3 client with configurable endpoint and path-style |
+| AWSSDK.S3 | 4.1.4 | RustFS client: path-style, checksums `WHEN_REQUIRED`, private bucket created at bootstrap (ADR 0010 addendum) |
 | ASP.NET Core Identity (+Identity.EntityFrameworkCore) | 10.0.15 | Native passkeys and TOTP over the EF user store (ADR 0013); sessions use a custom server-side scheme (ADR 0025) |
 | Net.Codecrete.QrCodeGenerator | 3.2.1 | TOTP enrollment QR code rendered as SVG on the server, no dependencies (ADR 0024) |
 | Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.15 | Data Protection key ring in the platform database (ADR 0022) |
@@ -141,6 +141,7 @@ feature that first uses them adds them at this version.
 | Bootstrap and installer invitation with passkey account | [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md) | 2026-12-02 |
 | Sign-in with passkey, TOTP and device sessions | [features/sign-in-totp-sessions.md](features/sign-in-totp-sessions.md) | 2026-12-02 |
 | Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
+| Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
 
 ## Pending
 
@@ -157,32 +158,36 @@ None (`warningsBaseline` is null).
 
 1. Organization-scoped commit: no real handler has yet committed into an organization database through
    `InvokeForTenantAsync`. The first organization-scoped feature proves it with an integration test.
-2. Readiness checks for Valkey and RustFS when their clients are added (no extra health packages without
-   approval); S3 SDK v4 checksums `WHEN_REQUIRED` with RustFS.
-3. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
-4. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
+2. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
+3. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
    secrets, because the key ring lives in the same database (ADR 0022).
-5. Blocking an account rejects its sessions but leaves the rows; platform administration must end every
+4. Blocking an account rejects its sessions but leaves the rows; platform administration must end every
    session of the account on block so an unblock does not revive them.
-6. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
+5. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
    only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
-7. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
+6. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
    it; align both when the shells are built. Account → Security is the provisional signed-in destination
    until the app shell exists.
-8. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
+7. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
    registry mirror or authenticated pulls if they appear.
-9. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
-    secret). Staging and production send through the configured SMTP provider.
-10. Native-speaker review of the pt-BR and es copy of the recovery screens and e-mails.
-11. The support link opens in a new tab without a visible cue; add one.
+8. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
+   secret). Staging and production send through the configured SMTP provider.
+9. Native-speaker review of the pt-BR and es copy of the recovery and organization screens and e-mails.
+10. The support link opens in a new tab without a visible cue; add one.
+11. Orphaned logo objects (a failed commit after the upload, or a reset) stay in the bucket; add a periodic
+    sweep of unreferenced `orgs/*/logo/` keys or a bucket lifecycle rule.
+12. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
+13. One intermittent backend test failure was seen once during feature 4 and not identified; find it if it
+    recurs.
+14. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
+    are verified only with mocked responses and component tests, not end to end.
 
 Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
 
-1. Organizations and configuration.
-2. Members, invitations and roles.
-3. Platform administration.
-4. Profile and account.
-5. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+1. Members, invitations and roles.
+2. Platform administration.
+3. Profile and account.
+4. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
 
 ## History
 
@@ -190,3 +195,4 @@ Foundation capabilities to deliver, in this order, each through `tailor-add-feat
 - 2026-12-02 · tailor-add-feature · bootstrap and installer invitation with passkey account (exemplar)
 - 2026-12-02 · tailor-add-feature · sign-in with passkey, TOTP and device sessions
 - 2026-12-07 · tailor-add-feature · account recovery with e-mail code, recovery key and support contacts
+- 2026-12-08 · tailor-add-feature · organizations: creation, configuration, logo and organization invitations

@@ -6,16 +6,49 @@
    startup and production deployment wait for it to succeed.
 2. The initial organization starts in `NeedsConfiguration`. The installer e-mail receives an invitation
    granting platform administrator and initial organization administrator.
-3. The invited person accepts, creates an account if needed, and configures the organization name and
-   optional logo. Only then can the organization invite ordinary members.
-4. Platform administrators create more organizations by naming a responsible e-mail; the same provisioning
-   and configuration flow applies.
-5. Existing accounts accept invitations while signed in as the matching recipient.
-6. `Organizations:AllowMultiple` controls capacity and entry. Switching to single-organization mode
-   requires exactly one organization, counting suspended ones; otherwise startup is rejected with a
+3. The invited person accepts, creates an account if needed, and is taken straight to the organization
+   configuration (name and optional logo). Only the responsible person (an administrator of that
+   organization) configures it, once, after the organization exists; configuring again answers
+   `organization.alreadyConfigured` and a concurrent attempt has one winner. Only then is the organization
+   `Active` and can it invite ordinary members. Any signed-in administrator of an organization that needs
+   configuration is sent to it on every signed-in page until it is done.
+4. Platform administrators create more organizations by naming the organization and a responsible e-mail
+   (Platform organizations). Creation stores the organization, its database location and the invitation in one
+   transaction; the Worker prepares the database (create and migrate, idempotent) before the invitation
+   e-mail is sent, and the list shows "preparing" meanwhile. While the invitation is pending and the
+   organization needs configuration the platform administrator can resend, cancel or change the e-mail; each
+   invalidates the previous link, is audited and invites again after a cancel or an expiry. The responsible
+   person may be a platform administrator, who becomes administrator of that organization only.
+5. Existing accounts accept invitations while signed in as the matching recipient; a different account is
+   refused without revealing the target e-mail.
+6. `Organizations:AllowMultiple` (default `false`; `true` locally and in e2e) controls whether platform
+   administrators can create more organizations (`organization.multipleNotAllowed` otherwise). Bootstrap
+   rejects single-organization mode when more than one organization exists, counting suspended ones, with a
    diagnostic explaining the count and the developer action needed.
+6a. An organization name is trimmed, has internal whitespace collapsed, is 1 to 100 characters and is unique
+    case-insensitively across the platform (normalized name, unique index; a race has one winner). A platform
+    administrator names the organization at creation; the responsible person can adjust it at configuration;
+    afterwards only organization administrators rename it in Settings. Revealing a taken name is accepted
+    because only platform and organization administrators see names being chosen.
+6b. Organization status is `NeedsConfiguration`, `Active` or `Suspended`; platform administrators also see
+    "preparing" while the database is not ready. A `Suspended` organization keeps its data and cannot be
+    configured, renamed or have its logo changed.
+6c. The logo is optional. The browser converts any image it can open to PNG, JPEG or WebP (SVG, GIF, BMP to
+    PNG; HEIC, AVIF and others to JPEG; WebP becomes PNG where the browser cannot encode WebP), redraws it
+    without metadata, keeps its proportions and shrinks it only as needed to fit 1 MiB with a long side of at
+    most 4096 px. The backend accepts only PNG, JPEG and WebP up to 1 MiB, decided by the leading bytes
+    (`organization.logo.unsupported`, `organization.logo.tooLarge` as `400`). The logo is stored privately,
+    served only to members and platform administrators with the verified type, and changes URL on each
+    change; without it, or when storage is down, initials are shown and the rest keeps working.
+6d. An organization database is named `org_` plus the organization id as 32 hex digits, built only from the
+    server-generated id. Organization administrators are those with an active Administrator membership and an
+    Active account; non-members cannot tell an organization from an unknown id.
+6e. Configuration, rename and logo changes are audited (`OrganizationConfigured`, `OrganizationRenamed`,
+    `OrganizationLogoChanged`, `OrganizationLogoRemoved`) and, like creation and invitation management,
+    rate-limited per account.
 7. Invitation preparation and delivery are durable, restartable and concurrency-safe.
-7a. At most one installer invitation is pending at a time. It is valid for 24 hours and works once. While it
+7a. At most one installer invitation is pending at a time and it is valid for 24 hours and works
+    once (an organization invitation follows the same validity and use, at most one pending per organization). While it
     is pending and valid, running bootstrap again changes nothing; when it expired, bootstrap marks it
     expired and prepares and sends a new one to the configured e-mail (automatic re-invite). Once a platform
     administrator exists, bootstrap never invites again.
@@ -25,9 +58,11 @@
     localized screen.
 7c. Accepting the installer invitation creates, in one transaction, the account (name, confirmed e-mail,
     passkey with user verification), the platform administrator grant, the organization administrator
-    membership in the initial organization, the recovery key hash, the invitation state change and the audit
+    membership in the initial organization (an organization invitation grants only the Administrator
+    membership of its organization), the recovery key hash, the invitation state change and the audit
     entry. If any part fails nothing is saved. The person is signed in afterwards.
-7d. The recovery key is shown once, right after acceptance, and the person confirms that they saved it; the
+7d. The recovery key is shown once, right after acceptance, and the person confirms that they saved it, which
+    leads to the organization configuration; the
     confirmation is stored as a timestamp on the account and is recorded in the audit. Reloading the page
     never shows the key again.
 7e. Audit entries record bootstrap completion, invitation preparation, sending and acceptance, and recovery
@@ -109,7 +144,8 @@
 
 25. General API rate limits plus stricter policies for authentication, recovery, verification, invitation
     and e-mail requests, partitioned by trusted IP, account and organization as each operation needs.
-26. If the shared counter store is down, stricter security operations return 503; ordinary authenticated
+26. If the shared counter store is down, stricter security operations return 503 (readiness reports it, and
+    the object storage, as degraded rather than failed); ordinary authenticated
     use continues with local per-instance limits. Exhausted quotas return 429 with stable codes and
     `Retry-After` when computable; the UI shows localized feedback and resend countdowns.
 27. An organization database outage affects only that organization. A messaging outage still accepts

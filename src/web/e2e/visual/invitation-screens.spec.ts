@@ -9,6 +9,7 @@ test('@visual invitation screens in every state', async ({
   freshInstallation,
   appLocale,
   copy,
+  organization,
 }) => {
   expect(freshInstallation).toBeUndefined();
   test.skip(!test.info().project.name.endsWith('-desktop'), 'The sweep sets its own viewports.');
@@ -43,8 +44,7 @@ test('@visual invitation screens in every state', async ({
 
   await page.getByRole('checkbox', { name: copy.recoveryKeySaved }).check();
   await page.getByRole('button', { name: copy.recoveryKeyContinue }).click();
-  await expect(page.getByRole('heading', { name: copy.doneTitle })).toBeVisible();
-  await captureAllSizes(page, prefix, 'done');
+  await expect(page.getByRole('heading', { name: organization.configureTitle })).toBeVisible();
 
   await page.goto(`/${appLocale}/invitation/recovery-key`);
   await expect(page.getByText(copy.recoveryKeyUnavailable)).toBeVisible();

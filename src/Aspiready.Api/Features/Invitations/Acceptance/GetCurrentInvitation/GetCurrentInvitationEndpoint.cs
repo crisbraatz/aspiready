@@ -59,6 +59,6 @@ internal static class GetCurrentInvitationEndpoint
         InvitationAccessResult access = await CurrentInvitation.LoadAsync(bus, state, cancellationToken).ConfigureAwait(false);
         ProblemHttpResult? problem = CurrentInvitation.ToProblem(access);
 
-        return problem is not null ? problem : TypedResults.Ok(new InvitationSummaryResponse(access.Summary!.Email, access.Summary.ExpiresAt));
+        return problem is not null ? problem : TypedResults.Ok(InvitationSummaryResponses.From(access.Summary!));
     }
 }

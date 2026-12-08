@@ -40,6 +40,22 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.RecoverySession.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void OrganizationDefaultsLimitCreationPerHourAndInvitationManagementPerQuarterHour()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(10, options.OrganizationCreation.PermitLimit);
+        Assert.Equal(TimeSpan.FromHours(1), options.OrganizationCreation.Window);
+        Assert.Equal(10, options.OrganizationInvitations.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.OrganizationInvitations.Window);
+        Assert.Equal(20, options.LogoUploads.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.LogoUploads.Window);
+        Assert.Equal(20, options.OrganizationChanges.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.OrganizationChanges.Window);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
@@ -51,6 +67,10 @@ public sealed class RateLimitingOptionsTests
     [InlineData(RateLimitPolicies.RecoveryEmail)]
     [InlineData(RateLimitPolicies.RecoveryVerification)]
     [InlineData(RateLimitPolicies.RecoverySession)]
+    [InlineData(RateLimitPolicies.OrganizationCreation)]
+    [InlineData(RateLimitPolicies.OrganizationInvitations)]
+    [InlineData(RateLimitPolicies.LogoUploads)]
+    [InlineData(RateLimitPolicies.OrganizationChanges)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
         RateLimitingOptions options = new();
@@ -65,6 +85,10 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.RecoveryEmail] = options.RecoveryEmail,
             [RateLimitPolicies.RecoveryVerification] = options.RecoveryVerification,
             [RateLimitPolicies.RecoverySession] = options.RecoverySession,
+            [RateLimitPolicies.OrganizationCreation] = options.OrganizationCreation,
+            [RateLimitPolicies.OrganizationInvitations] = options.OrganizationInvitations,
+            [RateLimitPolicies.LogoUploads] = options.LogoUploads,
+            [RateLimitPolicies.OrganizationChanges] = options.OrganizationChanges,
         };
 
         Assert.Same(expected[policy], options.For(policy));

@@ -15,4 +15,6 @@ export interface AccountSecurityResponse {
   recoveryKeyCreatedAt: string | null;
   /** Whether the person confirmed that the current recovery key was saved. A new or replaced key starts as not acknowledged. */
   recoveryKeyAcknowledged: boolean;
+  /** Whether the account administers the installation, so the client shows the platform links. */
+  isPlatformAdministrator: boolean;
 }

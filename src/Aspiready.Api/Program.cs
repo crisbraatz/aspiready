@@ -26,18 +26,33 @@ using Aspiready.Api.Features.Accounts.SignIn.VerifySignInCode;
 using Aspiready.Api.Features.Accounts.Totp.ConfirmTotpEnrollment;
 using Aspiready.Api.Features.Accounts.Totp.DisableTotp;
 using Aspiready.Api.Features.Accounts.Totp.StartTotpEnrollment;
-using Aspiready.Api.Features.Invitations.Acceptance.AcceptInstallerInvitation;
+using Aspiready.Api.Features.Invitations.Acceptance.AcceptInvitation;
 using Aspiready.Api.Features.Invitations.Acceptance.CreatePasskeyOptions;
 using Aspiready.Api.Features.Invitations.Acceptance.ExchangeInvitationToken;
 using Aspiready.Api.Features.Invitations.Acceptance.GetCurrentInvitation;
+using Aspiready.Api.Features.Invitations.Acceptance.JoinOrganization;
+using Aspiready.Api.Features.Invitations.Management.ChangeOrganizationInvitationRecipient;
+using Aspiready.Api.Features.Invitations.Management.ResendOrganizationInvitation;
+using Aspiready.Api.Features.Invitations.Management.RevokeOrganizationInvitation;
+using Aspiready.Api.Features.Organizations.Configuration.ConfigureOrganization;
+using Aspiready.Api.Features.Organizations.Details.GetOrganization;
+using Aspiready.Api.Features.Organizations.Listing.ListMyOrganizations;
+using Aspiready.Api.Features.Organizations.Logo.GetOrganizationLogo;
+using Aspiready.Api.Features.Organizations.Logo.RemoveOrganizationLogo;
+using Aspiready.Api.Features.Organizations.Logo.UploadOrganizationLogo;
+using Aspiready.Api.Features.Organizations.Settings.RenameOrganization;
 using Aspiready.Api.Features.Platform.Localization.GetLocalizationSettings;
+using Aspiready.Api.Features.Platform.Organizations.CreateOrganization;
+using Aspiready.Api.Features.Platform.Organizations.ListPlatformOrganizations;
 using Aspiready.Api.Features.Platform.Support.GetSupportContacts;
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.RateLimiting;
+using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform.Support;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Storage;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -48,9 +63,11 @@ builder.AddHostDefaults();
 builder.AddApiTelemetry();
 builder.AddForwardedHeadersDefaults();
 builder.AddPlatformPersistence();
+builder.AddObjectStorage();
 builder.AddMessaging();
 builder.AddApiIdentity();
 builder.AddSupportOptions();
+builder.AddOrganizationOptions();
 builder.AddValkeyRateLimiting();
 builder.AddPostgresAndRabbitMqReadiness();
 builder.AddApiProblemDetails();
@@ -85,7 +102,8 @@ RouteGroupBuilder invitations = app.MapGroup("/api/invitations")
 
 _ = invitations.MapGetCurrentInvitation();
 _ = invitations.MapCreatePasskeyOptions();
-_ = invitations.MapAcceptInstallerInvitation();
+_ = invitations.MapAcceptInvitation();
+_ = invitations.MapJoinOrganization();
 
 RouteGroupBuilder signIn = app.MapGroup("/api/auth/sign-in")
     .WithTags("Authentication")
@@ -156,6 +174,58 @@ _ = account.MapGetAccountSecurity();
 _ = account.MapListSessions();
 _ = account.MapEndSession();
 _ = account.MapEndOtherSessions();
+
+RouteGroupBuilder organizations = app.MapGroup("/api/organizations")
+    .WithTags("Organizations")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = organizations.MapListMyOrganizations();
+_ = organizations.MapGetOrganization();
+_ = organizations.MapRemoveOrganizationLogo();
+_ = organizations.MapGetOrganizationLogo();
+
+RouteGroupBuilder organizationChanges = app.MapGroup("/api/organizations")
+    .WithTags("Organizations")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.OrganizationChanges, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = organizationChanges.MapConfigureOrganization();
+_ = organizationChanges.MapRenameOrganization();
+
+RouteGroupBuilder organizationLogoUploads = app.MapGroup("/api/organizations")
+    .WithTags("Organizations")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.LogoUploads, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = organizationLogoUploads.MapUploadOrganizationLogo();
+
+RouteGroupBuilder platformOrganizationCreation = app.MapGroup("/api/platform/organizations")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.OrganizationCreation, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformOrganizationCreation.MapCreateOrganization();
+
+RouteGroupBuilder platformOrganizations = app.MapGroup("/api/platform/organizations")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformOrganizations.MapListPlatformOrganizations();
+_ = platformOrganizations.MapRevokeOrganizationInvitation();
+
+RouteGroupBuilder platformInvitations = app.MapGroup("/api/platform/organizations")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.OrganizationInvitations, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformInvitations.MapResendOrganizationInvitation();
+_ = platformInvitations.MapChangeOrganizationInvitationRecipient();
 
 RouteGroupBuilder grants = account.MapGroup("/grants")
     .WithTags("Grants")

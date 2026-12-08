@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Platform.Organizations.ProvisionOrganizationDatabase;
+
+public sealed record ProvisionOrganizationDatabaseCommand(Guid OrganizationId);

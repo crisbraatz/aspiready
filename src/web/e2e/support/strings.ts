@@ -24,7 +24,6 @@ export interface InvitationStrings {
   readonly recoveryKeySaved: string;
   readonly recoveryKeyContinue: string;
   readonly recoveryKeyUnavailable: string;
-  readonly doneTitle: string;
   readonly invalidTitle: string;
   readonly expiredTitle: string;
 }
@@ -49,7 +48,6 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
     recoveryKeyContinue: 'Continue',
     recoveryKeyUnavailable:
       "This key can't be shown again. You can create a new one after signing in.",
-    doneTitle: 'Your account is ready',
     invalidTitle: "This invitation link isn't valid",
     expiredTitle: 'This invitation has expired',
   },
@@ -73,7 +71,6 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
     recoveryKeyContinue: 'Continuar',
     recoveryKeyUnavailable:
       'Esta chave não pode ser exibida novamente. Você poderá criar uma nova depois de entrar.',
-    doneTitle: 'Sua conta está pronta',
     invalidTitle: 'Este link de convite não é válido',
     expiredTitle: 'Este convite expirou',
   },
@@ -97,7 +94,6 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
     recoveryKeyContinue: 'Continuar',
     recoveryKeyUnavailable:
       'Esta clave no se puede volver a mostrar. Podrás crear una nueva después de iniciar sesión.',
-    doneTitle: 'Tu cuenta está lista',
     invalidTitle: 'Este enlace de invitación no es válido',
     expiredTitle: 'Esta invitación ha caducado',
   },
@@ -131,7 +127,6 @@ export interface AccountStrings {
   readonly endSessionLabel: string;
   readonly sessionEnded: string;
   readonly otherSessionsEnded: string;
-  readonly goToSecurity: string;
   readonly enableConfirmTitle: string;
   readonly enableScanTitle: string;
   readonly enableDoneTitle: string;
@@ -179,7 +174,6 @@ export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
     endSessionLabel: 'End session:',
     sessionEnded: 'Session ended.',
     otherSessionsEnded: 'Other sessions ended.',
-    goToSecurity: 'Go to Security',
     enableConfirmTitle: "Confirm it's you",
     enableScanTitle: 'Scan the QR code',
     enableDoneTitle: 'Two-step verification is on',
@@ -227,7 +221,6 @@ export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
     endSessionLabel: 'Encerrar sessão:',
     sessionEnded: 'Sessão encerrada.',
     otherSessionsEnded: 'Outras sessões encerradas.',
-    goToSecurity: 'Ir para Segurança',
     enableConfirmTitle: 'Confirme que é você',
     enableScanTitle: 'Escaneie o código QR',
     enableDoneTitle: 'A verificação em duas etapas está ativada',
@@ -278,7 +271,6 @@ export const accountStrings: Readonly<Record<AppLocale, AccountStrings>> = {
     endSessionLabel: 'Cerrar sesión:',
     sessionEnded: 'Sesión cerrada.',
     otherSessionsEnded: 'Otras sesiones cerradas.',
-    goToSecurity: 'Ir a Seguridad',
     enableConfirmTitle: 'Confirma que eres tú',
     enableScanTitle: 'Escanea el código QR',
     enableDoneTitle: 'La verificación en dos pasos está activada',

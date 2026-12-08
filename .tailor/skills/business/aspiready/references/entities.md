@@ -14,11 +14,11 @@
 | Passkey challenge | Hash of an issued sign-in or grant assertion challenge; consumed once. |
 | Sensitive-operation grant | Single-use authorization for one action on one resource of one account (organization when applicable), with state, attempts and a 5-minute expiry. |
 | TOTP code use | Record that a code was accepted for an account, so it cannot be replayed inside its window. |
-| Organization | Name, optional logo, status (`NeedsConfiguration`, active, suspended). Suspension preserves data. |
+| Organization | Name (null until configured), `NormalizedName` (case-insensitive unique key, filtered unique index), optional logo (`LogoObjectId`, `LogoContentType`; the bytes live in object storage), `ConfiguredAt` (set when the responsible person completes configuration), status (`NeedsConfiguration`, `Active`, `Suspended`) and a row version for `If-Match`. Suspension preserves data. The "preparing" state shown to platform administrators is derived from its database location, not stored. |
 | Membership | Account + organization + roles + access status. Historical attribution survives removal. |
 | Role and permission | Built-in Administrator and Member, plus custom roles with additive permissions per organization. |
-| Invitation | Kind (installer or organization), target e-mail, organization, roles, state (pending, accepted, revoked, expired), language, expiry (24 hours for the installer), sent and accepted times, hash of the token (never the token); durable delivery. At most one pending installer invitation. |
-| Database location | Connection target for each organization database. |
+| Invitation | Kind (installer or organization), target e-mail, organization (organization scope: an organization invitation always names the organization it administers and never grants platform administrator), roles, state (pending, accepted, revoked, expired), language, expiry (24 hours for both kinds, counted from sending and re-stamped when provisioning finishes), sent and accepted times, hash of the token (never the token); durable delivery. At most one pending installer invitation and at most one pending invitation per organization. Resend and change of e-mail revoke the row and create a new one. |
+| Database location | Connection target for each organization database. The database name is `org_` plus the organization id as 32 lowercase hex digits; it carries the schema version and `LastMigratedAt` (null while the database is still being prepared) and the last provisioning failure. |
 | Audit entry | Who did what, when, in which organization context (including platform administrators entering an organization); a client address only as a keyed hash. |
 | Installation secret | Single row with the random key that hashes client addresses for audit entries; created once by bootstrap, never exposed. |
 | Data Protection key | Key ring for cookies, kept in the platform database (ADR 0022). |
@@ -31,5 +31,7 @@ adopters add their features here.
 
 ## Object storage
 
-Account photos and organization logos, keyed per organization; placeholders with initials when absent or
-unavailable.
+Account photos and organization logos in one private bucket (default `aspiready`), keyed per organization
+(`orgs/{organizationId}/logo/{objectId}`); logos are PNG, JPEG or WebP up to 1 MiB, never served through presigned
+URLs, and replaced objects are deleted by the Worker after the change commits. Placeholders with initials when
+absent or unavailable.

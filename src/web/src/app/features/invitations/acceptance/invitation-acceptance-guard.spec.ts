@@ -9,11 +9,16 @@ import {
 } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { invitationNameGuard, invitationSummaryGuard } from './invitation-acceptance-guard';
+import {
+  invitationExistingAccountGuard,
+  invitationNameGuard,
+  invitationNewAccountGuard,
+  invitationSummaryGuard,
+} from './invitation-acceptance-guard';
 import { InvitationAcceptance } from './invitation-acceptance';
 
 describe('invitation acceptance guards', () => {
-  function setUp(summaryKnown: boolean, name: string): Router {
+  function setUp(summaryKnown: boolean, name: string, existingAccount = false): Router {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -22,6 +27,7 @@ describe('invitation acceptance guards', () => {
           useValue: {
             ensureSummary: vi.fn(() => Promise.resolve(summaryKnown)),
             name: signal(name),
+            existingAccount: signal(existingAccount),
           },
         },
       ],
@@ -66,6 +72,46 @@ describe('invitation acceptance guards', () => {
     const router = setUp(true, '');
 
     const result = TestBed.runInInjectionContext(() => invitationNameGuard(...snapshots()));
+
+    expect(router.serializeUrl(result as UrlTree)).toBe('/invitation/name');
+  });
+
+  it('lets a new account into the name step', async () => {
+    setUp(true, '', false);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      invitationNewAccountGuard(...snapshots()),
+    );
+
+    expect(result).toBe(true);
+  });
+
+  it('sends an existing account from the name step to the join step', async () => {
+    const router = setUp(true, '', true);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      invitationNewAccountGuard(...snapshots()),
+    );
+
+    expect(router.serializeUrl(result as UrlTree)).toBe('/invitation/join');
+  });
+
+  it('lets an existing account into the join step', async () => {
+    setUp(true, '', true);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      invitationExistingAccountGuard(...snapshots()),
+    );
+
+    expect(result).toBe(true);
+  });
+
+  it('sends a new account from the join step to the name step', async () => {
+    const router = setUp(true, '', false);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      invitationExistingAccountGuard(...snapshots()),
+    );
 
     expect(router.serializeUrl(result as UrlTree)).toBe('/invitation/name');
   });

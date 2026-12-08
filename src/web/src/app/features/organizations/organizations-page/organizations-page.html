@@ -1,0 +1,126 @@
+<app-account-panel width="wide">
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organizations.loading"
+      >
+        Loading your organizations…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@organizations.loadingLabel"
+      />
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organizations.error.title"
+      >
+        We can't load your organizations
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@organizations.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      <header class="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-[1fr_auto]">
+        <h1
+          appFocusOnRender
+          class="text-2xl/8 font-bold tracking-[-0.015em] md:col-start-1"
+          i18n="@@organizations.title"
+        >
+          Organizations
+        </h1>
+        <a
+          mat-stroked-button
+          routerLink="/account/security"
+          class="w-full md:col-start-2 md:row-start-1 md:w-auto"
+          i18n="@@organizations.back"
+        >
+          Back to Security
+        </a>
+      </header>
+      @if (rows().length === 0) {
+        <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.empty">
+          You don't administer any organization yet.
+        </p>
+      } @else {
+        <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+          @for (row of rows(); track row.organizationId) {
+            <li>
+              <a
+                class="-mx-3 flex items-center gap-4 rounded-control px-3 py-4 text-on-surface no-underline hover:bg-surface focus-visible:bg-surface"
+                [routerLink]="row.link"
+              >
+                <app-organization-logo
+                  [organizationId]="row.organizationId"
+                  [version]="row.logoVersion"
+                  [name]="row.name"
+                />
+                <span class="min-w-0 flex-1 text-base/[25px] font-medium break-words">
+                  @if (row.name; as name) {
+                    {{ name }}
+                  } @else {
+                    <span class="text-muted" i18n="@@organizations.unnamed">Not named yet</span>
+                  }
+                </span>
+                @switch (row.statusKind) {
+                  @case ('active') {
+                    <span
+                      class="shrink-0 rounded-full border border-success px-3 text-sm/6 font-medium whitespace-nowrap text-success"
+                      i18n="@@organizations.status.active"
+                      >Active</span
+                    >
+                  }
+                  @case ('needsConfiguration') {
+                    <span
+                      class="shrink-0 rounded-full border border-primary px-3 text-sm/6 font-medium whitespace-nowrap text-primary"
+                      i18n="@@organizations.status.needsConfiguration"
+                      >Needs configuration</span
+                    >
+                  }
+                  @case ('preparing') {
+                    <span
+                      class="shrink-0 rounded-full border border-outline px-3 text-sm/6 font-medium whitespace-nowrap text-muted"
+                      i18n="@@organizations.status.preparing"
+                      >Preparing</span
+                    >
+                  }
+                  @case ('suspended') {
+                    <span
+                      class="shrink-0 rounded-full border border-error px-3 text-sm/6 font-medium whitespace-nowrap text-error"
+                      i18n="@@organizations.status.suspended"
+                      >Suspended</span
+                    >
+                  }
+                  @default never;
+                }
+                <app-icon name="chevronRight" class="text-muted" />
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

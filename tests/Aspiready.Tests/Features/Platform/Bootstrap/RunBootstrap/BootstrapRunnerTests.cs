@@ -3,8 +3,11 @@ using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform.Bootstrap.RunBootstrap;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Storage;
 using Aspiready.Core.Infrastructure.Tenancy;
 using Aspiready.Tests.Infrastructure;
+using Aspiready.Tests.Infrastructure.Storage;
+using Aspiready.Tests.Support;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -121,6 +124,43 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UnreachableObjectStorageFailsNamingTheSettingsAndWritesNothing()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        ObjectStorage unreachable = StorageTestSupport.Create(fixture, "http://127.0.0.1:1", bootstrapTimeout: TimeSpan.FromMilliseconds(500));
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }, storage: unreachable)
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Contains("Storage__ServiceUrl", StringComparison.Ordinal) && diagnostic.Contains("Storage__Bucket", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Contains("127.0.0.1", StringComparison.Ordinal));
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Assert.Equal(0, await platform.Organizations.CountAsync(cancellationToken).ConfigureAwait(true));
+        }
+    }
+
+    [Fact]
+    public async Task FirstRunCreatesTheMissingBucket()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        ObjectStorage storage = StorageTestSupport.Create(fixture, bucket: "bootstrap-" + Guid.NewGuid().ToString("N"));
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }, storage: storage)
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.True(result.Succeeded);
+        Assert.True(await storage.CanReachBucketAsync(cancellationToken).ConfigureAwait(true));
+    }
+
+    [Fact]
     public async Task UnsupportedInstallerLanguageFailsNamingTheSetting()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -231,7 +271,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
         string brokenName = OrganizationDatabaseName.For(brokenId);
         Guid healthyId = Guid.CreateVersion7();
         OrganizationDatabaseProvisioner provisioner = worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>();
-        string healthyName = await provisioner.ProvisionAsync(healthyId, cancellationToken).ConfigureAwait(true);
+        string healthyName = (await provisioner.ProvisionAsync(healthyId, cancellationToken).ConfigureAwait(true)).DatabaseName;
 
         await Sql.ExecuteAsync(fixture.ServerConnectionString, $"CREATE DATABASE \"{brokenName}\" WITH ALLOW_CONNECTIONS false", cancellationToken).ConfigureAwait(true);
 
@@ -240,7 +280,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
             await AddOrganizationAsync(fixture, brokenId, brokenName, cancellationToken).ConfigureAwait(true);
             await AddOrganizationAsync(fixture, healthyId, healthyName, cancellationToken).ConfigureAwait(true);
 
-            BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail })
+            BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }, organizations: new OrganizationOptions { AllowMultiple = true })
                 .RunAsync(cancellationToken).ConfigureAwait(true);
 
             Assert.True(result.Succeeded);
@@ -266,6 +306,33 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ANeverProvisionedOrganizationIsQueuedAgainInsteadOfMigratedInline()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        SeededOrganization pending = await OrganizationSeed.SeedAsync(fixture, "Pending Co", "pending@example.test").ConfigureAwait(true);
+        await BootstrapTestSupport.AddPlatformAdministratorAsync(fixture, cancellationToken).ConfigureAwait(true);
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions(), organizations: new OrganizationOptions { AllowMultiple = true })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.True(result.Succeeded);
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the queued provisioning sends the invitation").ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            DatabaseLocation location = await platform.DatabaseLocations.SingleAsync(candidate => candidate.OrganizationId == pending.Organization.Id, cancellationToken).ConfigureAwait(true);
+
+            _ = Assert.NotNull(location.LastMigratedAt);
+            Assert.Equal(1, await platform.AuditEntries.CountAsync(entry => entry.Action == AuditActions.OrganizationDatabaseProvisioned && entry.OrganizationId == pending.Organization.Id, cancellationToken).ConfigureAwait(true));
+        }
+
+        Assert.Equal("pending@example.test", fixture.Emails.Delivered[0].RecipientAddress);
+    }
+
+    [Fact]
     public async Task ProvisioningTheSameOrganizationConcurrentlyCreatesOneDatabaseOneMigration()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -274,9 +341,10 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
         Guid organizationId = Guid.CreateVersion7();
 
         OrganizationDatabaseProvisioner provisioner = worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>();
-        string[] names = await Task.WhenAll(
+        ProvisionedDatabase[] provisioned = await Task.WhenAll(
             provisioner.ProvisionAsync(organizationId, cancellationToken),
             provisioner.ProvisionAsync(organizationId, cancellationToken)).ConfigureAwait(true);
+        string[] names = [.. provisioned.Select(database => database.DatabaseName)];
 
         Assert.Equal(names[0], names[1]);
 
@@ -315,7 +383,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
         await using (platform.ConfigureAwait(false))
         {
             _ = platform.Organizations.Add(new Organization { Id = organizationId, Status = OrganizationStatus.Active, CreatedAt = fixture.Time.GetUtcNow() });
-            _ = platform.DatabaseLocations.Add(new DatabaseLocation { OrganizationId = organizationId, DatabaseName = databaseName });
+            _ = platform.DatabaseLocations.Add(new DatabaseLocation { OrganizationId = organizationId, DatabaseName = databaseName, SchemaVersion = "stale", LastMigratedAt = fixture.Time.GetUtcNow() });
             _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
     }

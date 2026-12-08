@@ -59,6 +59,15 @@
           Sign out
         </button>
       </header>
+      @if (organizationConfigured()) {
+        <p
+          role="status"
+          class="m-0 rounded-control border border-success p-3 text-sm/5 text-success"
+          i18n="@@security.organizationConfigured"
+        >
+          Organization configured.
+        </p>
+      }
       <section
         class="flex flex-col gap-3 border-t border-outline-variant pt-6"
         aria-labelledby="security-totp-title"
@@ -163,6 +172,35 @@
           >
             Generate new key
           </button>
+        </div>
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="security-organizations-title"
+      >
+        <h2
+          id="security-organizations-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@security.organizations.title"
+        >
+          Organizations
+        </h2>
+        <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@security.organizations.body">
+          Change the name and logo of the organizations you administer.
+        </p>
+        <div class="flex flex-col gap-2 md:flex-row md:justify-end">
+          @if (security.summary()?.isPlatformAdministrator) {
+            <a
+              mat-stroked-button
+              routerLink="/platform/organizations"
+              i18n="@@security.organizations.platform"
+            >
+              Platform organizations
+            </a>
+          }
+          <a mat-stroked-button routerLink="/organizations" i18n="@@security.organizations.open">
+            Open organizations
+          </a>
         </div>
       </section>
       <section

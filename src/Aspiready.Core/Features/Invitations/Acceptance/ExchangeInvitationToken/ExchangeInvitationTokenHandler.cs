@@ -33,6 +33,6 @@ public static class ExchangeInvitationTokenHandler
         bool administratorExists = await platform.PlatformAdministrators.AnyAsync(cancellationToken).ConfigureAwait(false);
         bool matches = wellFormed && TokenHasher.AreEqual(tokenHash, invitation?.TokenHash);
 
-        return InvitationAccess.ToResult(matches ? invitation : null, administratorExists, timeProvider.GetUtcNow());
+        return await InvitationAccess.ToResultAsync(platform, matches ? invitation : null, administratorExists, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
     }
 }

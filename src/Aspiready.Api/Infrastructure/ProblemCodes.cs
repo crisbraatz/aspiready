@@ -6,6 +6,8 @@ internal static class ProblemCodes
 
     public const string InvitationExpired = "invitation.expired";
 
+    public const string InvitationWrongAccount = "invitation.wrongAccount";
+
     public const string InvitationPasskeyFailed = "invitation.passkeyFailed";
 
     public const string SignInFailed = "signIn.failed";
@@ -49,6 +51,28 @@ internal static class ProblemCodes
     public const string RecoveryTotpNotRequired = "recovery.totpNotRequired";
 
     public const string RecoveryIncomplete = "recovery.incomplete";
+
+    public const string OrganizationNameTaken = "organization.name.taken";
+
+    public const string OrganizationNotFound = "organization.notFound";
+
+    public const string OrganizationPreparing = "organization.preparing";
+
+    public const string OrganizationAlreadyConfigured = "organization.alreadyConfigured";
+
+    public const string OrganizationVersionMismatch = "organization.versionMismatch";
+
+    public const string OrganizationLogoTooLarge = "organization.logo.tooLarge";
+
+    public const string OrganizationLogoUnsupported = "organization.logo.unsupported";
+
+    public const string StorageUnavailable = "storage.unavailable";
+
+    public const string InvitationNotPending = "invitation.notPending";
+
+    public const string InvitationChanged = "invitation.changed";
+
+    public const string OrganizationMultipleNotAllowed = "organization.multipleNotAllowed";
 
     public const string RateLimitExceeded = "rateLimit.exceeded";
 

@@ -16,6 +16,7 @@ export interface VirtualAuthenticator {
   approve(): Promise<void>;
   cancel(): Promise<void>;
   openSecondDevice(options?: SecondDeviceOptions): Promise<Device>;
+  openNewPersonDevice(): Promise<Device>;
   takeOverCounters(device: Device): Promise<void>;
   refuseAssertions(): Promise<() => Promise<void>>;
 }
@@ -100,6 +101,24 @@ export const test = base.extend<{ virtualAuthenticator: VirtualAuthenticator }>(
           { browser, context, baseURL, locale, colorScheme, viewport },
           secondDevice,
         );
+
+        devices.push(device);
+
+        return device;
+      },
+      openNewPersonDevice: async (): Promise<Device> => {
+        const created = await browser.newContext({ baseURL, locale, colorScheme, viewport });
+        const page = await created.newPage();
+
+        await created.credentials.install();
+
+        const device: Device = {
+          context: created,
+          page,
+          approve: async (): Promise<void> => {
+            await created.credentials.install();
+          },
+        };
 
         devices.push(device);
 

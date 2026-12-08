@@ -1,10 +1,13 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, LOCALE_ID, signal } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
+import { computed, inject, Injectable, LOCALE_ID, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { AuthenticationService } from '../../../api/generated/authentication/authentication.service';
 import { AccountService } from '../../../api/generated/account/account.service';
 import { InvitationsService } from '../../../api/generated/invitations/invitations.service';
-import { InvitationSummaryResponse } from '../../../api/generated/model';
+import { AcceptInvitationResponse, InvitationSummaryResponse } from '../../../api/generated/model';
+import { skipAuthenticationRedirect } from '../../../core/auth/authentication-redirect-interceptor';
 import { AntiforgeryToken } from '../../../core/http/antiforgery-token';
 import { problemCodeOf, problemOf } from '../../../core/http/problem-code-of';
 import { ProblemDetailsError } from '../../../core/http/problem-details-error';
@@ -20,10 +23,13 @@ export type InvitationLinkState =
 
 export type PasskeyOutcome = 'created' | PasskeyFailure | 'name' | 'link' | 'error';
 
-export interface CreatedAccount {
-  readonly name: string;
-  readonly email: string;
-}
+export type SessionAccount =
+  { readonly kind: 'signedIn'; readonly email: string } | { readonly kind: 'signedOut' | 'error' };
+
+export type JoinOutcome =
+  | { readonly kind: 'joined'; readonly organizationId: string }
+  | { readonly kind: 'wrongAccount' | 'signedOut' | 'link' }
+  | { readonly kind: 'failed'; readonly problemCode: ProblemCode };
 
 const nameStorageKey = 'aspiready.invitation.name';
 
@@ -34,6 +40,7 @@ export class InvitationAcceptance {
   private readonly antiforgery = inject(AntiforgeryToken);
   private readonly invitations = inject(InvitationsService);
   private readonly accounts = inject(AccountService);
+  private readonly authentication = inject(AuthenticationService);
   private readonly passkeys = inject(Passkeys);
   private readonly optionsCache = inject(PasskeyOptionsCache);
 
@@ -44,7 +51,7 @@ export class InvitationAcceptance {
   private readonly nameProblemsSignal = signal<readonly ProblemCode[]>([]);
   private readonly problemCodeSignal = signal<ProblemCode>('problem.generic');
   private readonly recoveryKeySignal = signal<string | null>(null);
-  private readonly createdAccountSignal = signal<CreatedAccount | null>(null);
+  private readonly organizationIdSignal = signal<string | null>(null);
 
   private pendingToken: string | null = null;
   private nameStorageAvailable = true;
@@ -55,7 +62,15 @@ export class InvitationAcceptance {
   readonly name = this.nameSignal.asReadonly();
   readonly problemCode = this.problemCodeSignal.asReadonly();
   readonly recoveryKey = this.recoveryKeySignal.asReadonly();
-  readonly createdAccount = this.createdAccountSignal.asReadonly();
+  readonly organizationId = this.organizationIdSignal.asReadonly();
+  readonly organizationName = computed(() =>
+    this.summarySignal()?.kind === 'organization' ? this.summarySignal()?.organizationName : null,
+  );
+  readonly existingAccount = computed(() => {
+    const summary = this.summarySignal();
+
+    return summary?.kind === 'organization' && summary.accountExists;
+  });
 
   async open(): Promise<boolean> {
     this.pendingToken = this.takeTokenFromFragment() ?? this.pendingToken;
@@ -90,13 +105,13 @@ export class InvitationAcceptance {
         this.optionsCache.take(this.nameSignal()) ?? (await this.awaitPreparedOrRequest()),
       );
       const response = await firstValueFrom(
-        this.invitations.acceptInstallerInvitation({
+        this.invitations.acceptInvitation({
           name: this.nameSignal(),
           credential,
           language: toLanguageCode(this.localeId),
         }),
       );
-      this.completeAccount(response.recoveryKey);
+      this.completeAccount(response);
 
       return 'created';
     } catch (error) {
@@ -121,6 +136,61 @@ export class InvitationAcceptance {
 
       return false;
     }
+  }
+
+  async currentAccount(): Promise<SessionAccount> {
+    try {
+      const security = await firstValueFrom(
+        this.accounts.getAccountSecurity({
+          context: new HttpContext().set(skipAuthenticationRedirect, true),
+        }),
+      );
+
+      return { kind: 'signedIn', email: security.email };
+    } catch (error) {
+      return { kind: problemOf(error)?.status === 401 ? 'signedOut' : 'error' };
+    }
+  }
+
+  async join(): Promise<JoinOutcome> {
+    try {
+      await this.antiforgery.ensure();
+      const response = await firstValueFrom(this.invitations.joinOrganization());
+
+      return { kind: 'joined', organizationId: response.organizationId };
+    } catch (error) {
+      return this.joinFailure(error);
+    }
+  }
+
+  async signOut(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.authentication.signOut());
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private joinFailure(error: unknown): JoinOutcome {
+    const problem = problemOf(error);
+
+    if (problem?.status === 401) {
+      return { kind: 'signedOut' };
+    }
+
+    if (problem?.code === 'invitation.wrongAccount') {
+      return { kind: 'wrongAccount' };
+    }
+
+    if (problem?.code === 'invitation.invalid' || problem?.code === 'invitation.expired') {
+      this.failLink(error);
+
+      return { kind: 'link' };
+    }
+
+    return { kind: 'failed', problemCode: problem?.code ?? 'problem.generic' };
   }
 
   private async awaitPreparedOrRequest(): Promise<PublicKeyCredentialCreationOptionsJSON> {
@@ -201,12 +271,9 @@ export class InvitationAcceptance {
     this.stateSignal.set(state);
   }
 
-  private completeAccount(recoveryKey: string): void {
-    this.createdAccountSignal.set({
-      name: this.nameSignal(),
-      email: this.summarySignal()?.email ?? '',
-    });
-    this.recoveryKeySignal.set(recoveryKey);
+  private completeAccount(response: AcceptInvitationResponse): void {
+    this.recoveryKeySignal.set(response.recoveryKey);
+    this.organizationIdSignal.set(response.organizationId);
     this.nameSignal.set('');
     this.storeName('');
   }

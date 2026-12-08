@@ -6,11 +6,12 @@ import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 import type {
-  AcceptInstallerInvitationRequest,
-  AcceptInstallerInvitationResponse,
+  AcceptInvitationRequest,
+  AcceptInvitationResponse,
   CreatePasskeyOptionsRequest,
   ExchangeInvitationTokenRequest,
   InvitationSummaryResponse,
+  JoinOrganizationResponse,
 } from '../model';
 
 import type { HttpHeaders, HttpResponse as AngularHttpResponse } from '@angular/common/http';
@@ -186,62 +187,90 @@ export class InvitationsService {
   }
   /**
    * Verifies the passkey (user verification required, the user handle must be the account id the server prepared) and then creates the account
-   * in one transaction: account, passkey, platform administrator grant, administrator membership of the initial organization and the audit entry.
+   * in one transaction: account, passkey, the grants of the invitation (platform administrator for the installer invitation, the administrator membership of its organization for both kinds) and the audit entries.
    * The e-mail address and the roles come only from the invitation; any value of that kind in the request body is ignored.
+   * An invitation whose e-mail address already has an account cannot be accepted this way (code `invitation.invalid`); that person joins with `POST /api/invitations/current/membership` instead.
    * On success the server signs the new account in, issues a fresh antiforgery token and returns the recovery key once.
    * If two requests race, exactly one succeeds and the other gets `invitation.invalid`.
-   * @summary Accepts the installer invitation and creates the first account.
+   * @summary Accepts an invitation for a person who has no account yet and creates the account.
    */
-  acceptInstallerInvitation<TData = AcceptInstallerInvitationResponse>(
-    acceptInstallerInvitationRequest: AcceptInstallerInvitationRequest,
+  acceptInvitation<TData = AcceptInvitationResponse>(
+    acceptInvitationRequest: AcceptInvitationRequest,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  acceptInstallerInvitation<TData = AcceptInstallerInvitationResponse>(
-    acceptInstallerInvitationRequest: AcceptInstallerInvitationRequest,
+  acceptInvitation<TData = AcceptInvitationResponse>(
+    acceptInvitationRequest: AcceptInvitationRequest,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  acceptInstallerInvitation<TData = AcceptInstallerInvitationResponse>(
-    acceptInstallerInvitationRequest: AcceptInstallerInvitationRequest,
+  acceptInvitation<TData = AcceptInvitationResponse>(
+    acceptInvitationRequest: AcceptInvitationRequest,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  acceptInstallerInvitation<TData = AcceptInstallerInvitationResponse>(
-    acceptInstallerInvitationRequest: AcceptInstallerInvitationRequest,
+  acceptInvitation<TData = AcceptInvitationResponse>(
+    acceptInvitationRequest: AcceptInvitationRequest,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
-      return this.http.post<TData>(
-        `/api/invitations/current/acceptance`,
-        acceptInstallerInvitationRequest,
-        {
-          ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-          observe: 'events',
-        },
-      );
+      return this.http.post<TData>(`/api/invitations/current/acceptance`, acceptInvitationRequest, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      });
     }
 
     if (options?.observe === 'response') {
-      return this.http.post<TData>(
-        `/api/invitations/current/acceptance`,
-        acceptInstallerInvitationRequest,
-        {
-          ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-          observe: 'response',
-        },
-      );
+      return this.http.post<TData>(`/api/invitations/current/acceptance`, acceptInvitationRequest, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
     }
 
-    return this.http.post<TData>(
-      `/api/invitations/current/acceptance`,
-      acceptInstallerInvitationRequest,
-      {
+    return this.http.post<TData>(`/api/invitations/current/acceptance`, acceptInvitationRequest, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
+  }
+  /**
+   * For people who already have an account. The request needs the acceptance cookie set by the token exchange and a signed-in session.
+   * The session account must be the account of the invited e-mail address; any other account is refused with `invitation.wrongAccount` and the answer never reveals the invited address.
+   * In one transaction the membership is added or restored with the Administrator role, the invitation is consumed and the audit entries are written.
+   * Platform grants are never changed.
+   * @summary Makes the signed-in account administrator of the organization the invitation is for.
+   */
+  joinOrganization<TData = JoinOrganizationResponse>(
+    options?: HttpClientBodyOptions,
+  ): Observable<TData>;
+  joinOrganization<TData = JoinOrganizationResponse>(
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  joinOrganization<TData = JoinOrganizationResponse>(
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  joinOrganization<TData = JoinOrganizationResponse>(
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.post<TData>(`/api/invitations/current/membership`, undefined, {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'body',
-      },
-    );
+        observe: 'events',
+      });
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.post<TData>(`/api/invitations/current/membership`, undefined, {
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      });
+    }
+
+    return this.http.post<TData>(`/api/invitations/current/membership`, undefined, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
   }
 }
 
 export type ExchangeInvitationTokenClientResult = NonNullable<InvitationSummaryResponse>;
 export type GetCurrentInvitationClientResult = NonNullable<InvitationSummaryResponse>;
 export type CreatePasskeyOptionsClientResult = NonNullable<unknown>;
-export type AcceptInstallerInvitationClientResult = NonNullable<AcceptInstallerInvitationResponse>;
+export type AcceptInvitationClientResult = NonNullable<AcceptInvitationResponse>;
+export type JoinOrganizationClientResult = NonNullable<JoinOrganizationResponse>;

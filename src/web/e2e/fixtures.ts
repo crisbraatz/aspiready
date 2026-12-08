@@ -3,6 +3,7 @@ import { expect, mergeTests, test as base } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { test as installationTest } from './support/installation';
 import { test as mailboxTest } from './support/mailbox';
+import { type OrganizationStrings, organizationStrings } from './support/organization-strings';
 import {
   type AccountStrings,
   type AppLocale,
@@ -33,6 +34,7 @@ const localeTest = base.extend<
     copy: InvitationStrings;
     account: AccountStrings;
     recovery: RecoveryStrings;
+    organization: OrganizationStrings;
   }
 >({
   appLocale: ['en' satisfies AppLocale, { option: true }],
@@ -44,6 +46,9 @@ const localeTest = base.extend<
   },
   recovery: async ({ appLocale }, use) => {
     await use(recoveryStrings[appLocale]);
+  },
+  organization: async ({ appLocale }, use) => {
+    await use(organizationStrings[appLocale]);
   },
 });
 

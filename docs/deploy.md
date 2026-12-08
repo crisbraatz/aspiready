@@ -107,6 +107,8 @@ Environment variables:
 | `BOOTSTRAP_INSTALLER_LANGUAGE` | Language of the invitation e-mail and link: `en`, `pt-BR` or `es`. Default `en` |
 | `LOCALIZATION_MODE` | `multi` shows the language selector, `single` hides it. Default `multi` |
 | `LOCALIZATION_LANGUAGE` | Language used in `single` mode and as the default: `en`, `pt-BR` or `es`. Default `en` |
+| `STORAGE_BUCKET` | Name of the private RustFS bucket (3 to 63 lowercase letters, digits and hyphens). Default `aspiready`. Do not change it after organizations have logos |
+| `ORGANIZATIONS_ALLOW_MULTIPLE` | `true` lets platform administrators create more than one organization, `false` keeps a single organization. Default `false` |
 | `SMTP_HOST` | SMTP server host name (required) |
 | `SMTP_PORT` | SMTP server port. Default `587` |
 | `SMTP_SECURE_SOCKET_OPTIONS` | `StartTls` or `SslOnConnect` only; the deploy fails on any other value. Default `StartTls` |
@@ -127,6 +129,8 @@ them to the .NET configuration keys read by the `bootstrap`, `worker` and `api` 
 | `INSTALLER_LANGUAGE` | `Bootstrap__InstallerLanguage` | bootstrap |
 | `LOCALIZATION_MODE`, `LOCALIZATION_LANGUAGE` | `Localization__Mode`, `Localization__Language` | api, bootstrap, worker |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE_SOCKET_OPTIONS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | `Smtp__Host`, `Smtp__Port`, `Smtp__SecureSocketOptions`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | bootstrap, worker |
+| `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET` | `Storage__AccessKey`, `Storage__SecretKey`, `Storage__Bucket` (and `Storage__ServiceUrl`, fixed to the `rustfs` service) | api, bootstrap, worker |
+| `ORGANIZATIONS_ALLOW_MULTIPLE` | `Organizations__AllowMultiple` | api, bootstrap, worker |
 | `SITE_ADDRESS` | `Site__PublicUrl` (`https://<site address>`), `Passkeys__ServerDomain` | bootstrap, worker, api |
 | `SUPPORT_EMAIL`, `SUPPORT_URL` | `Support__Email`, `Support__Url` | api |
 
@@ -212,6 +216,50 @@ you are signed in.
   the installer account, so use an address only you control, with its own sign-in protection, and accept the
   invitation as soon as it arrives.
 
+### Organizations
+
+The installer account owns the first organization. After it accepts the installer invitation and saves the
+recovery key, the application asks for the organization name (and, optionally, a logo) before anything else.
+Names are unique ignoring case and extra spaces.
+
+- `ORGANIZATIONS_ALLOW_MULTIPLE=false` (the default) keeps one organization: the Platform, Organizations
+  page disables the create button and the API answers `409 organization.multipleNotAllowed`. Bootstrap refuses
+  to start in this mode while more than one organization exists, so switch the variable to `true` before
+  redeploying an installation that already has several. `true` lets platform administrators create more
+  organizations (Security, Platform, Organizations).
+- Creating an organization records it as "needs configuration", queues the creation of its PostgreSQL database
+  (named `org_` plus 32 hexadecimal digits, shown on the Platform page with a Copy action) and an invitation for
+  the responsible e-mail address. The worker creates and migrates the database first and only then sends the
+  e-mail, so the list shows "preparing" until the database is ready. Failures are retried with back-off and
+  other organizations are not blocked; `docker compose logs worker` shows them. A bootstrap run queues the
+  creation again for any database that was never provisioned.
+- The organization invitation is valid for 24 hours, counted from sending, works once, and is e-mailed in the
+  creator's language. While it is pending, a platform administrator can resend it (the previous link stops
+  working), cancel it or change the address. After a cancel or an expiry, resend or change e-mail invites
+  again. A platform administrator or the installer can be the responsible of another organization; they become
+  administrator of that organization only.
+- The responsible person is administrator of their organization only, never a platform administrator, and renames
+  the organization or changes its logo under Security, Organizations.
+- Dropping an organization is not part of the application. The database and its `DatabaseLocations` row stay
+  until you remove them by hand.
+
+### Object storage
+
+Organization logos live in RustFS, an S3-compatible store, in one private bucket (`STORAGE_BUCKET`, created by
+`bootstrap`). Objects are named `orgs/<organization id>/logo/<object id>`, nothing is presigned and nothing is
+public: the API reads the object and serves it only to members of the organization and platform administrators.
+
+- `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` are the only credentials; the S3 port 9000 is reachable only on the
+  Compose network. RustFS must report healthy (the Compose healthcheck calls `/health`) before `bootstrap` runs.
+- `bootstrap` creates the bucket and exits with an error that names `Storage__ServiceUrl` and `Storage__Bucket`
+  when RustFS stays unreachable for 60 seconds, so the API and the worker do not start.
+- While running, a RustFS outage does not stop the application: the readiness checks of Valkey and RustFS report
+  `Degraded` (HTTP 200), PostgreSQL and RabbitMQ still fail readiness. Pages show initials instead of logos, a
+  logo upload answers `503 storage.unavailable`, and an organization can still be configured without a logo.
+- Replaced and removed logos are deleted by the worker (queue `object-storage-cleanup`); a failed deletion is
+  retried. Objects of an organization whose database you removed by hand stay in the bucket.
+- Back up the `rustfs-data` volume together with PostgreSQL (section 5).
+
 The first start of the proxy requests certificates; the final workflow step retries for about two minutes.
 If it fails, check `docker compose logs proxy` for ACME errors (DNS, ports 80 and 443, or rate limits).
 
@@ -219,16 +267,21 @@ The dashboard keeps telemetry in memory only, so traces and logs are lost when i
 
 ### Rate limiting
 
-The invitation endpoints count requests per client address in Valkey, in two separate policies, both over a
-15-minute window by default:
+The invitation endpoints count requests per client address in Valkey, in separate policies over a 15-minute
+window by default. Organization creation and invitation management count per signed-in account instead:
 
 | Policy | Endpoints | Default limit | Configuration keys |
 |---|---|---|---|
 | Token exchange | `POST /api/invitations/exchange` | 10 | `RateLimiting__TokenExchange__PermitLimit`, `RateLimiting__TokenExchange__Window` |
 | Other invitation endpoints | `GET /api/invitations/current`, passkey options, acceptance | 30 | `RateLimiting__Invitations__PermitLimit`, `RateLimiting__Invitations__Window` |
+| Organization creation | `POST /api/platform/organizations`, counted per account | 10 per hour | `RateLimiting__OrganizationCreation__PermitLimit`, `RateLimiting__OrganizationCreation__Window` |
+| Organization invitation management | Resend (`POST /api/platform/organizations/{id}/invitation/resend`) and change e-mail (`PUT /api/platform/organizations/{id}/invitation`), counted per account | 10 | `RateLimiting__OrganizationInvitations__PermitLimit`, `RateLimiting__OrganizationInvitations__Window` |
+| Organization rename and configuration | `PUT /api/organizations/{id}/name` and `POST /api/organizations/{id}/configuration`, counted per account | 20 | `RateLimiting__OrganizationChanges__PermitLimit`, `RateLimiting__OrganizationChanges__Window` |
+| Organization logo upload | `PUT /api/organizations/{id}/logo`, counted per account | 20 | `RateLimiting__LogoUploads__PermitLimit`, `RateLimiting__LogoUploads__Window` |
 
 Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
-503 and does not let the request through.
+503 and does not let the request through; the readiness endpoint still reports `Degraded` with HTTP 200 so the
+rest of the application keeps working.
 
 ### Sign-in, sessions and TOTP
 

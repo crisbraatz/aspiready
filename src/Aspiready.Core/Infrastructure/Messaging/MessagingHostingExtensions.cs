@@ -3,6 +3,8 @@ using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Notifications.SendSecurityNotificationEmail;
 using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
+using Aspiready.Core.Features.Organizations.Logo.DeleteLogoObject;
+using Aspiready.Core.Features.Platform.Organizations.ProvisionOrganizationDatabase;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
 
@@ -42,6 +44,10 @@ public static class MessagingHostingExtensions
     public const string SecurityNotificationEmailQueue = "security-notification-email";
 
     public const string RecoveryCodeEmailQueue = "recovery-code-email";
+
+    public const string OrganizationProvisioningQueue = "organization-provisioning";
+
+    public const string ObjectStorageCleanupQueue = "object-storage-cleanup";
 
     private const int RegistryMaxPoolSize = 2;
 
@@ -96,14 +102,7 @@ public static class MessagingHostingExtensions
                 .UseQuorumQueues()
                 .AutoProvision();
 
-            _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
-            _ = options.PublishMessage<SendSecurityNotificationEmailCommand>().ToRabbitQueue(SecurityNotificationEmailQueue).UseDurableOutbox();
-            _ = options.PublishMessage<SendRecoveryCodeEmailCommand>().ToRabbitQueue(RecoveryCodeEmailQueue).UseDurableOutbox();
-
-            _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();
-            _ = options.OnException<TransientEmailDeliveryException>()
-                .RetryWithCooldown(50.Milliseconds(), 100.Milliseconds(), 250.Milliseconds())
-                .Then.ScheduleRetry(1.Minutes(), 5.Minutes(), 15.Minutes(), 1.Hours());
+            ConfigureRouting(options);
         });
 
         return builder;
@@ -119,9 +118,25 @@ public static class MessagingHostingExtensions
             _ = options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(SecurityNotificationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(RecoveryCodeEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(OrganizationProvisioningQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(ObjectStorageCleanupQueue).UseDurableInbox();
         });
 
         return builder;
+    }
+
+    private static void ConfigureRouting(WolverineOptions options)
+    {
+        _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendSecurityNotificationEmailCommand>().ToRabbitQueue(SecurityNotificationEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendRecoveryCodeEmailCommand>().ToRabbitQueue(RecoveryCodeEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<ProvisionOrganizationDatabaseCommand>().ToRabbitQueue(OrganizationProvisioningQueue).UseDurableOutbox();
+        _ = options.PublishMessage<DeleteLogoObjectCommand>().ToRabbitQueue(ObjectStorageCleanupQueue).UseDurableOutbox();
+
+        _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();
+        _ = options.OnException<TransientEmailDeliveryException>()
+            .RetryWithCooldown(50.Milliseconds(), 100.Milliseconds(), 250.Milliseconds())
+            .Then.ScheduleRetry(1.Minutes(), 5.Minutes(), 15.Minutes(), 1.Hours());
     }
 
     private static TBuilder AddOrganizationTenancy<TBuilder>(this TBuilder builder)

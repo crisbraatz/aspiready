@@ -5,6 +5,7 @@ using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform;
 using Aspiready.Core.Features.Platform.Bootstrap.RunBootstrap;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Storage;
 using Aspiready.Core.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,7 @@ namespace Aspiready.Tests.Infrastructure;
 
 internal static class BootstrapTestSupport
 {
-    public static BootstrapRunner CreateRunner(IHost host, IntegrationFixture fixture, BootstrapOptions bootstrap, LocalizationOptions? localization = null)
+    public static BootstrapRunner CreateRunner(IHost host, IntegrationFixture fixture, BootstrapOptions bootstrap, LocalizationOptions? localization = null, ObjectStorage? storage = null, OrganizationOptions? organizations = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(fixture);
@@ -32,9 +33,11 @@ internal static class BootstrapTestSupport
             services.GetRequiredService<NpgsqlDataSource>(),
             services.GetRequiredService<OrganizationDatabaseProvisioner>(),
             services.GetRequiredService<OrganizationTenantSource>(),
+            storage ?? services.GetRequiredService<ObjectStorage>(),
             fixture.Time,
             Options.Create(bootstrap),
             Options.Create(localization ?? new LocalizationOptions()),
+            Options.Create(organizations ?? new OrganizationOptions()),
             services.GetRequiredService<ILogger<BootstrapRunner>>());
     }
 

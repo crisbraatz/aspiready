@@ -13,6 +13,7 @@ public static class InvitationHostingExtensions
         _ = builder.Services.AddOptions<InvitationOptions>()
             .Bind(builder.Configuration.GetSection(InvitationOptions.SectionName))
             .Validate(options => options.InstallerValidity > TimeSpan.Zero, "Invitations__InstallerValidity must be greater than zero.")
+            .Validate(options => options.OrganizationValidity > TimeSpan.Zero, "Invitations__OrganizationValidity must be greater than zero.")
             .ValidateOnStart();
 
         return builder;

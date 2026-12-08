@@ -1,0 +1,133 @@
+<app-account-panel>
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('checking') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@invitation.join.checking"
+      >
+        Checking your account…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@invitation.join.checkingLabel"
+      />
+    }
+    @case ('signedOut') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@invitation.join.signedOut.title"
+      >
+        You're invited to administer {{ acceptance.organizationName() }}
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@invitation.join.signedOut.body"
+      >
+        Sign in with your account to accept the invitation.
+      </p>
+      <a
+        mat-flat-button
+        routerLink="/sign-in"
+        class="w-full"
+        i18n="@@invitation.join.signIn"
+        [queryParams]="{ returnUrl: '/invitation' }"
+      >
+        Sign in
+      </a>
+    }
+    @case ('ready') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@invitation.join.ready.title"
+      >
+        Join {{ acceptance.organizationName() }}
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@invitation.join.ready.body">
+        You'll become an administrator of this organization.
+      </p>
+      @if (failure(); as message) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ message }}
+        </div>
+      }
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        class="w-full"
+        [disabled]="working()"
+        [attr.aria-busy]="working()"
+        (click)="join()"
+      >
+        @if (working()) {
+          <span i18n="@@invitation.join.joining">Joining…</span>
+        } @else {
+          <span i18n="@@invitation.join.submit">Join organization</span>
+        }
+      </button>
+    }
+    @case ('wrongAccount') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@invitation.join.wrongAccount.title"
+      >
+        This invitation is for a different account
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@invitation.join.wrongAccount.body"
+      >
+        Sign out, then sign in with the account the invitation was sent to.
+      </p>
+      @if (failure(); as message) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ message }}
+        </div>
+      }
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        class="w-full"
+        [disabled]="working()"
+        i18n="@@invitation.join.signOut"
+        (click)="signOut()"
+      >
+        Sign out
+      </button>
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@invitation.join.error.title"
+      >
+        We can't check your account
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@invitation.join.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full"
+        i18n="@@invitation.join.error.retry"
+        (click)="check()"
+      >
+        Try again
+      </button>
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

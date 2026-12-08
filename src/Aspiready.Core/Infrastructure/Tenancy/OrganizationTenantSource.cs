@@ -36,6 +36,7 @@ public sealed class OrganizationTenantSource(OrganizationConnectionFactory conne
         {
             var locations = await platform.DatabaseLocations
                 .AsNoTracking()
+                .Where(location => location.LastMigratedAt != null)
                 .OrderBy(location => location.OrganizationId)
                 .Select(location => new { location.OrganizationId, location.DatabaseName })
                 .ToListAsync()

@@ -16,6 +16,7 @@ import { InvitationAcceptance } from './invitation-acceptance';
 const summary = { email: 'ana@example.com', expiresAt: '2026-12-02T10:00:00Z' };
 const creationOptions = { challenge: 'challenge' };
 const recoveryKey = 'AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH';
+const organizationId = '0193a1f0-0000-7000-8000-000000000001';
 
 describe('InvitationAcceptance', () => {
   const passkeys = { create: vi.fn<Passkeys['create']>() };
@@ -168,12 +169,12 @@ describe('InvitationAcceptance', () => {
         credential: '{"id":"credential-id"}',
         language: 'pt-BR',
       });
-      acceptance.flush({ recoveryKey }, { status: 201, statusText: 'Created' });
+      acceptance.flush({ recoveryKey, organizationId }, { status: 201, statusText: 'Created' });
 
       expect(await created).toBe('created');
       expect(passkeys.create).toHaveBeenCalledWith(creationOptions);
       expect(service.recoveryKey()).toBe(recoveryKey);
-      expect(service.createdAccount()).toEqual({ name: 'Ana', email: 'ana@example.com' });
+      expect(service.organizationId()).toBe(organizationId);
       expect(service.name()).toBe('');
       expect(window.sessionStorage.getItem('aspiready.invitation.name')).toBeNull();
     });
@@ -189,7 +190,7 @@ describe('InvitationAcceptance', () => {
       expect(passkeys.create).toHaveBeenCalledExactlyOnceWith(creationOptions);
       controller.expectNone('/api/invitations/current/passkey-creation-options');
       (await requestTo('/api/invitations/current/acceptance')).flush(
-        { recoveryKey },
+        { recoveryKey, organizationId },
         { status: 201, statusText: 'Created' },
       );
       expect(await created).toBe('created');
@@ -218,7 +219,7 @@ describe('InvitationAcceptance', () => {
 
       await answerOptions();
       (await requestTo('/api/invitations/current/acceptance')).flush(
-        { recoveryKey },
+        { recoveryKey, organizationId },
         { status: 201, statusText: 'Created' },
       );
 
@@ -239,7 +240,7 @@ describe('InvitationAcceptance', () => {
 
       expect(passkeys.create).toHaveBeenCalledTimes(2);
       (await requestTo('/api/invitations/current/acceptance')).flush(
-        { recoveryKey },
+        { recoveryKey, organizationId },
         { status: 201, statusText: 'Created' },
       );
       expect(await retried).toBe('created');
@@ -346,6 +347,104 @@ describe('InvitationAcceptance', () => {
 
       expect(await acknowledged).toBe(false);
       expect(service.problemCode()).toBe('authentication.required');
+    });
+  });
+
+  describe('existing account', () => {
+    const organizationSummary = {
+      kind: 'organization',
+      email: 'ana@example.com',
+      expiresAt: '2026-12-02T10:00:00Z',
+      organizationName: 'Acme',
+      accountExists: true,
+    };
+
+    it('exposes the organization name and whether the account exists', async () => {
+      const opened = service.open();
+      (await requestTo('/api/invitations/current')).flush(organizationSummary);
+      await opened;
+
+      expect(service.organizationName()).toBe('Acme');
+      expect(service.existingAccount()).toBe(true);
+    });
+
+    it('reports the signed in account', async () => {
+      const account = service.currentAccount();
+
+      (await requestTo('/api/account/security')).flush({ email: 'ana@example.com' });
+
+      expect(await account).toEqual({ kind: 'signedIn', email: 'ana@example.com' });
+    });
+
+    it.each([
+      [401, 'signedOut'],
+      [500, 'error'],
+    ])('maps a %i answer to %s', async (status, kind) => {
+      const account = service.currentAccount();
+
+      (await requestTo('/api/account/security')).flush(
+        { code: 'problem.generic' },
+        { status, statusText: 'Failure' },
+      );
+
+      expect(await account).toEqual({ kind });
+    });
+
+    it('joins the organization and returns its id', async () => {
+      const joined = service.join();
+
+      (await requestTo('/api/antiforgery/token')).flush(null);
+      (await requestTo('/api/invitations/current/membership')).flush({ organizationId });
+
+      expect(await joined).toEqual({ kind: 'joined', organizationId });
+    });
+
+    it.each([
+      [401, 'authentication.required', 'signedOut'],
+      [403, 'invitation.wrongAccount', 'wrongAccount'],
+      [400, 'invitation.invalid', 'link'],
+      [410, 'invitation.expired', 'link'],
+    ])('maps %i %s to %s', async (status, code, kind) => {
+      const joined = service.join();
+
+      (await requestTo('/api/antiforgery/token')).flush(null);
+      (await requestTo('/api/invitations/current/membership')).flush(
+        { code },
+        { status, statusText: code },
+      );
+
+      expect(await joined).toEqual({ kind });
+    });
+
+    it('reports another failure with its code', async () => {
+      const joined = service.join();
+
+      (await requestTo('/api/antiforgery/token')).flush(null);
+      (await requestTo('/api/invitations/current/membership')).flush(
+        { code: 'rateLimit.unavailable' },
+        { status: 503, statusText: 'Unavailable' },
+      );
+
+      expect(await joined).toEqual({ kind: 'failed', problemCode: 'rateLimit.unavailable' });
+    });
+
+    it('signs out', async () => {
+      const done = service.signOut();
+
+      (await requestTo('/api/auth/sign-out')).flush(null, {
+        status: 204,
+        statusText: 'No Content',
+      });
+
+      expect(await done).toBe(true);
+    });
+
+    it('reports a failed sign out', async () => {
+      const done = service.signOut();
+
+      (await requestTo('/api/auth/sign-out')).flush(null, { status: 500, statusText: 'Failure' });
+
+      expect(await done).toBe(false);
     });
   });
 });

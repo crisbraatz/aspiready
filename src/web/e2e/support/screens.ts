@@ -19,6 +19,7 @@ const maximumTabStops = 12;
 
 export interface CaptureOptions {
   readonly dialog?: boolean;
+  readonly focus?: boolean;
 }
 
 export function prepareScreensFolder(): void {
@@ -82,5 +83,7 @@ export async function captureAllSizes(
     await capture(page, `${prefix}-${state}-${size.name}.png`, options);
   }
 
-  await captureKeyboardFocus(page, prefix, state, options);
+  if (options.focus !== false) {
+    await captureKeyboardFocus(page, prefix, state, options);
+  }
 }

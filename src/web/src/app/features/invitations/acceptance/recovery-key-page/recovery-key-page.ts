@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
@@ -16,14 +16,13 @@ import { InvitationAcceptance } from '../invitation-acceptance';
 })
 export class RecoveryKeyPage {
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly acceptance = inject(InvitationAcceptance);
 
   protected readonly recoveryKey = this.acceptance.recoveryKey;
   protected readonly submitting = signal(false);
   protected readonly failure = signal<string | null>(null);
 
-  protected async continueToDone(): Promise<void> {
+  protected async continueToConfiguration(): Promise<void> {
     if (this.recoveryKey() !== null) {
       this.submitting.set(true);
       const acknowledged = await this.acceptance.acknowledgeRecoveryKey();
@@ -36,6 +35,16 @@ export class RecoveryKeyPage {
       }
     }
 
-    await this.router.navigate(['../done'], { relativeTo: this.route });
+    const organizationId = this.acceptance.organizationId();
+
+    if (organizationId === null) {
+      await this.router.navigate(['/account', 'security']);
+
+      return;
+    }
+
+    await this.router.navigate(['/organizations', organizationId, 'configure'], {
+      queryParams: { setup: 'new' },
+    });
   }
 }

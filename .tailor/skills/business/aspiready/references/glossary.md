@@ -6,6 +6,12 @@
 | Platform administrator | Account with full authority over the platform. There are one or more, all equal. |
 | Organization | A tenant. Owns its own business database and its members. |
 | Initial organization | The organization created by bootstrap, starting in `NeedsConfiguration`. |
+| Responsible person | The e-mail a platform administrator names when creating an organization (or the installer for the initial one). Accepting the organization invitation makes them its administrator; they configure the organization (name, optional logo) once. |
+| Platform organizations | The platform-administrator page (Account → Security → Platform → Organizations) that lists every organization with status, responsible e-mail while pending, creation date and database name, and creates organizations and manages their pending invitation. |
+| Organization status | `Preparing` (database not ready, derived), `NeedsConfiguration`, `Active` or `Suspended`. |
+| Image funnel | The browser-side step that turns any image the browser can open into PNG, JPEG or WebP within 1 MiB and 4096 px before upload (SVG, GIF and BMP become PNG; HEIC, AVIF and others become JPEG), always redrawn without metadata; the backend only accepts those three formats. |
+| Organization database name | `org_` plus the organization id as 32 lowercase hex digits; shown with a Copy button on Platform organizations. |
+| Organization invitation | The invitation a platform administrator sends to the responsible person: Administrator of one organization, valid 24 hours, usable once, replaced by a resend or a change of e-mail. |
 | Organization administrator | Member with full authority inside one organization. There are one or more, all equal. |
 | Member | Account associated with an organization with the minimum access role. |
 | Custom role | Organization-defined role whose permissions add to the Member baseline. |
@@ -35,5 +41,5 @@
 | Database location | The platform record that tells where an organization's database lives. |
 | Localization mode | `multi` (browser detection among en, pt-BR, es, fallback en, persisted preference) or `single` (one forced language, no detection). Default: `multi`. |
 | Appearance | System, Light or Dark theme preference. |
-| Single-organization mode | `Organizations:AllowMultiple = false`: public sign-up joins the configured organization as Member. |
-| Multi-organization mode | `Organizations:AllowMultiple = true`: members join by invitation. |
+| Single-organization mode | `Organizations:AllowMultiple = false` (the default): platform administrators cannot create more organizations. |
+| Multi-organization mode | `Organizations:AllowMultiple = true`: platform administrators can create more organizations (local development and e2e run in this mode). |

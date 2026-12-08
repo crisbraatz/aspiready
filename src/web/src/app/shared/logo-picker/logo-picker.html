@@ -1,0 +1,72 @@
+<div class="flex items-start gap-4">
+  <app-organization-logo
+    size="large"
+    [organizationId]="organizationId()"
+    [version]="savedVersion()"
+    [name]="organizationName()"
+    [previewUrl]="preview()"
+    label="Logo preview"
+    i18n-label="@@logo.picker.previewLabel"
+  />
+  <div class="flex min-w-0 flex-col gap-2">
+    <div class="flex flex-wrap gap-2">
+      <button
+        #chooseButton
+        mat-stroked-button
+        disabledInteractive
+        type="button"
+        [disabled]="disabled()"
+        (click)="openFileDialog()"
+      >
+        @if (hasLogo()) {
+          <span i18n="@@logo.picker.change">Change image</span>
+        } @else {
+          <span i18n="@@logo.picker.choose">Choose image</span>
+        }
+      </button>
+      @if (hasLogo()) {
+        <button
+          mat-button
+          disabledInteractive
+          type="button"
+          [disabled]="disabled()"
+          (click)="remove()"
+        >
+          <span i18n="@@logo.picker.remove">Remove logo</span>
+        </button>
+      }
+    </div>
+    <p class="m-0 text-sm/5 text-pretty text-muted" i18n="@@logo.picker.hint">
+      PNG, JPEG, WebP, SVG, HEIC and more. We resize it to fit 1&nbsp;MB.
+    </p>
+  </div>
+</div>
+<input
+  #fileInput
+  class="hidden"
+  type="file"
+  accept="image/*,.heic,.heif,.avif"
+  tabindex="-1"
+  aria-hidden="true"
+  (change)="choose($event)"
+/>
+<div role="status" class="text-sm/5 text-muted empty:hidden">
+  @if (processing()) {
+    <span i18n="@@logo.picker.processing">Preparing your image…</span>
+  }
+</div>
+<div role="status" class="sr-only">{{ announcementText() }}</div>
+@if (processing()) {
+  <mat-progress-bar
+    mode="indeterminate"
+    aria-label="Preparing your image"
+    i18n-aria-label="@@logo.picker.progressLabel"
+  />
+}
+@if (rateLimitSeconds() !== null) {
+  <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="rateLimitElapsed.emit()" />
+} @else if (message(); as text) {
+  <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+    {{ text }}
+  </div>
+}

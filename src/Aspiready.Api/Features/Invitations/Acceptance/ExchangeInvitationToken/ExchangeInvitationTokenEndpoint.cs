@@ -70,6 +70,6 @@ internal static class ExchangeInvitationTokenEndpoint
 
         acceptanceCookie.Write(httpContext.Response, result.Summary!.InvitationId, result.TokenHash!, Guid.CreateVersion7());
 
-        return TypedResults.Ok(new InvitationSummaryResponse(result.Summary.Email, result.Summary.ExpiresAt));
+        return TypedResults.Ok(InvitationSummaryResponses.From(result.Summary));
     }
 }

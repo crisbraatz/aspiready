@@ -38,6 +38,7 @@ const string composeNoRestartPolicy = "no";
 const string bootstrapServiceName = "bootstrap";
 const string postgresServiceName = "postgres";
 const string rabbitMqServiceName = "rabbitmq";
+const string rustFsServiceName = "rustfs";
 const string composeServiceHealthy = "service_healthy";
 const string composeDashboardServiceName = "compose-dashboard";
 const string aspNetCoreForwardedHeadersKey = "ASPNETCORE_FORWARDEDHEADERS_ENABLED";
@@ -50,6 +51,13 @@ const string localDashboardUpstream = "https://host.containers.internal:17025";
 IResourceBuilder<ParameterResource> installerEmail = builder.AddParameter("installer-email", secret: builder.ExecutionContext.IsPublishMode);
 
 IResourceBuilder<ParameterResource> installerLanguage = builder.AddParameter("installer-language", "en", publishValueAsDefault: true);
+
+IResourceBuilder<ParameterResource> storageBucket = builder.AddParameter("storage-bucket", "aspiready", publishValueAsDefault: true);
+
+IResourceBuilder<ParameterResource> organizationsAllowMultiple = builder.AddParameter(
+    "organizations-allow-multiple",
+    builder.ExecutionContext.IsPublishMode ? "false" : "true",
+    publishValueAsDefault: true);
 
 IResourceBuilder<ParameterResource> rustFsAccessKey = builder.AddParameter(
     "rustfs-access-key",
@@ -104,11 +112,16 @@ _ = compose.ConfigureComposeFile(composeFile =>
         rabbitMqService.Healthcheck = CreateComposeHealthcheck("rabbitmq-diagnostics --quiet ping");
     }
 
+    if (composeFile.Services.TryGetValue(rustFsServiceName, out Service? rustFsService))
+    {
+        rustFsService.Healthcheck = CreateComposeHealthcheck("curl --fail --silent http://127.0.0.1:9000/health");
+    }
+
     if (composeFile.Services.TryGetValue(bootstrapServiceName, out Service? bootstrapService))
     {
         bootstrapService.Restart = composeNoRestartPolicy;
 
-        foreach (string dependency in new[] { postgresServiceName, rabbitMqServiceName })
+        foreach (string dependency in new[] { postgresServiceName, rabbitMqServiceName, rustFsServiceName })
         {
             bootstrapService.DependsOn[dependency] = new ServiceDependency { Condition = composeServiceHealthy };
         }
@@ -144,7 +157,7 @@ IResourceBuilder<ValkeyResource> valkey = builder.AddValkey("valkey", port: valk
     .WithImageTag(valkeyImageTag)
     .WithDataVolume();
 
-IResourceBuilder<ContainerResource> rustFs = builder.AddContainer("rustfs", "rustfs/rustfs", rustFsImageTag)
+IResourceBuilder<ContainerResource> rustFs = builder.AddContainer(rustFsServiceName, "rustfs/rustfs", rustFsImageTag)
     .WithHttpEndpoint(port: rustFsS3HostPort, targetPort: 9000, name: "s3")
     .WithHttpEndpoint(port: rustFsConsoleHostPort, targetPort: 9001, name: "console")
     .WithEnvironment("RUSTFS_ACCESS_KEY", rustFsAccessKey)
@@ -161,16 +174,14 @@ IResourceBuilder<DotnetProjectResource> bootstrap = builder.AddDotnetProject(boo
     .WithEnvironment("Bootstrap__InstallerLanguage", installerLanguage)
     .WaitFor(postgres)
     .WaitFor(platformDatabase)
-    .WaitFor(rabbitMq);
+    .WaitFor(rabbitMq)
+    .WaitFor(rustFs);
 
 IResourceBuilder<DotnetProjectResource> api = builder.AddDotnetProject("api", "../Aspiready.Api/Aspiready.Api.csproj")
     .WithReference(postgres)
     .WithReference(platformDatabase)
     .WithReference(rabbitMq)
     .WithReference(valkey)
-    .WithEnvironment("Storage__ServiceUrl", rustFs.GetEndpoint("s3"))
-    .WithEnvironment("Storage__AccessKey", rustFsAccessKey)
-    .WithEnvironment("Storage__SecretKey", rustFsSecretKey)
     .WithEndpoint("http", endpoint => endpoint.Port = apiHostPort)
     .WaitFor(platformDatabase)
     .WaitFor(rabbitMq)
@@ -184,9 +195,6 @@ IResourceBuilder<DotnetProjectResource> worker = builder.AddDotnetProject("worke
     .WithReference(platformDatabase)
     .WithReference(rabbitMq)
     .WithReference(valkey)
-    .WithEnvironment("Storage__ServiceUrl", rustFs.GetEndpoint("s3"))
-    .WithEnvironment("Storage__AccessKey", rustFsAccessKey)
-    .WithEnvironment("Storage__SecretKey", rustFsSecretKey)
     .WaitFor(platformDatabase)
     .WaitFor(rabbitMq)
     .WaitFor(valkey)
@@ -200,6 +208,16 @@ IResourceBuilder<DotnetProjectResource> worker = builder.AddDotnetProject("worke
         Retries = 3,
         StartPeriod = "30s",
     });
+
+foreach (IResourceBuilder<DotnetProjectResource> stored in new[] { bootstrap, api, worker })
+{
+    _ = stored
+        .WithEnvironment("Storage__ServiceUrl", rustFs.GetEndpoint("s3"))
+        .WithEnvironment("Storage__AccessKey", rustFsAccessKey)
+        .WithEnvironment("Storage__SecretKey", rustFsSecretKey)
+        .WithEnvironment("Storage__Bucket", storageBucket)
+        .WithEnvironment("Organizations__AllowMultiple", organizationsAllowMultiple);
+}
 
 if (builder.ExecutionContext.IsPublishMode)
 {

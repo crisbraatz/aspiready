@@ -29,6 +29,7 @@ public sealed class GetCurrentInvitationTests : IAsyncLifetime
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        await PlatformScope.EnsureInstallationSecretAsync(api.Services, fixture.Time).ConfigureAwait(true);
         using ApiSession session = new(api);
 
         using HttpResponseMessage response = await session.GetAsync(CurrentPath).ConfigureAwait(true);

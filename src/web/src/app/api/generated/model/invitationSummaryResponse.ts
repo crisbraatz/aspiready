@@ -6,4 +6,13 @@ export interface InvitationSummaryResponse {
   email: string;
   /** When the invitation stops being valid. */
   expiresAt: string;
+  /** Either `installer` (the first administrator of the installation) or `organization` (the administrator of an organization). */
+  kind: string;
+  /**
+   * The name of the organization the invitation is for. Null for the installer invitation.
+   * @nullable
+   */
+  organizationName: string | null;
+  /** Whether the e-mail address already has an account, so the person signs in and joins instead of creating one. Always false for the installer invitation. */
+  accountExists: boolean;
 }

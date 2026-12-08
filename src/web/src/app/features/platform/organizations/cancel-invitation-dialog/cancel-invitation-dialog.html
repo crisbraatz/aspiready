@@ -1,0 +1,39 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@platform.cancel.title">
+  Cancel this invitation?
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@platform.cancel.body">
+      The link sent for {{ target.label }} stops working at once. You can send a new invitation
+      later.
+    </p>
+    <div role="status" class="sr-only">
+      @if (busy()) {
+        <span i18n="@@platform.cancel.busy">Canceling…</span>
+      }
+    </div>
+    @if (rateLimitSeconds() !== null) {
+      <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="clearRateLimit()" />
+    } @else if (failure(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.cancel.keep" (click)="keep()">
+    Keep invitation
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@platform.cancel.confirm"
+    (click)="cancelInvitation()"
+  >
+    Cancel invitation
+  </button>
+</mat-dialog-actions>

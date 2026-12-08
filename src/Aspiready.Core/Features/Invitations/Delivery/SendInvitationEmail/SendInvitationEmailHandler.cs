@@ -3,17 +3,30 @@ using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Infrastructure.Persistence;
 
+using JasperFx.Core;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using Wolverine;
+using Wolverine.ErrorHandling;
+using Wolverine.Runtime.Handlers;
 
 namespace Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 
 public static partial class SendInvitationEmailHandler
 {
-    private const string TemplateName = "InvitationEmail";
+    private const string InstallerTemplateName = "InvitationEmail";
+
+    private const string OrganizationTemplateName = "OrganizationInvitationEmail";
+
+    public static void Configure(HandlerChain chain)
+    {
+        ArgumentNullException.ThrowIfNull(chain);
+
+        _ = chain.OnException<DbUpdateConcurrencyException>().ScheduleRetry(1.Seconds());
+    }
 
     public static async Task<Invitation?> LoadAsync(SendInvitationEmailCommand command, PlatformDbContext platform, CancellationToken cancellationToken)
     {
@@ -58,10 +71,14 @@ public static partial class SendInvitationEmailHandler
         ArgumentNullException.ThrowIfNull(envelope);
 
         string token = InvitationToken.Generate();
-        int validityHours = (int)options.Value.InstallerValidity.TotalHours;
-        EmailContent content = composer.Compose(invitation.Email, invitation.Language, token, validityHours);
+        bool forOrganization = invitation.Kind == InvitationKind.Organization;
+        string templateName = forOrganization ? OrganizationTemplateName : InstallerTemplateName;
+        TimeSpan validity = forOrganization ? options.Value.OrganizationValidity : options.Value.InstallerValidity;
+        EmailContent content = forOrganization
+            ? composer.ComposeForOrganization(invitation.Email, invitation.Language, token, (int)validity.TotalHours, await ReadOrganizationNameAsync(invitation, platform, cancellationToken).ConfigureAwait(false))
+            : composer.Compose(invitation.Email, invitation.Language, token, (int)validity.TotalHours);
 
-        LogSending(logger, invitation.Id, TemplateName, invitation.Language, envelope.Attempts);
+        LogSending(logger, invitation.Id, templateName, invitation.Language, envelope.Attempts);
 
         await sender.SendAsync(content, cancellationToken).ConfigureAwait(false);
 
@@ -79,7 +96,18 @@ public static partial class SendInvitationEmailHandler
             SubjectId = invitation.Id,
         });
 
-        LogSent(logger, invitation.Id, TemplateName, invitation.Language);
+        LogSent(logger, invitation.Id, templateName, invitation.Language);
+    }
+
+    private static async Task<string> ReadOrganizationNameAsync(Invitation invitation, PlatformDbContext platform, CancellationToken cancellationToken)
+    {
+        string? name = await platform.Organizations
+            .Where(organization => organization.Id == invitation.OrganizationId)
+            .Select(organization => organization.Name)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return name ?? throw new InvalidOperationException($"The organization of invitation {invitation.Id} has no name.");
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Sending invitation {InvitationId} with template {Template} in {Language}, attempt {Attempt}.")]

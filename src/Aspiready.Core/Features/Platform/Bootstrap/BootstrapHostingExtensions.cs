@@ -1,5 +1,6 @@
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Invitations;
+using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform.Bootstrap.RunBootstrap;
 using Aspiready.Core.Infrastructure.Persistence;
 
@@ -17,6 +18,7 @@ public static class BootstrapHostingExtensions
 
         _ = builder.AddLocalizationSettings();
         _ = builder.AddInvitationOptions();
+        _ = builder.AddOrganizationOptions();
 
         _ = builder.Services.Configure<BootstrapOptions>(builder.Configuration.GetSection(BootstrapOptions.SectionName));
         _ = builder.Services.AddSingleton<PlatformDatabaseInitializer>();

@@ -11,7 +11,7 @@ import {
 
 import { formatCountdown } from '../countdown/format-countdown';
 
-const defaultSeconds = 60;
+export const defaultRetrySeconds = 60;
 
 @Component({
   selector: 'app-rate-limit-notice',
@@ -27,7 +27,7 @@ export class RateLimitNotice {
   readonly elapsed = output();
 
   private readonly startSeconds = computed(() =>
-    Math.max(1, Math.ceil(this.seconds() ?? defaultSeconds)),
+    Math.max(1, Math.ceil(this.seconds() ?? defaultRetrySeconds)),
   );
   private readonly remaining = linkedSignal(() => this.startSeconds());
 

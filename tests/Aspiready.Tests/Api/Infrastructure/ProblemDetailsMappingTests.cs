@@ -135,6 +135,29 @@ public sealed class ProblemDetailsMappingTests
 
     [Theory]
     [Trait("Category", "Unit")]
+    [InlineData("POST", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/configuration", 409, "organization.alreadyConfigured")]
+    [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/name", 412, "organization.versionMismatch")]
+    [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/logo", 412, "organization.versionMismatch")]
+    [InlineData("DELETE", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation", 409, "invitation.changed")]
+    [InlineData("PUT", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation", 409, "invitation.changed")]
+    [InlineData("POST", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation/resend", 409, "invitation.changed")]
+    public async Task OrganizationConcurrencyConflictsAreMappedToTheirOwnProblem(string method, string path, int status, string code)
+    {
+        DefaultHttpContext context = ContextFor(path, out MemoryStream stream, method);
+        await using (stream.ConfigureAwait(true))
+        {
+            bool handled = await new ProblemDetailsExceptionHandler().TryHandleAsync(context, ExceptionOf("concurrency"), TestContext.Current.CancellationToken).ConfigureAwait(true);
+            stream.Position = 0;
+            using JsonDocument body = await JsonDocument.ParseAsync(stream, cancellationToken: TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.True(handled);
+            Assert.Equal(status, context.Response.StatusCode);
+            Assert.Equal(code, body.RootElement.GetProperty("code").GetString());
+        }
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
     [InlineData("concurrency", "/api/account/recovery-key/acknowledgment")]
     [InlineData("uniqueViolation", "/api/account/recovery-key/acknowledgment")]
     [InlineData("update", "/api/invitations/current/acceptance")]
@@ -180,10 +203,11 @@ public sealed class ProblemDetailsMappingTests
         Assert.Equal(["account.name.required"], body.RootElement.GetProperty("errors").GetProperty("name").EnumerateArray().Select(item => item.GetString()).ToArray());
     }
 
-    private static DefaultHttpContext ContextFor(string path, out MemoryStream stream)
+    private static DefaultHttpContext ContextFor(string path, out MemoryStream stream, string method = "GET")
     {
         stream = new MemoryStream();
         DefaultHttpContext context = new();
+        context.Request.Method = method;
         context.Request.Path = path;
         context.Response.Body = stream;
         context.RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider();

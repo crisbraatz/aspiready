@@ -283,14 +283,14 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Accepts the installer invitation and creates the first account.",
-        "description": "Verifies the passkey (user verification required, the user handle must be the account id the server prepared) and then creates the account\nin one transaction: account, passkey, platform administrator grant, administrator membership of the initial organization and the audit entry.\nThe e-mail address and the roles come only from the invitation; any value of that kind in the request body is ignored.\nOn success the server signs the new account in, issues a fresh antiforgery token and returns the recovery key once.\nIf two requests race, exactly one succeeds and the other gets `invitation.invalid`.",
-        "operationId": "AcceptInstallerInvitation",
+        "summary": "Accepts an invitation for a person who has no account yet and creates the account.",
+        "description": "Verifies the passkey (user verification required, the user handle must be the account id the server prepared) and then creates the account\nin one transaction: account, passkey, the grants of the invitation (platform administrator for the installer invitation, the administrator membership of its organization for both kinds) and the audit entries.\nThe e-mail address and the roles come only from the invitation; any value of that kind in the request body is ignored.\nAn invitation whose e-mail address already has an account cannot be accepted this way (code `invitation.invalid`); that person joins with `POST /api/invitations/current/membership` instead.\nOn success the server signs the new account in, issues a fresh antiforgery token and returns the recovery key once.\nIf two requests race, exactly one succeeds and the other gets `invitation.invalid`.",
+        "operationId": "AcceptInvitation",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptInstallerInvitationRequest"
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
               }
             }
           },
@@ -298,17 +298,99 @@
         },
         "responses": {
           "201": {
-            "description": "The account was created. The body holds the recovery key.",
+            "description": "The account was created. The body holds the recovery key and the organization the person administers.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AcceptInstallerInvitationResponse"
+                  "$ref": "#/components/schemas/AcceptInvitationResponse"
                 }
               }
             }
           },
           "400": {
             "description": "The name is invalid (codes `account.name.required` and `account.name.tooLong`), the passkey failed (code `invitation.passkeyFailed`), the invitation is not valid (code `invitation.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation has expired (code `invitation.expired`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/current/membership": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "summary": "Makes the signed-in account administrator of the organization the invitation is for.",
+        "description": "For people who already have an account. The request needs the acceptance cookie set by the token exchange and a signed-in session.\nThe session account must be the account of the invited e-mail address; any other account is refused with `invitation.wrongAccount` and the answer never reveals the invited address.\nIn one transaction the membership is added or restored with the Administrator role, the invitation is consumed and the audit entries are written.\nPlatform grants are never changed.",
+        "operationId": "JoinOrganization",
+        "responses": {
+          "200": {
+            "description": "The account administers the organization now. The body holds its identifier.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinOrganizationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no acceptance session, the invitation is not valid for membership (code `invitation.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The signed-in account is not the invited one (code `invitation.wrongAccount`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1970,11 +2052,1024 @@
           }
         }
       }
+    },
+    "/api/organizations": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Lists the organizations the signed-in account administers.",
+        "description": "The oldest organization comes first. The client uses the list to send the person to the configuration of an organization that needs it and to fill the organizations page.\nThe response is never stored by caches.",
+        "operationId": "ListMyOrganizations",
+        "responses": {
+          "200": {
+            "description": "The organizations the account administers. The list is empty when there are none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrganizationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Returns an organization for its Settings page.",
+        "description": "Only administrators of the organization can read it. A person who is not a member gets the same answer as for an unknown identifier. The response is never stored by caches.",
+        "operationId": "GetOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization, with the version to send in `If-Match`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist or the account is not a member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/logo": {
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Removes the logo of an organization.",
+        "description": "Only administrators of the organization can remove the logo, and the request carries the organization `version` in the `If-Match` header. Removing an organization without a logo succeeds without a change.\nThe stored image is deleted afterwards.",
+        "operationId": "RemoveOrganizationLogo",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The organization has no logo."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is suspended or the account is not a member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `organization.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Returns the logo image of an organization.",
+        "description": "Organization members and platform administrators can read the logo; everyone else gets the same answer as for an unknown organization.\nThe image is served with its verified type, `X-Content-Type-Options: nosniff`, an inline disposition, a sandboxing content security policy and a one-year immutable private cache. The `v` value changes with every logo, so a new logo has a new address.",
+        "operationId": "GetOrganizationLogo",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "v",
+            "in": "query",
+            "description": "The logo version from the organization. A version that is not the current one is not found.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization has no such logo or the account may not see it (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The file storage is unavailable (code `storage.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Stores the logo of an organization.",
+        "description": "The body is the raw image: PNG, JPEG or WebP of at most 1 MB (1,048,576 bytes). The real format comes from the leading bytes of the file, whatever `Content-Type` says.\nOnly administrators of the organization can upload, and the request carries the organization `version` in the `If-Match` header. The check happens before the body is read.\nThe previous logo is removed from the storage afterwards. The new logo version changes the image address, so caches never show an old logo.",
+        "operationId": "UploadOrganizationLogo",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The logo is stored. The body holds its version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOrganizationLogoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The image is larger than 1 MB (code `organization.logo.tooLarge`), is not a PNG, JPEG or WebP image (code `organization.logo.unsupported`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is suspended or the account is not a member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `organization.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many uploads (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The file storage is unavailable (code `storage.unavailable`) or the request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/configuration": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Completes the configuration of an organization.",
+        "description": "Only administrators of the organization can configure it. In one transaction the name is stored, the organization becomes active and the audit entry is written.\nAn organization whose database is still being prepared cannot be configured yet.",
+        "operationId": "ConfigureOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The organization is configured and active."
+          },
+          "400": {
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is suspended or the account is not a member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is already in use (code `organization.name.taken`), the organization is still preparing (code `organization.preparing`) or it is already configured, also when another request configured it first (code `organization.alreadyConfigured`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/name": {
+      "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Renames an organization.",
+        "description": "Only administrators of the organization can rename it. The request carries the row version read from the organization in the `If-Match` header; an older or missing version is refused so a stale page never overwrites a newer change.",
+        "operationId": "RenameOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The organization was renamed."
+          },
+          "400": {
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is suspended or the account is not a member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is already in use (code `organization.name.taken`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing, stale or the organization changed while the request ran (code `organization.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Creates an organization and invites the person who will configure it.",
+        "description": "Only platform administrators can create organizations. In one transaction the organization, its database location, the organization invitation and the audit entries are stored, and the database provisioning is queued.\nThe invitation e-mail is sent after the database is ready, in the language of the request (the configured language in single-language installations).\nCreating organizations is refused while the installation allows a single organization.",
+        "operationId": "CreateOrganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrganizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The organization was created and is preparing its database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateOrganizationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`), the e-mail address (code `invitation.email.format`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not a platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is already in use (code `organization.name.taken`) or the installation allows a single organization (code `organization.multipleNotAllowed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Lists the organizations of the installation, newest first.",
+        "description": "Only platform administrators can list organizations. The status is derived: an organization is preparing until its database is ready, then it needs configuration until it is configured. A suspended organization is reported as suspended whatever its database state.\nThe responsible e-mail address is returned only while an invitation is pending. The response is never stored by caches.",
+        "operationId": "ListPlatformOrganizations",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "The number of organizations per page. It defaults to 50 and is limited to 1 through 100.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not a platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations/{organizationId}/invitation": {
+      "delete": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Cancels the pending organization invitation.",
+        "description": "Only platform administrators can cancel invitations. The link stops working at once and the organization stays without an invitation until it is resent or its e-mail address is changed.",
+        "operationId": "RevokeOrganizationInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The organization the invitation belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invitation was cancelled."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not a platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No invitation is pending, it was accepted or the organization is already active (code `invitation.notPending`) or the invitation changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Invites another person to administer the organization.",
+        "description": "Only platform administrators can change the recipient. The previous link stops working and the new one is sent to the new address, valid for 24 hours from sending.\nAfter a cancellation or an expiry this invites the new address. The e-mail is sent once the organization database is ready.",
+        "operationId": "ChangeOrganizationInvitationRecipient",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The organization the invitation belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOrganizationInvitationRecipientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The invitation was replaced and will be sent."
+          },
+          "400": {
+            "description": "The e-mail address (code `invitation.email.format`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not a platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation was accepted or the organization is already active (code `invitation.notPending`) or the invitation changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations/{organizationId}/invitation/resend": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Sends the organization invitation again with a new link.",
+        "description": "Only platform administrators can resend invitations. The previous link stops working and the new one is valid for 24 hours from sending.\nAfter a cancellation or an expiry this invites the same address again. The e-mail is sent once the organization database is ready.",
+        "operationId": "ResendOrganizationInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The organization the invitation belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invitation was replaced and will be sent."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not a platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation was accepted or the organization is already active (code `invitation.notPending`) or the invitation changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "AcceptInstallerInvitationRequest": {
+      "AcceptInvitationRequest": {
         "required": [
           "name",
           "credential"
@@ -1999,18 +3094,24 @@
         },
         "description": "The name and the passkey of the new account."
       },
-      "AcceptInstallerInvitationResponse": {
+      "AcceptInvitationResponse": {
         "required": [
-          "recoveryKey"
+          "recoveryKey",
+          "organizationId"
         ],
         "type": "object",
         "properties": {
           "recoveryKey": {
             "type": "string",
             "description": "The recovery key in groups of four characters. It is shown once and only its hash is stored."
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "The organization the new account administers. The client continues to its configuration.",
+            "format": "uuid"
           }
         },
-        "description": "The result of accepting the installer invitation."
+        "description": "The result of accepting an invitation."
       },
       "AccountSecurityResponse": {
         "required": [
@@ -2018,7 +3119,8 @@
           "email",
           "totpEnabled",
           "recoveryKeyCreatedAt",
-          "recoveryKeyAcknowledged"
+          "recoveryKeyAcknowledged",
+          "isPlatformAdministrator"
         ],
         "type": "object",
         "properties": {
@@ -2045,6 +3147,10 @@
           "recoveryKeyAcknowledged": {
             "type": "boolean",
             "description": "Whether the person confirmed that the current recovery key was saved. A new or replaced key starts as not acknowledged."
+          },
+          "isPlatformAdministrator": {
+            "type": "boolean",
+            "description": "Whether the account administers the installation, so the client shows the platform links."
           }
         },
         "description": "The security summary of the signed-in account."
@@ -2089,6 +3195,30 @@
         },
         "description": "The grant that was started and the passkey options that continue the ceremony."
       },
+      "ChangeOrganizationInvitationRecipientRequest": {
+        "required": [
+          "email",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A single e-mail address of at most 256 characters, with no display name."
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the invitation e-mail: `en`, `pt-BR` or `es`. Ignored in single-language installations."
+          }
+        },
+        "description": "The person to invite."
+      },
       "CompleteRecoveryResponse": {
         "required": [
           "recoveryKey"
@@ -2101,6 +3231,22 @@
           }
         },
         "description": "The result of completing the recovery."
+      },
+      "ConfigureOrganizationRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name; whitespace is trimmed and collapsed, 1 to 100 characters, unique ignoring case."
+          }
+        },
+        "description": "The configuration of an organization."
       },
       "ConfirmRecoveryTotpRequest": {
         "required": [
@@ -2142,6 +3288,52 @@
           }
         },
         "description": "Confirms the enrollment with a code from the authenticator app."
+      },
+      "CreateOrganizationRequest": {
+        "required": [
+          "name",
+          "responsibleEmail",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name; whitespace is trimmed and collapsed, 1 to 100 characters, unique ignoring case."
+          },
+          "responsibleEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A single e-mail address of at most 256 characters, with no display name."
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the invitation e-mail: `en`, `pt-BR` or `es`. Ignored in single-language installations."
+          }
+        },
+        "description": "The organization to create and the person who will configure it."
+      },
+      "CreateOrganizationResponse": {
+        "required": [
+          "organizationId"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization, which is preparing its database.",
+            "format": "uuid"
+          }
+        },
+        "description": "The created organization."
       },
       "CreatePasskeyOptionsRequest": {
         "required": [
@@ -2243,7 +3435,10 @@
       "InvitationSummaryResponse": {
         "required": [
           "email",
-          "expiresAt"
+          "expiresAt",
+          "kind",
+          "organizationName",
+          "accountExists"
         ],
         "type": "object",
         "properties": {
@@ -2255,9 +3450,38 @@
             "type": "string",
             "description": "When the invitation stops being valid.",
             "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Either `installer` (the first administrator of the installation) or `organization` (the administrator of an organization)."
+          },
+          "organizationName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the organization the invitation is for. Null for the installer invitation."
+          },
+          "accountExists": {
+            "type": "boolean",
+            "description": "Whether the e-mail address already has an account, so the person signs in and joins instead of creating one. Always false for the installer invitation."
           }
         },
         "description": "The invitation that is being accepted."
+      },
+      "JoinOrganizationResponse": {
+        "required": [
+          "organizationId"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The organization the account now administers. The client continues to its configuration.",
+            "format": "uuid"
+          }
+        },
+        "description": "The result of joining an organization."
       },
       "JsonElement": { },
       "LocalizationSettingsResponse": {
@@ -2285,6 +3509,230 @@
           }
         },
         "description": "How the site is localized."
+      },
+      "MyOrganizationResponse": {
+        "required": [
+          "organizationId",
+          "name",
+          "status",
+          "logoVersion",
+          "needsConfiguration",
+          "ready"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name. It is null until the organization is configured."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `needsConfiguration`, `active` or `suspended`."
+          },
+          "logoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the logo for `GET /api/organizations/{id}/logo?v=`. Null when the organization has no logo.",
+            "format": "uuid"
+          },
+          "needsConfiguration": {
+            "type": "boolean",
+            "description": "Whether the organization still has to be configured."
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Whether the organization database is ready, so the configuration can be completed."
+          }
+        },
+        "description": "An organization the signed-in account administers."
+      },
+      "MyOrganizationsResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyOrganizationResponse"
+            },
+            "description": "The organizations, oldest first."
+          }
+        },
+        "description": "The organizations the signed-in account administers."
+      },
+      "OrganizationResponse": {
+        "required": [
+          "organizationId",
+          "name",
+          "status",
+          "ready",
+          "logoVersion",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name. It is null until the organization is configured."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `needsConfiguration`, `active` or `suspended`."
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Whether the organization database is ready, so the configuration can be completed."
+          },
+          "logoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the logo for `GET /api/organizations/{id}/logo?v=`. Null when the organization has no logo.",
+            "format": "uuid"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The row version. Changes send it back in the `If-Match` header.",
+            "format": "uint32"
+          }
+        },
+        "description": "An organization as its administrators see it in Settings."
+      },
+      "PlatformOrganizationResponse": {
+        "required": [
+          "organizationId",
+          "name",
+          "status",
+          "responsibleEmail",
+          "invitationManageable",
+          "databaseName",
+          "logoVersion",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name. It is null until the name is set."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `preparing` (the database is not ready), `needsConfiguration`, `active` or `suspended`."
+          },
+          "responsibleEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address the pending invitation was sent to. Null when no invitation is pending."
+          },
+          "invitationManageable": {
+            "type": "boolean",
+            "description": "Whether the invitation can be resent, changed or cancelled: the organization needs configuration and its invitation was not accepted."
+          },
+          "databaseName": {
+            "type": "string",
+            "description": "The name of the organization database."
+          },
+          "logoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the logo for `GET /api/organizations/{id}/logo?v=`. Null when the organization has no logo.",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the organization was created.",
+            "format": "date-time"
+          }
+        },
+        "description": "An organization as the platform administrators see it."
+      },
+      "PlatformOrganizationsResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "allowMultiple"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformOrganizationResponse"
+            },
+            "description": "The organizations of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of organizations per page, from 1 to 100.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of organizations of the installation.",
+            "format": "int32"
+          },
+          "allowMultiple": {
+            "type": "boolean",
+            "description": "Whether the installation accepts more than one organization."
+          }
+        },
+        "description": "One page of organizations, newest first."
       },
       "ProblemDetails": {
         "type": "object",
@@ -2483,6 +3931,22 @@
         },
         "description": "The new passkey of the account being recovered."
       },
+      "RenameOrganizationRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name; whitespace is trimmed and collapsed, 1 to 100 characters, unique ignoring case."
+          }
+        },
+        "description": "The new name of an organization."
+      },
       "SignInChallengeResponse": {
         "required": [
           "attemptsRemaining",
@@ -2627,6 +4091,20 @@
         },
         "description": "The new authenticator key, ready to be added to an authenticator app."
       },
+      "UploadOrganizationLogoResponse": {
+        "required": [
+          "logoVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "logoVersion": {
+            "type": "string",
+            "description": "The version for `GET /api/organizations/{id}/logo?v=`. It changes with every logo.",
+            "format": "uuid"
+          }
+        },
+        "description": "The stored logo."
+      },
       "VerifyGrantCodeRequest": {
         "required": [
           "code"
@@ -2725,6 +4203,12 @@
     },
     {
       "name": "TOTP"
+    },
+    {
+      "name": "Organizations"
+    },
+    {
+      "name": "Platform"
     }
   ]
 }

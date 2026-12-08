@@ -1,0 +1,166 @@
+<app-account-panel>
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        appFocusOnRender
+        i18n="@@organization.configure.loading"
+      >
+        Loading your organization…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@organization.configure.loadingLabel"
+      />
+    }
+    @case ('notFound') {
+      <h1
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        appFocusOnRender
+        i18n="@@organization.configure.notFound.title"
+      >
+        We can't find this organization
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.configure.notFound.body"
+      >
+        Check the link you used, or go back to your account.
+      </p>
+      <a
+        mat-flat-button
+        routerLink="/account/security"
+        class="w-full"
+        i18n="@@organization.configure.goToSecurity"
+      >
+        Go to Security
+      </a>
+    }
+    @case ('error') {
+      <h1
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        appFocusOnRender
+        i18n="@@organization.configure.error.title"
+      >
+        We can't load your organization
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.configure.error.body"
+      >
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full"
+        i18n="@@organization.configure.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      @if (showProgress) {
+        <app-step-progress [current]="4" [total]="4" />
+      }
+      <h1
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        appFocusOnRender
+        i18n="@@organization.configure.title"
+      >
+        Set up your organization
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organization.configure.body">
+        Give it a name and, if you like, a logo. You can change both later.
+      </p>
+      <form
+        id="organization-configuration-form"
+        class="flex flex-col gap-6"
+        novalidate
+        (submit)="save($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n="@@organization.configure.nameLabel">Name</mat-label>
+          <input
+            matInput
+            type="text"
+            autocomplete="off"
+            [errorStateMatcher]="name.errorStateMatcher"
+            [formField]="name.form.name"
+          />
+          @if (name.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          } @else {
+            <mat-hint i18n="@@organization.configure.nameHint">1–100 characters</mat-hint>
+          }
+        </mat-form-field>
+        <div class="flex flex-col gap-2" role="group" aria-labelledby="organization-logo-label">
+          <span
+            id="organization-logo-label"
+            class="text-sm/5 font-medium"
+            i18n="@@organization.configure.logoLabel"
+            >Logo (optional)</span
+          >
+          <app-logo-picker
+            [organizationName]="name.cleanName()"
+            [busy]="submitting()"
+            [failure]="logoFailure()"
+            [rateLimitSeconds]="rateLimitSeconds()"
+            (logoChosen)="chooseLogo($event)"
+            (logoRemoved)="discardLogo()"
+            (rateLimitElapsed)="clearRateLimit()"
+          />
+        </div>
+      </form>
+      <div role="status" class="sr-only">
+        @if (submitting()) {
+          <span i18n="@@organization.configure.saving">Saving…</span>
+        }
+      </div>
+      @if (saveRateLimitSeconds() !== null) {
+        <app-rate-limit-notice
+          [seconds]="saveRateLimitSeconds()"
+          (elapsed)="clearSaveRateLimit()"
+        />
+      } @else if (failure(); as message) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ message }}
+        </div>
+      }
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="organization-configuration-form"
+        class="w-full"
+        i18n="@@organization.configure.submit"
+        [disabled]="submitting() || saveRateLimitSeconds() !== null"
+        [attr.aria-busy]="submitting()"
+      >
+        Save and continue
+      </button>
+      @if (canSkipLogo()) {
+        <button
+          mat-stroked-button
+          disabledInteractive
+          type="button"
+          class="w-full"
+          [disabled]="submitting()"
+          i18n="@@organization.configure.skipLogo"
+          (click)="continueWithoutLogo()"
+        >
+          Continue without a logo
+        </button>
+      }
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="switchLanguage($event)"
+  />
+</app-account-panel>

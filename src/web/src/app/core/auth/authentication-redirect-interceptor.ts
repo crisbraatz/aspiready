@@ -13,7 +13,12 @@ import { toReturnUrl } from './return-url';
 
 export const skipAuthenticationRedirect = new HttpContextToken<boolean>(() => false);
 
-const protectedPaths = ['/api/account', '/api/auth/sign-out'];
+const protectedPaths = [
+  '/api/account',
+  '/api/auth/sign-out',
+  '/api/organizations',
+  '/api/platform',
+];
 
 export const authenticationRedirectInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);

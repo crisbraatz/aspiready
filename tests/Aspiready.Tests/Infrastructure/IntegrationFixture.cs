@@ -1,3 +1,6 @@
+using Aspiready.Tests.Infrastructure.Storage;
+
+using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 
 using JasperFx.Resources;
@@ -20,6 +23,10 @@ internal sealed class IntegrationFixture : IAsyncDisposable
 {
     public static readonly DateTimeOffset StartInstant = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
 
+    public const string StorageBucket = "aspiready-tests";
+
+    private const ushort StoragePort = 9000;
+
     private static readonly SemaphoreSlim SharedGate = new(1, 1);
 
     private static IntegrationFixture? s_shared;
@@ -31,6 +38,13 @@ internal sealed class IntegrationFixture : IAsyncDisposable
     private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("docker.io/library/rabbitmq:4.4.1-management").Build();
 
     private readonly RedisContainer _valkey = new RedisBuilder("docker.io/valkey/valkey:9.2.1").Build();
+
+    private readonly IContainer _rustFs = new ContainerBuilder("docker.io/rustfs/rustfs:1.0.7")
+        .WithPortBinding(StoragePort, assignRandomHostPort: true)
+        .WithEnvironment("RUSTFS_ACCESS_KEY", StorageAccessKey)
+        .WithEnvironment("RUSTFS_SECRET_KEY", StorageSecretKey)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(StoragePort).ForPath("/health")))
+        .Build();
 
     private readonly SemaphoreSlim _hostGate = new(1, 1);
 
@@ -63,12 +77,22 @@ internal sealed class IntegrationFixture : IAsyncDisposable
 
     public string ValkeyConnectionString => _valkey.GetConnectionString();
 
+    public string StorageServiceUrl => $"http://{_rustFs.Hostname}:{_rustFs.GetMappedPublicPort(StoragePort)}";
+
+    public static string StorageAccessKey { get; } = "access" + Guid.NewGuid().ToString("N");
+
+    public static string StorageSecretKey { get; } = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
+
     public IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>(StringComparer.Ordinal)
     {
         ["ConnectionStrings:platform"] = PlatformConnectionString,
         ["ConnectionStrings:postgres"] = ServerConnectionString,
         ["ConnectionStrings:rabbitmq"] = RabbitMqConnectionString,
         ["ConnectionStrings:valkey"] = ValkeyConnectionString,
+        ["Storage:ServiceUrl"] = StorageServiceUrl,
+        ["Storage:AccessKey"] = StorageAccessKey,
+        ["Storage:SecretKey"] = StorageSecretKey,
+        ["Storage:Bucket"] = StorageBucket,
         ["Smtp:Host"] = "localhost",
         ["Smtp:Port"] = "1025",
         ["Smtp:SecureSocketOptions"] = "None",
@@ -265,6 +289,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         await _postgres.DisposeAsync().ConfigureAwait(false);
         await _rabbitMq.DisposeAsync().ConfigureAwait(false);
         await _valkey.DisposeAsync().ConfigureAwait(false);
+        await _rustFs.DisposeAsync().ConfigureAwait(false);
 
         _hostGate.Dispose();
     }
@@ -274,6 +299,9 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         await Task.WhenAll(
             _postgres.StartAsync(cancellationToken),
             _rabbitMq.StartAsync(cancellationToken),
-            _valkey.StartAsync(cancellationToken)).ConfigureAwait(false);
+            _valkey.StartAsync(cancellationToken),
+            _rustFs.StartAsync(cancellationToken)).ConfigureAwait(false);
+
+        await StorageTestSupport.CreateBucketAsync(this, cancellationToken).ConfigureAwait(false);
     }
 }

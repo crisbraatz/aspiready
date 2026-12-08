@@ -34,7 +34,10 @@ export class InvitationEntryPage implements OnInit {
 
   protected async openInvitation(): Promise<void> {
     if (await this.acceptance.open()) {
-      await this.router.navigate(['name'], { relativeTo: this.route, replaceUrl: true });
+      await this.router.navigate([this.acceptance.existingAccount() ? 'join' : 'name'], {
+        relativeTo: this.route,
+        replaceUrl: true,
+      });
     }
   }
 }

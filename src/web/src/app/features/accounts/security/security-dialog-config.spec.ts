@@ -43,6 +43,17 @@ describe('securityDialogConfig', () => {
       );
     });
 
+    it('passes the data to the dialog', async () => {
+      const { dialog, open } = dialogClosingWith(true);
+
+      await openSecurityDialog(dialog, exampleDialog, { organizationId: 'abc' });
+
+      expect(open).toHaveBeenCalledExactlyOnceWith(
+        exampleDialog,
+        expect.objectContaining({ data: { organizationId: 'abc' } }),
+      );
+    });
+
     it('reports a change only when the dialog closed with true', async () => {
       expect(await openSecurityDialog(dialogClosingWith(true).dialog, exampleDialog)).toBe(true);
       expect(await openSecurityDialog(dialogClosingWith(false).dialog, exampleDialog)).toBe(false);

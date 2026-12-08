@@ -19,6 +19,11 @@ internal static class ApiProblems
         return Create(ProblemCodes.InvitationExpired, StatusCodes.Status410Gone, "The invitation has expired.");
     }
 
+    public static ProblemHttpResult InvitationWrongAccount()
+    {
+        return Create(ProblemCodes.InvitationWrongAccount, StatusCodes.Status403Forbidden, "The invitation is for a different account.");
+    }
+
     public static ProblemHttpResult PasskeyFailed()
     {
         return Create(ProblemCodes.InvitationPasskeyFailed, StatusCodes.Status400BadRequest, "The passkey could not be verified.");
@@ -140,6 +145,63 @@ internal static class ApiProblems
     public static ProblemHttpResult RecoveryIncomplete()
     {
         return Create(ProblemCodes.RecoveryIncomplete, StatusCodes.Status409Conflict, "The recovery is not ready to complete.");
+    }
+
+    public static ProblemHttpResult OrganizationNameTaken()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["name"] = [ProblemCodes.OrganizationNameTaken] };
+
+        return Create(ProblemCodes.OrganizationNameTaken, StatusCodes.Status409Conflict, "The organization name is already in use.", errors);
+    }
+
+    public static ProblemHttpResult OrganizationNotFound()
+    {
+        return Create(ProblemCodes.OrganizationNotFound, StatusCodes.Status404NotFound, "The organization was not found.");
+    }
+
+    public static ProblemHttpResult OrganizationPreparing()
+    {
+        return Create(ProblemCodes.OrganizationPreparing, StatusCodes.Status409Conflict, "The organization is still preparing its database.");
+    }
+
+    public static ProblemHttpResult OrganizationAlreadyConfigured()
+    {
+        return Create(ProblemCodes.OrganizationAlreadyConfigured, StatusCodes.Status409Conflict, "The organization is already configured.");
+    }
+
+    public static ProblemHttpResult OrganizationVersionMismatch()
+    {
+        return Create(ProblemCodes.OrganizationVersionMismatch, StatusCodes.Status412PreconditionFailed, "The organization changed since it was loaded.");
+    }
+
+    public static ProblemHttpResult OrganizationLogoTooLarge()
+    {
+        return Create(ProblemCodes.OrganizationLogoTooLarge, StatusCodes.Status400BadRequest, "The logo is larger than 1 MB.");
+    }
+
+    public static ProblemHttpResult OrganizationLogoUnsupported()
+    {
+        return Create(ProblemCodes.OrganizationLogoUnsupported, StatusCodes.Status400BadRequest, "The logo must be a PNG, JPEG or WebP image.");
+    }
+
+    public static ProblemHttpResult StorageUnavailable()
+    {
+        return Create(ProblemCodes.StorageUnavailable, StatusCodes.Status503ServiceUnavailable, "The file storage is unavailable.");
+    }
+
+    public static ProblemHttpResult InvitationNotPending()
+    {
+        return Create(ProblemCodes.InvitationNotPending, StatusCodes.Status409Conflict, "The organization has no pending invitation to manage.");
+    }
+
+    public static ProblemHttpResult InvitationChanged()
+    {
+        return Create(ProblemCodes.InvitationChanged, StatusCodes.Status409Conflict, "The invitation changed while the request ran. Try again.");
+    }
+
+    public static ProblemHttpResult OrganizationMultipleNotAllowed()
+    {
+        return Create(ProblemCodes.OrganizationMultipleNotAllowed, StatusCodes.Status409Conflict, "This installation allows a single organization.");
     }
 
     public static ProblemHttpResult RateLimitExceeded()

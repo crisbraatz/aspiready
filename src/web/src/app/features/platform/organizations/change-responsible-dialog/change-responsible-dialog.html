@@ -1,0 +1,59 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@platform.change.title">
+  Change responsible e-mail
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@platform.change.body">
+      The previous link stops working and we send a new invitation to this address for
+      {{ target.label }}.
+    </p>
+    <form
+      id="change-responsible-form"
+      class="flex flex-col gap-4"
+      novalidate
+      (submit)="change($event)"
+    >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n="@@platform.change.email.label">Responsible e-mail</mat-label>
+        <input
+          matInput
+          type="email"
+          autocomplete="off"
+          [errorStateMatcher]="email.errorStateMatcher"
+          [formField]="email.form.email"
+        />
+        @if (email.errorMessage(); as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+    </form>
+    <div role="status" class="sr-only">
+      @if (busy()) {
+        <span i18n="@@platform.change.busy">Sending…</span>
+      }
+    </div>
+    @if (rateLimitSeconds() !== null) {
+      <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="clearRateLimit()" />
+    } @else if (failure(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.change.cancel" (click)="cancel()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="submit"
+    form="change-responsible-form"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@platform.change.submit"
+  >
+    Send invitation
+  </button>
+</mat-dialog-actions>

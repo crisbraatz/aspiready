@@ -8,11 +8,12 @@ import {
   Injector,
   LOCALE_ID,
   OnInit,
+  signal,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
@@ -20,13 +21,21 @@ import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
+import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
 import { AccountSecurity } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { describeSession } from '../session-label';
 import { TotpDialogs } from '../totp-dialogs';
 
 @Component({
-  imports: [AccountPanel, FocusOnRender, LanguageSelector, MatButtonModule, MatProgressBarModule],
+  imports: [
+    AccountPanel,
+    FocusOnRender,
+    LanguageSelector,
+    MatButtonModule,
+    MatProgressBarModule,
+    RouterLink,
+  ],
   selector: 'app-security-page',
   templateUrl: './security-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +46,7 @@ export class SecurityPage implements OnInit {
   private readonly recoveryKeyDialogs = inject(RecoveryKeyDialogs);
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
+  private readonly setupNotice = inject(OrganizationSetupNotice);
 
   protected readonly security = inject(AccountSecurity);
   protected readonly localization = inject(LocalizationSettings);
@@ -77,6 +87,7 @@ export class SecurityPage implements OnInit {
       ? null
       : this.date.format(new Date(createdAt));
   });
+  protected readonly organizationConfigured = signal(this.setupNotice.take());
   protected readonly busy = computed(() => this.security.pending() !== null);
 
   protected readonly resultMessage = computed(() => {

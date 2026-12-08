@@ -33,4 +33,24 @@ public static class AuditActions
     public const string AccountRecovered = "AccountRecovered";
 
     public const string RecoveryKeyRegenerated = "RecoveryKeyRegenerated";
+
+    public const string OrganizationCreated = "OrganizationCreated";
+
+    public const string OrganizationDatabaseProvisioned = "OrganizationDatabaseProvisioned";
+
+    public const string OrganizationConfigured = "OrganizationConfigured";
+
+    public const string OrganizationRenamed = "OrganizationRenamed";
+
+    public const string OrganizationLogoChanged = "OrganizationLogoChanged";
+
+    public const string OrganizationLogoRemoved = "OrganizationLogoRemoved";
+
+    public const string InvitationResent = "InvitationResent";
+
+    public const string InvitationRevoked = "InvitationRevoked";
+
+    public const string InvitationRecipientChanged = "InvitationRecipientChanged";
+
+    public const string MembershipGranted = "MembershipGranted";
 }

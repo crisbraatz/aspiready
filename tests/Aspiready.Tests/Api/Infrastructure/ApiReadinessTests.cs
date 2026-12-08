@@ -23,7 +23,7 @@ public sealed class ApiReadinessTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task PostgresRabbitMqAndValkeyChecksAreHealthyWhileTheBackingServicesRun()
+    public async Task PostgresRabbitMqValkeyAndStorageChecksAreHealthyWhileTheBackingServicesRun()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
@@ -33,7 +33,7 @@ public sealed class ApiReadinessTests : IAsyncLifetime
             .ConfigureAwait(true);
 
         Assert.Equal(HealthStatus.Healthy, report.Status);
-        Assert.Equal(["postgres", "rabbitmq", "valkey"], report.Entries.Keys.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.Equal(["postgres", "rabbitmq", "storage", "valkey"], report.Entries.Keys.Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ApiReadinessTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ReadyEndpointAnswers503WhenValkeyIsUnreachable()
+    public async Task ReadyEndpointAnswersOkAndDegradedWhenValkeyIsUnreachable()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         ApiFactory api = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["ConnectionStrings:valkey"] = "127.0.0.1:1" });
@@ -59,7 +59,24 @@ public sealed class ApiReadinessTests : IAsyncLifetime
 
             using HttpResponseMessage response = await session.GetAsync("/health/ready").ConfigureAwait(true);
 
-            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("Degraded", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        }
+    }
+
+    [Fact]
+    public async Task ReadyEndpointAnswersOkAndDegradedWhenStorageIsUnreachable()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["Storage:ServiceUrl"] = "http://127.0.0.1:1" });
+        await using (api.ConfigureAwait(true))
+        {
+            using ApiSession session = new(api);
+
+            using HttpResponseMessage response = await session.GetAsync("/health/ready").ConfigureAwait(true);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("Degraded", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
         }
     }
 }

@@ -18,12 +18,14 @@ services:
     environment:
       DOTNET_ENVIRONMENT: "Development"
       Site__PublicUrl: "https://localhost:${E2E_HTTPS_PORT:-443}"
+      Organizations__AllowMultiple: "true"
     depends_on:
       mailpit:
         condition: "service_healthy"
   worker:
     environment:
       DOTNET_ENVIRONMENT: "Development"
+      Organizations__AllowMultiple: "true"
       Site__PublicUrl: "https://localhost:${E2E_HTTPS_PORT:-443}"
     depends_on:
       mailpit:
@@ -38,6 +40,11 @@ services:
       RateLimiting__RecoveryEmail__PermitLimit: "1000"
       RateLimiting__RecoveryVerification__PermitLimit: "1000"
       RateLimiting__RecoverySession__PermitLimit: "1000"
+      RateLimiting__OrganizationCreation__PermitLimit: "1000"
+      RateLimiting__OrganizationInvitations__PermitLimit: "1000"
+      RateLimiting__LogoUploads__PermitLimit: "1000"
+      RateLimiting__OrganizationChanges__PermitLimit: "1000"
+      Organizations__AllowMultiple: "true"
       Passkeys__ServerDomain: "localhost"
       Support__Email: "support@aspiready.test"
       Support__Url: "https://help.aspiready.test/contact"

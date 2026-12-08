@@ -1,0 +1,34 @@
+import { Routes } from '@angular/router';
+
+import { signedInGuard } from '../../core/auth/signed-in-guard';
+import { organizationSetupGuard } from './organization-setup-guard';
+
+export const organizationsRoutes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: $localize`:@@organizations.pageTitle:Organizations – aspiready`,
+    canActivate: [signedInGuard, organizationSetupGuard],
+    loadComponent: () =>
+      import('./organizations-page/organizations-page').then((m) => m.OrganizationsPage),
+  },
+  {
+    path: ':organizationId/configure',
+    title: $localize`:@@organization.pageTitle.configure:Set up your organization – aspiready`,
+    canActivate: [signedInGuard],
+    loadComponent: () =>
+      import('./configuration/organization-configuration-page/organization-configuration-page').then(
+        (m) => m.OrganizationConfigurationPage,
+      ),
+  },
+  {
+    path: ':organizationId/settings',
+    title: $localize`:@@organization.pageTitle.settings:Organization settings – aspiready`,
+    canActivate: [signedInGuard, organizationSetupGuard],
+    loadComponent: () =>
+      import('./settings/organization-settings-page/organization-settings-page').then(
+        (m) => m.OrganizationSettingsPage,
+      ),
+  },
+  { path: '**', redirectTo: '' },
+];

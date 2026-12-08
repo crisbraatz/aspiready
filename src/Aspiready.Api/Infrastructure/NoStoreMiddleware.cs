@@ -6,7 +6,7 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
 {
     private const string NoStore = "no-store";
 
-    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth", "/api/support"];
+    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth", "/api/support", "/api/platform", "/api/organizations"];
 
     public Task InvokeAsync(HttpContext context)
     {
@@ -17,7 +17,12 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
             context.Response.OnStarting(
                 state =>
                 {
-                    ((HttpResponse)state).Headers[HeaderNames.CacheControl] = NoStore;
+                    HttpResponse response = (HttpResponse)state;
+
+                    if (!IsCacheableLogo(response.HttpContext))
+                    {
+                        response.Headers[HeaderNames.CacheControl] = NoStore;
+                    }
 
                     return Task.CompletedTask;
                 },
@@ -25,5 +30,13 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
         }
 
         return next(context);
+    }
+
+    private static bool IsCacheableLogo(HttpContext context)
+    {
+        return context.Response.StatusCode == StatusCodes.Status200OK
+            && HttpMethods.IsGet(context.Request.Method)
+            && context.Request.Path.StartsWithSegments("/api/organizations", StringComparison.OrdinalIgnoreCase)
+            && context.Request.Path.Value!.EndsWith("/logo", StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -14,6 +14,7 @@ import { InvitationAcceptance } from '../invitation-acceptance';
 import { RecoveryKeyPage } from './recovery-key-page';
 
 const recoveryKey = 'AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH';
+const organizationIdentifier = '0193a1f0-0000-7000-8000-000000000001';
 
 describe('RecoveryKeyPage', () => {
   afterEach(() => {
@@ -24,6 +25,7 @@ describe('RecoveryKeyPage', () => {
     key: string | null,
     acknowledge: () => Promise<boolean> = () => Promise.resolve(true),
     problemCode: ProblemCode = 'problem.generic',
+    organizationId: string | null = organizationIdentifier,
   ): Promise<{
     loader: HarnessLoader;
     element: HTMLElement;
@@ -40,6 +42,7 @@ describe('RecoveryKeyPage', () => {
             recoveryKey: signal(key),
             acknowledgeRecoveryKey: acknowledge,
             problemCode: signal(problemCode),
+            organizationId: signal(organizationId),
           },
         },
         { provide: Clipboard, useValue: { copy } },
@@ -109,7 +112,7 @@ describe('RecoveryKeyPage', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('acknowledges the key and moves to the confirmation', async () => {
+  it('acknowledges the key and continues to the configuration of the organization', async () => {
     const acknowledge = vi.fn(() => Promise.resolve(true));
     const { loader, navigate } = await render(recoveryKey, acknowledge);
     const checkbox = await loader.getHarness(MatCheckboxHarness);
@@ -118,7 +121,10 @@ describe('RecoveryKeyPage', () => {
     await (await continueButton(loader)).click();
 
     expect(acknowledge).toHaveBeenCalledOnce();
-    expect(navigate).toHaveBeenCalledWith(['../done'], expect.anything());
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/organizations', organizationIdentifier, 'configure'],
+      { queryParams: { setup: 'new' } },
+    );
   });
 
   it('stays and shows the problem when the acknowledgment fails', async () => {
@@ -148,7 +154,18 @@ describe('RecoveryKeyPage', () => {
     await button.click();
 
     expect(acknowledge).not.toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(['../done'], expect.anything());
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/organizations', organizationIdentifier, 'configure'],
+      { queryParams: { setup: 'new' } },
+    );
+  });
+
+  it('falls back to Security when the organization is unknown after a reload', async () => {
+    const { loader, navigate } = await render(null, undefined, undefined, null);
+
+    await (await continueButton(loader)).click();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/account', 'security']);
   });
 
   it('does not offer a language selector on this step', async () => {

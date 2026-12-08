@@ -5,7 +5,7 @@
     [recoveryKey]="recoveryKey()"
     [failure]="failure()"
     [submitting]="submitting()"
-    (continued)="continueToDone()"
+    (continued)="continueToConfiguration()"
   >
     @if (recoveryKey() === null) {
       <ng-container i18n="@@invitation.recoveryKey.unavailable">

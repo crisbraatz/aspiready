@@ -12,6 +12,16 @@ export interface Mailbox {
   messageWithSubject(subject: string): Promise<MailMessage>;
   latestRecoveryCode(options: RecoveryCodeQuery): Promise<string>;
   countMessages(subject: string): Promise<number>;
+  invitationTo(address: string, options?: InvitationQuery): Promise<InvitationMail>;
+  countMessagesTo(address: string): Promise<number>;
+}
+
+export interface InvitationQuery {
+  readonly excludeLinks?: readonly string[];
+}
+
+export interface InvitationMail extends MailMessage {
+  readonly link: string;
 }
 
 export interface RecoveryCodeQuery {
@@ -169,6 +179,57 @@ async function countMessages(mailpit: APIRequestContext, subject: string): Promi
   return results.messages.length;
 }
 
+async function invitationTo(
+  mailpit: APIRequestContext,
+  address: string,
+  options: InvitationQuery,
+): Promise<InvitationMail> {
+  const excluded = options.excludeLinks ?? [];
+  const found: { mail: InvitationMail | null } = { mail: null };
+
+  await expect
+    .poll(
+      async () => {
+        const search = await mailpit.get('/api/v1/search', {
+          params: { query: `to:${address}`, limit: 10 },
+        });
+        const results = (await search.json()) as MailpitSearchResponse;
+
+        for (const { ID } of results.messages) {
+          const message = (await (
+            await mailpit.get(`/api/v1/message/${ID}`)
+          ).json()) as MailpitMessage;
+          const link = invitationLinkPattern.exec(message.Text)?.[0] ?? '';
+
+          if (link !== '' && !excluded.includes(link)) {
+            found.mail = { subject: message.Subject, text: message.Text, html: message.HTML, link };
+
+            return true;
+          }
+        }
+
+        return false;
+      },
+      { message: `an invitation e-mail for ${address} arrives in the mailbox`, timeout: 60_000 },
+    )
+    .toBe(true);
+
+  if (found.mail === null) {
+    throw new Error(`No invitation e-mail was read for ${address}.`);
+  }
+
+  return found.mail;
+}
+
+async function countMessagesTo(mailpit: APIRequestContext, address: string): Promise<number> {
+  const search = await mailpit.get('/api/v1/search', {
+    params: { query: `to:${address}`, limit: 50 },
+  });
+  const results = (await search.json()) as MailpitSearchResponse;
+
+  return results.messages.length;
+}
+
 export const test = base.extend<{ mailbox: Mailbox }>({
   mailbox: async ({ playwright }, use) => {
     const installerEmail = process.env['E2E_INSTALLER_EMAIL'] ?? defaultInstallerEmail;
@@ -185,6 +246,9 @@ export const test = base.extend<{ mailbox: Mailbox }>({
       latestRecoveryCode: (query: RecoveryCodeQuery): Promise<string> =>
         latestRecoveryCode(mailpit, installerEmail, query),
       countMessages: (subject: string): Promise<number> => countMessages(mailpit, subject),
+      invitationTo: (address: string, options: InvitationQuery = {}): Promise<InvitationMail> =>
+        invitationTo(mailpit, address, options),
+      countMessagesTo: (address: string): Promise<number> => countMessagesTo(mailpit, address),
     });
     await mailpit.dispose();
   },

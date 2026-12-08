@@ -48,16 +48,30 @@ internal sealed class ApiSession : IDisposable
 
     public async Task<HttpResponseMessage> PostAsync(string path, object? body, bool withAntiforgery = true)
     {
-        using HttpRequestMessage request = new(HttpMethod.Post, new Uri(path, UriKind.Relative))
+        return await RequestAsync(HttpMethod.Post, path, body ?? new { }, withAntiforgery).ConfigureAwait(false);
+    }
+
+    public async Task<HttpResponseMessage> RequestAsync(HttpMethod method, string path, object? body = null, bool withAntiforgery = true, string? ifMatch = null)
+    {
+        ArgumentNullException.ThrowIfNull(method);
+
+        using HttpRequestMessage request = new(method, new Uri(path, UriKind.Relative));
+
+        if (body is not null)
         {
-            Content = JsonContent.Create(body ?? new { }),
-        };
+            request.Content = JsonContent.Create(body);
+        }
 
         string? token = CookieValue(AntiforgeryCookie);
 
         if (withAntiforgery && token is not null)
         {
             request.Headers.Add(AntiforgeryHeader, token);
+        }
+
+        if (ifMatch is not null)
+        {
+            _ = request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
         }
 
         return await _client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);

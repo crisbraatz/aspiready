@@ -1,0 +1,218 @@
+<app-account-panel width="wide">
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organization.settings.loading"
+      >
+        Loading your settings…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@organization.settings.loadingLabel"
+      />
+    }
+    @case ('notFound') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organization.settings.notFound.title"
+      >
+        We can't find this organization
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.settings.notFound.body"
+      >
+        Check the link you used, or go back to your account.
+      </p>
+      <a
+        mat-flat-button
+        routerLink="/account/security"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@organization.settings.goToSecurity"
+      >
+        Go to Security
+      </a>
+    }
+    @case ('forbidden') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organization.settings.forbidden.title"
+      >
+        You can't change these settings
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.settings.forbidden.body"
+      >
+        Only administrators of the organization can change its settings.
+      </p>
+      <a
+        mat-flat-button
+        routerLink="/account/security"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@organization.settings.goToSecurity"
+      >
+        Go to Security
+      </a>
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@organization.settings.error.title"
+      >
+        We can't load your settings
+      </h1>
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.settings.error.body"
+      >
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@organization.settings.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      <header class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_auto]">
+        <div class="flex min-w-0 items-center gap-3 md:col-start-1">
+          <app-organization-logo
+            [organizationId]="organizationId"
+            [version]="organization()?.logoVersion ?? null"
+            [name]="organization()?.name ?? null"
+          />
+          <div class="flex min-w-0 flex-col">
+            <h1
+              appFocusOnRender
+              class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+              i18n="@@organization.settings.title"
+            >
+              Settings
+            </h1>
+            <p class="m-0 text-sm/5 break-words text-muted">
+              @if (organization()?.name; as organizationName) {
+                {{ organizationName }}
+              } @else {
+                <ng-container i18n="@@organization.settings.unnamed">Not named yet</ng-container>
+              }
+            </p>
+          </div>
+        </div>
+        <a
+          mat-stroked-button
+          routerLink="/account/security"
+          class="w-full md:col-start-2 md:row-start-1 md:w-auto"
+          i18n="@@organization.settings.back"
+        >
+          Back to Security
+        </a>
+      </header>
+      <div role="status" class="empty:hidden">
+        @if (messageText(); as text) {
+          <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+        }
+      </div>
+      <div role="status" class="sr-only">
+        @if (working()) {
+          <span i18n="@@organization.settings.saving">Saving…</span>
+        }
+      </div>
+      @if (failure(); as text) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ text }}
+        </div>
+      }
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="organization-name-title"
+      >
+        <h2
+          id="organization-name-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@organization.settings.name.title"
+        >
+          Name
+        </h2>
+        <form
+          class="flex flex-col gap-3 md:flex-row md:items-start"
+          novalidate
+          (submit)="saveName($event)"
+        >
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="md:flex-1">
+            <mat-label i18n="@@organization.settings.name.label">Organization name</mat-label>
+            <input
+              matInput
+              type="text"
+              autocomplete="off"
+              [errorStateMatcher]="name.errorStateMatcher"
+              [formField]="name.form.name"
+            />
+            @if (name.errorMessage(); as message) {
+              <mat-error>{{ message }}</mat-error>
+            } @else {
+              <mat-hint i18n="@@organization.settings.name.hint">1–100 characters</mat-hint>
+            }
+          </mat-form-field>
+          <button
+            mat-flat-button
+            disabledInteractive
+            type="submit"
+            class="w-full md:mt-1 md:w-auto"
+            [disabled]="working()"
+            [attr.aria-busy]="working()"
+            i18n="@@organization.settings.name.save"
+          >
+            Save name
+          </button>
+        </form>
+        @if (nameRateLimitSeconds() !== null) {
+          <app-rate-limit-notice
+            [seconds]="nameRateLimitSeconds()"
+            (elapsed)="clearNameRateLimit()"
+          />
+        }
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="organization-logo-title"
+      >
+        <h2
+          id="organization-logo-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@organization.settings.logo.title"
+        >
+          Logo
+        </h2>
+        <app-logo-picker
+          [organizationId]="organizationId"
+          [savedVersion]="organization()?.logoVersion ?? null"
+          [organizationName]="organization()?.name ?? null"
+          [busy]="working()"
+          [failure]="logoFailure()"
+          [rateLimitSeconds]="rateLimitSeconds()"
+          (logoChosen)="uploadLogo($event)"
+          (logoRemoved)="removeLogo()"
+          (rateLimitElapsed)="clearRateLimit()"
+        />
+      </section>
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

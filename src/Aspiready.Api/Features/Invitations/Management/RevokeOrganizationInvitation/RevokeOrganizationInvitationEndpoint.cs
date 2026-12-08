@@ -1,0 +1,62 @@
+using Aspiready.Api.Infrastructure;
+using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Core.Features.Invitations.Management;
+using Aspiready.Core.Features.Invitations.Management.RevokeOrganizationInvitation;
+
+using Microsoft.AspNetCore.Http.HttpResults;
+
+using Wolverine;
+
+namespace Aspiready.Api.Features.Invitations.Management.RevokeOrganizationInvitation;
+
+internal static class RevokeOrganizationInvitationEndpoint
+{
+    public static RouteGroupBuilder MapRevokeOrganizationInvitation(this RouteGroupBuilder group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+
+        _ = group.MapDelete("/{organizationId:guid}/invitation", Handle)
+            .WithName("RevokeOrganizationInvitation")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        return group;
+    }
+
+    /// <summary>
+    /// Cancels the pending organization invitation.
+    /// </summary>
+    /// <remarks>
+    /// Only platform administrators can cancel invitations. The link stops working at once and the organization stays without an invitation until it is resent or its e-mail address is changed.
+    /// </remarks>
+    /// <param name="organizationId">The organization the invitation belongs to.</param>
+    /// <param name="bus">The message bus.</param>
+    /// <param name="httpContext">The current request.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <response code="204">The invitation was cancelled.</response>
+    /// <response code="400">The antiforgery token is missing or invalid (code <c>antiforgery.invalid</c>).</response>
+    /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
+    /// <response code="403">The account is not a platform administrator (code <c>authorization.forbidden</c>).</response>
+    /// <response code="404">The organization does not exist (code <c>organization.notFound</c>).</response>
+    /// <response code="409">No invitation is pending, it was accepted or the organization is already active (code <c>invitation.notPending</c>) or the invitation changed while the request ran (code <c>invitation.changed</c>).</response>
+    internal static async Task<Results<NoContent, ProblemHttpResult>> Handle(Guid organizationId, IMessageBus bus, HttpContext httpContext, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(bus);
+        ArgumentNullException.ThrowIfNull(httpContext);
+
+        AuthenticatedSession? session = SessionClaims.Read(httpContext.User);
+
+        if (session is null)
+        {
+            return ApiProblems.AuthenticationRequired();
+        }
+
+        RevokeOrganizationInvitationCommand command = new(session.AccountId, organizationId, httpContext.Connection.RemoteIpAddress?.ToString());
+        InvitationManagementResult result = await bus.InvokeAsync<InvitationManagementResult>(command, cancellationToken).ConfigureAwait(false);
+
+        return InvitationManagementProblems.ToResponse(result.Outcome);
+    }
+}

@@ -5,8 +5,12 @@ using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
+using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Tests.Infrastructure;
+using Aspiready.Tests.Support;
+using Aspiready.Worker.Hosting;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 
 using Wolverine;
@@ -138,8 +142,83 @@ public sealed partial class SendInvitationEmailHandlerTests : IAsyncLifetime
         Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains(Recipient, StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task AConcurrentChangeToTheInvitationIsRetriedOnceWithFreshData()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        Invitation invitation = await BootstrapTestSupport.SeedPendingInvitationAsync(fixture, Recipient, "en", cancellationToken).ConfigureAwait(true);
+        long deadLettersBefore = await fixture.CountRabbitMqMessagesAsync(DeadLetterQueue).ConfigureAwait(true);
+        fixture.Emails.FailureForAttempt = attempt =>
+        {
+            if (attempt == 1)
+            {
+                ChangeLanguage(fixture, invitation.Id, "es");
+            }
+
+            return null;
+        };
+
+        await worker.MessageBus().PublishAsync(new SendInvitationEmailCommand(invitation.Id)).ConfigureAwait(true);
+
+        await Eventually.HoldsAsync(async () => (await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(false)).SentAt is not null, "the send is committed after the retry").ConfigureAwait(true);
+
+        Invitation stored = await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(true);
+
+        Assert.Equal(2, fixture.Emails.Attempts);
+        Assert.Equal("es", stored.Language);
+        Assert.Contains("/es/invitation#token=", fixture.Emails.Delivered[^1].TextBody, StringComparison.Ordinal);
+        Assert.Equal(1, await BootstrapTestSupport.CountAuditEntriesAsync(fixture, AuditActions.InvitationSent, cancellationToken).ConfigureAwait(true));
+        Assert.Equal(deadLettersBefore, await fixture.CountRabbitMqMessagesAsync(DeadLetterQueue).ConfigureAwait(true));
+    }
+
+    [Fact]
+    public async Task OrganizationInvitationUsesTheOrganizationValidityAndNamesTheOrganization()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme & Sons", Recipient, "es").ConfigureAwait(true);
+        await fixture.DiscardWorkerAsync().ConfigureAwait(true);
+        Dictionary<string, string?> settings = new(StringComparer.Ordinal) { ["Invitations:OrganizationValidity"] = "2.00:00:00" };
+        HostApplicationBuilder builder = WorkerHostFactory.CreateBuilder(fixture, settings);
+        _ = builder.AddWorkerServices(listenForMessages: false);
+        _ = builder.Services.RunWolverineInSoloMode();
+
+        using IHost host = builder.Build();
+        await host.StartAsync(cancellationToken).ConfigureAwait(true);
+
+        try
+        {
+            await host.MessageBus().InvokeAsync(new SendInvitationEmailCommand(seeded.Invitation.Id), cancellationToken).ConfigureAwait(true);
+        }
+        finally
+        {
+            await host.StopAsync(CancellationToken.None).ConfigureAwait(true);
+        }
+
+        EmailContent delivered = Assert.Single(fixture.Emails.Delivered);
+        Invitation stored = await BootstrapTestSupport.ReadInvitationAsync(fixture, seeded.Invitation.Id, cancellationToken).ConfigureAwait(true);
+
+        Assert.Contains("48", delivered.TextBody, StringComparison.Ordinal);
+        Assert.Contains("Acme &amp; Sons", delivered.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains("/es/invitation#token=", delivered.TextBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("Acme", delivered.Subject, StringComparison.Ordinal);
+        _ = Assert.NotNull(stored.SentAt);
+        Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains("Acme", StringComparison.Ordinal) || message.Contains(Recipient, StringComparison.OrdinalIgnoreCase));
+    }
+
     [GeneratedRegex("token=(?<token>[A-Za-z0-9_-]+)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex TokenPattern();
+
+    private static void ChangeLanguage(IntegrationFixture fixture, Guid invitationId, string language)
+    {
+        using PlatformDbContext platform = PlatformData.Open(fixture);
+
+        _ = platform.Invitations
+            .Where(invitation => invitation.Id == invitationId)
+            .ExecuteUpdate(setters => setters.SetProperty(invitation => invitation.Language, language));
+    }
 
     private static async Task InvokeAsync(SendInvitationEmailCommand command)
     {

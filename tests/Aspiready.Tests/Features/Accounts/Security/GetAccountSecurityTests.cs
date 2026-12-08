@@ -44,6 +44,23 @@ public sealed class GetAccountSecurityTests : IAsyncLifetime
         Assert.Equal("security-summary@example.test", first.RootElement.GetProperty("email").GetString());
         Assert.False(first.RootElement.GetProperty("totpEnabled").GetBoolean());
         Assert.True(second.RootElement.GetProperty("totpEnabled").GetBoolean());
+        Assert.False(first.RootElement.GetProperty("isPlatformAdministrator").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheSummaryTellsWhetherTheAccountIsAPlatformAdministrator(bool platformAdministrator)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount account = await PlatformAdministratorSeed.SignedInAsync(fixture, api, "security-platform@example.test", platformAdministrator).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await account.Session.GetAsync(Path).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(platformAdministrator, body.RootElement.GetProperty("isPlatformAdministrator").GetBoolean());
     }
 
     [Fact]

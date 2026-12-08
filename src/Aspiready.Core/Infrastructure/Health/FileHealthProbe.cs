@@ -22,7 +22,7 @@ public static class FileHealthProbe
             FileHealthStatus? status = await JsonSerializer.DeserializeAsync<FileHealthStatus>(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
 
             return status is not null
-                && string.Equals(status.Status, nameof(HealthStatus.Healthy), StringComparison.Ordinal)
+                && (string.Equals(status.Status, nameof(HealthStatus.Healthy), StringComparison.Ordinal) || string.Equals(status.Status, nameof(HealthStatus.Degraded), StringComparison.Ordinal))
                 && timeProvider.GetUtcNow() - status.TimestampUtc <= options.MaxAge;
         }
         catch (JsonException)

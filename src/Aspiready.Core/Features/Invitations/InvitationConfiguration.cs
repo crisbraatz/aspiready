@@ -10,6 +10,10 @@ public sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitatio
 {
     public const int EmailMaxLength = 256;
 
+    public const string OrganizationIndexName = "IX_Invitations_OrganizationId";
+
+    public const string PendingOrganizationIndexName = "IX_Invitations_PendingOrganization";
+
     public void Configure(EntityTypeBuilder<Invitation> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -29,6 +33,11 @@ public sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitatio
             .IsUnique()
             .HasFilter($"\"Kind\" = '{nameof(InvitationKind.Installer)}' AND \"State\" = '{nameof(InvitationState.Pending)}'")
             .HasDatabaseName("IX_Invitations_PendingInstaller");
+
+        _ = builder.HasIndex(invitation => invitation.OrganizationId, OrganizationIndexName);
+        _ = builder.HasIndex(invitation => invitation.OrganizationId, PendingOrganizationIndexName)
+            .IsUnique()
+            .HasFilter($"\"Kind\" = '{nameof(InvitationKind.Organization)}' AND \"State\" = '{nameof(InvitationState.Pending)}'");
 
         _ = builder.HasOne<Organization>().WithMany().HasForeignKey(invitation => invitation.OrganizationId).OnDelete(DeleteBehavior.Restrict);
         _ = builder.HasOne<Account>().WithMany().HasForeignKey(invitation => invitation.AcceptedByAccountId).OnDelete(DeleteBehavior.Restrict);

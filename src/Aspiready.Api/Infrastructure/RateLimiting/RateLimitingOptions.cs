@@ -22,6 +22,14 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions RecoverySession { get; set; } = new() { PermitLimit = 30 };
 
+    public RateLimitPolicyOptions OrganizationCreation { get; set; } = new() { Window = TimeSpan.FromHours(1) };
+
+    public RateLimitPolicyOptions OrganizationInvitations { get; set; } = new();
+
+    public RateLimitPolicyOptions LogoUploads { get; set; } = new() { PermitLimit = 20 };
+
+    public RateLimitPolicyOptions OrganizationChanges { get; set; } = new() { PermitLimit = 20 };
+
     public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
 
     public RateLimitPolicyOptions For(string policy)
@@ -37,6 +45,10 @@ internal sealed class RateLimitingOptions
             RateLimitPolicies.RecoveryEmail => RecoveryEmail,
             RateLimitPolicies.RecoveryVerification => RecoveryVerification,
             RateLimitPolicies.RecoverySession => RecoverySession,
+            RateLimitPolicies.OrganizationCreation => OrganizationCreation,
+            RateLimitPolicies.OrganizationInvitations => OrganizationInvitations,
+            RateLimitPolicies.LogoUploads => LogoUploads,
+            RateLimitPolicies.OrganizationChanges => OrganizationChanges,
             _ => throw new ArgumentOutOfRangeException(nameof(policy), "Unknown rate limit policy."),
         };
     }

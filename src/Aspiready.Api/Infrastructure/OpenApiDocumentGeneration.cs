@@ -14,6 +14,9 @@ internal static class OpenApiDocumentGeneration
         ["ConnectionStrings:postgres"] = "Host=localhost;Database=postgres",
         ["ConnectionStrings:rabbitmq"] = "amqp://localhost",
         ["ConnectionStrings:valkey"] = "localhost:6379",
+        ["Storage:ServiceUrl"] = "http://localhost:9000",
+        ["Storage:AccessKey"] = "placeholder",
+        ["Storage:SecretKey"] = "placeholder",
         ["Passkeys:ServerDomain"] = "localhost",
     };
 

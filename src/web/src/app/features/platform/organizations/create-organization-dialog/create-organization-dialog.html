@@ -1,0 +1,77 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@platform.create.title">
+  Create organization
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@platform.create.body">
+      We'll e-mail an invitation as soon as the database is ready.
+    </p>
+    <form
+      id="create-organization-form"
+      class="flex flex-col gap-4"
+      novalidate
+      (submit)="create($event)"
+    >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n="@@platform.create.name.label">Organization name</mat-label>
+        <input
+          matInput
+          type="text"
+          autocomplete="off"
+          [errorStateMatcher]="name.errorStateMatcher"
+          [formField]="name.form.name"
+        />
+        @if (name.errorMessage(); as message) {
+          <mat-error>{{ message }}</mat-error>
+        } @else {
+          <mat-hint i18n="@@platform.create.name.hint">1–100 characters</mat-hint>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n="@@platform.create.email.label">Responsible e-mail</mat-label>
+        <input
+          matInput
+          type="email"
+          autocomplete="off"
+          [errorStateMatcher]="email.errorStateMatcher"
+          [formField]="email.form.email"
+        />
+        @if (email.errorMessage(); as message) {
+          <mat-error>{{ message }}</mat-error>
+        } @else {
+          <mat-hint i18n="@@platform.create.email.hint"
+            >The person who will set up the organization</mat-hint
+          >
+        }
+      </mat-form-field>
+    </form>
+    <div role="status" class="sr-only">
+      @if (busy()) {
+        <span i18n="@@platform.create.busy">Creating…</span>
+      }
+    </div>
+    @if (rateLimitSeconds() !== null) {
+      <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="clearRateLimit()" />
+    } @else if (failure(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.create.cancel" (click)="cancel()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="submit"
+    form="create-organization-form"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@platform.create.submit"
+  >
+    Create
+  </button>
+</mat-dialog-actions>

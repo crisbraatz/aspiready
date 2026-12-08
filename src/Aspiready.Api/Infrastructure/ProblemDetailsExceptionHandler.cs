@@ -1,3 +1,6 @@
+using Aspiready.Core.Features.Invitations;
+using Aspiready.Core.Features.Organizations;
+
 using FluentValidation;
 using FluentValidation.Results;
 
@@ -13,6 +16,10 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
 {
     private const string InvitationsPath = "/api/invitations";
 
+    private const string OrganizationsPath = "/api/organizations";
+
+    private const string PlatformOrganizationsPath = "/api/platform/organizations";
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
@@ -20,8 +27,14 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
 
         ProblemHttpResult? problem = exception switch
         {
+            BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } when IsLogoUpload(httpContext) => ApiProblems.OrganizationLogoTooLarge(),
             ValidationException validation => ApiProblems.Validation(ToErrors(validation.Errors)),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: OrganizationConfiguration.NormalizedNameIndexName } } => ApiProblems.OrganizationNameTaken(),
+            DbUpdateConcurrencyException when IsOrganizationConfiguration(httpContext) => ApiProblems.OrganizationAlreadyConfigured(),
+            DbUpdateConcurrencyException when IsOrganizationRequest(httpContext) => ApiProblems.OrganizationVersionMismatch(),
             DbUpdateConcurrencyException when IsInvitationRequest(httpContext) => ApiProblems.InvitationInvalid(),
+            DbUpdateConcurrencyException when IsPlatformOrganizationRequest(httpContext) => ApiProblems.InvitationChanged(),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: InvitationConfiguration.PendingOrganizationIndexName } } when IsPlatformOrganizationRequest(httpContext) => ApiProblems.InvitationNotPending(),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } when IsInvitationRequest(httpContext) => ApiProblems.InvitationInvalid(),
             _ => null,
         };
@@ -51,6 +64,30 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
     private static bool IsInvitationRequest(HttpContext httpContext)
     {
         return httpContext.Request.Path.StartsWithSegments(InvitationsPath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsLogoUpload(HttpContext httpContext)
+    {
+        return HttpMethods.IsPut(httpContext.Request.Method)
+            && IsOrganizationRequest(httpContext)
+            && httpContext.Request.Path.Value!.EndsWith("/logo", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsOrganizationConfiguration(HttpContext httpContext)
+    {
+        return HttpMethods.IsPost(httpContext.Request.Method)
+            && IsOrganizationRequest(httpContext)
+            && httpContext.Request.Path.Value!.EndsWith("/configuration", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsOrganizationRequest(HttpContext httpContext)
+    {
+        return httpContext.Request.Path.StartsWithSegments(OrganizationsPath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsPlatformOrganizationRequest(HttpContext httpContext)
+    {
+        return httpContext.Request.Path.StartsWithSegments(PlatformOrganizationsPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string ToFieldName(string propertyName)

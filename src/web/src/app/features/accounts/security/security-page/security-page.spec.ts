@@ -10,6 +10,7 @@ import { describe, expect, it, type MockInstance, vi } from 'vitest';
 import { DeviceSessionResponse } from '../../../../api/generated/model';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
 import { AccountSecurity, SecurityResult, SecurityState } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { TotpDialogs } from '../totp-dialogs';
@@ -52,11 +53,13 @@ describe('SecurityPage', () => {
         totpEnabled: boolean;
         recoveryKeyCreatedAt?: string | null;
         recoveryKeyAcknowledged?: boolean;
+        isPlatformAdministrator?: boolean;
       };
       sessions?: DeviceSessionResponse[];
       result?: SecurityResult;
       pending?: string;
       mode?: string;
+      organizationConfigured?: boolean;
     } = {},
   ): Promise<{
     loader: HarnessLoader;
@@ -96,6 +99,10 @@ describe('SecurityPage', () => {
         { provide: LanguagePreference, useValue: { switchLanguage } },
       ],
     });
+    if (options.organizationConfigured === true) {
+      TestBed.inject(OrganizationSetupNotice).announce();
+    }
+
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(SecurityPage);
     await fixture.whenStable();
@@ -111,6 +118,61 @@ describe('SecurityPage', () => {
     return loader.getHarness(MatButtonHarness.with({ text }));
   }
 
+  it('announces once that the organization was configured', async () => {
+    const { element } = await render({ organizationConfigured: true });
+
+    expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe(
+      'Organization configured.',
+    );
+    expect(TestBed.inject(OrganizationSetupNotice).take()).toBe(false);
+  });
+
+  it('shows no organization notice by default', async () => {
+    const { element } = await render();
+
+    expect(element.textContent).not.toContain('Organization configured.');
+  });
+
+  it('links to the organizations the person administers', async () => {
+    const { element } = await render();
+
+    const link = Array.from(element.querySelectorAll('a')).find(
+      (anchor) => anchor.textContent.trim() === 'Open organizations',
+    );
+
+    expect(link?.getAttribute('href')).toBe('/organizations');
+  });
+
+  it('links platform administrators to the platform organizations', async () => {
+    const { element } = await render({
+      summary: {
+        name: 'Ana',
+        email: 'ana@example.test',
+        totpEnabled: false,
+        isPlatformAdministrator: true,
+      },
+    });
+
+    const link = Array.from(element.querySelectorAll('a')).find(
+      (anchor) => anchor.textContent.trim() === 'Platform organizations',
+    );
+
+    expect(link?.getAttribute('href')).toBe('/platform/organizations');
+  });
+
+  it('hides the platform link from other accounts', async () => {
+    const { element } = await render({
+      summary: {
+        name: 'Ana',
+        email: 'ana@example.test',
+        totpEnabled: false,
+        isPlatformAdministrator: false,
+      },
+    });
+
+    expect(element.textContent).not.toContain('Platform organizations');
+  });
+
   it('loads the data when it opens', async () => {
     await render();
 
@@ -125,7 +187,7 @@ describe('SecurityPage', () => {
     expect(element.textContent).toContain('installer@example.test');
     expect(
       Array.from(element.querySelectorAll('h2')).map((heading) => heading.textContent.trim()),
-    ).toEqual(['Two-step verification', 'Recovery key', 'Devices']);
+    ).toEqual(['Two-step verification', 'Recovery key', 'Organizations', 'Devices']);
     expect(element.querySelector('main')?.classList.contains('md:max-w-180')).toBe(true);
   });
 

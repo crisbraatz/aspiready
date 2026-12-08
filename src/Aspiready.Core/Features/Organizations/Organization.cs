@@ -6,6 +6,14 @@ public sealed class Organization
 
     public string? Name { get; set; }
 
+    public string? NormalizedName { get; set; }
+
+    public Guid? LogoObjectId { get; set; }
+
+    public string? LogoContentType { get; set; }
+
+    public DateTimeOffset? ConfiguredAt { get; set; }
+
     public OrganizationStatus Status { get; set; }
 
     public bool IsInitial { get; set; }

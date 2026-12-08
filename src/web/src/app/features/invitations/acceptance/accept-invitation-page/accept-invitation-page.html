@@ -1,11 +1,23 @@
 <app-account-panel>
   <app-step-progress [current]="1" />
-  <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.title">
-    You're invited to set up aspiready
-  </h1>
-  <p panelBody i18n="@@invitation.accept.body">
-    You'll administer the platform and its first organization.
-  </p>
+  @if (acceptance.organizationName(); as organization) {
+    <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.organization.title">
+      You're invited to administer {{ organization }}
+    </h1>
+  } @else {
+    <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.title">
+      You're invited to set up aspiready
+    </h1>
+  }
+  @if (acceptance.organizationName()) {
+    <p panelBody i18n="@@invitation.accept.organization.body">
+      Create your account to start administering it. You'll set up its name and logo next.
+    </p>
+  } @else {
+    <p panelBody i18n="@@invitation.accept.body">
+      You'll administer the platform and its first organization.
+    </p>
+  }
   <form
     id="accept-invitation-form"
     class="flex flex-col gap-4"

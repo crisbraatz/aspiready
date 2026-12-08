@@ -6,7 +6,8 @@ public sealed record GetAccountSecurityResult(
     string? Email,
     bool TotpEnabled,
     DateTimeOffset? RecoveryKeyCreatedAt,
-    bool RecoveryKeyAcknowledged)
+    bool RecoveryKeyAcknowledged,
+    bool IsPlatformAdministrator)
 {
-    public static GetAccountSecurityResult NotFound { get; } = new(GetAccountSecurityOutcome.AccountNotFound, Name: null, Email: null, TotpEnabled: false, RecoveryKeyCreatedAt: null, RecoveryKeyAcknowledged: false);
+    public static GetAccountSecurityResult NotFound { get; } = new(GetAccountSecurityOutcome.AccountNotFound, Name: null, Email: null, TotpEnabled: false, RecoveryKeyCreatedAt: null, RecoveryKeyAcknowledged: false, IsPlatformAdministrator: false);
 }

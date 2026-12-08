@@ -1,5 +1,3 @@
-using System.Net.Mail;
-
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Invitations;
 
@@ -22,15 +20,7 @@ public sealed class BootstrapOptionsValidator : AbstractValidator<BootstrapOptio
             .WithMessage($"{InstallerLanguageSetting} must be one of {string.Join(", ", SupportedLanguage.All)}.");
 
         RuleSet(InstallerRuleSet, () => _ = RuleFor(options => options.InstallerEmail)
-            .Must(IsValidEmail)
+            .Must(InvitationEmail.IsValid)
             .WithMessage($"{InstallerEmailSetting} is missing or is not a valid e-mail address. Set it to the address that receives the installer invitation."));
-    }
-
-    private static bool IsValidEmail(string? email)
-    {
-        return !string.IsNullOrWhiteSpace(email)
-            && email.Length <= InvitationConfiguration.EmailMaxLength
-            && MailAddress.TryCreate(email, out MailAddress? address)
-            && string.Equals(address.Address, email.Trim(), StringComparison.Ordinal);
     }
 }

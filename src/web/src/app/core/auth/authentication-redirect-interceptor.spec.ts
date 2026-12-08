@@ -63,6 +63,19 @@ describe('authenticationRedirectInterceptor', () => {
     });
   });
 
+  it.each(['/api/organizations', '/api/organizations/0193/name', '/api/platform/organizations'])(
+    'also reacts to a 401 from %s',
+    (url) => {
+      currentUrl('/organizations');
+
+      fail(url, 401, { code: 'authentication.required' });
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/sign-in'], {
+        queryParams: { returnUrl: '/organizations' },
+      });
+    },
+  );
+
   it('closes the open dialogs before it leaves the page', () => {
     currentUrl('/account/security');
 

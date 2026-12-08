@@ -6,22 +6,23 @@ namespace Aspiready.Core.Infrastructure.Tenancy;
 
 public sealed class OrganizationDatabaseProvisioner(OrganizationConnectionFactory connections)
 {
-    public async Task<string> ProvisionAsync(Guid organizationId, CancellationToken cancellationToken)
+    public async Task<ProvisionedDatabase> ProvisionAsync(Guid organizationId, CancellationToken cancellationToken)
     {
-        string databaseName = OrganizationDatabaseName.For(organizationId);
+        string databaseName = OrganizationDatabaseName.Require(OrganizationDatabaseName.For(organizationId));
 
         AdvisoryLock advisoryLock = await AdvisoryLock.AcquireAsync(connections.Maintenance, AdvisoryLock.KeyFor(organizationId), cancellationToken).ConfigureAwait(false);
         await using (advisoryLock.ConfigureAwait(false))
         {
             await PostgresDatabaseCreator.EnsureExistsAsync(connections.Maintenance, databaseName, cancellationToken).ConfigureAwait(false);
-            _ = await MigrateAsync(databaseName, cancellationToken).ConfigureAwait(false);
-        }
 
-        return databaseName;
+            return new ProvisionedDatabase(databaseName, await MigrateAsync(databaseName, cancellationToken).ConfigureAwait(false));
+        }
     }
 
     public async Task<string> MigrateAsync(string databaseName, CancellationToken cancellationToken)
     {
+        _ = OrganizationDatabaseName.Require(databaseName);
+
         DbContextOptions<OrganizationDbContext> options = new DbContextOptionsBuilder<OrganizationDbContext>()
             .UseNpgsql(connections.For(databaseName), npgsql => npgsql.UsePostgresDefaults())
             .Options;

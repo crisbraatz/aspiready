@@ -20,7 +20,7 @@ public sealed class WorkerReadinessTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task PostgresAndRabbitMqChecksAreHealthyWhileTheBackingServicesRun()
+    public async Task PostgresRabbitMqAndStorageChecksAreHealthyWhileTheBackingServicesRun()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
@@ -30,6 +30,6 @@ public sealed class WorkerReadinessTests : IAsyncLifetime
             .ConfigureAwait(true);
 
         Assert.Equal(HealthStatus.Healthy, report.Status);
-        Assert.Equal(["postgres", "rabbitmq"], report.Entries.Keys.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.Equal(["postgres", "rabbitmq", "storage"], report.Entries.Keys.Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }
 }

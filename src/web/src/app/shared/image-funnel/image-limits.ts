@@ -1,0 +1,9 @@
+export const logoByteLimit = 1_048_576;
+export const maximumLongSide = 4096;
+export const minimumLongSide = 16;
+export const vectorLongSide = 1024;
+export const maximumEncodes = 8;
+export const fillTarget = 0.95;
+export const gapTolerance = 0.02;
+export const overshootMargin = 0.97;
+export const lossyQuality = 0.92;

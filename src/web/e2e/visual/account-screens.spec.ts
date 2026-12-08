@@ -41,7 +41,7 @@ test('@visual account screens in every state', async ({
   const inDialog = { dialog: true };
 
   await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-  await captureAllSizes(page, prefix, 'account-created');
+  await captureAllSizes(page, prefix, 'security-first-visit');
 
   const other = await virtualAuthenticator.openSecondDevice();
   await openSignIn(other.page, screens);

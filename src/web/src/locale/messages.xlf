@@ -241,9 +241,129 @@
         <source>Finish the earlier steps before completing your recovery.</source>
       </segment>
     </unit>
-    <unit id="problem.session.notFound">
+    <unit id="problem.organization.name.required">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:32</note>
+      </notes>
+      <segment>
+        <source>Enter the organization&apos;s name.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.name.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:33</note>
+      </notes>
+      <segment>
+        <source>Use 100 characters or fewer.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.name.taken">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:34</note>
+      </notes>
+      <segment>
+        <source>That name is already in use. Choose another one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:35</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t find that organization.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.preparing">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:36</note>
+      </notes>
+      <segment>
+        <source>This organization is still being prepared. Try again in a moment.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.alreadyConfigured">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:37</note>
+      </notes>
+      <segment>
+        <source>This organization is already set up.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.multipleNotAllowed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:38</note>
+      </notes>
+      <segment>
+        <source>This installation runs a single organization.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.versionMismatch">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:39</note>
+      </notes>
+      <segment>
+        <source>Someone else changed this organization. We loaded the latest version. Review it and try again.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.logo.tooLarge">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:40</note>
+      </notes>
+      <segment>
+        <source>That image is too large. Choose a smaller one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.logo.unsupported">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:41</note>
+      </notes>
+      <segment>
+        <source>That image format isn&apos;t supported. Use JPEG or PNG.</source>
+      </segment>
+    </unit>
+    <unit id="problem.storage.unavailable">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:42</note>
+      </notes>
+      <segment>
+        <source>Image storage is unavailable right now. Try again soon.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.email.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:43</note>
+      </notes>
+      <segment>
+        <source>Enter a valid e-mail address.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.notPending">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:44</note>
+      </notes>
+      <segment>
+        <source>This invitation can no longer be changed.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.changed">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:45</note>
+      </notes>
+      <segment>
+        <source>The invitation changed while we worked. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.wrongAccount">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:46</note>
+      </notes>
+      <segment>
+        <source>This invitation is for a different account.</source>
+      </segment>
+    </unit>
+    <unit id="problem.session.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:47</note>
       </notes>
       <segment>
         <source>This session no longer exists.</source>
@@ -1124,9 +1244,17 @@
         <source> Sign out </source>
       </segment>
     </unit>
+    <unit id="security.organizationConfigured">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:68,72</note>
+      </notes>
+      <segment>
+        <source> Organization configured. </source>
+      </segment>
+    </unit>
     <unit id="security.totp.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:72,74</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:81,83</note>
       </notes>
       <segment>
         <source> Two-step verification </source>
@@ -1134,7 +1262,7 @@
     </unit>
     <unit id="security.totp.on">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:79,80</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:88,89</note>
       </notes>
       <segment>
         <source>On</source>
@@ -1142,7 +1270,7 @@
     </unit>
     <unit id="security.totp.off">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:84,86</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:93,95</note>
       </notes>
       <segment>
         <source>Off</source>
@@ -1150,7 +1278,7 @@
     </unit>
     <unit id="security.totp.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:89,91</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:98,100</note>
       </notes>
       <segment>
         <source> Ask for a code from an authenticator app after your passkey. </source>
@@ -1158,7 +1286,7 @@
     </unit>
     <unit id="security.totp.turnOff">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:100,102</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:109,111</note>
       </notes>
       <segment>
         <source> Turn off </source>
@@ -1166,7 +1294,7 @@
     </unit>
     <unit id="security.totp.turnOn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:110,111</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:119,120</note>
       </notes>
       <segment>
         <source> Turn on </source>
@@ -1174,7 +1302,7 @@
     </unit>
     <unit id="security.recoveryKey.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:125,127</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:134,136</note>
       </notes>
       <segment>
         <source> Recovery key </source>
@@ -1182,7 +1310,7 @@
     </unit>
     <unit id="security.recoveryKey.saved">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:131,134</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:140,143</note>
       </notes>
       <segment>
         <source>Saved</source>
@@ -1190,7 +1318,7 @@
     </unit>
     <unit id="security.recoveryKey.notConfirmed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:137,141</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:146,150</note>
       </notes>
       <segment>
         <source>Not confirmed</source>
@@ -1198,7 +1326,7 @@
     </unit>
     <unit id="security.recoveryKey.created">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:143,146</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:152,155</note>
       </notes>
       <segment>
         <source> Created <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;security.summary()?.recoveryKeyCreatedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ created }}"/></pc></source>
@@ -1206,7 +1334,7 @@
     </unit>
     <unit id="security.recoveryKey.reminder">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:152,155</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:161,164</note>
       </notes>
       <segment>
         <source> You haven&apos;t confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe. </source>
@@ -1214,15 +1342,47 @@
     </unit>
     <unit id="security.recoveryKey.generate">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:164,166</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:173,175</note>
       </notes>
       <segment>
         <source> Generate new key </source>
       </segment>
     </unit>
+    <unit id="security.organizations.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:186,188</note>
+      </notes>
+      <segment>
+        <source> Organizations </source>
+      </segment>
+    </unit>
+    <unit id="security.organizations.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:189,191</note>
+      </notes>
+      <segment>
+        <source> Change the name and logo of the organizations you administer. </source>
+      </segment>
+    </unit>
+    <unit id="security.organizations.platform">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:198,201</note>
+      </notes>
+      <segment>
+        <source> Platform organizations </source>
+      </segment>
+    </unit>
+    <unit id="security.organizations.open">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:202,205</note>
+      </notes>
+      <segment>
+        <source> Open organizations </source>
+      </segment>
+    </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:180,182</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:218,220</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -1230,7 +1390,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:190,192</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:228,230</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -1238,7 +1398,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:204,206</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:242,244</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -1246,7 +1406,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:209,211</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -1254,7 +1414,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:213,215</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:251,253</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -1262,7 +1422,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:222,224</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:260,262</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -1270,7 +1430,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:234,236</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:272,274</note>
       </notes>
       <segment>
         <source>End</source>
@@ -1278,7 +1438,7 @@
     </unit>
     <unit id="security.sessions.endLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:66</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:76</note>
       </notes>
       <segment>
         <source>End session: <ph id="0" equiv="label" disp="label"/></source>
@@ -1286,7 +1446,7 @@
     </unit>
     <unit id="security.result.sessionEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:87</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:98</note>
       </notes>
       <segment>
         <source>Session ended.</source>
@@ -1294,7 +1454,7 @@
     </unit>
     <unit id="security.result.otherSessionsEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:89</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:100</note>
       </notes>
       <segment>
         <source>Other sessions ended.</source>
@@ -1302,7 +1462,7 @@
     </unit>
     <unit id="security.pageTitle">
       <notes>
-        <note category="location">src/app/features/accounts/security/security.routes.ts:8</note>
+        <note category="location">src/app/features/accounts/security/security.routes.ts:9</note>
       </notes>
       <segment>
         <source>Security – aspiready</source>
@@ -1468,17 +1628,33 @@
         <source>Enter your code – aspiready</source>
       </segment>
     </unit>
+    <unit id="invitation.accept.organization.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:5,7</note>
+      </notes>
+      <segment>
+        <source> You&apos;re invited to administer <ph id="0" equiv="INTERPOLATION" disp="{{ organization }}"/> </source>
+      </segment>
+    </unit>
     <unit id="invitation.accept.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:4,6</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:9,12</note>
       </notes>
       <segment>
         <source> You&apos;re invited to set up aspiready </source>
       </segment>
     </unit>
+    <unit id="invitation.accept.organization.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:14,17</note>
+      </notes>
+      <segment>
+        <source> Create your account to start administering it. You&apos;ll set up its name and logo next. </source>
+      </segment>
+    </unit>
     <unit id="invitation.accept.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:7,10</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:18,22</note>
       </notes>
       <segment>
         <source> You&apos;ll administer the platform and its first organization. </source>
@@ -1486,7 +1662,7 @@
     </unit>
     <unit id="invitation.accept.emailLabel">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:17,19</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:29,31</note>
       </notes>
       <segment>
         <source> Invitation for </source>
@@ -1494,7 +1670,7 @@
     </unit>
     <unit id="invitation.accept.nameLabel">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:22,23</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:34,35</note>
       </notes>
       <segment>
         <source>Your name</source>
@@ -1502,7 +1678,7 @@
     </unit>
     <unit id="invitation.accept.nameHint">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:27,29</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:39,41</note>
       </notes>
       <segment>
         <source>1–100 characters</source>
@@ -1510,47 +1686,15 @@
     </unit>
     <unit id="invitation.accept.continue">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:39,42</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:51,54</note>
       </notes>
       <segment>
         <source> Continue </source>
       </segment>
     </unit>
-    <unit id="invitation.done.title">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:2,3</note>
-      </notes>
-      <segment>
-        <source>Your account is ready</source>
-      </segment>
-    </unit>
-    <unit id="invitation.done.body">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:4,6</note>
-      </notes>
-      <segment>
-        <source> Next, you&apos;ll configure your organization when that step becomes available. </source>
-      </segment>
-    </unit>
-    <unit id="invitation.done.signedInAs">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:9,11</note>
-      </notes>
-      <segment>
-        <source> Signed in as </source>
-      </segment>
-    </unit>
-    <unit id="invitation.done.goToSecurity">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/account-created-page/account-created-page.html:22,25</note>
-      </notes>
-      <segment>
-        <source> Go to Security </source>
-      </segment>
-    </unit>
     <unit id="invitation.pageTitle.entry">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:9</note>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:14</note>
       </notes>
       <segment>
         <source>Your invitation – aspiready</source>
@@ -1558,15 +1702,23 @@
     </unit>
     <unit id="invitation.pageTitle.name">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:15</note>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:20</note>
       </notes>
       <segment>
         <source>Accept your invitation – aspiready</source>
       </segment>
     </unit>
+    <unit id="invitation.pageTitle.join">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:27</note>
+      </notes>
+      <segment>
+        <source>Join your organization – aspiready</source>
+      </segment>
+    </unit>
     <unit id="invitation.pageTitle.passkey">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:22</note>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:34</note>
       </notes>
       <segment>
         <source>Create your passkey – aspiready</source>
@@ -1574,18 +1726,10 @@
     </unit>
     <unit id="invitation.pageTitle.recoveryKey">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:29</note>
+        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:41</note>
       </notes>
       <segment>
         <source>Save your recovery key – aspiready</source>
-      </segment>
-    </unit>
-    <unit id="invitation.pageTitle.done">
-      <notes>
-        <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:35</note>
-      </notes>
-      <segment>
-        <source>Your account is ready – aspiready</source>
       </segment>
     </unit>
     <unit id="invitation.state.loading">
@@ -1609,7 +1753,7 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:23,27</note>
       </notes>
       <segment>
-        <source> It may have been used already or copied incompletely. Ask the person who installed aspiready for a new invitation. </source>
+        <source> It may have been used already, cancelled or copied incompletely. Ask the person who sent it for a new invitation. </source>
       </segment>
     </unit>
     <unit id="invitation.state.expired.title">
@@ -1688,6 +1832,126 @@
     <unit id="invitation.state.retry">
       <notes>
         <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:79,82</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.checking">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Checking your account… </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.checkingLabel">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.signedOut.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:24,26</note>
+      </notes>
+      <segment>
+        <source> You&apos;re invited to administer <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/> </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.signedOut.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:30,33</note>
+      </notes>
+      <segment>
+        <source> Sign in with your account to accept the invitation. </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.signIn">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:39,42</note>
+      </notes>
+      <segment>
+        <source> Sign in </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.ready.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:48,50</note>
+      </notes>
+      <segment>
+        <source> Join <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/> </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.ready.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:51,53</note>
+      </notes>
+      <segment>
+        <source> You&apos;ll become an administrator of this organization. </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.joining">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:68,70</note>
+      </notes>
+      <segment>
+        <source>Joining…</source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.submit">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:70,73</note>
+      </notes>
+      <segment>
+        <source>Join organization</source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.wrongAccount.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:80,83</note>
+      </notes>
+      <segment>
+        <source> This invitation is for a different account </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.wrongAccount.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:86,88</note>
+      </notes>
+      <segment>
+        <source> Sign out, then sign in with the account the invitation was sent to. </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.signOut">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:102,105</note>
+      </notes>
+      <segment>
+        <source> Sign out </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.error.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:111,113</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t check your account </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.error.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:114,117</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.error.retry">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:123,126</note>
       </notes>
       <segment>
         <source> Try again </source>
@@ -1781,12 +2045,1042 @@
         <source>This browser can&apos;t create passkeys. Use a current browser or device.</source>
       </segment>
     </unit>
+    <unit id="organization.configure.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:10,13</note>
+      </notes>
+      <segment>
+        <source> Loading your organization… </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.notFound.title">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:24,27</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t find this organization </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.notFound.body">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:30,33</note>
+      </notes>
+      <segment>
+        <source> Check the link you used, or go back to your account. </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:38,42</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:47,50</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your organization </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:53,56</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:62,65</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.title">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:74,76</note>
+      </notes>
+      <segment>
+        <source> Set up your organization </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.body">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:77,80</note>
+      </notes>
+      <segment>
+        <source> Give it a name and, if you like, a logo. You can change both later. </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.nameLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:86,88</note>
+      </notes>
+      <segment>
+        <source>Name</source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.nameHint">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:97,99</note>
+      </notes>
+      <segment>
+        <source>1–100 characters</source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.logoLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:105,108</note>
+      </notes>
+      <segment>
+        <source>Logo (optional)</source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.saving">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:120,123</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.submit">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:143,145</note>
+      </notes>
+      <segment>
+        <source> Save and continue </source>
+      </segment>
+    </unit>
+    <unit id="organization.configure.skipLogo">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:155,159</note>
+      </notes>
+      <segment>
+        <source> Continue without a logo </source>
+      </segment>
+    </unit>
+    <unit id="organizations.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Loading your organizations… </source>
+      </segment>
+    </unit>
+    <unit id="organizations.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="organizations.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:24,26</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your organizations </source>
+      </segment>
+    </unit>
+    <unit id="organizations.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:27,30</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="organizations.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:36,39</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="organizations.title">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:46,48</note>
+      </notes>
+      <segment>
+        <source> Organizations </source>
+      </segment>
+    </unit>
+    <unit id="organizations.back">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source> Back to Security </source>
+      </segment>
+    </unit>
+    <unit id="organizations.empty">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:59,61</note>
+      </notes>
+      <segment>
+        <source> You don&apos;t administer any organization yet. </source>
+      </segment>
+    </unit>
+    <unit id="organizations.unnamed">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:78,80</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+      </segment>
+    </unit>
+    <unit id="organizations.status.active">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:86,88</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+      </segment>
+    </unit>
+    <unit id="organizations.status.needsConfiguration">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:93,96</note>
+      </notes>
+      <segment>
+        <source>Needs configuration</source>
+      </segment>
+    </unit>
+    <unit id="organizations.status.preparing">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:100,102</note>
+      </notes>
+      <segment>
+        <source>Preparing</source>
+      </segment>
+    </unit>
+    <unit id="organizations.status.suspended">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:107,109</note>
+      </notes>
+      <segment>
+        <source>Suspended</source>
+      </segment>
+    </unit>
+    <unit id="organizations.pageTitle">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:10</note>
+      </notes>
+      <segment>
+        <source>Organizations – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="organization.pageTitle.configure">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:17</note>
+      </notes>
+      <segment>
+        <source>Set up your organization – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="organization.pageTitle.settings">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:26</note>
+      </notes>
+      <segment>
+        <source>Organization settings – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:10,13</note>
+      </notes>
+      <segment>
+        <source> Loading your settings… </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.notFound.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:24,27</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t find this organization </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.notFound.body">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:30,33</note>
+      </notes>
+      <segment>
+        <source> Check the link you used, or go back to your account. </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:38,41</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:61,65</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.forbidden.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:47,50</note>
+      </notes>
+      <segment>
+        <source> You can&apos;t change these settings </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.forbidden.body">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:53,56</note>
+      </notes>
+      <segment>
+        <source> Only administrators of the organization can change its settings. </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:70,73</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your settings </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:76,79</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:85,88</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:102,104</note>
+      </notes>
+      <segment>
+        <source> Settings </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.unnamed">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:108,110</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.back">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:119,122</note>
+      </notes>
+      <segment>
+        <source> Back to Security </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.saving">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:124,127</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.name.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:146,149</note>
+      </notes>
+      <segment>
+        <source> Name </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.name.label">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:154,156</note>
+      </notes>
+      <segment>
+        <source>Organization name</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.name.hint">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:165,167</note>
+      </notes>
+      <segment>
+        <source>1–100 characters</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.name.save">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:177,179</note>
+      </notes>
+      <segment>
+        <source> Save name </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.logo.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:196,198</note>
+      </notes>
+      <segment>
+        <source> Logo </source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.nameSaved">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:76</note>
+      </notes>
+      <segment>
+        <source>Name saved.</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.logoSaved">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:78</note>
+      </notes>
+      <segment>
+        <source>Logo saved.</source>
+      </segment>
+    </unit>
+    <unit id="organization.settings.logoRemoved">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:80</note>
+      </notes>
+      <segment>
+        <source>Logo removed.</source>
+      </segment>
+    </unit>
+    <unit id="platform.cancel.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/cancel-invitation-dialog/cancel-invitation-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Cancel this invitation?
+</source>
+      </segment>
+    </unit>
+    <unit id="platform.cancel.body">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/cancel-invitation-dialog/cancel-invitation-dialog.html:7,10</note>
+      </notes>
+      <segment>
+        <source> The link sent for <ph id="0" equiv="INTERPOLATION" disp="{{ target.label }}"/> stops working at once. You can send a new invitation later. </source>
+      </segment>
+    </unit>
+    <unit id="platform.cancel.busy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/cancel-invitation-dialog/cancel-invitation-dialog.html:12,15</note>
+      </notes>
+      <segment>
+        <source>Canceling…</source>
+      </segment>
+    </unit>
+    <unit id="platform.cancel.keep">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/cancel-invitation-dialog/cancel-invitation-dialog.html:26,29</note>
+      </notes>
+      <segment>
+        <source> Keep invitation </source>
+      </segment>
+    </unit>
+    <unit id="platform.cancel.confirm">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/cancel-invitation-dialog/cancel-invitation-dialog.html:37,40</note>
+      </notes>
+      <segment>
+        <source> Cancel invitation </source>
+      </segment>
+    </unit>
+    <unit id="platform.change.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Change responsible e-mail
+</source>
+      </segment>
+    </unit>
+    <unit id="platform.change.body">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:7,10</note>
+      </notes>
+      <segment>
+        <source> The previous link stops working and we send a new invitation to this address for <ph id="0" equiv="INTERPOLATION" disp="{{ target.label }}"/>. </source>
+      </segment>
+    </unit>
+    <unit id="platform.change.email.label">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:17,19</note>
+      </notes>
+      <segment>
+        <source>Responsible e-mail</source>
+      </segment>
+    </unit>
+    <unit id="platform.change.busy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:32,35</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+      </segment>
+    </unit>
+    <unit id="platform.change.cancel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:46,49</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="platform.change.submit">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/change-responsible-dialog/change-responsible-dialog.html:57,59</note>
+      </notes>
+      <segment>
+        <source> Send invitation </source>
+      </segment>
+    </unit>
+    <unit id="platform.create.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Create organization
+</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.body">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:7,10</note>
+      </notes>
+      <segment>
+        <source> We&apos;ll e-mail an invitation as soon as the database is ready. </source>
+      </segment>
+    </unit>
+    <unit id="platform.create.name.label">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:16,18</note>
+      </notes>
+      <segment>
+        <source>Organization name</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.name.hint">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:27,29</note>
+      </notes>
+      <segment>
+        <source>1–100 characters</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.email.label">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:31,33</note>
+      </notes>
+      <segment>
+        <source>Responsible e-mail</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.email.hint">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:43,46</note>
+      </notes>
+      <segment>
+        <source>The person who will set up the organization</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.busy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:50,53</note>
+      </notes>
+      <segment>
+        <source>Creating…</source>
+      </segment>
+    </unit>
+    <unit id="platform.create.cancel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:64,67</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="platform.create.submit">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/create-organization-dialog/create-organization-dialog.html:75,77</note>
+      </notes>
+      <segment>
+        <source> Create </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.loading">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:10,13</note>
+      </notes>
+      <segment>
+        <source> Loading organizations… </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.forbidden.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:24,27</note>
+      </notes>
+      <segment>
+        <source> You can&apos;t open this page </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.forbidden.body">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:30,34</note>
+      </notes>
+      <segment>
+        <source> Only platform administrators can manage the organizations of this installation. </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:38,42</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.error.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:47,50</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load the organizations </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.error.body">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:53,56</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.error.retry">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:62,65</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.badge">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:71,74</note>
+      </notes>
+      <segment>
+        <source>Platform admin</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.back">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:79,82</note>
+      </notes>
+      <segment>
+        <source> Back to Security </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:89,91</note>
+      </notes>
+      <segment>
+        <source> Organizations </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.create">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:101,103</note>
+      </notes>
+      <segment>
+        <source> Create organization </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.singleNote">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:109,112</note>
+      </notes>
+      <segment>
+        <source> This installation runs a single organization (Organizations:AllowMultiple). </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.empty">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:132,135</note>
+      </notes>
+      <segment>
+        <source> There are no organizations yet. </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.tableLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:138,139</note>
+      </notes>
+      <segment>
+        <source>Organizations</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.logo">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:146,148</note>
+      </notes>
+      <segment>
+        <source>Logo</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.name">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:149,151</note>
+      </notes>
+      <segment>
+        <source>Organization</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.status">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:152,155</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.responsible">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:158,161</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:262,264</note>
+      </notes>
+      <segment>
+        <source>Responsible</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.created">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:164,166</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:271,273</note>
+      </notes>
+      <segment>
+        <source>Created</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.col.actions">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:167,170</note>
+      </notes>
+      <segment>
+        <source>Actions</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.unnamed">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:188,190</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.copy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:207</note>
+      </notes>
+      <segment>
+        <source>Copy</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.status.active">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:221,224</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.status.needsConfiguration">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:228,231</note>
+      </notes>
+      <segment>
+        <source>Needs configuration</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.status.preparing">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:235,237</note>
+      </notes>
+      <segment>
+        <source>Preparing</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.status.suspended">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:247,250</note>
+      </notes>
+      <segment>
+        <source>Suspended</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.manage">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:287,288</note>
+      </notes>
+      <segment>
+        <source> Manage </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:297</note>
+      </notes>
+      <segment>
+        <source>Pages</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.previous">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:307,309</note>
+      </notes>
+      <segment>
+        <source> Previous </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.pageOf">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:313,314</note>
+      </notes>
+      <segment>
+        <source>Page <ph id="0" equiv="INTERPOLATION" disp="{{ page() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.next">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:323,325</note>
+      </notes>
+      <segment>
+        <source> Next </source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.menu.resend">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:339,341</note>
+      </notes>
+      <segment>
+        <source>Resend invitation</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.menu.change">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:342,345</note>
+      </notes>
+      <segment>
+        <source>Change e-mail</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.menu.cancel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:346,350</note>
+      </notes>
+      <segment>
+        <source>Cancel invitation</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.copyLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:122</note>
+      </notes>
+      <segment>
+        <source>Copy database name of <ph id="0" equiv="label" disp="label"/></source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.manageLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:123</note>
+      </notes>
+      <segment>
+        <source>Manage invitation for <ph id="0" equiv="label" disp="label"/></source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.preparingLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:124</note>
+      </notes>
+      <segment>
+        <source>Preparing the database of <ph id="0" equiv="label" disp="label"/></source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.created">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:142</note>
+      </notes>
+      <segment>
+        <source>Organization created. We&apos;ll e-mail the invitation as soon as its database is ready.</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.resent">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:144</note>
+      </notes>
+      <segment>
+        <source>Invitation sent again.</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.changed">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:146</note>
+      </notes>
+      <segment>
+        <source>Invitation sent to the new address.</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.cancelled">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:148</note>
+      </notes>
+      <segment>
+        <source>Invitation cancelled.</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.copied">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:150</note>
+      </notes>
+      <segment>
+        <source>Database name copied.</source>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.pageTitle">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform.routes.ts:9</note>
+      </notes>
+      <segment>
+        <source>Organizations (Platform admin) – aspiready</source>
+      </segment>
+    </unit>
     <unit id="common.brand.logoAlt">
       <notes>
         <note category="location">src/app/shared/account-panel/account-panel.html:8,12</note>
       </notes>
       <segment>
         <source>aspiready</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.previewLabel">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Logo preview</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.change">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:22,24</note>
+      </notes>
+      <segment>
+        <source>Change image</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.choose">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:24,26</note>
+      </notes>
+      <segment>
+        <source>Choose image</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.remove">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:35,37</note>
+      </notes>
+      <segment>
+        <source>Remove logo</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.hint">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:40,43</note>
+      </notes>
+      <segment>
+        <source> PNG, JPEG, WebP, SVG, HEIC and more. We resize it to fit 1 MB. </source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.processing">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:55,58</note>
+      </notes>
+      <segment>
+        <source>Preparing your image…</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.progressLabel">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.html:62,63</note>
+      </notes>
+      <segment>
+        <source>Preparing your image</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.ready">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.ts:69</note>
+      </notes>
+      <segment>
+        <source>Image ready</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.removed">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.ts:71</note>
+      </notes>
+      <segment>
+        <source>Logo removed</source>
+      </segment>
+    </unit>
+    <unit id="logo.picker.undecodable">
+      <notes>
+        <note category="location">src/app/shared/logo-picker/logo-picker.ts:78</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t open that image. Choose a JPEG or PNG file.</source>
       </segment>
     </unit>
     <unit id="passkey.unsupported">
