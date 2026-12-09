@@ -44,6 +44,14 @@ export const problemMessages = {
   'invitation.notPending': $localize`:@@problem.invitation.notPending:This invitation can no longer be changed.`,
   'invitation.changed': $localize`:@@problem.invitation.changed:The invitation changed while we worked. Try again.`,
   'invitation.wrongAccount': $localize`:@@problem.invitation.wrongAccount:This invitation is for a different account.`,
+  'membership.notFound': $localize`:@@problem.membership.notFound:We couldn't find that member.`,
+  'membership.alreadyMember': $localize`:@@problem.membership.alreadyMember:This person is already a member of the organization.`,
+  'membership.self': $localize`:@@problem.membership.self:You can't change your own membership. Ask another administrator.`,
+  'membership.lastAdministrator': $localize`:@@problem.membership.lastAdministrator:The organization needs at least one active administrator. Make someone else an administrator first.`,
+  'membership.versionMismatch': $localize`:@@problem.membership.versionMismatch:Someone else changed this member. We loaded the latest version. Review it and try again.`,
+  'invitation.alreadyPending': $localize`:@@problem.invitation.alreadyPending:This e-mail address already has a pending invitation.`,
+  'invitation.notFound': $localize`:@@problem.invitation.notFound:We couldn't find that invitation.`,
+  'invitation.role.invalid': $localize`:@@problem.invitation.role.invalid:Choose Administrator or Member.`,
   'session.notFound': $localize`:@@problem.session.notFound:This session no longer exists.`,
 } as const;
 

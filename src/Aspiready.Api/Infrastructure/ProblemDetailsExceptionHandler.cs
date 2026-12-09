@@ -18,6 +18,8 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
 
     private const string OrganizationsPath = "/api/organizations";
 
+    private const int OrganizationSubresourceSegment = 3;
+
     private const string PlatformOrganizationsPath = "/api/platform/organizations";
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -30,6 +32,9 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
             BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } when IsLogoUpload(httpContext) => ApiProblems.OrganizationLogoTooLarge(),
             ValidationException validation => ApiProblems.Validation(ToErrors(validation.Errors)),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: OrganizationConfiguration.NormalizedNameIndexName } } => ApiProblems.OrganizationNameTaken(),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: InvitationConfiguration.PendingMemberIndexName } } when IsOrganizationRequest(httpContext) => ApiProblems.InvitationAlreadyPending(),
+            DbUpdateConcurrencyException when IsMemberRequest(httpContext) => ApiProblems.MembershipVersionMismatch(),
+            DbUpdateConcurrencyException when IsMemberInvitationRequest(httpContext) => ApiProblems.InvitationChanged(),
             DbUpdateConcurrencyException when IsOrganizationConfiguration(httpContext) => ApiProblems.OrganizationAlreadyConfigured(),
             DbUpdateConcurrencyException when IsOrganizationRequest(httpContext) => ApiProblems.OrganizationVersionMismatch(),
             DbUpdateConcurrencyException when IsInvitationRequest(httpContext) => ApiProblems.InvitationInvalid(),
@@ -59,6 +64,24 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
                 group => group.Key,
                 group => group.Select(failure => failure.ErrorCode).Distinct(StringComparer.Ordinal).ToArray(),
                 StringComparer.Ordinal);
+    }
+
+    private static bool IsMemberRequest(HttpContext httpContext)
+    {
+        string[] segments = httpContext.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        return segments.Length >= OrganizationSubresourceSegment + 1
+            && segments[OrganizationSubresourceSegment].Equals("members", StringComparison.OrdinalIgnoreCase)
+            && IsOrganizationRequest(httpContext);
+    }
+
+    private static bool IsMemberInvitationRequest(HttpContext httpContext)
+    {
+        string[] segments = httpContext.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        return segments.Length >= OrganizationSubresourceSegment + 1
+            && segments[OrganizationSubresourceSegment].Equals("invitations", StringComparison.OrdinalIgnoreCase)
+            && IsOrganizationRequest(httpContext);
     }
 
     private static bool IsInvitationRequest(HttpContext httpContext)

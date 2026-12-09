@@ -34,12 +34,24 @@ using Aspiready.Api.Features.Invitations.Acceptance.JoinOrganization;
 using Aspiready.Api.Features.Invitations.Management.ChangeOrganizationInvitationRecipient;
 using Aspiready.Api.Features.Invitations.Management.ResendOrganizationInvitation;
 using Aspiready.Api.Features.Invitations.Management.RevokeOrganizationInvitation;
+using Aspiready.Api.Features.Invitations.MemberInvitations.CancelMemberInvitation;
+using Aspiready.Api.Features.Invitations.MemberInvitations.ChangeMemberInvitationRecipient;
+using Aspiready.Api.Features.Invitations.MemberInvitations.InviteMember;
+using Aspiready.Api.Features.Invitations.MemberInvitations.ListPendingMemberInvitations;
+using Aspiready.Api.Features.Invitations.MemberInvitations.ResendMemberInvitation;
 using Aspiready.Api.Features.Organizations.Configuration.ConfigureOrganization;
 using Aspiready.Api.Features.Organizations.Details.GetOrganization;
 using Aspiready.Api.Features.Organizations.Listing.ListMyOrganizations;
 using Aspiready.Api.Features.Organizations.Logo.GetOrganizationLogo;
 using Aspiready.Api.Features.Organizations.Logo.RemoveOrganizationLogo;
 using Aspiready.Api.Features.Organizations.Logo.UploadOrganizationLogo;
+using Aspiready.Api.Features.Organizations.Members.BlockMember;
+using Aspiready.Api.Features.Organizations.Members.ChangeMemberRole;
+using Aspiready.Api.Features.Organizations.Members.GetMember;
+using Aspiready.Api.Features.Organizations.Members.ListBlockedMembers;
+using Aspiready.Api.Features.Organizations.Members.ListMembers;
+using Aspiready.Api.Features.Organizations.Members.RemoveMember;
+using Aspiready.Api.Features.Organizations.Members.UnblockMember;
 using Aspiready.Api.Features.Organizations.Settings.RenameOrganization;
 using Aspiready.Api.Features.Platform.Localization.GetLocalizationSettings;
 using Aspiready.Api.Features.Platform.Organizations.CreateOrganization;
@@ -184,6 +196,11 @@ _ = organizations.MapListMyOrganizations();
 _ = organizations.MapGetOrganization();
 _ = organizations.MapRemoveOrganizationLogo();
 _ = organizations.MapGetOrganizationLogo();
+_ = organizations.MapListMembers();
+_ = organizations.MapGetMember();
+_ = organizations.MapListBlockedMembers();
+_ = organizations.MapListPendingMemberInvitations();
+_ = organizations.MapCancelMemberInvitation();
 
 RouteGroupBuilder organizationChanges = app.MapGroup("/api/organizations")
     .WithTags("Organizations")
@@ -193,6 +210,28 @@ RouteGroupBuilder organizationChanges = app.MapGroup("/api/organizations")
 
 _ = organizationChanges.MapConfigureOrganization();
 _ = organizationChanges.MapRenameOrganization();
+
+RouteGroupBuilder membershipChanges = app.MapGroup("/api/organizations")
+    .WithTags("Organizations")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.MembershipChanges, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = membershipChanges.MapChangeMemberRole();
+_ = membershipChanges.MapBlockMember();
+_ = membershipChanges.MapUnblockMember();
+_ = membershipChanges.MapRemoveMember();
+
+RouteGroupBuilder memberInvitations = app.MapGroup("/api/organizations")
+    .WithTags("Organizations")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.OrganizationInvitations, RateLimitPartitions.Account)
+    .RequireRateLimit(RateLimitPolicies.OrganizationInvitationSending, RateLimitPartitions.Organization)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = memberInvitations.MapInviteMember();
+_ = memberInvitations.MapResendMemberInvitation();
+_ = memberInvitations.MapChangeMemberInvitationRecipient();
 
 RouteGroupBuilder organizationLogoUploads = app.MapGroup("/api/organizations")
     .WithTags("Organizations")

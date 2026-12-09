@@ -1,3 +1,4 @@
+using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -40,16 +41,22 @@ public static class InvitationAccess
             return InvitationAccessResult.Invalid;
         }
 
-        if (invitation.Kind != InvitationKind.Organization)
+        if (invitation.Kind == InvitationKind.Installer)
         {
             return InvitationAccessResult.Valid(invitation);
         }
 
-        string? organizationName = await platform.Organizations
-            .Where(organization => organization.Id == invitation.OrganizationId)
-            .Select(organization => organization.Name)
-            .SingleOrDefaultAsync(cancellationToken)
+        Organization? organization = await platform.Organizations
+            .AsNoTracking()
+            .SingleOrDefaultAsync(candidate => candidate.Id == invitation.OrganizationId, cancellationToken)
             .ConfigureAwait(false);
+
+        if (invitation.Kind == InvitationKind.Member && organization?.Status != OrganizationStatus.Active)
+        {
+            return InvitationAccessResult.Invalid;
+        }
+
+        string? organizationName = organization?.Name;
         bool accountExists = await platform.Users
             .AnyAsync(account => account.NormalizedEmail == invitation.NormalizedEmail, cancellationToken)
             .ConfigureAwait(false);

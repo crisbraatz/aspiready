@@ -232,9 +232,9 @@ export class InvitationsService {
   /**
    * For people who already have an account. The request needs the acceptance cookie set by the token exchange and a signed-in session.
    * The session account must be the account of the invited e-mail address; any other account is refused with `invitation.wrongAccount` and the answer never reveals the invited address.
-   * In one transaction the membership is added or restored with the Administrator role, the invitation is consumed and the audit entries are written.
+   * In one transaction the membership is added or, for a removed member, restored with the role of the invitation, the invitation is consumed and the audit entries are written.
    * Platform grants are never changed.
-   * @summary Makes the signed-in account administrator of the organization the invitation is for.
+   * @summary Makes the signed-in account a member of the organization the invitation is for, with the role the invitation carries.
    */
   joinOrganization<TData = JoinOrganizationResponse>(
     options?: HttpClientBodyOptions,

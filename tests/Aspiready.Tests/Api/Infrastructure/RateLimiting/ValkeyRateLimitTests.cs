@@ -344,6 +344,7 @@ public sealed class ValkeyRateLimitTests : IAsyncLifetime
             partitions,
             api.Services.GetRequiredService<ValkeyRateLimiter>(),
             [new SessionRateLimitAccountSource()],
+            api.Services.GetRequiredService<IRateLimitOrganizationSource>(),
             api.Services.GetRequiredService<ILogger<RateLimitEndpointFilter>>());
         DefaultHttpContext httpContext = new();
         httpContext.Connection.RemoteIpAddress = IPAddress.Parse(clientAddress);

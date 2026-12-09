@@ -1,3 +1,4 @@
+using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Tests.Infrastructure.Storage;
 
 using DotNet.Testcontainers.Builders;
@@ -26,6 +27,20 @@ internal sealed class IntegrationFixture : IAsyncDisposable
     public const string StorageBucket = "aspiready-tests";
 
     private const ushort StoragePort = 9000;
+
+    private static readonly string[] ListenerQueues =
+    [
+        MessagingHostingExtensions.InvitationEmailQueue,
+        MessagingHostingExtensions.SecurityNotificationEmailQueue,
+        MessagingHostingExtensions.MembershipNotificationEmailQueue,
+        MessagingHostingExtensions.RecoveryCodeEmailQueue,
+        MessagingHostingExtensions.OrganizationProvisioningQueue,
+        MessagingHostingExtensions.ObjectStorageCleanupQueue,
+    ];
+
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan DrainPollInterval = TimeSpan.FromMilliseconds(100);
 
     private static readonly SemaphoreSlim SharedGate = new(1, 1);
 
@@ -160,6 +175,20 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         return line is null ? 0 : int.Parse(line.Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    public async Task<int> CountListenerMessagesAsync()
+    {
+        IReadOnlyDictionary<string, int> queues = await ListRabbitMqQueueMessagesAsync().ConfigureAwait(false);
+
+        return ListenerQueues.Sum(queue => queues.GetValueOrDefault(queue));
+    }
+
+    public async Task<int> CountAllRabbitMqMessagesAsync()
+    {
+        IReadOnlyDictionary<string, int> queues = await ListRabbitMqQueueMessagesAsync().ConfigureAwait(false);
+
+        return queues.Values.Sum();
+    }
+
     public async Task<int> TakeRabbitMqMessagesAsync(string queue)
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -258,6 +287,8 @@ internal sealed class IntegrationFixture : IAsyncDisposable
 
         await PlatformDatabase.EnsureAsync(ServerConnectionString, PlatformConnectionString, cancellationToken).ConfigureAwait(false);
 
+        await DrainMessagingAsync(cancellationToken).ConfigureAwait(false);
+
         Emails.Clear();
         Logs.Clear();
 
@@ -266,6 +297,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
             await _worker.ResetResourceState(cancellationToken).ConfigureAwait(false);
         }
 
+        await AwaitEmptyQueuesAsync(cancellationToken).ConfigureAwait(false);
         await DatabaseReset.ResetAsync(PlatformConnectionString, cancellationToken).ConfigureAwait(false);
         await DatabaseReset.ResetOrganizationsAsync(ServerConnectionString, cancellationToken).ConfigureAwait(false);
 
@@ -292,6 +324,57 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         await _rustFs.DisposeAsync().ConfigureAwait(false);
 
         _hostGate.Dispose();
+    }
+
+    private async Task DrainMessagingAsync(CancellationToken cancellationToken)
+    {
+        DateTimeOffset deadline = DateTimeOffset.UtcNow + DrainTimeout;
+
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            long inFlight = await PlatformData.InFlightMessagesAsync(this, cancellationToken).ConfigureAwait(false);
+            int queued = _worker is null ? 0 : await CountListenerMessagesAsync().ConfigureAwait(false);
+
+            if (inFlight == 0 && queued == 0)
+            {
+                return;
+            }
+
+            await Task.Delay(DrainPollInterval, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task AwaitEmptyQueuesAsync(CancellationToken cancellationToken)
+    {
+        if (_worker is null)
+        {
+            return;
+        }
+
+        DateTimeOffset deadline = DateTimeOffset.UtcNow + DrainTimeout;
+
+        while (DateTimeOffset.UtcNow < deadline && await CountAllRabbitMqMessagesAsync().ConfigureAwait(false) > 0)
+        {
+            await Task.Delay(DrainPollInterval, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<IReadOnlyDictionary<string, int>> ListRabbitMqQueueMessagesAsync()
+    {
+        ExecResult result = await _rabbitMq.ExecAsync(["rabbitmqctl", "list_queues", "name", "messages", "--quiet"], TestContext.Current.CancellationToken).ConfigureAwait(false);
+        Assert.Equal(0, result.ExitCode);
+
+        Dictionary<string, int> queues = new(StringComparer.Ordinal);
+
+        foreach (string[] columns in result.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(row => row.Split('\t')))
+        {
+            if (columns.Length == 2 && int.TryParse(columns[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int messages))
+            {
+                queues[columns[0]] = messages;
+            }
+        }
+
+        return queues;
     }
 
     private async Task StartAsync(CancellationToken cancellationToken)

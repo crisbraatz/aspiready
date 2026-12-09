@@ -93,7 +93,15 @@ describe('OrganizationSettingsPage', () => {
     expect(
       Array.from(element.querySelectorAll('h2')).map((heading) => heading.textContent.trim()),
     ).toEqual(['Name', 'Logo']);
-    expect(element.querySelector('header a')?.getAttribute('href')).toBe('/account/security');
+    expect(
+      Array.from(element.querySelectorAll('header a')).map((link) => [
+        link.textContent.trim(),
+        link.getAttribute('href'),
+      ]),
+    ).toEqual([
+      ['Members', '/organizations/0193-a/members'],
+      ['Back to Security', '/account/security'],
+    ]);
   });
 
   it('prefills the name', async () => {

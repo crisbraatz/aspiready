@@ -7,14 +7,14 @@ namespace Aspiready.Tests.Support;
 
 internal static class PlatformAdministratorSeed
 {
-    public static async Task<SeededAccount> SignedInAsync(IntegrationFixture fixture, ApiFactory api, string email, bool platformAdministrator = true)
+    public static async Task<SeededAccount> SignedInAsync(IntegrationFixture fixture, ApiFactory api, string email, bool platformAdministrator = true, string name = "Totp Person")
     {
         ArgumentNullException.ThrowIfNull(fixture);
         ArgumentNullException.ThrowIfNull(api);
 
         await PlatformScope.EnsureInstallationSecretAsync(api.Services, fixture.Time).ConfigureAwait(false);
 
-        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services, email).ConfigureAwait(false);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services, email, name).ConfigureAwait(false);
 
         if (platformAdministrator)
         {

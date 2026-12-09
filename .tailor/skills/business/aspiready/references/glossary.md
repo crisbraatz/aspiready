@@ -13,7 +13,14 @@
 | Organization database name | `org_` plus the organization id as 32 lowercase hex digits; shown with a Copy button on Platform organizations. |
 | Organization invitation | The invitation a platform administrator sends to the responsible person: Administrator of one organization, valid 24 hours, usable once, replaced by a resend or a change of e-mail. |
 | Organization administrator | Member with full authority inside one organization. There are one or more, all equal. |
-| Member | Account associated with an organization with the minimum access role. |
+| Member | Account with an Active membership in an organization and the Member role (or Administrator). Every member sees the other active members' name, e-mail, role and joined date; only administrators manage. |
+| Administrator | Short for organization administrator: a member with the Administrator role. Invites, changes roles, blocks, unblocks and removes members, and sees pending invitations and the Blocked section. |
+| Member invitation | The invitation an organization administrator sends to an e-mail with the role Administrator or Member; valid 24 hours, usable once, replaced by a resend or a change of e-mail. Separate from the organization invitation sent to the responsible person. |
+| Pending invitation | A member invitation not yet accepted, cancelled or replaced; listed to administrators 20 per page, newest first. |
+| Expired | The chip on a pending invitation whose 24 hours passed unused; it stays listed and can be resent, changed or cancelled. |
+| Blocked | A membership status: the person stays in the organization but has no access, listed only to administrators in the Blocked section, and returns with Unblock. |
+| Removed | A membership status: the person left the organization's lists and access but keeps account and history; a new accepted invitation restores them. |
+| Members page | `/organizations/{organizationId}/members`, where members are listed, details open, and where accepting a member invitation lands. |
 | Custom role | Organization-defined role whose permissions add to the Member baseline. |
 | Membership | The association between an account and an organization, with roles and an access status. |
 | Account | A person's identity, valid across every organization they belong to. |

@@ -91,10 +91,20 @@ public static partial class AcceptInvitationHandler
             return AcceptInvitationResult.Invalid;
         }
 
-        bool emailTaken = await userManager.FindByEmailAsync(invitation!.Email).ConfigureAwait(false) is not null;
+        if (invitation!.Kind == InvitationKind.Member && !await IsOrganizationActiveAsync(platform, invitation.OrganizationId, cancellationToken).ConfigureAwait(false))
+        {
+            return AcceptInvitationResult.Invalid;
+        }
+
+        bool emailTaken = await userManager.FindByEmailAsync(invitation.Email).ConfigureAwait(false) is not null;
         bool accountExists = await userManager.FindByIdAsync(command.AccountId.ToString()).ConfigureAwait(false) is not null;
 
         return emailTaken || accountExists ? AcceptInvitationResult.Invalid : null;
+    }
+
+    private static Task<bool> IsOrganizationActiveAsync(PlatformDbContext platform, Guid organizationId, CancellationToken cancellationToken)
+    {
+        return platform.Organizations.AnyAsync(organization => organization.Id == organizationId && organization.Status == OrganizationStatus.Active, cancellationToken);
     }
 
     private static void Record(PlatformDbContext platform, Invitation invitation, Account account, string clientAddressHash, DateTimeOffset now)
@@ -111,6 +121,7 @@ public static partial class AcceptInvitationHandler
             Role = invitation.OrganizationRole,
             Status = MembershipStatus.Active,
             CreatedAt = now,
+            JoinedAt = now,
         });
 
         invitation.State = InvitationState.Accepted;

@@ -16,6 +16,8 @@ internal sealed class ValkeyRateLimiter(IConnectionMultiplexer valkey, ClientAdd
 
     private const string EmailPartition = "email";
 
+    private const string OrganizationPartition = "organization";
+
     private const string Script = """
         local count = redis.call('INCR', KEYS[1])
         redis.call('EXPIRE', KEYS[1], ARGV[1], 'NX')
@@ -34,6 +36,13 @@ internal sealed class ValkeyRateLimiter(IConnectionMultiplexer valkey, ClientAdd
         string accountHash = TokenHasher.Hash(accountId.ToString("N"));
 
         return await AcquireAsync(policy, AccountPartition, accountHash, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<RateLimitDecision> AcquireForOrganizationAsync(string policy, Guid organizationId, CancellationToken cancellationToken)
+    {
+        string organizationHash = TokenHasher.Hash(organizationId.ToString("N"));
+
+        return await AcquireAsync(policy, OrganizationPartition, organizationHash, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<RateLimitDecision> AcquireForEmailAsync(string policy, string emailHash, CancellationToken cancellationToken)

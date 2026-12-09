@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Subject.RoleChanged" xml:space="preserve">
+    <value>Your role in an organization has changed</value>
+  </data>
+  <data name="Subject.Blocked" xml:space="preserve">
+    <value>Your access to an organization was blocked</value>
+  </data>
+  <data name="Subject.Unblocked" xml:space="preserve">
+    <value>Your access to an organization was restored</value>
+  </data>
+  <data name="Subject.Removed" xml:space="preserve">
+    <value>You were removed from an organization</value>
+  </data>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hello, {0},</value>
+  </data>
+  <data name="Body.RoleChanged" xml:space="preserve">
+    <value>Your role in {0} on aspiready is now {1}.</value>
+  </data>
+  <data name="Body.Blocked" xml:space="preserve">
+    <value>Your access to {0} on aspiready was blocked. Your account is unchanged, but you cannot open the organization until an administrator unblocks you.</value>
+  </data>
+  <data name="Body.Unblocked" xml:space="preserve">
+    <value>Your access to {0} on aspiready was restored.</value>
+  </data>
+  <data name="Body.Removed" xml:space="preserve">
+    <value>You were removed from {0} on aspiready. Your account is unchanged.</value>
+  </data>
+  <data name="Role.Administrator" xml:space="preserve">
+    <value>administrator</value>
+  </data>
+  <data name="Role.Member" xml:space="preserve">
+    <value>member</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>When: {0:f} UTC</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Open aspiready</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>aspiready</value>
+  </data>
+</root>

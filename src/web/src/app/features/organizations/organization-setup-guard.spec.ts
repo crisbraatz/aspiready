@@ -14,6 +14,7 @@ describe('organizationSetupGuard', () => {
     logoVersion: null,
     needsConfiguration: true,
     ready: true,
+    role: 'administrator',
   };
 
   async function run(pending: MyOrganizationResponse | null): Promise<boolean | UrlTree> {

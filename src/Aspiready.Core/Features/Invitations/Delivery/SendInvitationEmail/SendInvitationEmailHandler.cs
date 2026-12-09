@@ -21,6 +21,8 @@ public static partial class SendInvitationEmailHandler
 
     private const string OrganizationTemplateName = "OrganizationInvitationEmail";
 
+    private const string MemberTemplateName = "MemberInvitationEmail";
+
     public static void Configure(HandlerChain chain)
     {
         ArgumentNullException.ThrowIfNull(chain);
@@ -71,12 +73,16 @@ public static partial class SendInvitationEmailHandler
         ArgumentNullException.ThrowIfNull(envelope);
 
         string token = InvitationToken.Generate();
-        bool forOrganization = invitation.Kind == InvitationKind.Organization;
-        string templateName = forOrganization ? OrganizationTemplateName : InstallerTemplateName;
-        TimeSpan validity = forOrganization ? options.Value.OrganizationValidity : options.Value.InstallerValidity;
-        EmailContent content = forOrganization
-            ? composer.ComposeForOrganization(invitation.Email, invitation.Language, token, (int)validity.TotalHours, await ReadOrganizationNameAsync(invitation, platform, cancellationToken).ConfigureAwait(false))
-            : composer.Compose(invitation.Email, invitation.Language, token, (int)validity.TotalHours);
+        string templateName = TemplateName(invitation.Kind);
+        TimeSpan validity = Validity(invitation.Kind, options.Value);
+        int validityHours = (int)validity.TotalHours;
+        EmailContent content = invitation.Kind switch
+        {
+            InvitationKind.Installer => composer.Compose(invitation.Email, invitation.Language, token, validityHours),
+            InvitationKind.Organization => composer.ComposeForOrganization(invitation.Email, invitation.Language, token, validityHours, await ReadOrganizationNameAsync(invitation, platform, cancellationToken).ConfigureAwait(false)),
+            InvitationKind.Member => composer.ComposeForMember(invitation.Email, invitation.Language, token, validityHours, await ReadOrganizationNameAsync(invitation, platform, cancellationToken).ConfigureAwait(false), invitation.OrganizationRole),
+            _ => throw new InvalidOperationException($"Invitation {invitation.Id} has an unknown kind."),
+        };
 
         LogSending(logger, invitation.Id, templateName, invitation.Language, envelope.Attempts);
 
@@ -97,6 +103,28 @@ public static partial class SendInvitationEmailHandler
         });
 
         LogSent(logger, invitation.Id, templateName, invitation.Language);
+    }
+
+    private static string TemplateName(InvitationKind kind)
+    {
+        return kind switch
+        {
+            InvitationKind.Installer => InstallerTemplateName,
+            InvitationKind.Organization => OrganizationTemplateName,
+            InvitationKind.Member => MemberTemplateName,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown invitation kind."),
+        };
+    }
+
+    private static TimeSpan Validity(InvitationKind kind, InvitationOptions options)
+    {
+        return kind switch
+        {
+            InvitationKind.Installer => options.InstallerValidity,
+            InvitationKind.Organization => options.OrganizationValidity,
+            InvitationKind.Member => options.MemberValidity,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown invitation kind."),
+        };
     }
 
     private static async Task<string> ReadOrganizationNameAsync(Invitation invitation, PlatformDbContext platform, CancellationToken cancellationToken)

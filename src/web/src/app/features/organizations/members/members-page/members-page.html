@@ -1,0 +1,280 @@
+<app-account-panel width="table">
+  <div role="status" class="empty:hidden">
+    @if (messageText(); as text) {
+      <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+    }
+  </div>
+  <div role="status" class="sr-only">
+    @if (working()) {
+      <span i18n="@@members.working">Sending…</span>
+    }
+  </div>
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.loading"
+      >
+        Loading members…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@members.loadingLabel"
+      />
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.error.title"
+      >
+        We can't load the members
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@members.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      <header class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_auto]">
+        <div class="flex min-w-0 items-center gap-3 md:col-start-1">
+          <app-organization-logo
+            [organizationId]="organizationId"
+            [version]="organization()?.logoVersion ?? null"
+            [name]="organization()?.name ?? null"
+          />
+          <div class="flex min-w-0 flex-col">
+            <h1
+              #heading
+              appFocusOnRender
+              class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+              i18n="@@members.title"
+            >
+              Members
+            </h1>
+            <p class="m-0 text-sm/5 break-words text-muted">
+              @if (organization()?.name; as organizationName) {
+                {{ organizationName }}
+              } @else {
+                <ng-container i18n="@@members.unnamed">Not named yet</ng-container>
+              }
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 md:col-start-2 md:row-start-1 md:flex-row md:items-center">
+          @if (administrator()) {
+            <a
+              mat-stroked-button
+              class="w-full md:w-auto"
+              i18n="@@members.settings"
+              [routerLink]="['/organizations', organizationId, 'settings']"
+            >
+              Settings
+            </a>
+          }
+          <a
+            mat-stroked-button
+            routerLink="/account/security"
+            class="w-full md:w-auto"
+            i18n="@@members.back"
+          >
+            Back to Security
+          </a>
+          @if (administrator()) {
+            <button
+              mat-flat-button
+              type="button"
+              class="w-full md:w-auto"
+              i18n="@@members.invite"
+              (click)="invite()"
+            >
+              Invite member
+            </button>
+          }
+        </div>
+      </header>
+      @if (rateLimitSeconds() !== null) {
+        <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="clearRateLimit()" />
+      } @else if (failure(); as text) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ text }}
+        </div>
+      }
+      <section class="flex flex-col gap-3" aria-labelledby="members-active-title">
+        <h2
+          id="members-active-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@members.active.title"
+        >
+          Active members
+        </h2>
+        <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+          @for (row of activeRows(); track row.accountId) {
+            <li>
+              <app-member-row [member]="row">
+                @if (row.isSelf) {
+                  <app-chip i18n="@@members.you">You</app-chip>
+                }
+              </app-member-row>
+            </li>
+          }
+        </ul>
+        <app-pager
+          label="Members pages"
+          i18n-label="@@members.active.pagesLabel"
+          [page]="active()?.page ?? 1"
+          [total]="active()?.total ?? 0"
+          [pageSize]="pageSize"
+          (pageRequested)="goToMembers($event)"
+        />
+      </section>
+      @if (administrator()) {
+        <section
+          class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+          aria-labelledby="members-pending-title"
+        >
+          <h2
+            id="members-pending-title"
+            class="m-0 flex items-baseline gap-2 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          >
+            <span i18n="@@members.pending.title">Pending invitations</span>
+            <span class="text-base/6 font-normal text-muted tabular-nums">{{
+              pending()?.total ?? 0
+            }}</span>
+          </h2>
+          @if (pendingRows().length === 0) {
+            <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.pending.empty">
+              No pending invitations.
+            </p>
+          } @else {
+            <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+              @for (row of pendingRows(); track row.invitationId) {
+                <li class="flex flex-col gap-2 py-3 lg:flex-row lg:items-center lg:gap-6">
+                  <span class="flex min-w-0 flex-col gap-1 lg:min-w-0 lg:flex-1">
+                    <span class="text-base/6 font-medium break-words">
+                      @for (part of row.emailParts; track $index) {
+                        <span>{{ part }}</span><wbr />
+                      }
+                    </span>
+                    <span class="flex flex-wrap items-center gap-2">
+                      <app-chip>{{ row.roleText }}</app-chip>
+                      @if (row.expired) {
+                        <app-chip tone="error" i18n="@@members.pending.expired">Expired</app-chip>
+                      }
+                    </span>
+                  </span>
+                  <span class="flex flex-col text-sm/5 text-muted lg:w-60">
+                    <span class="whitespace-nowrap">
+                      @if (row.sentText; as sent) {
+                        <ng-container i18n="@@members.pending.sentAt"
+                          >Sent <time [attr.datetime]="row.sentAt">{{ sent }}</time></ng-container
+                        >
+                      } @else {
+                        <ng-container i18n="@@members.pending.sending">Sending…</ng-container>
+                      }
+                    </span>
+                    <span class="whitespace-nowrap">
+                      <ng-container i18n="@@members.pending.expiresAt"
+                        >Expires
+                        <time [attr.datetime]="row.expiresAt">{{
+                          row.expiresText
+                        }}</time></ng-container
+                      >
+                    </span>
+                  </span>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="w-full lg:w-auto"
+                    i18n="@@members.pending.manage"
+                    [id]="manageId(row.invitationId)"
+                    [attr.aria-label]="row.manageLabel"
+                    [matMenuTriggerFor]="invitationMenu"
+                    [matMenuTriggerData]="{ row }"
+                  >
+                    Manage
+                  </button>
+                </li>
+              }
+            </ul>
+            <app-pager
+              label="Pending invitations pages"
+              i18n-label="@@members.pending.pagesLabel"
+              [page]="pending()?.page ?? 1"
+              [total]="pending()?.total ?? 0"
+              [pageSize]="pageSize"
+              (pageRequested)="goToPending($event)"
+            />
+          }
+        </section>
+        <section
+          class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+          aria-labelledby="members-blocked-title"
+        >
+          <h2
+            id="members-blocked-title"
+            class="m-0 flex items-baseline gap-2 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          >
+            <span i18n="@@members.blocked.title">Blocked</span>
+            <span class="text-base/6 font-normal text-muted tabular-nums">{{
+              blocked()?.total ?? 0
+            }}</span>
+          </h2>
+          @if (blockedRows().length === 0) {
+            <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.blocked.empty">
+              No blocked members.
+            </p>
+          } @else {
+            <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+              @for (row of blockedRows(); track row.accountId) {
+                <li>
+                  <app-member-row [member]="row">
+                    <app-chip tone="error" i18n="@@members.blocked.chip">Blocked</app-chip>
+                  </app-member-row>
+                </li>
+              }
+            </ul>
+            <app-pager
+              label="Blocked members pages"
+              i18n-label="@@members.blocked.pagesLabel"
+              [page]="blocked()?.page ?? 1"
+              [total]="blocked()?.total ?? 0"
+              [pageSize]="pageSize"
+              (pageRequested)="goToBlocked($event)"
+            />
+          }
+        </section>
+      }
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>
+<mat-menu #invitationMenu="matMenu">
+  <ng-template matMenuContent let-row="row">
+    <button mat-menu-item type="button" (click)="resend(row.target)">
+      <span i18n="@@members.pending.menu.resend">Resend invitation</span>
+    </button>
+    <button mat-menu-item type="button" (click)="changeEmail(row.target)">
+      <span i18n="@@members.pending.menu.change">Change e-mail</span>
+    </button>
+    <button mat-menu-item type="button" (click)="cancelInvitation(row.target)">
+      <span i18n="@@members.pending.menu.cancel">Cancel invitation</span>
+    </button>
+  </ng-template>
+</mat-menu>

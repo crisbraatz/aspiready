@@ -53,4 +53,16 @@ public static class AuditActions
     public const string InvitationRecipientChanged = "InvitationRecipientChanged";
 
     public const string MembershipGranted = "MembershipGranted";
+
+    public const string MemberInvited = "MemberInvited";
+
+    public const string MembershipRoleChanged = "MembershipRoleChanged";
+
+    public const string MembershipBlocked = "MembershipBlocked";
+
+    public const string MembershipUnblocked = "MembershipUnblocked";
+
+    public const string MembershipRemoved = "MembershipRemoved";
+
+    public const string MembershipRestored = "MembershipRestored";
 }

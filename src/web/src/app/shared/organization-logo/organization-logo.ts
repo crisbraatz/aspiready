@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 
-import { organizationInitials } from './organization-initials';
+import { initialsOf } from '../initials/initials';
 import { organizationLogoUrl } from './organization-logo-url';
 
 export type OrganizationLogoSize = 'small' | 'medium' | 'large';
@@ -50,7 +50,7 @@ export class OrganizationLogo {
   protected readonly shownUrl = computed(() =>
     this.imageUrl() === this.failedUrl() ? null : this.imageUrl(),
   );
-  protected readonly initials = computed(() => organizationInitials(this.name()));
+  protected readonly initials = computed(() => initialsOf(this.name()));
   protected readonly pixels = computed(() => sizes[this.size()].pixels);
   protected readonly imageClasses = computed(
     () =>

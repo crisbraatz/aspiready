@@ -43,6 +43,12 @@ export class RecoveryKeyPage {
       return;
     }
 
+    if (this.acceptance.memberInvitation()) {
+      await this.router.navigate(['/organizations', organizationId, 'members']);
+
+      return;
+    }
+
     await this.router.navigate(['/organizations', organizationId, 'configure'], {
       queryParams: { setup: 'new' },
     });

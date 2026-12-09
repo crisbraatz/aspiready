@@ -1,0 +1,19 @@
+@if (shownUrl(); as url) {
+  <img
+    [class]="imageClasses()"
+    [src]="url"
+    [alt]="label()"
+    [attr.width]="pixels()"
+    [attr.height]="pixels()"
+    (error)="markFailed()"
+  />
+} @else {
+  <span
+    [class]="tileClasses()"
+    [attr.role]="label() === '' ? null : 'img'"
+    [attr.aria-label]="label() === '' ? null : label()"
+    [attr.aria-hidden]="label() === '' ? 'true' : null"
+  >
+    <span aria-hidden="true">{{ initials() }}</span>
+  </span>
+}

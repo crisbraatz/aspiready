@@ -1,0 +1,36 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@members.remove.title">
+  Remove this member?
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@members.remove.body">
+      {{ data.member.name }} loses access to the organization on their next request and we tell them
+      by e-mail. Their account and history are kept. They need a new invitation to come back.
+    </p>
+    <app-dialog-feedback
+      busyText="Removing…"
+      i18n-busyText="@@members.remove.busy"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@members.remove.keep" (click)="cancel()">
+    Keep member
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    class="[--mat-button-filled-container-color:var(--mat-sys-error)] [--mat-button-filled-label-text-color:var(--mat-sys-on-error)]"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@members.remove.confirm"
+    (click)="remove()"
+  >
+    Remove member
+  </button>
+</mat-dialog-actions>

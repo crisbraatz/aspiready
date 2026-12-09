@@ -1,6 +1,6 @@
 const unnamedInitials = '?';
 
-export function organizationInitials(name: string | null): string {
+export function initialsOf(name: string | null): string {
   const words = (name ?? '').split(/\s+/u).filter((word) => word !== '');
 
   if (words.length === 0) {

@@ -15,9 +15,11 @@ import { LanguagePreference } from '../../../core/language/language-preference';
 import { LanguageSelector } from '../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../core/language/localization-settings';
 import { AccountPanel } from '../../../shared/account-panel/account-panel';
+import { Chip } from '../../../shared/chip/chip';
 import { FocusOnRender } from '../../../shared/focus-on-render/focus-on-render';
-import { Icon } from '../../../shared/icon/icon';
 import { OrganizationLogo } from '../../../shared/organization-logo/organization-logo';
+import { isAdministrator, roleLabel } from '../members/member-role';
+import { MembersNotice } from '../members/members-notice';
 import { Organizations } from '../organizations';
 
 type OrganizationsState = 'loading' | 'ready' | 'error';
@@ -32,7 +34,7 @@ function statusOf(organization: MyOrganizationResponse): OrganizationStatus {
   return organization.status === 'active' ? 'active' : 'suspended';
 }
 
-function linkOf(organization: MyOrganizationResponse): string[] {
+function manageLinkOf(organization: MyOrganizationResponse): string[] {
   return [
     '/organizations',
     organization.organizationId,
@@ -40,11 +42,23 @@ function linkOf(organization: MyOrganizationResponse): string[] {
   ];
 }
 
+function membersLinkOf(organization: MyOrganizationResponse): string[] {
+  return ['/organizations', organization.organizationId, 'members'];
+}
+
+function soleLinkOf(organization: MyOrganizationResponse): string[] | null {
+  if (isAdministrator(organization.role)) {
+    return manageLinkOf(organization);
+  }
+
+  return statusOf(organization) === 'active' ? membersLinkOf(organization) : null;
+}
+
 @Component({
   imports: [
     AccountPanel,
+    Chip,
     FocusOnRender,
-    Icon,
     LanguageSelector,
     MatButtonModule,
     MatProgressBarModule,
@@ -58,18 +72,31 @@ function linkOf(organization: MyOrganizationResponse): string[] {
 export class OrganizationsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly organizations = inject(Organizations);
+  private readonly notice = inject(MembersNotice);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
   protected readonly state = signal<OrganizationsState>('loading');
   private readonly items = signal<readonly MyOrganizationResponse[]>([]);
 
+  protected readonly lostAccess = signal(this.notice.take('lostAccess'));
+
   protected readonly rows = computed(() =>
-    this.items().map((organization) => ({
-      ...organization,
-      link: linkOf(organization),
-      statusKind: statusOf(organization),
-    })),
+    this.items().map((organization) => {
+      const status = statusOf(organization);
+      const name = organization.name ?? $localize`:@@organizations.unnamed:Not named yet`;
+
+      return {
+        ...organization,
+        statusKind: status,
+        roleText: roleLabel(organization.role),
+        membersLink: status === 'active' ? membersLinkOf(organization) : null,
+        manageLink: isAdministrator(organization.role) ? manageLinkOf(organization) : null,
+        membersLabel: $localize`:@@organizations.membersLabel:Members of ${name}:name:`,
+        settingsLabel: $localize`:@@organizations.settingsLabel:Settings of ${name}:name:`,
+        setupLabel: $localize`:@@organizations.setupLabel:Set up ${name}:name:`,
+      };
+    }),
   );
 
   ngOnInit(): void {
@@ -87,9 +114,10 @@ export class OrganizationsPage implements OnInit {
     }
 
     const [only] = items;
+    const soleLink = items.length === 1 && !this.lostAccess() ? soleLinkOf(only) : null;
 
-    if (items.length === 1) {
-      await this.router.navigate(linkOf(only), { replaceUrl: true });
+    if (soleLink !== null) {
+      await this.router.navigate(soleLink, { replaceUrl: true });
 
       return;
     }

@@ -13,16 +13,17 @@ public static class ListMyOrganizationsHandler
 
         return await platform.Memberships
             .AsNoTracking()
-            .Where(membership => membership.AccountId == query.AccountId && membership.Status == MembershipStatus.Active && membership.Role == MembershipRole.Administrator)
-            .Join(platform.Organizations, membership => membership.OrganizationId, organization => organization.Id, (membership, organization) => organization)
-            .OrderBy(organization => organization.CreatedAt)
-            .ThenBy(organization => organization.Id)
-            .Select(organization => new MyOrganizationSummary(
-                organization.Id,
-                organization.Name,
-                organization.Status,
-                organization.LogoObjectId,
-                platform.DatabaseLocations.Any(location => location.OrganizationId == organization.Id && location.LastMigratedAt != null)))
+            .Where(membership => membership.AccountId == query.AccountId && membership.Status == MembershipStatus.Active)
+            .Join(platform.Organizations, membership => membership.OrganizationId, organization => organization.Id, (membership, organization) => new { membership.Role, Organization = organization })
+            .OrderBy(joined => joined.Organization.CreatedAt)
+            .ThenBy(joined => joined.Organization.Id)
+            .Select(joined => new MyOrganizationSummary(
+                joined.Organization.Id,
+                joined.Organization.Name,
+                joined.Organization.Status,
+                joined.Organization.LogoObjectId,
+                platform.DatabaseLocations.Any(location => location.OrganizationId == joined.Organization.Id && location.LastMigratedAt != null),
+                joined.Role))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }

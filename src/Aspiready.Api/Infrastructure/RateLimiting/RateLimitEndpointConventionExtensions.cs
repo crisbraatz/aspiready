@@ -15,6 +15,7 @@ internal static class RateLimitEndpointConventionExtensions
                 partitions,
                 factoryContext.ApplicationServices.GetRequiredService<ValkeyRateLimiter>(),
                 [.. factoryContext.ApplicationServices.GetServices<IRateLimitAccountSource>()],
+                factoryContext.ApplicationServices.GetRequiredService<IRateLimitOrganizationSource>(),
                 factoryContext.ApplicationServices.GetRequiredService<ILogger<RateLimitEndpointFilter>>());
 
             return invocationContext => filter.InvokeAsync(invocationContext, next);

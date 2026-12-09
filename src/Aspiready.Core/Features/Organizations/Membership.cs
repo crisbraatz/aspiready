@@ -11,4 +11,12 @@ public sealed class Membership
     public MembershipStatus Status { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset JoinedAt { get; set; }
+
+    public DateTimeOffset? BlockedAt { get; set; }
+
+    public DateTimeOffset? RemovedAt { get; set; }
+
+    public uint Version { get; set; }
 }

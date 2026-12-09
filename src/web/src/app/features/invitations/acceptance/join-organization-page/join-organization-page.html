@@ -16,12 +16,17 @@
       />
     }
     @case ('signedOut') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@invitation.join.signedOut.title"
-      >
-        You're invited to administer {{ acceptance.organizationName() }}
+      <h1 appFocusOnRender class="text-2xl/8 font-bold tracking-[-0.015em]">
+        @if (acceptance.memberInvitation()) {
+          <ng-container i18n="@@invitation.join.signedOut.member.title"
+            >You're invited to join {{ acceptance.organizationName() }} as
+            {{ roleText() }}</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@invitation.join.signedOut.title"
+            >You're invited to administer {{ acceptance.organizationName() }}</ng-container
+          >
+        }
       </h1>
       <p
         class="m-0 text-base/[25px] text-pretty text-muted"
@@ -47,8 +52,16 @@
       >
         Join {{ acceptance.organizationName() }}
       </h1>
-      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@invitation.join.ready.body">
-        You'll become an administrator of this organization.
+      <p class="m-0 text-base/[25px] text-pretty text-muted">
+        @if (acceptance.memberInvitation()) {
+          <ng-container i18n="@@invitation.join.ready.member.body"
+            >You'll join this organization as {{ roleText() }}.</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@invitation.join.ready.body"
+            >You'll become an administrator of this organization.</ng-container
+          >
+        }
       </p>
       @if (failure(); as message) {
         <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">

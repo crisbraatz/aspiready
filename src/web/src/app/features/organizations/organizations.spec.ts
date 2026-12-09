@@ -53,13 +53,23 @@ describe('Organizations', () => {
     const found = service.findNeedingConfiguration();
     await answer('/api/organizations', {
       items: [
-        { organizationId: 'a', needsConfiguration: true, ready: false },
-        { organizationId: 'b', needsConfiguration: true, ready: true },
-        { organizationId: 'c', needsConfiguration: true, ready: true },
+        { organizationId: 'a', needsConfiguration: true, ready: false, role: 'administrator' },
+        { organizationId: 'm', needsConfiguration: true, ready: true, role: 'member' },
+        { organizationId: 'b', needsConfiguration: true, ready: true, role: 'administrator' },
+        { organizationId: 'c', needsConfiguration: true, ready: true, role: 'administrator' },
       ],
     });
 
     expect((await found)?.organizationId).toBe('b');
+  });
+
+  it('ignores organizations the person only belongs to as a member', async () => {
+    const found = service.findNeedingConfiguration();
+    await answer('/api/organizations', {
+      items: [{ organizationId: 'm', needsConfiguration: true, ready: true, role: 'member' }],
+    });
+
+    expect(await found).toBeNull();
   });
 
   it('answers nothing when the list cannot be read', async () => {

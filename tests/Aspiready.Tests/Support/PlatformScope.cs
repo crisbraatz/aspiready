@@ -51,7 +51,7 @@ internal static class PlatformScope
         }).ConfigureAwait(false);
     }
 
-    public static async Task<Guid> CreateAccountAsync(IServiceProvider services, string email = "totp@example.test")
+    public static async Task<Guid> CreateAccountAsync(IServiceProvider services, string email = "totp@example.test", string name = "Totp Person")
     {
         return await RunAsync(services, async provider =>
         {
@@ -61,7 +61,7 @@ internal static class PlatformScope
                 UserName = email,
                 Email = email,
                 EmailConfirmed = true,
-                Name = "Totp Person",
+                Name = name,
                 Language = "en",
                 Status = AccountStatus.Active,
                 CreatedAt = DateTimeOffset.UnixEpoch,

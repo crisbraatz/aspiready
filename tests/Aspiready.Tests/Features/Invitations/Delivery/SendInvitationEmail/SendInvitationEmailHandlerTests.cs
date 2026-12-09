@@ -63,6 +63,27 @@ public sealed partial class SendInvitationEmailHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task RevokedInvitationStopsWithoutWritingOrSending()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        Invitation invitation = await BootstrapTestSupport.SeedPendingInvitationAsync(fixture, Recipient, "en", cancellationToken).ConfigureAwait(true);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Invitation stored = await platform.Invitations.SingleAsync(candidate => candidate.Id == invitation.Id, cancellationToken).ConfigureAwait(true);
+            stored.State = InvitationState.Revoked;
+            _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(true);
+        }
+
+        await InvokeAsync(new SendInvitationEmailCommand(invitation.Id)).ConfigureAwait(true);
+
+        await AssertNothingChangedAsync(fixture, cancellationToken).ConfigureAwait(true);
+        Assert.Null((await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(true)).TokenHash);
+    }
+
+    [Fact]
     public async Task AlreadySentInvitationStopsWithoutSendingAgain()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;

@@ -7,4 +7,6 @@ public sealed class InvitationOptions
     public TimeSpan InstallerValidity { get; set; } = TimeSpan.FromHours(24);
 
     public TimeSpan OrganizationValidity { get; set; } = TimeSpan.FromHours(24);
+
+    public TimeSpan MemberValidity { get; set; } = TimeSpan.FromHours(24);
 }

@@ -456,6 +456,10 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
 
                     b.HasIndex(new[] { "OrganizationId" }, "IX_Invitations_OrganizationId");
 
+                    b.HasIndex(new[] { "OrganizationId", "NormalizedEmail" }, "IX_Invitations_PendingMember")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'Member' AND \"State\" = 'Pending'");
+
                     b.HasIndex(new[] { "OrganizationId" }, "IX_Invitations_PendingOrganization")
                         .IsUnique()
                         .HasFilter("\"Kind\" = 'Organization' AND \"State\" = 'Pending'");
@@ -471,7 +475,16 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("BlockedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Role")
@@ -484,9 +497,15 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("AccountId", "OrganizationId");
 
-                    b.HasIndex("OrganizationId");
+                    b.HasIndex(new[] { "OrganizationId", "Status" }, "IX_Memberships_OrganizationId_Status");
 
                     b.ToTable("Memberships");
                 });

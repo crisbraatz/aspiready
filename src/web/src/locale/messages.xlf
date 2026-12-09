@@ -361,9 +361,73 @@
         <source>This invitation is for a different account.</source>
       </segment>
     </unit>
-    <unit id="problem.session.notFound">
+    <unit id="problem.membership.notFound">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:47</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t find that member.</source>
+      </segment>
+    </unit>
+    <unit id="problem.membership.alreadyMember">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:48</note>
+      </notes>
+      <segment>
+        <source>This person is already a member of the organization.</source>
+      </segment>
+    </unit>
+    <unit id="problem.membership.self">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:49</note>
+      </notes>
+      <segment>
+        <source>You can&apos;t change your own membership. Ask another administrator.</source>
+      </segment>
+    </unit>
+    <unit id="problem.membership.lastAdministrator">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:50</note>
+      </notes>
+      <segment>
+        <source>The organization needs at least one active administrator. Make someone else an administrator first.</source>
+      </segment>
+    </unit>
+    <unit id="problem.membership.versionMismatch">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:51</note>
+      </notes>
+      <segment>
+        <source>Someone else changed this member. We loaded the latest version. Review it and try again.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.alreadyPending">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:52</note>
+      </notes>
+      <segment>
+        <source>This e-mail address already has a pending invitation.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:53</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t find that invitation.</source>
+      </segment>
+    </unit>
+    <unit id="problem.invitation.role.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:54</note>
+      </notes>
+      <segment>
+        <source>Choose Administrator or Member.</source>
+      </segment>
+    </unit>
+    <unit id="problem.session.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:55</note>
       </notes>
       <segment>
         <source>This session no longer exists.</source>
@@ -1361,7 +1425,7 @@
         <note category="location">src/app/features/accounts/security/security-page/security-page.html:189,191</note>
       </notes>
       <segment>
-        <source> Change the name and logo of the organizations you administer. </source>
+        <source> Open your organizations, their members and settings. </source>
       </segment>
     </unit>
     <unit id="security.organizations.platform">
@@ -1372,9 +1436,17 @@
         <source> Platform organizations </source>
       </segment>
     </unit>
+    <unit id="security.organizations.members">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:203,206</note>
+      </notes>
+      <segment>
+        <source> Members </source>
+      </segment>
+    </unit>
     <unit id="security.organizations.open">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:202,205</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:207,210</note>
       </notes>
       <segment>
         <source> Open organizations </source>
@@ -1382,7 +1454,7 @@
     </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:218,220</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:223,225</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -1390,7 +1462,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:228,230</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:233,235</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -1398,7 +1470,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:242,244</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -1406,7 +1478,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:252,254</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -1414,7 +1486,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:251,253</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:256,258</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -1422,7 +1494,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:260,262</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:265,267</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -1430,7 +1502,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:272,274</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:277,279</note>
       </notes>
       <segment>
         <source>End</source>
@@ -1438,7 +1510,7 @@
     </unit>
     <unit id="security.sessions.endLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:76</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:78</note>
       </notes>
       <segment>
         <source>End session: <ph id="0" equiv="label" disp="label"/></source>
@@ -1446,7 +1518,7 @@
     </unit>
     <unit id="security.result.sessionEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:98</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:101</note>
       </notes>
       <segment>
         <source>Session ended.</source>
@@ -1454,7 +1526,7 @@
     </unit>
     <unit id="security.result.otherSessionsEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:100</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:103</note>
       </notes>
       <segment>
         <source>Other sessions ended.</source>
@@ -1628,9 +1700,17 @@
         <source>Enter your code – aspiready</source>
       </segment>
     </unit>
+    <unit id="invitation.accept.member.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:6,8</note>
+      </notes>
+      <segment>
+        <source> You&apos;re invited to join <ph id="0" equiv="INTERPOLATION" disp="{{ organization }}"/> as <ph id="1" equiv="INTERPOLATION_1" disp="{{ roleText() }}"/> </source>
+      </segment>
+    </unit>
     <unit id="invitation.accept.organization.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:5,7</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:10,12</note>
       </notes>
       <segment>
         <source> You&apos;re invited to administer <ph id="0" equiv="INTERPOLATION" disp="{{ organization }}"/> </source>
@@ -1638,15 +1718,23 @@
     </unit>
     <unit id="invitation.accept.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:9,12</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:15,18</note>
       </notes>
       <segment>
         <source> You&apos;re invited to set up aspiready </source>
       </segment>
     </unit>
+    <unit id="invitation.accept.member.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:20,22</note>
+      </notes>
+      <segment>
+        <source> Create your account to join it. You&apos;ll see its members next. </source>
+      </segment>
+    </unit>
     <unit id="invitation.accept.organization.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:14,17</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:24,27</note>
       </notes>
       <segment>
         <source> Create your account to start administering it. You&apos;ll set up its name and logo next. </source>
@@ -1654,7 +1742,7 @@
     </unit>
     <unit id="invitation.accept.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:18,22</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:28,32</note>
       </notes>
       <segment>
         <source> You&apos;ll administer the platform and its first organization. </source>
@@ -1662,7 +1750,7 @@
     </unit>
     <unit id="invitation.accept.emailLabel">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:29,31</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:39,41</note>
       </notes>
       <segment>
         <source> Invitation for </source>
@@ -1670,7 +1758,7 @@
     </unit>
     <unit id="invitation.accept.nameLabel">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:34,35</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:44,45</note>
       </notes>
       <segment>
         <source>Your name</source>
@@ -1678,7 +1766,7 @@
     </unit>
     <unit id="invitation.accept.nameHint">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:39,41</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:49,51</note>
       </notes>
       <segment>
         <source>1–100 characters</source>
@@ -1686,7 +1774,7 @@
     </unit>
     <unit id="invitation.accept.continue">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:51,54</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:61,64</note>
       </notes>
       <segment>
         <source> Continue </source>
@@ -1853,17 +1941,25 @@
         <source>Loading</source>
       </segment>
     </unit>
-    <unit id="invitation.join.signedOut.title">
+    <unit id="invitation.join.signedOut.member.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:24,26</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:22,24</note>
       </notes>
       <segment>
-        <source> You&apos;re invited to administer <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/> </source>
+        <source>You&apos;re invited to join <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/> as <ph id="1" equiv="INTERPOLATION_1" disp="{{ roleText() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.signedOut.title">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:27,28</note>
+      </notes>
+      <segment>
+        <source>You&apos;re invited to administer <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/></source>
       </segment>
     </unit>
     <unit id="invitation.join.signedOut.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:30,33</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:35,38</note>
       </notes>
       <segment>
         <source> Sign in with your account to accept the invitation. </source>
@@ -1871,7 +1967,7 @@
     </unit>
     <unit id="invitation.join.signIn">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:39,42</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:44,47</note>
       </notes>
       <segment>
         <source> Sign in </source>
@@ -1879,23 +1975,31 @@
     </unit>
     <unit id="invitation.join.ready.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:48,50</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:53,55</note>
       </notes>
       <segment>
         <source> Join <ph id="0" equiv="INTERPOLATION" disp="{{ acceptance.organizationName() }}"/> </source>
       </segment>
     </unit>
-    <unit id="invitation.join.ready.body">
+    <unit id="invitation.join.ready.member.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:51,53</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:58,59</note>
       </notes>
       <segment>
-        <source> You&apos;ll become an administrator of this organization. </source>
+        <source>You&apos;ll join this organization as <ph id="0" equiv="INTERPOLATION" disp="{{ roleText() }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="invitation.join.ready.body">
+      <notes>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:62,65</note>
+      </notes>
+      <segment>
+        <source>You&apos;ll become an administrator of this organization.</source>
       </segment>
     </unit>
     <unit id="invitation.join.joining">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:68,70</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:81,83</note>
       </notes>
       <segment>
         <source>Joining…</source>
@@ -1903,7 +2007,7 @@
     </unit>
     <unit id="invitation.join.submit">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:70,73</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:83,86</note>
       </notes>
       <segment>
         <source>Join organization</source>
@@ -1911,7 +2015,7 @@
     </unit>
     <unit id="invitation.join.wrongAccount.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:80,83</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:93,96</note>
       </notes>
       <segment>
         <source> This invitation is for a different account </source>
@@ -1919,7 +2023,7 @@
     </unit>
     <unit id="invitation.join.wrongAccount.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:86,88</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:99,101</note>
       </notes>
       <segment>
         <source> Sign out, then sign in with the account the invitation was sent to. </source>
@@ -1927,7 +2031,7 @@
     </unit>
     <unit id="invitation.join.signOut">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:102,105</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:115,118</note>
       </notes>
       <segment>
         <source> Sign out </source>
@@ -1935,7 +2039,7 @@
     </unit>
     <unit id="invitation.join.error.title">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:111,113</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:124,126</note>
       </notes>
       <segment>
         <source> We can&apos;t check your account </source>
@@ -1943,7 +2047,7 @@
     </unit>
     <unit id="invitation.join.error.body">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:114,117</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:127,130</note>
       </notes>
       <segment>
         <source> Try again. </source>
@@ -1951,7 +2055,7 @@
     </unit>
     <unit id="invitation.join.error.retry">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:123,126</note>
+        <note category="location">src/app/features/invitations/acceptance/join-organization-page/join-organization-page.html:136,139</note>
       </notes>
       <segment>
         <source> Try again </source>
@@ -2173,6 +2277,868 @@
         <source> Continue without a logo </source>
       </segment>
     </unit>
+    <unit id="members.unblock.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:3,5</note>
+      </notes>
+      <segment>
+        <source>Unblock this member?</source>
+      </segment>
+    </unit>
+    <unit id="members.block.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:5,8</note>
+      </notes>
+      <segment>
+        <source>Block this member?</source>
+      </segment>
+    </unit>
+    <unit id="members.unblock.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:13,14</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ data.member.name }}"/> gets back access to the organization on their next request and we tell them by e-mail.</source>
+      </segment>
+    </unit>
+    <unit id="members.block.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:18,19</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ data.member.name }}"/> loses access to the organization on their next request and we tell them by e-mail. You can unblock them later.</source>
+      </segment>
+    </unit>
+    <unit id="members.block.cancel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:33,35</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="members.unblock.confirm">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:43,45</note>
+      </notes>
+      <segment>
+        <source>Unblock member</source>
+      </segment>
+    </unit>
+    <unit id="members.block.confirm">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.html:45,48</note>
+      </notes>
+      <segment>
+        <source>Block member</source>
+      </segment>
+    </unit>
+    <unit id="members.block.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.ts:24</note>
+      </notes>
+      <segment>
+        <source>Blocking…</source>
+      </segment>
+    </unit>
+    <unit id="members.unblock.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/block-member-dialog/block-member-dialog.ts:25</note>
+      </notes>
+      <segment>
+        <source>Unblocking…</source>
+      </segment>
+    </unit>
+    <unit id="members.cancelInvitation.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/cancel-member-invitation-dialog/cancel-member-invitation-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Cancel this invitation?
+</source>
+      </segment>
+    </unit>
+    <unit id="members.cancelInvitation.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/cancel-member-invitation-dialog/cancel-member-invitation-dialog.html:7,9</note>
+      </notes>
+      <segment>
+        <source> The link sent to <ph id="0" equiv="INTERPOLATION" disp="{{ target.email }}"/> stops working at once. You can invite them again later. </source>
+      </segment>
+    </unit>
+    <unit id="members.cancelInvitation.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/cancel-member-invitation-dialog/cancel-member-invitation-dialog.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Canceling…</source>
+      </segment>
+    </unit>
+    <unit id="members.cancelInvitation.keep">
+      <notes>
+        <note category="location">src/app/features/organizations/members/cancel-member-invitation-dialog/cancel-member-invitation-dialog.html:21,24</note>
+      </notes>
+      <segment>
+        <source> Keep invitation </source>
+      </segment>
+    </unit>
+    <unit id="members.cancelInvitation.confirm">
+      <notes>
+        <note category="location">src/app/features/organizations/members/cancel-member-invitation-dialog/cancel-member-invitation-dialog.html:32,35</note>
+      </notes>
+      <segment>
+        <source> Cancel invitation </source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Change e-mail
+</source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:7,11</note>
+      </notes>
+      <segment>
+        <source> The previous link stops working and we send a new invitation, with the same role, to the new address. </source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.label">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:17,19</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:31,32</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.cancel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:42,45</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="members.changeEmail.submit">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-invitation-email-dialog/change-invitation-email-dialog.html:53,56</note>
+      </notes>
+      <segment>
+        <source> Send invitation </source>
+      </segment>
+    </unit>
+    <unit id="members.role.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:1,3</note>
+      </notes>
+      <segment>
+        <source>Change role</source>
+      </segment>
+    </unit>
+    <unit id="members.role.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:5,8</note>
+      </notes>
+      <segment>
+        <source> Choose the role of <ph id="0" equiv="INTERPOLATION" disp="{{ data.member.name }}"/>. It applies on their next request and we tell them by e-mail. </source>
+      </segment>
+    </unit>
+    <unit id="members.role.groupLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:11</note>
+      </notes>
+      <segment>
+        <source>Role</source>
+      </segment>
+    </unit>
+    <unit id="members.role.option.member">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:17,18</note>
+      </notes>
+      <segment>
+        <source>Member</source>
+      </segment>
+    </unit>
+    <unit id="members.role.option.memberHint">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:19,22</note>
+      </notes>
+      <segment>
+        <source>Can see the members of the organization.</source>
+      </segment>
+    </unit>
+    <unit id="members.role.option.administrator">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:25,26</note>
+      </notes>
+      <segment>
+        <source>Administrator</source>
+      </segment>
+    </unit>
+    <unit id="members.role.option.administratorHint">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:27,30</note>
+      </notes>
+      <segment>
+        <source>Can also invite, change roles, block and remove members.</source>
+      </segment>
+    </unit>
+    <unit id="members.role.unchanged">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:34,37</note>
+      </notes>
+      <segment>
+        <source> Choose a different role to save. </source>
+      </segment>
+    </unit>
+    <unit id="members.role.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:39</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="members.role.cancel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:48,50</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="members.role.save">
+      <notes>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:59,61</note>
+      </notes>
+      <segment>
+        <source> Save role </source>
+      </segment>
+    </unit>
+    <unit id="members.invite.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Invite member
+</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:7,9</note>
+      </notes>
+      <segment>
+        <source> We e-mail a link that works for 24 hours. </source>
+      </segment>
+    </unit>
+    <unit id="members.invite.email.label">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:11,13</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.role.label">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:26</note>
+      </notes>
+      <segment>
+        <source>Role</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.role.member">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Member</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.role.memberHint">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:34,37</note>
+      </notes>
+      <segment>
+        <source>Can see the members of the organization.</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.role.administrator">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:41,43</note>
+      </notes>
+      <segment>
+        <source>Administrator</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.role.administratorHint">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:44,47</note>
+      </notes>
+      <segment>
+        <source>Can also invite, change roles, block and remove members.</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:51,52</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.cancel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:61,63</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="members.invite.submit">
+      <notes>
+        <note category="location">src/app/features/organizations/members/invite-member-dialog/invite-member-dialog.html:71,73</note>
+      </notes>
+      <segment>
+        <source> Send invitation </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Loading the member… </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:15</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.gone.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:24,26</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t find this member </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.gone.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:27,30</note>
+      </notes>
+      <segment>
+        <source> They may have been removed from the organization. </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.gone.back">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:35,38</note>
+      </notes>
+      <segment>
+        <source> Back to members </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load this member </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:47,50</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:56,59</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.back">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:80,82</note>
+      </notes>
+      <segment>
+        <source> Back to members </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.role">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:94,96</note>
+      </notes>
+      <segment>
+        <source>Role</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.status">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:101,103</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.status.blocked">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:107,109</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.status.active">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:113,116</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.joined">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:117,119</note>
+      </notes>
+      <segment>
+        <source>Joined</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.access.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:132,134</note>
+      </notes>
+      <segment>
+        <source> Access </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.self">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:140,141</note>
+      </notes>
+      <segment>
+        <source> You can&apos;t change your own membership. Ask another administrator. </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.changeRole">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:154,156</note>
+      </notes>
+      <segment>
+        <source> Change role </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.unblock">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:166,167</note>
+      </notes>
+      <segment>
+        <source>Unblock member</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.block">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:168,170</note>
+      </notes>
+      <segment>
+        <source>Block member</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.remove">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:181,182</note>
+      </notes>
+      <segment>
+        <source> Remove from organization </source>
+      </segment>
+    </unit>
+    <unit id="members.detail.roleChanged">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:82</note>
+      </notes>
+      <segment>
+        <source>Role changed.</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.blocked">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:84</note>
+      </notes>
+      <segment>
+        <source>Member blocked.</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.unblocked">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:86</note>
+      </notes>
+      <segment>
+        <source>Member unblocked.</source>
+      </segment>
+    </unit>
+    <unit id="members.role.administrator">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-role.ts:9</note>
+      </notes>
+      <segment>
+        <source>Administrator</source>
+      </segment>
+    </unit>
+    <unit id="members.role.member">
+      <notes>
+        <note category="location">src/app/features/organizations/members/member-role.ts:10</note>
+      </notes>
+      <segment>
+        <source>Member</source>
+      </segment>
+    </unit>
+    <unit id="members.working">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:9,12</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+      </segment>
+    </unit>
+    <unit id="members.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:20,22</note>
+      </notes>
+      <segment>
+        <source> Loading members… </source>
+      </segment>
+    </unit>
+    <unit id="members.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:25</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="members.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:34,36</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load the members </source>
+      </segment>
+    </unit>
+    <unit id="members.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:37,40</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+      </segment>
+    </unit>
+    <unit id="members.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:46,49</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="members.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:64,65</note>
+      </notes>
+      <segment>
+        <source> Members </source>
+      </segment>
+    </unit>
+    <unit id="members.unnamed">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:70,71</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+      </segment>
+    </unit>
+    <unit id="members.settings">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:83,85</note>
+      </notes>
+      <segment>
+        <source> Settings </source>
+      </segment>
+    </unit>
+    <unit id="members.back">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:92,94</note>
+      </notes>
+      <segment>
+        <source> Back to Security </source>
+      </segment>
+    </unit>
+    <unit id="members.invite">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:102,103</note>
+      </notes>
+      <segment>
+        <source> Invite member </source>
+      </segment>
+    </unit>
+    <unit id="members.active.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:120,122</note>
+      </notes>
+      <segment>
+        <source> Active members </source>
+      </segment>
+    </unit>
+    <unit id="members.you">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:130,131</note>
+      </notes>
+      <segment>
+        <source>You</source>
+      </segment>
+    </unit>
+    <unit id="members.active.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:138,139</note>
+      </notes>
+      <segment>
+        <source>Members pages</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:155,156</note>
+      </notes>
+      <segment>
+        <source>Pending invitations</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.empty">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:162,164</note>
+      </notes>
+      <segment>
+        <source> No pending invitations. </source>
+      </segment>
+    </unit>
+    <unit id="members.pending.expired">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:183,185</note>
+      </notes>
+      <segment>
+        <source>Expired</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.sentAt">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:192,193</note>
+      </notes>
+      <segment>
+        <source>Sent <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.sentAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ sent }}"/></pc></source>
+      </segment>
+    </unit>
+    <unit id="members.pending.sending">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:195,196</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.expiresAt">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:201,204</note>
+      </notes>
+      <segment>
+        <source>Expires <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                          row.expiresText
+                        }}"/></pc></source>
+      </segment>
+    </unit>
+    <unit id="members.pending.manage">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:217,218</note>
+      </notes>
+      <segment>
+        <source> Manage </source>
+      </segment>
+    </unit>
+    <unit id="members.pending.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:223,224</note>
+      </notes>
+      <segment>
+        <source>Pending invitations pages</source>
+      </segment>
+    </unit>
+    <unit id="members.blocked.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:240,241</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+      </segment>
+    </unit>
+    <unit id="members.blocked.empty">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:247,249</note>
+      </notes>
+      <segment>
+        <source> No blocked members. </source>
+      </segment>
+    </unit>
+    <unit id="members.blocked.chip">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:257,259</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+      </segment>
+    </unit>
+    <unit id="members.blocked.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:264,265</note>
+      </notes>
+      <segment>
+        <source>Blocked members pages</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.menu.resend">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:286,288</note>
+      </notes>
+      <segment>
+        <source>Resend invitation</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.menu.change">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:289,291</note>
+      </notes>
+      <segment>
+        <source>Change e-mail</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.menu.cancel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:292,295</note>
+      </notes>
+      <segment>
+        <source>Cancel invitation</source>
+      </segment>
+    </unit>
+    <unit id="members.pending.manageLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:131</note>
+      </notes>
+      <segment>
+        <source>Manage the invitation for <ph id="0" equiv="email" disp="invitation.email"/></source>
+      </segment>
+    </unit>
+    <unit id="members.message.removed">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:142</note>
+      </notes>
+      <segment>
+        <source>Member removed.</source>
+      </segment>
+    </unit>
+    <unit id="members.message.invited">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:144</note>
+      </notes>
+      <segment>
+        <source>Invitation sent.</source>
+      </segment>
+    </unit>
+    <unit id="members.message.resent">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:146</note>
+      </notes>
+      <segment>
+        <source>Invitation sent again.</source>
+      </segment>
+    </unit>
+    <unit id="members.message.changed">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:148</note>
+      </notes>
+      <segment>
+        <source>Invitation sent to the new address.</source>
+      </segment>
+    </unit>
+    <unit id="members.message.cancelled">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:150</note>
+      </notes>
+      <segment>
+        <source>Invitation cancelled.</source>
+      </segment>
+    </unit>
+    <unit id="members.remove.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/remove-member-dialog/remove-member-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Remove this member?
+</source>
+      </segment>
+    </unit>
+    <unit id="members.remove.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/remove-member-dialog/remove-member-dialog.html:7,10</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ data.member.name }}"/> loses access to the organization on their next request and we tell them by e-mail. Their account and history are kept. They need a new invitation to come back. </source>
+      </segment>
+    </unit>
+    <unit id="members.remove.busy">
+      <notes>
+        <note category="location">src/app/features/organizations/members/remove-member-dialog/remove-member-dialog.html:11,12</note>
+      </notes>
+      <segment>
+        <source>Removing…</source>
+      </segment>
+    </unit>
+    <unit id="members.remove.keep">
+      <notes>
+        <note category="location">src/app/features/organizations/members/remove-member-dialog/remove-member-dialog.html:22,25</note>
+      </notes>
+      <segment>
+        <source> Keep member </source>
+      </segment>
+    </unit>
+    <unit id="members.remove.confirm">
+      <notes>
+        <note category="location">src/app/features/organizations/members/remove-member-dialog/remove-member-dialog.html:34,36</note>
+      </notes>
+      <segment>
+        <source> Remove member </source>
+      </segment>
+    </unit>
     <unit id="organizations.loading">
       <notes>
         <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:10,12</note>
@@ -2229,17 +3195,26 @@
         <source> Back to Security </source>
       </segment>
     </unit>
-    <unit id="organizations.empty">
+    <unit id="organizations.lostAccess">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:59,61</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:60,63</note>
       </notes>
       <segment>
-        <source> You don&apos;t administer any organization yet. </source>
+        <source> You no longer have access to that organization. </source>
+      </segment>
+    </unit>
+    <unit id="organizations.empty">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:66,68</note>
+      </notes>
+      <segment>
+        <source> You aren&apos;t a member of any organization yet. </source>
       </segment>
     </unit>
     <unit id="organizations.unnamed">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:78,80</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:82,84</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:85</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -2247,7 +3222,7 @@
     </unit>
     <unit id="organizations.status.active">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:86,88</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:92,94</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -2255,7 +3230,7 @@
     </unit>
     <unit id="organizations.status.needsConfiguration">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:93,96</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:99,102</note>
       </notes>
       <segment>
         <source>Needs configuration</source>
@@ -2263,7 +3238,7 @@
     </unit>
     <unit id="organizations.status.preparing">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:100,102</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:106,108</note>
       </notes>
       <segment>
         <source>Preparing</source>
@@ -2271,10 +3246,58 @@
     </unit>
     <unit id="organizations.status.suspended">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:107,109</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:113,115</note>
       </notes>
       <segment>
         <source>Suspended</source>
+      </segment>
+    </unit>
+    <unit id="organizations.members">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:132,133</note>
+      </notes>
+      <segment>
+        <source> Members </source>
+      </segment>
+    </unit>
+    <unit id="organizations.setup">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:149,150</note>
+      </notes>
+      <segment>
+        <source>Set up</source>
+      </segment>
+    </unit>
+    <unit id="organizations.settings">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:151,152</note>
+      </notes>
+      <segment>
+        <source>Settings</source>
+      </segment>
+    </unit>
+    <unit id="organizations.membersLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:93</note>
+      </notes>
+      <segment>
+        <source>Members of <ph id="0" equiv="name" disp="name"/></source>
+      </segment>
+    </unit>
+    <unit id="organizations.settingsLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:94</note>
+      </notes>
+      <segment>
+        <source>Settings of <ph id="0" equiv="name" disp="name"/></source>
+      </segment>
+    </unit>
+    <unit id="organizations.setupLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:95</note>
+      </notes>
+      <segment>
+        <source>Set up <ph id="0" equiv="name" disp="name"/></source>
       </segment>
     </unit>
     <unit id="organizations.pageTitle">
@@ -2299,6 +3322,22 @@
       </notes>
       <segment>
         <source>Organization settings – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="members.pageTitle">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:36</note>
+      </notes>
+      <segment>
+        <source>Members – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="members.detail.pageTitle">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:42</note>
+      </notes>
+      <segment>
+        <source>Member – aspiready</source>
       </segment>
     </unit>
     <unit id="organization.settings.loading">
@@ -2398,9 +3437,17 @@
         <source>Not named yet</source>
       </segment>
     </unit>
+    <unit id="organization.settings.members">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:120,123</note>
+      </notes>
+      <segment>
+        <source> Members </source>
+      </segment>
+    </unit>
     <unit id="organization.settings.back">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:119,122</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:128,130</note>
       </notes>
       <segment>
         <source> Back to Security </source>
@@ -2408,7 +3455,7 @@
     </unit>
     <unit id="organization.settings.saving">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:124,127</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:139,142</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -2416,7 +3463,7 @@
     </unit>
     <unit id="organization.settings.name.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:146,149</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:156,159</note>
       </notes>
       <segment>
         <source> Name </source>
@@ -2424,7 +3471,7 @@
     </unit>
     <unit id="organization.settings.name.label">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:154,156</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:164,166</note>
       </notes>
       <segment>
         <source>Organization name</source>
@@ -2432,7 +3479,7 @@
     </unit>
     <unit id="organization.settings.name.hint">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:165,167</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:175,177</note>
       </notes>
       <segment>
         <source>1–100 characters</source>
@@ -2440,7 +3487,7 @@
     </unit>
     <unit id="organization.settings.name.save">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:177,179</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:187,189</note>
       </notes>
       <segment>
         <source> Save name </source>
@@ -2448,7 +3495,7 @@
     </unit>
     <unit id="organization.settings.logo.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:196,198</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:206,208</note>
       </notes>
       <segment>
         <source> Logo </source>
@@ -2788,7 +3835,7 @@
     <unit id="platform.organizations.col.responsible">
       <notes>
         <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:158,161</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:262,264</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:264,266</note>
       </notes>
       <segment>
         <source>Responsible</source>
@@ -2797,7 +3844,7 @@
     <unit id="platform.organizations.col.created">
       <notes>
         <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:164,166</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:271,273</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:273,275</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -2853,7 +3900,7 @@
     </unit>
     <unit id="platform.organizations.status.suspended">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:247,250</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:249,252</note>
       </notes>
       <segment>
         <source>Suspended</source>
@@ -2861,7 +3908,7 @@
     </unit>
     <unit id="platform.organizations.manage">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:287,288</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:289,290</note>
       </notes>
       <segment>
         <source> Manage </source>
@@ -2869,7 +3916,7 @@
     </unit>
     <unit id="platform.organizations.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:297</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:299</note>
       </notes>
       <segment>
         <source>Pages</source>
@@ -2877,7 +3924,7 @@
     </unit>
     <unit id="platform.organizations.previous">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:307,309</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:309,311</note>
       </notes>
       <segment>
         <source> Previous </source>
@@ -2885,7 +3932,7 @@
     </unit>
     <unit id="platform.organizations.pageOf">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:313,314</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:315,316</note>
       </notes>
       <segment>
         <source>Page <ph id="0" equiv="INTERPOLATION" disp="{{ page() }}"/></source>
@@ -2893,7 +3940,7 @@
     </unit>
     <unit id="platform.organizations.next">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:323,325</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:325,327</note>
       </notes>
       <segment>
         <source> Next </source>
@@ -2901,7 +3948,7 @@
     </unit>
     <unit id="platform.organizations.menu.resend">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:339,341</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:341,343</note>
       </notes>
       <segment>
         <source>Resend invitation</source>
@@ -2909,7 +3956,7 @@
     </unit>
     <unit id="platform.organizations.menu.change">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:342,345</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:344,347</note>
       </notes>
       <segment>
         <source>Change e-mail</source>
@@ -2917,7 +3964,7 @@
     </unit>
     <unit id="platform.organizations.menu.cancel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:346,350</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:348,352</note>
       </notes>
       <segment>
         <source>Cancel invitation</source>
@@ -2925,7 +3972,7 @@
     </unit>
     <unit id="platform.organizations.copyLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:122</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:124</note>
       </notes>
       <segment>
         <source>Copy database name of <ph id="0" equiv="label" disp="label"/></source>
@@ -2933,7 +3980,7 @@
     </unit>
     <unit id="platform.organizations.manageLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:123</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:125</note>
       </notes>
       <segment>
         <source>Manage invitation for <ph id="0" equiv="label" disp="label"/></source>
@@ -2941,7 +3988,7 @@
     </unit>
     <unit id="platform.organizations.preparingLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:124</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:126</note>
       </notes>
       <segment>
         <source>Preparing the database of <ph id="0" equiv="label" disp="label"/></source>
@@ -2949,7 +3996,7 @@
     </unit>
     <unit id="platform.organizations.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:142</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:144</note>
       </notes>
       <segment>
         <source>Organization created. We&apos;ll e-mail the invitation as soon as its database is ready.</source>
@@ -2957,7 +4004,7 @@
     </unit>
     <unit id="platform.organizations.resent">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:144</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:146</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -2965,7 +4012,7 @@
     </unit>
     <unit id="platform.organizations.changed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:146</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:148</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -2973,7 +4020,7 @@
     </unit>
     <unit id="platform.organizations.cancelled">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:148</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:150</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -2981,7 +4028,7 @@
     </unit>
     <unit id="platform.organizations.copied">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:150</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:152</note>
       </notes>
       <segment>
         <source>Database name copied.</source>
@@ -3081,6 +4128,30 @@
       </notes>
       <segment>
         <source>We can&apos;t open that image. Choose a JPEG or PNG file.</source>
+      </segment>
+    </unit>
+    <unit id="common.pager.previous">
+      <notes>
+        <note category="location">src/app/shared/pager/pager.html:11,13</note>
+      </notes>
+      <segment>
+        <source> Previous </source>
+      </segment>
+    </unit>
+    <unit id="common.pager.pageOf">
+      <notes>
+        <note category="location">src/app/shared/pager/pager.html:14,16</note>
+      </notes>
+      <segment>
+        <source>Page <ph id="0" equiv="INTERPOLATION" disp="{{ page() }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ pages() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="common.pager.next">
+      <notes>
+        <note category="location">src/app/shared/pager/pager.html:24,28</note>
+      </notes>
+      <segment>
+        <source> Next </source>
       </segment>
     </unit>
     <unit id="passkey.unsupported">

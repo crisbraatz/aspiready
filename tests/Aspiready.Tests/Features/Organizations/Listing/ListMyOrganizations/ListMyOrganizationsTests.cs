@@ -25,7 +25,7 @@ public sealed class ListMyOrganizationsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ItListsOnlyTheOrganizationsTheAccountAdministersOldestFirst()
+    public async Task ItListsEveryActiveMembershipOldestFirstWithTheRole()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         SeededOrganization oldest = await OrganizationSeed.SeedAsync(fixture, "Oldest", "a@example.test", provisioned: true).ConfigureAwait(true);
@@ -45,7 +45,10 @@ public sealed class ListMyOrganizationsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         JsonElement[] items = [.. body.RootElement.GetProperty("items").EnumerateArray()];
-        Assert.Equal([oldest.Organization.Id, newest.Organization.Id], items.Select(item => item.GetProperty("organizationId").GetGuid()));
+        Assert.Equal([oldest.Organization.Id, newest.Organization.Id, asMember.Organization.Id], items.Select(item => item.GetProperty("organizationId").GetGuid()));
+        Assert.Equal("administrator", items[0].GetProperty("role").GetString());
+        Assert.Equal("administrator", items[1].GetProperty("role").GetString());
+        Assert.Equal("member", items[2].GetProperty("role").GetString());
         Assert.Equal("Oldest", items[0].GetProperty("name").GetString());
         Assert.Equal("needsConfiguration", items[0].GetProperty("status").GetString());
         Assert.True(items[0].GetProperty("needsConfiguration").GetBoolean());
@@ -54,6 +57,24 @@ public sealed class ListMyOrganizationsTests : IAsyncLifetime
         Assert.False(items[1].GetProperty("needsConfiguration").GetBoolean());
         Assert.False(items[1].GetProperty("ready").GetBoolean());
         Assert.Equal(JsonValueKind.Null, items[0].GetProperty("logoVersion").ValueKind);
+    }
+
+    [Theory]
+    [InlineData(MembershipStatus.Blocked)]
+    [InlineData(MembershipStatus.Removed)]
+    public async Task ABlockedOrRemovedMembershipDisappearsFromTheList(MembershipStatus status)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        SeededOrganization kept = await OrganizationSeed.SeedAsync(fixture, "Kept", "a@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        SeededOrganization lost = await OrganizationSeed.SeedAsync(fixture, "Lost", "b@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount account = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "list-lost@example.test", kept.Organization.Id, MembershipRole.Member).ConfigureAwait(true);
+        await OrganizationMembershipSeed.AddAsync(fixture, account.AccountId, lost.Organization.Id, MembershipRole.Administrator, status).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await account.Session.GetAsync(Path).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal([kept.Organization.Id], body.RootElement.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("organizationId").GetGuid()));
     }
 
     [Fact]
@@ -95,6 +116,7 @@ public sealed class ListMyOrganizationsTests : IAsyncLifetime
                 Role = role,
                 Status = MembershipStatus.Active,
                 CreatedAt = fixture.Time.GetUtcNow(),
+                JoinedAt = fixture.Time.GetUtcNow(),
             });
             _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         }

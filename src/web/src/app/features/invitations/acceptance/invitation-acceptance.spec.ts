@@ -368,6 +368,40 @@ describe('InvitationAcceptance', () => {
       expect(service.existingAccount()).toBe(true);
     });
 
+    it('treats a member invitation like an organization invitation and exposes the role', async () => {
+      const opened = service.open();
+      (await requestTo('/api/invitations/current')).flush({
+        ...organizationSummary,
+        kind: 'member',
+        organizationRole: 'administrator',
+        accountExists: false,
+      });
+      await opened;
+
+      expect(service.memberInvitation()).toBe(true);
+      expect(service.forOrganization()).toBe(true);
+      expect(service.organizationName()).toBe('Acme');
+      expect(service.organizationRole()).toBe('administrator');
+      expect(service.existingAccount()).toBe(false);
+    });
+
+    it('does not take the installer invitation for an organization one', async () => {
+      const opened = service.open();
+      (await requestTo('/api/invitations/current')).flush({
+        kind: 'installer',
+        email: 'ana@example.com',
+        expiresAt: '2026-12-02T10:00:00Z',
+        organizationName: null,
+        accountExists: false,
+        organizationRole: 'member',
+      });
+      await opened;
+
+      expect(service.forOrganization()).toBe(false);
+      expect(service.memberInvitation()).toBe(false);
+      expect(service.organizationName()).toBeNull();
+    });
+
     it('reports the signed in account', async () => {
       const account = service.currentAccount();
 

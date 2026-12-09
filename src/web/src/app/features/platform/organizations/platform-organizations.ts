@@ -14,7 +14,7 @@ import { toLanguageCode } from '../../../core/language/language-code';
 import { organizationNameProblemOf } from '../../../shared/organization-name/organization-name';
 import { responsibleEmailProblemOf } from './responsible-email';
 
-export const platformPageSize = 50;
+export const platformPageSize = 20;
 
 export interface PlatformOrganizationsPage {
   readonly items: readonly PlatformOrganizationResponse[];

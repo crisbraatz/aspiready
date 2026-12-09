@@ -22,6 +22,7 @@ import { LocalizationSettings } from '../../../../core/language/localization-set
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
+import { Organizations } from '../../../organizations/organizations';
 import { AccountSecurity } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { describeSession } from '../session-label';
@@ -47,6 +48,7 @@ export class SecurityPage implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
   private readonly setupNotice = inject(OrganizationSetupNotice);
+  private readonly organizations = inject(Organizations);
 
   protected readonly security = inject(AccountSecurity);
   protected readonly localization = inject(LocalizationSettings);
@@ -88,6 +90,7 @@ export class SecurityPage implements OnInit {
       : this.date.format(new Date(createdAt));
   });
   protected readonly organizationConfigured = signal(this.setupNotice.take());
+  protected readonly membersLink = signal<readonly string[] | null>(null);
   protected readonly busy = computed(() => this.security.pending() !== null);
 
   protected readonly resultMessage = computed(() => {
@@ -107,6 +110,18 @@ export class SecurityPage implements OnInit {
 
   ngOnInit(): void {
     void this.security.load();
+    void this.findOrganizations();
+  }
+
+  private async findOrganizations(): Promise<void> {
+    const organizations = await this.organizations.list();
+    const active = (organizations ?? []).filter((organization) => organization.status === 'active');
+
+    if (active.length === 1) {
+      this.membersLink.set(['/organizations', active[0].organizationId, 'members']);
+    } else if (active.length > 1) {
+      this.membersLink.set(['/organizations']);
+    }
   }
 
   protected load(): Promise<void> {

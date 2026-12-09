@@ -40,13 +40,13 @@ describe('PlatformOrganizations', () => {
     return request.request;
   }
 
-  it('lists a page of 50 and converts the paging numbers', async () => {
+  it('lists a page of 20 and converts the paging numbers', async () => {
     const result = service.list(2);
 
-    const request = await answer('/api/platform/organizations?page=2&pageSize=50', {
+    const request = await answer('/api/platform/organizations?page=2&pageSize=20', {
       items: [],
       page: '2',
-      pageSize: '50',
+      pageSize: '20',
       total: '75',
       allowMultiple: false,
     });
@@ -65,7 +65,7 @@ describe('PlatformOrganizations', () => {
     const result = service.list(1);
 
     await answer(
-      '/api/platform/organizations?page=1&pageSize=50',
+      '/api/platform/organizations?page=1&pageSize=20',
       { code: 'authorization.forbidden' },
       status,
     );

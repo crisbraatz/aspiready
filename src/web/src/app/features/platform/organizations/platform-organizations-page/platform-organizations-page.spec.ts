@@ -285,7 +285,7 @@ describe('PlatformOrganizationsPage', () => {
     );
   });
 
-  it('pages through the organizations 50 at a time', async () => {
+  it('pages through the organizations 20 at a time', async () => {
     const { loader } = await render(loaded([organization({})], { page: 1, total: 120 }));
     const previous = await loader.getHarness(MatButtonHarness.with({ text: 'Previous' }));
     const next = await loader.getHarness(MatButtonHarness.with({ text: 'Next' }));

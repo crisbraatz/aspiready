@@ -24,16 +24,17 @@ internal static class ListMyOrganizationsEndpoint
     }
 
     /// <summary>
-    /// Lists the organizations the signed-in account administers.
+    /// Lists the organizations the signed-in account is an active member of.
     /// </summary>
     /// <remarks>
-    /// The oldest organization comes first. The client uses the list to send the person to the configuration of an organization that needs it and to fill the organizations page.
+    /// The oldest organization comes first. The client uses the list to send the person to the configuration of an organization they administer that needs it and to fill the organizations page.
+    /// Blocked and removed memberships are not listed.
     /// The response is never stored by caches.
     /// </remarks>
     /// <param name="bus">The message bus.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <response code="200">The organizations the account administers. The list is empty when there are none.</response>
+    /// <response code="200">The organizations the account belongs to, each with the role of the account. The list is empty when there are none.</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     internal static async Task<Results<Ok<MyOrganizationsResponse>, ProblemHttpResult>> Handle(IMessageBus bus, HttpContext httpContext, CancellationToken cancellationToken)
     {
@@ -58,6 +59,6 @@ internal static class ListMyOrganizationsEndpoint
     {
         bool needsConfiguration = summary.Status == OrganizationStatus.NeedsConfiguration;
 
-        return new MyOrganizationResponse(summary.OrganizationId, summary.Name, OrganizationStatuses.ToText(summary.Status), summary.LogoVersion, needsConfiguration, summary.Ready);
+        return new MyOrganizationResponse(summary.OrganizationId, summary.Name, OrganizationStatuses.ToText(summary.Status), summary.LogoVersion, needsConfiguration, summary.Ready, MembershipRoles.ToText(summary.Role));
     }
 }

@@ -1,0 +1,27 @@
+@if (pages() > 1) {
+  <nav class="flex items-center justify-between gap-2" [attr.aria-label]="label()">
+    <button
+      mat-stroked-button
+      disabledInteractive
+      type="button"
+      [disabled]="!hasPrevious()"
+      i18n="@@common.pager.previous"
+      (click)="pageRequested.emit(page() - 1)"
+    >
+      Previous
+    </button>
+    <span role="status" class="text-sm/5 text-muted tabular-nums" i18n="@@common.pager.pageOf"
+      >Page {{ page() }} of {{ pages() }}</span
+    >
+    <button
+      mat-stroked-button
+      disabledInteractive
+      type="button"
+      [disabled]="!hasNext()"
+      i18n="@@common.pager.next"
+      (click)="pageRequested.emit(page() + 1)"
+    >
+      Next
+    </button>
+  </nav>
+}

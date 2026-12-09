@@ -31,7 +31,7 @@ internal static class ListPlatformOrganizationsEndpoint
     /// The responsible e-mail address is returned only while an invitation is pending. The response is never stored by caches.
     /// </remarks>
     /// <param name="page">The page number, starting at 1. Smaller values count as 1.</param>
-    /// <param name="pageSize">The number of organizations per page. It defaults to 50 and is limited to 1 through 100.</param>
+    /// <param name="pageSize">The number of organizations per page. It defaults to 20 and is limited to 1 through 20.</param>
     /// <param name="bus">The message bus.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>

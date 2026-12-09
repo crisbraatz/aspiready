@@ -7,10 +7,11 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import { DeviceSessionResponse } from '../../../../api/generated/model';
+import { DeviceSessionResponse, MyOrganizationResponse } from '../../../../api/generated/model';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
+import { Organizations } from '../../../organizations/organizations';
 import { AccountSecurity, SecurityResult, SecurityState } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
 import { TotpDialogs } from '../totp-dialogs';
@@ -60,6 +61,7 @@ describe('SecurityPage', () => {
       pending?: string;
       mode?: string;
       organizationConfigured?: boolean;
+      organizations?: readonly MyOrganizationResponse[] | null;
     } = {},
   ): Promise<{
     loader: HarnessLoader;
@@ -92,6 +94,10 @@ describe('SecurityPage', () => {
             endOtherSessions,
             signOut,
           },
+        },
+        {
+          provide: Organizations,
+          useValue: { list: () => Promise.resolve(options.organizations ?? []) },
         },
         { provide: TotpDialogs, useValue: { enable, disable } },
         { provide: RecoveryKeyDialogs, useValue: { regenerate } },
@@ -133,7 +139,61 @@ describe('SecurityPage', () => {
     expect(element.textContent).not.toContain('Organization configured.');
   });
 
-  it('links to the organizations the person administers', async () => {
+  const sole: MyOrganizationResponse = {
+    organizationId: 'org-1',
+    name: 'Acme Ltd',
+    status: 'active',
+    logoVersion: null,
+    needsConfiguration: false,
+    ready: true,
+    role: 'member',
+  };
+
+  function linkTo(element: HTMLElement, text: string): Element | undefined {
+    return Array.from(element.querySelectorAll('a')).find(
+      (anchor) => anchor.textContent.trim() === text,
+    );
+  }
+
+  it('describes the organizations section for administrators and members alike', async () => {
+    const { element } = await render();
+
+    expect(element.textContent).toContain('Open your organizations, their members and settings.');
+  });
+
+  it('links straight to the Members page of the only organization', async () => {
+    const { element } = await render({ organizations: [sole] });
+
+    expect(linkTo(element, 'Members')?.getAttribute('href')).toBe('/organizations/org-1/members');
+  });
+
+  it('links to My organizations when there are several active ones', async () => {
+    const { element } = await render({
+      organizations: [sole, { ...sole, organizationId: 'org-2' }],
+    });
+
+    expect(linkTo(element, 'Members')?.getAttribute('href')).toBe('/organizations');
+  });
+
+  it('counts only active organizations', async () => {
+    const { element } = await render({
+      organizations: [sole, { ...sole, organizationId: 'org-2', status: 'suspended' }],
+    });
+
+    expect(linkTo(element, 'Members')?.getAttribute('href')).toBe('/organizations/org-1/members');
+  });
+
+  it.each([
+    ['none', []],
+    ['one that is not active', [{ ...sole, status: 'suspended' }]],
+    ['an unavailable list', null],
+  ])('shows no Members link with %s', async (_name, organizations) => {
+    const { element } = await render({ organizations });
+
+    expect(linkTo(element, 'Members')).toBeUndefined();
+  });
+
+  it('links to the organizations the person belongs to', async () => {
     const { element } = await render();
 
     const link = Array.from(element.querySelectorAll('a')).find(

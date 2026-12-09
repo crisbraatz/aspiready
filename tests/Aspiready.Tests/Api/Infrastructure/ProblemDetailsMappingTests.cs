@@ -57,6 +57,17 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("RecoveryPasskeyFailed", 400, "recovery.passkeyFailed")]
     [InlineData("RecoveryTotpNotRequired", 409, "recovery.totpNotRequired")]
     [InlineData("RecoveryIncomplete", 409, "recovery.incomplete")]
+    [InlineData("MembershipNotFound", 404, "membership.notFound")]
+    [InlineData("MembershipAlreadyMember", 409, "membership.alreadyMember")]
+    [InlineData("MembershipSelf", 409, "membership.self")]
+    [InlineData("MembershipLastAdministrator", 409, "membership.lastAdministrator")]
+    [InlineData("MembershipVersionMismatch", 412, "membership.versionMismatch")]
+    [InlineData("InvitationAlreadyPending", 409, "invitation.alreadyPending")]
+    [InlineData("InvitationNotFound", 404, "invitation.notFound")]
+    [InlineData("InvitationRoleInvalid", 400, "invitation.role.invalid")]
+    [InlineData("InvitationNotPending", 409, "invitation.notPending")]
+    [InlineData("InvitationChanged", 409, "invitation.changed")]
+    [InlineData("InvitationWrongAccount", 403, "invitation.wrongAccount")]
     public async Task EveryProblemCarriesItsStatusAndStableCode(string factory, int status, string code)
     {
         ProblemHttpResult problem = (ProblemHttpResult)typeof(ApiProblems).GetMethod(factory)!.Invoke(obj: null, parameters: null)!;
@@ -141,6 +152,14 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("DELETE", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation", 409, "invitation.changed")]
     [InlineData("PUT", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation", 409, "invitation.changed")]
     [InlineData("POST", "/api/platform/organizations/0198c1a0-0000-7000-8000-000000000001/invitation/resend", 409, "invitation.changed")]
+    [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/members/0198c1a0-0000-7000-8000-000000000002/role", 412, "membership.versionMismatch")]
+    [InlineData("POST", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/members/0198c1a0-0000-7000-8000-000000000002/block", 412, "membership.versionMismatch")]
+    [InlineData("DELETE", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/members/0198c1a0-0000-7000-8000-000000000002/block", 412, "membership.versionMismatch")]
+    [InlineData("DELETE", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/members/0198c1a0-0000-7000-8000-000000000002", 412, "membership.versionMismatch")]
+    [InlineData("POST", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations", 409, "invitation.changed")]
+    [InlineData("POST", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003/resend", 409, "invitation.changed")]
+    [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003", 409, "invitation.changed")]
+    [InlineData("DELETE", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003", 409, "invitation.changed")]
     public async Task OrganizationConcurrencyConflictsAreMappedToTheirOwnProblem(string method, string path, int status, string code)
     {
         DefaultHttpContext context = ContextFor(path, out MemoryStream stream, method);

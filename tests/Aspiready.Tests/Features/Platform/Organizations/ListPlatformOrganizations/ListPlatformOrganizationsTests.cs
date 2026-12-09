@@ -45,7 +45,7 @@ public sealed class ListPlatformOrganizationsTests : IAsyncLifetime
 
         Assert.Equal(3, body.RootElement.GetProperty("total").GetInt32());
         Assert.Equal(1, body.RootElement.GetProperty("page").GetInt32());
-        Assert.Equal(50, body.RootElement.GetProperty("pageSize").GetInt32());
+        Assert.Equal(20, body.RootElement.GetProperty("pageSize").GetInt32());
         Assert.False(body.RootElement.GetProperty("allowMultiple").GetBoolean());
         Assert.Equal([preparing.Organization.Id, configuring.Organization.Id, active.Organization.Id], items.Select(item => item.GetProperty("organizationId").GetGuid()));
         Assert.Equal(["preparing", "needsConfiguration", "active"], items.Select(item => item.GetProperty("status").GetString()), StringComparer.Ordinal);
@@ -126,7 +126,7 @@ public sealed class ListPlatformOrganizationsTests : IAsyncLifetime
         Assert.Equal(2, second.RootElement.GetProperty("pageSize").GetInt32());
         Assert.Equal(3, second.RootElement.GetProperty("total").GetInt32());
         Assert.Equal(1, bounded.RootElement.GetProperty("page").GetInt32());
-        Assert.Equal(100, bounded.RootElement.GetProperty("pageSize").GetInt32());
+        Assert.Equal(20, bounded.RootElement.GetProperty("pageSize").GetInt32());
         Assert.Equal(3, bounded.RootElement.GetProperty("items").GetArrayLength());
     }
 

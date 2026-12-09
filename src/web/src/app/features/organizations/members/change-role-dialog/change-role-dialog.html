@@ -1,0 +1,65 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@members.role.title">Change role</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@members.role.body">
+      Choose the role of {{ data.member.name }}. It applies on their next request and we tell them
+      by e-mail.
+    </p>
+    <mat-radio-group
+      class="flex flex-col gap-2"
+      aria-label="Role"
+      i18n-aria-label="@@members.role.groupLabel"
+      [value]="role()"
+      (change)="role.set($event.value)"
+    >
+      <mat-radio-button value="member">
+        <span class="flex flex-col">
+          <span class="font-medium" i18n="@@members.role.option.member">Member</span>
+          <span class="text-sm/5 text-muted" i18n="@@members.role.option.memberHint"
+            >Can see the members of the organization.</span
+          >
+        </span>
+      </mat-radio-button>
+      <mat-radio-button value="administrator">
+        <span class="flex flex-col">
+          <span class="font-medium" i18n="@@members.role.option.administrator">Administrator</span>
+          <span class="text-sm/5 text-muted" i18n="@@members.role.option.administratorHint"
+            >Can also invite, change roles, block and remove members.</span
+          >
+        </span>
+      </mat-radio-button>
+    </mat-radio-group>
+    @if (unchanged()) {
+      <p
+        id="change-role-unchanged"
+        class="m-0 text-sm/5 text-muted"
+        i18n="@@members.role.unchanged"
+      >
+        Choose a different role to save.
+      </p>
+    }
+    <app-dialog-feedback
+      busyText="Saving…"
+      i18n-busyText="@@members.role.busy"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@members.role.cancel" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    [disabled]="busy() || unchanged() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    [attr.aria-describedby]="unchanged() ? 'change-role-unchanged' : null"
+    i18n="@@members.role.save"
+    (click)="save()"
+  >
+    Save role
+  </button>
+</mat-dialog-actions>

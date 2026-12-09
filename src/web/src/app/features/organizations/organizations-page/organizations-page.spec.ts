@@ -6,6 +6,7 @@ import { describe, expect, it, type MockInstance, vi } from 'vitest';
 import { MyOrganizationResponse } from '../../../api/generated/model';
 import { LanguagePreference } from '../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../core/language/localization-settings';
+import { MembersNotice } from '../members/members-notice';
 import { Organizations } from '../organizations';
 import { OrganizationsPage } from './organizations-page';
 
@@ -17,21 +18,32 @@ function organization(overrides: Partial<MyOrganizationResponse>): MyOrganizatio
     logoVersion: null,
     needsConfiguration: false,
     ready: true,
+    role: 'administrator',
     ...overrides,
   };
 }
 
 describe('OrganizationsPage', () => {
-  async function render(items: readonly MyOrganizationResponse[] | null): Promise<{
+  async function render(
+    items: readonly MyOrganizationResponse[] | null,
+    lostAccess = false,
+  ): Promise<{
     element: HTMLElement;
     navigate: MockInstance<Router['navigate']>;
     list: ReturnType<typeof vi.fn>;
   }> {
     const list = vi.fn(() => Promise.resolve(items));
+    const notice = new MembersNotice();
+
+    if (lostAccess) {
+      notice.announce('lostAccess');
+    }
+
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: Organizations, useValue: { list } },
+        { provide: MembersNotice, useValue: notice },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
@@ -68,14 +80,54 @@ describe('OrganizationsPage', () => {
     expect(rows[1]?.textContent).toContain('Needs configuration');
   });
 
-  it('opens Settings for configured organizations and the configuration for the others', async () => {
+  it('offers Members, Settings and Set up with the name of each organization', async () => {
     const { element } = await render(two);
 
-    const links = Array.from(element.querySelectorAll('li a')).map((link) =>
+    const links = Array.from(element.querySelectorAll('li a')).map((link) => [
+      link.textContent.trim(),
       link.getAttribute('href'),
-    );
+      link.getAttribute('aria-label'),
+    ]);
 
-    expect(links).toEqual(['/organizations/a/settings', '/organizations/b/configure']);
+    expect(links).toEqual([
+      ['Members', '/organizations/a/members', 'Members of Acme Ltd'],
+      ['Settings', '/organizations/a/settings', 'Settings of Acme Ltd'],
+      ['Set up', '/organizations/b/configure', 'Set up Not named yet'],
+    ]);
+  });
+
+  it('shows the role of the person in each organization', async () => {
+    const { element } = await render([
+      organization({ organizationId: 'a', role: 'administrator' }),
+      organization({ organizationId: 'b', role: 'member' }),
+    ]);
+    const rows = Array.from(element.querySelectorAll('li'));
+
+    expect(rows[0]?.textContent).toContain('Administrator');
+    expect(rows[1]?.textContent).toContain('Member');
+  });
+
+  it('gives a member Members only, never Settings', async () => {
+    const { element } = await render([
+      organization({ organizationId: 'a', role: 'administrator' }),
+      organization({ organizationId: 'b', role: 'member' }),
+    ]);
+    const memberRow = element.querySelectorAll('li')[1];
+
+    expect(
+      Array.from(memberRow.querySelectorAll('a')).map((link) => link.textContent.trim()),
+    ).toEqual(['Members']);
+  });
+
+  it('offers no Members link while an organization is not active', async () => {
+    const { element } = await render([
+      organization({ needsConfiguration: true, status: 'needsConfiguration' }),
+      organization({ organizationId: 'c', status: 'suspended', role: 'member' }),
+    ]);
+    const rows = Array.from(element.querySelectorAll('li'));
+
+    expect(rows[0]?.textContent).not.toContain('Members');
+    expect(rows[1]?.querySelector('a')).toBeNull();
   });
 
   it('shows Preparing while the database is not ready', async () => {
@@ -105,10 +157,36 @@ describe('OrganizationsPage', () => {
     });
   });
 
+  it('goes straight to Members when the only organization is one the person belongs to as a member', async () => {
+    const { navigate } = await render([organization({ role: 'member' })]);
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', 'a', 'members'], {
+      replaceUrl: true,
+    });
+  });
+
+  it('stays on the list for a single member organization that is not active', async () => {
+    const { navigate, element } = await render([
+      organization({ role: 'member', status: 'suspended' }),
+    ]);
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(element.querySelectorAll('li')).toHaveLength(1);
+  });
+
+  it('tells the person they lost access and does not redirect', async () => {
+    const { navigate, element } = await render([organization({})], true);
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe(
+      'You no longer have access to that organization.',
+    );
+  });
+
   it('says so when there is none', async () => {
     const { element } = await render([]);
 
-    expect(element.textContent).toContain("You don't administer any organization yet.");
+    expect(element.textContent).toContain("You aren't a member of any organization yet.");
   });
 
   it('offers to try again when the list cannot be loaded', async () => {
@@ -130,19 +208,10 @@ describe('OrganizationsPage', () => {
     expect(element.querySelector('header a')?.getAttribute('href')).toBe('/account/security');
   });
 
-  it('ends every row with a chevron that points at the destination', async () => {
-    const { element } = await render(two);
-
-    for (const row of Array.from(element.querySelectorAll('li a'))) {
-      expect(row.lastElementChild?.tagName.toLowerCase()).toBe('app-icon');
-      expect(row.lastElementChild?.classList).toContain('text-muted');
-    }
-  });
-
   it('keeps the status pills on one line', async () => {
     const { element } = await render(two);
 
-    const pill = Array.from(element.querySelectorAll('li span')).find(
+    const pill = Array.from(element.querySelectorAll('li app-chip')).find(
       (span) => span.textContent.trim() === 'Active',
     );
 

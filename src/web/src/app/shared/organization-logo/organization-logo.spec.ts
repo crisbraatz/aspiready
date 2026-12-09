@@ -1,23 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { organizationInitials } from './organization-initials';
 import { OrganizationLogo } from './organization-logo';
 import { organizationLogoUrl } from './organization-logo-url';
-
-describe('organizationInitials', () => {
-  it.each([
-    ['Acme Ltd', 'AL'],
-    ['  initial   org  ', 'IO'],
-    ['Acme', 'A'],
-    ['one two three', 'OT'],
-    ['élan vital', 'ÉV'],
-    ['', '?'],
-    [null, '?'],
-  ])('shows %j as %s', (name, expected) => {
-    expect(organizationInitials(name)).toBe(expected);
-  });
-});
 
 describe('organizationLogoUrl', () => {
   it('versions the url so a change gets a new address', () => {

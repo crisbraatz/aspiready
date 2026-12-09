@@ -26,6 +26,7 @@ describe('AcceptInvitationPage', () => {
       problems?: ProblemCode[];
       mode?: string;
       organization?: string | null;
+      member?: boolean;
     } = {},
   ): Promise<{
     loader: HarnessLoader;
@@ -41,6 +42,8 @@ describe('AcceptInvitationPage', () => {
           useValue: {
             summary: signal({ email: 'ana@example.com', expiresAt: '2026-12-02T10:00:00Z' }),
             organizationName: signal(options.organization ?? null),
+            memberInvitation: signal(options.member ?? false),
+            organizationRole: signal('administrator'),
             name: signal(options.name ?? ''),
             setName,
             takeNameProblems: () => {
@@ -76,6 +79,18 @@ describe('AcceptInvitationPage', () => {
     const field = await loader.getHarness(MatFormFieldHarness);
     return field.getTextErrors();
   }
+
+  it('names the organization and the role when the invitation is for a member', async () => {
+    const { element } = await render({ organization: 'Acme', member: true });
+
+    expect(element.querySelector('h1')?.textContent.trim()).toBe(
+      "You're invited to join Acme as Administrator",
+    );
+    expect(element.textContent).toContain(
+      "Create your account to join it. You'll see its members next.",
+    );
+    expect(element.querySelector('app-step-progress')?.textContent).toContain('Step 1 of 3');
+  });
 
   it('names the organization when the invitation is for one', async () => {
     const { element } = await render({ organization: 'Acme' });

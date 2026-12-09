@@ -243,6 +243,22 @@ Names are unique ignoring case and extra spaces.
 - Dropping an organization is not part of the application. The database and its `DatabaseLocations` row stay
   until you remove them by hand.
 
+### Members and member invitations
+
+Administrators of an organization invite people with a role (Administrator or Member), change roles, block,
+unblock and remove members. Roles and statuses apply on the next request of the affected person, and every change
+sends them an e-mail in their language.
+
+- A member invitation is valid for 24 hours from sending, works once and is e-mailed in the language of the
+  invitation. `Invitations__MemberValidity` (api and worker, default `1.00:00:00`) changes the validity and must be
+  greater than zero. The organization invitation keeps its own 24 hours.
+- Expired invitations stay in the pending list with an "Expired" state until an administrator resends, changes or
+  cancels them; inviting the same address again replaces them.
+- The organization always keeps at least one active administrator: the last one cannot be demoted, blocked or
+  removed, also under concurrent requests. Removed people keep their membership row (with the original creation
+  date) so an administrator can invite them again.
+- Every active member of an active organization sees the names and e-mail addresses of the other active members.
+
 ### Object storage
 
 Organization logos live in RustFS, an S3-compatible store, in one private bucket (`STORAGE_BUCKET`, created by
@@ -277,6 +293,9 @@ window by default. Organization creation and invitation management count per sig
 | Organization creation | `POST /api/platform/organizations`, counted per account | 10 per hour | `RateLimiting__OrganizationCreation__PermitLimit`, `RateLimiting__OrganizationCreation__Window` |
 | Organization invitation management | Resend (`POST /api/platform/organizations/{id}/invitation/resend`) and change e-mail (`PUT /api/platform/organizations/{id}/invitation`), counted per account | 10 | `RateLimiting__OrganizationInvitations__PermitLimit`, `RateLimiting__OrganizationInvitations__Window` |
 | Organization rename and configuration | `PUT /api/organizations/{id}/name` and `POST /api/organizations/{id}/configuration`, counted per account | 20 | `RateLimiting__OrganizationChanges__PermitLimit`, `RateLimiting__OrganizationChanges__Window` |
+| Member invitations | Invite, resend and change e-mail (`POST /api/organizations/{id}/invitations`, `POST .../invitations/{invitationId}/resend`, `PUT .../invitations/{invitationId}`), counted per account | 10 | `RateLimiting__OrganizationInvitations__PermitLimit`, `RateLimiting__OrganizationInvitations__Window` (the same policy as organization invitation management) |
+| Member invitations sent by an organization | The same three routes, counted per organization and only for its active administrators, so several administrators share one budget | 50 per hour | `RateLimiting__OrganizationInvitationSending__PermitLimit`, `RateLimiting__OrganizationInvitationSending__Window` |
+| Membership changes | Change role (`PUT /api/organizations/{id}/members/{accountId}/role`), block and unblock (`POST` and `DELETE .../block`) and remove (`DELETE .../members/{accountId}`), counted per account | 30 | `RateLimiting__MembershipChanges__PermitLimit`, `RateLimiting__MembershipChanges__Window` |
 | Organization logo upload | `PUT /api/organizations/{id}/logo`, counted per account | 20 | `RateLimiting__LogoUploads__PermitLimit`, `RateLimiting__LogoUploads__Window` |
 
 Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers

@@ -7,4 +7,6 @@ public sealed record JoinOrganizationResult(JoinOrganizationOutcome Outcome, Gui
     public static JoinOrganizationResult Expired { get; } = new(JoinOrganizationOutcome.Expired, OrganizationId: null);
 
     public static JoinOrganizationResult WrongAccount { get; } = new(JoinOrganizationOutcome.WrongAccount, OrganizationId: null);
+
+    public static JoinOrganizationResult AlreadyMember { get; } = new(JoinOrganizationOutcome.AlreadyMember, OrganizationId: null);
 }

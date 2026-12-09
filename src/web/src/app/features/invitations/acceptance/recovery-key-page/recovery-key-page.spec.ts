@@ -26,6 +26,7 @@ describe('RecoveryKeyPage', () => {
     acknowledge: () => Promise<boolean> = () => Promise.resolve(true),
     problemCode: ProblemCode = 'problem.generic',
     organizationId: string | null = organizationIdentifier,
+    member = false,
   ): Promise<{
     loader: HarnessLoader;
     element: HTMLElement;
@@ -43,6 +44,7 @@ describe('RecoveryKeyPage', () => {
             acknowledgeRecoveryKey: acknowledge,
             problemCode: signal(problemCode),
             organizationId: signal(organizationId),
+            memberInvitation: signal(member),
           },
         },
         { provide: Clipboard, useValue: { copy } },
@@ -110,6 +112,26 @@ describe('RecoveryKeyPage', () => {
 
     expect(await button.isDisabled()).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('continues to the Members page after a member invitation', async () => {
+    const acknowledge = vi.fn(() => Promise.resolve(true));
+    const { loader, navigate } = await render(
+      recoveryKey,
+      acknowledge,
+      'problem.generic',
+      organizationIdentifier,
+      true,
+    );
+    await (await loader.getHarness(MatCheckboxHarness)).check();
+
+    await (await continueButton(loader)).click();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith([
+      '/organizations',
+      organizationIdentifier,
+      'members',
+    ]);
   });
 
   it('acknowledges the key and continues to the configuration of the organization', async () => {

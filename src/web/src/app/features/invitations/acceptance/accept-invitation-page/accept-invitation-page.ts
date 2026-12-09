@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,6 +20,7 @@ import { LocalizationSettings } from '../../../../core/language/localization-set
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
+import { roleLabel } from '../../../organizations/members/member-role';
 import { InvitationAcceptance } from '../invitation-acceptance';
 
 const maximumNameLength = 100;
@@ -39,6 +47,7 @@ export class AcceptInvitationPage {
 
   protected readonly acceptance = inject(InvitationAcceptance);
   protected readonly localization = inject(LocalizationSettings);
+  protected readonly roleText = computed(() => roleLabel(this.acceptance.organizationRole()));
 
   private readonly model = signal({ name: this.acceptance.name() });
   private readonly initialProblems = this.acceptance.takeNameProblems();

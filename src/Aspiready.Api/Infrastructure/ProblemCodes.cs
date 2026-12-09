@@ -74,6 +74,22 @@ internal static class ProblemCodes
 
     public const string OrganizationMultipleNotAllowed = "organization.multipleNotAllowed";
 
+    public const string MembershipNotFound = "membership.notFound";
+
+    public const string MembershipAlreadyMember = "membership.alreadyMember";
+
+    public const string MembershipSelf = "membership.self";
+
+    public const string MembershipLastAdministrator = "membership.lastAdministrator";
+
+    public const string MembershipVersionMismatch = "membership.versionMismatch";
+
+    public const string InvitationAlreadyPending = "invitation.alreadyPending";
+
+    public const string InvitationNotFound = "invitation.notFound";
+
+    public const string InvitationRoleInvalid = "invitation.role.invalid";
+
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
     public const string RateLimitUnavailable = "rateLimit.unavailable";

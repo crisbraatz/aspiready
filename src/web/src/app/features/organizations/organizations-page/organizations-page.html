@@ -54,63 +54,94 @@
           Back to Security
         </a>
       </header>
+      <div role="status" class="empty:hidden">
+        @if (lostAccess()) {
+          <p class="m-0 text-sm/5 text-error" i18n="@@organizations.lostAccess">
+            You no longer have access to that organization.
+          </p>
+        }
+      </div>
       @if (rows().length === 0) {
         <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.empty">
-          You don't administer any organization yet.
+          You aren't a member of any organization yet.
         </p>
       } @else {
         <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
           @for (row of rows(); track row.organizationId) {
-            <li>
-              <a
-                class="-mx-3 flex items-center gap-4 rounded-control px-3 py-4 text-on-surface no-underline hover:bg-surface focus-visible:bg-surface"
-                [routerLink]="row.link"
-              >
+            <li class="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-4">
+              <div class="flex min-w-0 flex-1 items-center gap-4">
                 <app-organization-logo
                   [organizationId]="row.organizationId"
                   [version]="row.logoVersion"
                   [name]="row.name"
                 />
-                <span class="min-w-0 flex-1 text-base/[25px] font-medium break-words">
-                  @if (row.name; as name) {
-                    {{ name }}
-                  } @else {
-                    <span class="text-muted" i18n="@@organizations.unnamed">Not named yet</span>
-                  }
-                </span>
-                @switch (row.statusKind) {
-                  @case ('active') {
-                    <span
-                      class="shrink-0 rounded-full border border-success px-3 text-sm/6 font-medium whitespace-nowrap text-success"
-                      i18n="@@organizations.status.active"
-                      >Active</span
-                    >
-                  }
-                  @case ('needsConfiguration') {
-                    <span
-                      class="shrink-0 rounded-full border border-primary px-3 text-sm/6 font-medium whitespace-nowrap text-primary"
-                      i18n="@@organizations.status.needsConfiguration"
-                      >Needs configuration</span
-                    >
-                  }
-                  @case ('preparing') {
-                    <span
-                      class="shrink-0 rounded-full border border-outline px-3 text-sm/6 font-medium whitespace-nowrap text-muted"
-                      i18n="@@organizations.status.preparing"
-                      >Preparing</span
-                    >
-                  }
-                  @case ('suspended') {
-                    <span
-                      class="shrink-0 rounded-full border border-error px-3 text-sm/6 font-medium whitespace-nowrap text-error"
-                      i18n="@@organizations.status.suspended"
-                      >Suspended</span
-                    >
-                  }
-                  @default never;
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="text-base/[25px] font-medium break-words">
+                    @if (row.name; as name) {
+                      {{ name }}
+                    } @else {
+                      <span class="text-muted" i18n="@@organizations.unnamed">Not named yet</span>
+                    }
+                  </span>
+                  <div class="flex flex-wrap items-center gap-2">
+                    @switch (row.statusKind) {
+                      @case ('active') {
+                        <app-chip tone="success" i18n="@@organizations.status.active"
+                          >Active</app-chip
+                        >
+                      }
+                      @case ('needsConfiguration') {
+                        <app-chip tone="primary" i18n="@@organizations.status.needsConfiguration"
+                          >Needs configuration</app-chip
+                        >
+                      }
+                      @case ('preparing') {
+                        <app-chip i18n="@@organizations.status.preparing">Preparing</app-chip>
+                      }
+                      @case ('suspended') {
+                        <app-chip tone="error" i18n="@@organizations.status.suspended"
+                          >Suspended</app-chip
+                        >
+                      }
+                      @default never;
+                    }
+                    <app-chip>{{ row.roleText }}</app-chip>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2 max-md:empty:hidden md:grid md:w-72 md:grid-cols-2">
+                @if (row.membersLink; as link) {
+                  <a
+                    mat-stroked-button
+                    class="md:col-start-1 md:w-full"
+                    i18n="@@organizations.members"
+                    [routerLink]="link"
+                    [attr.aria-label]="row.membersLabel"
+                  >
+                    Members
+                  </a>
                 }
-                <app-icon name="chevronRight" class="text-muted" />
-              </a>
+                @if (row.manageLink; as link) {
+                  <a
+                    mat-stroked-button
+                    class="md:col-start-2 md:w-full"
+                    [routerLink]="link"
+                    [attr.aria-label]="
+                      row.statusKind === 'needsConfiguration' || row.statusKind === 'preparing'
+                        ? row.setupLabel
+                        : row.settingsLabel
+                    "
+                  >
+                    @if (
+                      row.statusKind === 'needsConfiguration' || row.statusKind === 'preparing'
+                    ) {
+                      <ng-container i18n="@@organizations.setup">Set up</ng-container>
+                    } @else {
+                      <ng-container i18n="@@organizations.settings">Settings</ng-container>
+                    }
+                  </a>
+                }
+              </div>
             </li>
           }
         </ul>

@@ -6,4 +6,5 @@ public enum JoinOrganizationOutcome
     Expired,
     Invalid,
     WrongAccount,
+    AlreadyMember,
 }

@@ -30,5 +30,19 @@ export const organizationsRoutes: Routes = [
         (m) => m.OrganizationSettingsPage,
       ),
   },
+  {
+    path: ':organizationId/members',
+    pathMatch: 'full',
+    title: $localize`:@@members.pageTitle:Members – aspiready`,
+    canActivate: [signedInGuard, organizationSetupGuard],
+    loadComponent: () => import('./members/members-page/members-page').then((m) => m.MembersPage),
+  },
+  {
+    path: ':organizationId/members/:accountId',
+    title: $localize`:@@members.detail.pageTitle:Member – aspiready`,
+    canActivate: [signedInGuard, organizationSetupGuard],
+    loadComponent: () =>
+      import('./members/member-detail-page/member-detail-page').then((m) => m.MemberDetailPage),
+  },
   { path: '**', redirectTo: '' },
 ];

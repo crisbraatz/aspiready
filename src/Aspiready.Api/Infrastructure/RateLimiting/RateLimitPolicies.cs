@@ -27,4 +27,8 @@ internal static class RateLimitPolicies
     public const string LogoUploads = "logo-uploads";
 
     public const string OrganizationChanges = "organization-changes";
+
+    public const string MembershipChanges = "membership-changes";
+
+    public const string OrganizationInvitationSending = "organization-invitation-sending";
 }

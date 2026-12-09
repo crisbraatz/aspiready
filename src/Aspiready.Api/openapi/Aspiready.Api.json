@@ -355,8 +355,8 @@
         "tags": [
           "Invitations"
         ],
-        "summary": "Makes the signed-in account administrator of the organization the invitation is for.",
-        "description": "For people who already have an account. The request needs the acceptance cookie set by the token exchange and a signed-in session.\nThe session account must be the account of the invited e-mail address; any other account is refused with `invitation.wrongAccount` and the answer never reveals the invited address.\nIn one transaction the membership is added or restored with the Administrator role, the invitation is consumed and the audit entries are written.\nPlatform grants are never changed.",
+        "summary": "Makes the signed-in account a member of the organization the invitation is for, with the role the invitation carries.",
+        "description": "For people who already have an account. The request needs the acceptance cookie set by the token exchange and a signed-in session.\nThe session account must be the account of the invited e-mail address; any other account is refused with `invitation.wrongAccount` and the answer never reveals the invited address.\nIn one transaction the membership is added or, for a removed member, restored with the role of the invitation, the invitation is consumed and the audit entries are written.\nPlatform grants are never changed.",
         "operationId": "JoinOrganization",
         "responses": {
           "200": {
@@ -391,6 +391,16 @@
           },
           "403": {
             "description": "The signed-in account is not the invited one (code `invitation.wrongAccount`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is already an active or blocked member of the organization (code `membership.alreadyMember`). The invitation stays pending.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2058,12 +2068,12 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Lists the organizations the signed-in account administers.",
-        "description": "The oldest organization comes first. The client uses the list to send the person to the configuration of an organization that needs it and to fill the organizations page.\nThe response is never stored by caches.",
+        "summary": "Lists the organizations the signed-in account is an active member of.",
+        "description": "The oldest organization comes first. The client uses the list to send the person to the configuration of an organization they administer that needs it and to fill the organizations page.\nBlocked and removed memberships are not listed.\nThe response is never stored by caches.",
         "operationId": "ListMyOrganizations",
         "responses": {
           "200": {
-            "description": "The organizations the account administers. The list is empty when there are none.",
+            "description": "The organizations the account belongs to, each with the role of the account. The list is empty when there are none.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2416,6 +2426,717 @@
         }
       }
     },
+    "/api/organizations/{organizationId}/members": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Lists the active members of an organization.",
+        "description": "Every active member of an active organization can list its members, 20 per page ordered by name. Blocked and removed members are not listed.\nThe response is never stored by caches.",
+        "operationId": "ListMembers",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/members/{accountId}": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Gets the detail of a member of an organization.",
+        "description": "Every active member of an active organization can open the detail of an active member. A blocked member is visible to administrators only; a removed member is never visible.\nThe `version` is the value for the `If-Match` header of the management routes. The response is never stored by caches.",
+        "operationId": "GetMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the member account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the member does not exist in the organization or is not visible to the account (code `membership.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Removes an active or blocked member from the organization.",
+        "description": "Only administrators of an active organization can remove members. The request carries the member `version` read from the member detail in the `If-Match` header. The membership is kept as removed so the person can be invited again, and the person is notified by e-mail. An administrator cannot remove themselves, and the last active administrator cannot be removed.",
+        "operationId": "RemoveMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the member account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The member was removed."
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the member does not exist in the organization (code `membership.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `membership.self`) or the member is the last active administrator (code `membership.lastAdministrator`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, the member is not in a state this action applies to, or the member changed while the request ran (code `membership.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/blocked-members": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Lists the blocked members of an organization.",
+        "description": "Only administrators of the organization can list blocked members, 20 per page ordered by name.\nThe response is never stored by caches.",
+        "operationId": "ListBlockedMembers",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/invitations": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Lists the pending member invitations of an organization, newest first.",
+        "description": "Only administrators of an active organization can list invitations, 20 per page. An invitation whose link expired unused stays listed as expired until it is resent, changed or cancelled. Accepted, cancelled and replaced invitations are not listed.\nThe response is never stored by caches.",
+        "operationId": "ListPendingMemberInvitations",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingMemberInvitationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Invites a person to join the organization with a role.",
+        "description": "Only administrators of an active organization can invite. The invitation is single use, valid for 24 hours from creation, and its e-mail is sent in the language of the request (the configured language in single-language installations).\nAn address with a pending invitation or an active or blocked membership in the organization is refused. A previously removed person can be invited again. The answer never depends on whether the address has an account elsewhere in the installation.",
+        "operationId": "InviteMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The invitation was created and will be sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteMemberResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The e-mail address (code `invitation.email.format`), the role (code `invitation.role.invalid`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address already has a pending invitation (code `invitation.alreadyPending`) or is already a member (code `membership.alreadyMember`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many invitations (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Cancels a pending member invitation.",
+        "description": "Only administrators of an active organization can cancel. The link stops working at once.",
+        "operationId": "CancelMemberInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The identifier of the pending invitation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invitation was cancelled."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the invitation does not exist in the organization (code `invitation.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation is no longer pending (code `invitation.notPending`) or changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Changes the e-mail address of a pending member invitation.",
+        "description": "Only administrators of an active organization can change the recipient. The previous link stops working at once and a new invitation, with the same role, is sent to the new address, valid for 24 hours from creation.\nThe new address is checked like a new invitation: a pending invitation or an active or blocked membership refuses it.",
+        "operationId": "ChangeMemberInvitationRecipient",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The identifier of the pending invitation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberInvitationRecipientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The invitation was replaced and will be sent."
+          },
+          "400": {
+            "description": "The e-mail address (code `invitation.email.format`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the invitation does not exist in the organization (code `invitation.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation is no longer pending (code `invitation.notPending`), the new address already has a pending invitation (code `invitation.alreadyPending`) or is already a member (code `membership.alreadyMember`), or the invitation changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many invitations (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/organizations/{organizationId}/configuration": {
       "post": {
         "tags": [
@@ -2647,6 +3368,504 @@
         }
       }
     },
+    "/api/organizations/{organizationId}/members/{accountId}/role": {
+      "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Changes the role of an active or blocked member.",
+        "description": "Only administrators of an active organization can change roles. The request carries the member `version` read from the member detail in the `If-Match` header; a missing or stale version is refused.\nAn administrator cannot change their own role, and the last active administrator cannot be demoted. The change applies on the member's next request and the member is notified by e-mail.",
+        "operationId": "ChangeMemberRole",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the member account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The role was changed. The body holds the updated member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The role (code `invitation.role.invalid`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the member does not exist in the organization (code `membership.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `membership.self`) or the member is the last active administrator (code `membership.lastAdministrator`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the member changed while the request ran (code `membership.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/members/{accountId}/block": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Blocks an active member.",
+        "description": "Only administrators of an active organization can block. The request carries the member `version` read from the member detail in the `If-Match` header. A blocked member keeps the membership but loses access to the organization on the next request and is notified by e-mail. An administrator cannot block themselves, and the last active administrator cannot be blocked.",
+        "operationId": "BlockMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the member account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member was blocked. The body holds the updated member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the member does not exist in the organization (code `membership.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `membership.self`) or the member is the last active administrator (code `membership.lastAdministrator`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, the member is not in a state this action applies to, or the member changed while the request ran (code `membership.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Unblocks a blocked member.",
+        "description": "Only administrators of an active organization can unblock. The request carries the member `version` read from the member detail in the `If-Match` header. The member regains access on the next request and is notified by e-mail.",
+        "operationId": "UnblockMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the member account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member was unblocked. The body holds the updated member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the member does not exist in the organization (code `membership.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `membership.self`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, the member is not in a state this action applies to, or the member changed while the request ran (code `membership.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/invitations/{invitationId}/resend": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Sends a pending member invitation again with a new link.",
+        "description": "Only administrators of an active organization can resend. The previous link stops working at once and the new one is valid for 24 hours from creation. An invitation that expired unused can still be resent while it is listed as pending.",
+        "operationId": "ResendMemberInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The identifier of the pending invitation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invitation was replaced and will be sent."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is a member but not an administrator of the organization (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the invitation does not exist in the organization (code `invitation.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation is no longer pending (code `invitation.notPending`) or changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many invitations (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/platform/organizations": {
       "post": {
         "tags": [
@@ -2762,7 +3981,7 @@
           {
             "name": "pageSize",
             "in": "query",
-            "description": "The number of organizations per page. It defaults to 50 and is limited to 1 through 100.",
+            "description": "The number of organizations per page. It defaults to 20 and is limited to 1 through 20.",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": [
@@ -3195,6 +4414,38 @@
         },
         "description": "The grant that was started and the passkey options that continue the ceremony."
       },
+      "ChangeMemberInvitationRecipientRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A single e-mail address of at most 256 characters, with no display name."
+          }
+        },
+        "description": "The new recipient of a pending member invitation."
+      },
+      "ChangeMemberRoleRequest": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `administrator` or `member`."
+          }
+        },
+        "description": "The new role of a member."
+      },
       "ChangeOrganizationInvitationRecipientRequest": {
         "required": [
           "email",
@@ -3438,7 +4689,8 @@
           "expiresAt",
           "kind",
           "organizationName",
-          "accountExists"
+          "accountExists",
+          "organizationRole"
         ],
         "type": "object",
         "properties": {
@@ -3453,7 +4705,7 @@
           },
           "kind": {
             "type": "string",
-            "description": "Either `installer` (the first administrator of the installation) or `organization` (the administrator of an organization)."
+            "description": "Either `installer` (the first administrator of the installation), `organization` (the administrator of an organization) or `member` (a member or administrator invited by an administrator)."
           },
           "organizationName": {
             "type": [
@@ -3465,9 +4717,59 @@
           "accountExists": {
             "type": "boolean",
             "description": "Whether the e-mail address already has an account, so the person signs in and joins instead of creating one. Always false for the installer invitation."
+          },
+          "organizationRole": {
+            "type": "string",
+            "description": "The role the invitation grants in the organization: `administrator` or `member`."
           }
         },
         "description": "The invitation that is being accepted."
+      },
+      "InviteMemberRequest": {
+        "required": [
+          "email",
+          "role",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A single e-mail address of at most 256 characters, with no display name."
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `administrator` or `member`."
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the invitation e-mail: `en`, `pt-BR` or `es`. Ignored in single-language installations."
+          }
+        },
+        "description": "The person to invite and the role they receive."
+      },
+      "InviteMemberResponse": {
+        "required": [
+          "invitationId"
+        ],
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "description": "The identifier of the pending invitation.",
+            "format": "uuid"
+          }
+        },
+        "description": "The invitation that was created."
       },
       "JoinOrganizationResponse": {
         "required": [
@@ -3510,6 +4812,146 @@
         },
         "description": "How the site is localized."
       },
+      "MemberDetailResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "role",
+          "status",
+          "joinedAt",
+          "isSelf",
+          "version",
+          "viewerRole"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the member account.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the member."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address of the member."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the member, either `administrator` or `member`."
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the membership, either `active` or `blocked`."
+          },
+          "joinedAt": {
+            "type": "string",
+            "description": "When the member last joined the organization.",
+            "format": "date-time"
+          },
+          "isSelf": {
+            "type": "boolean",
+            "description": "Whether the member is the signed-in account."
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The row version of the membership; send it in the `If-Match` header of the management routes.",
+            "format": "uint32"
+          },
+          "viewerRole": {
+            "type": "string",
+            "description": "The role of the signed-in account in the organization, either `administrator` or `member`."
+          }
+        },
+        "description": "The detail of a member of an organization."
+      },
+      "MemberResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "isSelf"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the member account.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the member."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address of the member."
+          },
+          "isSelf": {
+            "type": "boolean",
+            "description": "Whether the member is the signed-in account."
+          }
+        },
+        "description": "A member of an organization as the list shows them."
+      },
+      "MembersResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "viewerRole"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberResponse"
+            },
+            "description": "The members of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of members per page.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of members in the list.",
+            "format": "int32"
+          },
+          "viewerRole": {
+            "type": "string",
+            "description": "The role of the signed-in account in the organization, either `administrator` or `member`."
+          }
+        },
+        "description": "One page of members, ordered by name."
+      },
       "MyOrganizationResponse": {
         "required": [
           "organizationId",
@@ -3517,7 +4959,8 @@
           "status",
           "logoVersion",
           "needsConfiguration",
-          "ready"
+          "ready",
+          "role"
         ],
         "type": "object",
         "properties": {
@@ -3552,9 +4995,13 @@
           "ready": {
             "type": "boolean",
             "description": "Whether the organization database is ready, so the configuration can be completed."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the account in the organization, either `administrator` or `member`."
           }
         },
-        "description": "An organization the signed-in account administers."
+        "description": "An organization the signed-in account belongs to."
       },
       "MyOrganizationsResponse": {
         "required": [
@@ -3570,7 +5017,7 @@
             "description": "The organizations, oldest first."
           }
         },
-        "description": "The organizations the signed-in account administers."
+        "description": "The organizations the signed-in account belongs to."
       },
       "OrganizationResponse": {
         "required": [
@@ -3622,6 +5069,96 @@
           }
         },
         "description": "An organization as its administrators see it in Settings."
+      },
+      "PendingMemberInvitationResponse": {
+        "required": [
+          "invitationId",
+          "email",
+          "role",
+          "sentAt",
+          "expiresAt",
+          "expired"
+        ],
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "description": "The identifier of the invitation.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address the invitation was sent to."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role the person receives, either `administrator` or `member`."
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the e-mail was sent. Null while the e-mail is still being sent.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "Whether the link already expired unused. The invitation can still be resent, changed or cancelled."
+          }
+        },
+        "description": "A pending member invitation."
+      },
+      "PendingMemberInvitationsResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingMemberInvitationResponse"
+            },
+            "description": "The invitations of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of invitations per page.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of pending invitations of the organization.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of pending member invitations, newest first."
       },
       "PlatformOrganizationResponse": {
         "required": [
@@ -3715,7 +5252,7 @@
               "integer",
               "string"
             ],
-            "description": "The number of organizations per page, from 1 to 100.",
+            "description": "The number of organizations per page, from 1 to 20.",
             "format": "int32"
           },
           "total": {

@@ -2,6 +2,7 @@ import { expect, mergeTests, test as base } from '@playwright/test';
 
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { test as installationTest } from './support/installation';
+import { type MemberStrings, memberStrings } from './support/member-strings';
 import { test as mailboxTest } from './support/mailbox';
 import { type OrganizationStrings, organizationStrings } from './support/organization-strings';
 import {
@@ -35,6 +36,7 @@ const localeTest = base.extend<
     account: AccountStrings;
     recovery: RecoveryStrings;
     organization: OrganizationStrings;
+    members: MemberStrings;
   }
 >({
   appLocale: ['en' satisfies AppLocale, { option: true }],
@@ -49,6 +51,9 @@ const localeTest = base.extend<
   },
   organization: async ({ appLocale }, use) => {
     await use(organizationStrings[appLocale]);
+  },
+  members: async ({ appLocale }, use) => {
+    await use(memberStrings[appLocale]);
   },
 });
 

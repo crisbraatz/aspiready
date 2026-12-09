@@ -1,0 +1,12 @@
+<div role="status" class="sr-only">
+  @if (busy()) {
+    <span>{{ busyText() }}</span>
+  }
+</div>
+@if (rateLimitSeconds() !== null) {
+  <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="rateLimitElapsed.emit()" />
+} @else if (failure(); as message) {
+  <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+    {{ message }}
+  </div>
+}

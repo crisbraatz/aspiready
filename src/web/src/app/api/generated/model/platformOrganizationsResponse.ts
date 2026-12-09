@@ -12,7 +12,7 @@ export interface PlatformOrganizationsResponse {
    */
   page: number | string;
   /**
-   * The number of organizations per page, from 1 to 100.
+   * The number of organizations per page, from 1 to 20.
    * @pattern ^-?(?:0|[1-9]\d*)$
    */
   pageSize: number | string;

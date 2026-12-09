@@ -142,6 +142,7 @@ feature that first uses them adds them at this version.
 | Sign-in with passkey, TOTP and device sessions | [features/sign-in-totp-sessions.md](features/sign-in-totp-sessions.md) | 2026-12-02 |
 | Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
 | Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
+| Members and roles: member invitations, roles, block and remove | [features/members-and-roles.md](features/members-and-roles.md) | 2026-12-09 |
 
 ## Pending
 
@@ -177,17 +178,25 @@ None (`warningsBaseline` is null).
 11. Orphaned logo objects (a failed commit after the upload, or a reset) stay in the bucket; add a periodic
     sweep of unreferenced `orgs/*/logo/` keys or a bucket lifecycle rule.
 12. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
-13. One intermittent backend test failure was seen once during feature 4 and not identified; find it if it
-    recurs.
+13. One intermittent backend `Assert.Empty` failure was seen during features 4 and 5 and not identified (the
+    e-mail leak between tests was fixed in `IntegrationFixture.ResetAsync`); find it if it recurs. The e2e
+    spec `members/manage-members.spec.ts` (block and unblock) timed out about once per full run under load
+    and passed alone; one test race was fixed, find the remaining one.
 14. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
     are verified only with mocked responses and component tests, not end to end.
+15. Custom roles beyond the built-in Administrator and Member.
+16. Profile photo: the avatar already accepts `photoUrl`; upload and storage belong to Profile and account.
+17. Platform administrators see an organization's members (today they get 404 unless they are members).
+18. Members get more detail and colleague features later (only administrators see invitations and blocked
+    members today).
+19. The last-administrator refusal is reachable only through a race and is covered by backend concurrency
+    tests, not end to end.
 
 Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
 
-1. Members, invitations and roles.
-2. Platform administration.
-3. Profile and account.
-4. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+1. Platform administration.
+2. Profile and account.
+3. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
 
 ## History
 
@@ -196,3 +205,4 @@ Foundation capabilities to deliver, in this order, each through `tailor-add-feat
 - 2026-12-02 · tailor-add-feature · sign-in with passkey, TOTP and device sessions
 - 2026-12-07 · tailor-add-feature · account recovery with e-mail code, recovery key and support contacts
 - 2026-12-08 · tailor-add-feature · organizations: creation, configuration, logo and organization invitations
+- 2026-12-09 · tailor-add-feature · members and roles: member invitations, roles, block and remove

@@ -85,6 +85,43 @@
 13. Platform administrators enter organizations explicitly, with visible context and audit.
 14. Platform administrators can block accounts globally. Organization suspension preserves data and allows
     reactivation.
+14a. Members. Every active member of an `Active` organization lists the other active members (name, e-mail,
+     avatar) and opens a detail (role, status, joined date) with no actions. Only organization administrators
+     invite, see pending invitations and the Blocked section, change roles, block, unblock and remove. Anyone who
+     is not an active member (outsider, removed, blocked, platform administrator without a membership) and any
+     foreign member or invitation id gets the same `404`; a member calling an administrator route gets `403`. A
+     suspended or not-yet-configured organization answers `404` on every members route.
+14b. No self-actions. Nobody leaves an organization on their own, and an administrator cannot change their own
+     role, block or remove themselves (`membership.self`); another administrator does it. The UI disables the
+     actions on the own row with a visible reason.
+14c. The last active administrator cannot be demoted, blocked or removed (`membership.lastAdministrator`), also
+     under concurrent requests: changes lock the organization's memberships in a fixed order, authorization is
+     checked again after the lock and the count is taken after it. The role and status are read from the
+     database on every request, so a change takes effect on the person's next request and an open screen that
+     meets `403` or `404` returns to My organizations.
+14d. Block versus remove. Blocked keeps the person in the organization without access, visible only to
+     administrators in the Blocked section, and Unblock restores access with no new invitation. Remove takes the
+     person out of every list and keeps account, credentials, history and the membership row. Role changes apply
+     to Active and Blocked members; blocking applies to Active, unblocking to Blocked; a status that no longer
+     fits is a stale view (`412`). Role, block and remove carry `If-Match`.
+14e. Member invitations. An administrator invites an e-mail as Administrator or Member; the link is valid 24
+     hours, works once and is sent in the inviter's language. An e-mail with a pending invitation answers
+     `invitation.alreadyPending`; an active or blocked member answers `membership.alreadyMember`; a removed
+     person can be invited again. An unused expired invitation stays in Pending invitations with an Expired chip
+     and can be resent, changed or cancelled; inviting its e-mail again replaces it. Resend, change e-mail and
+     cancel kill the previous link at once. Inviting never reveals whether the e-mail has an account elsewhere.
+14f. Re-invite restores. Accepting a new invitation as a removed person restores the membership with the new
+     invitation's role, resets `JoinedAt` and keeps `CreatedAt`. Accepting a member invitation lands on the
+     organization's Members page, with no configuration step.
+14g. Notification e-mails. A role change, block, unblock or removal e-mails the affected person through the
+     outbox, in their language, with the organization name, what changed, the UTC time and a plain app link (no
+     action link and no actor data). A notice can arrive after a later change; each states what changed and when.
+14h. Member limits. Role, block, unblock and remove count against `MembershipChanges` (30 per 15 minutes per
+     account); invite, resend and change e-mail count against `OrganizationInvitations` per account and against
+     `OrganizationInvitationSending` (50 per hour per organization), charged only for that organization's
+     administrators.
+14i. Every paged list (members, blocked members, pending invitations, platform organizations) has 20 items per
+     page, by default and at most; a page beyond the last is clamped to the last.
 
 ## Authentication and sessions
 

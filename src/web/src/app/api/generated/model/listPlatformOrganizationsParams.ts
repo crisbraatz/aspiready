@@ -5,7 +5,7 @@ export type ListPlatformOrganizationsParams = {
    */
   page?: number | string;
   /**
-   * The number of organizations per page. It defaults to 50 and is limited to 1 through 100.
+   * The number of organizations per page. It defaults to 20 and is limited to 1 through 20.
    * @pattern ^-?(?:0|[1-9]\d*)$
    */
   pageSize?: number | string;

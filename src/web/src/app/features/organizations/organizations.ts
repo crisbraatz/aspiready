@@ -58,7 +58,10 @@ export class Organizations {
 
     return (
       organizations?.find(
-        (organization) => organization.needsConfiguration && organization.ready,
+        (organization) =>
+          organization.role === 'administrator' &&
+          organization.needsConfiguration &&
+          organization.ready,
       ) ?? null
     );
   }
@@ -153,7 +156,7 @@ export class Organizations {
   }
 }
 
-function versionHeader(version: number | string): Record<string, string> {
+export function versionHeader(version: number | string): Record<string, string> {
   return { [ifMatchHeader]: String(version) };
 }
 

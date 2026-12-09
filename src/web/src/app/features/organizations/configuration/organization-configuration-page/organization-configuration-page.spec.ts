@@ -196,6 +196,7 @@ describe('OrganizationConfigurationPage', () => {
       logoVersion: null,
       needsConfiguration: true,
       ready: true,
+      role: 'administrator',
     });
     const { loader, navigate } = await render();
 

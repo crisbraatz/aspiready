@@ -1,0 +1,181 @@
+<app-account-panel width="wide">
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.detail.loading"
+      >
+        Loading the member…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@members.detail.loadingLabel"
+      />
+    }
+    @case ('memberGone') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.detail.gone.title"
+      >
+        We can't find this member
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.detail.gone.body">
+        They may have been removed from the organization.
+      </p>
+      <a
+        mat-flat-button
+        class="w-full md:w-auto md:self-start"
+        i18n="@@members.detail.gone.back"
+        [routerLink]="membersLink"
+      >
+        Back to members
+      </a>
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.detail.error.title"
+      >
+        We can't load this member
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.detail.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@members.detail.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      @if (member(); as current) {
+        <header class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_auto] md:items-center">
+          <div class="flex min-w-0 items-center gap-4 md:col-start-1">
+            <app-avatar size="large" [name]="current.name" />
+            <div class="flex min-w-0 flex-col">
+              <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+                {{ current.name }}
+              </h1>
+              <p class="m-0 text-base/6 break-all text-muted">{{ current.email }}</p>
+            </div>
+          </div>
+          <a
+            mat-stroked-button
+            class="w-full md:col-start-2 md:row-start-1 md:w-auto"
+            i18n="@@members.detail.back"
+            [routerLink]="membersLink"
+          >
+            Back to members
+          </a>
+        </header>
+        <div role="status" class="empty:hidden">
+          @if (messageText(); as text) {
+            <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+          }
+        </div>
+        @if (failure(); as text) {
+          <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+            {{ text }}
+          </div>
+        }
+        <dl class="m-0 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-base/6">
+          <dt class="text-muted" i18n="@@members.detail.role">Role</dt>
+          <dd class="m-0">
+            <app-chip>{{ roleText() }}</app-chip>
+          </dd>
+          <dt class="text-muted" i18n="@@members.detail.status">Status</dt>
+          <dd class="m-0">
+            @if (blocked()) {
+              <app-chip tone="error" i18n="@@members.detail.status.blocked">Blocked</app-chip>
+            } @else {
+              <app-chip tone="success" i18n="@@members.detail.status.active">Active</app-chip>
+            }
+          </dd>
+          <dt class="text-muted" i18n="@@members.detail.joined">Joined</dt>
+          <dd class="m-0">
+            <time [attr.datetime]="current.joinedAt">{{ joinedText() }}</time>
+          </dd>
+        </dl>
+        @if (administrator()) {
+          <section
+            class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+            aria-labelledby="member-access-title"
+          >
+            <h2
+              id="member-access-title"
+              class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+              i18n="@@members.detail.access.title"
+            >
+              Access
+            </h2>
+            @if (current.isSelf) {
+              <p
+                id="member-self-reason"
+                class="m-0 text-sm/5 text-pretty text-muted"
+                i18n="@@members.detail.self"
+              >
+                You can't change your own membership. Ask another administrator.
+              </p>
+            }
+            <div class="flex flex-col gap-2 md:flex-row md:flex-wrap">
+              <button
+                mat-stroked-button
+                disabledInteractive
+                type="button"
+                class="w-full md:w-auto"
+                i18n="@@members.detail.changeRole"
+                [disabled]="current.isSelf"
+                [attr.aria-describedby]="current.isSelf ? 'member-self-reason' : null"
+                (click)="changeRole()"
+              >
+                Change role
+              </button>
+              <button
+                mat-stroked-button
+                disabledInteractive
+                type="button"
+                class="w-full md:w-auto"
+                [disabled]="current.isSelf"
+                [attr.aria-describedby]="current.isSelf ? 'member-self-reason' : null"
+                (click)="toggleBlock()"
+              >
+                @if (blocked()) {
+                  <ng-container i18n="@@members.detail.unblock">Unblock member</ng-container>
+                } @else {
+                  <ng-container i18n="@@members.detail.block">Block member</ng-container>
+                }
+              </button>
+              <button
+                mat-stroked-button
+                disabledInteractive
+                type="button"
+                class="w-full [--mat-button-outlined-label-text-color:var(--mat-sys-error)] md:w-auto"
+                i18n="@@members.detail.remove"
+                [disabled]="current.isSelf"
+                [attr.aria-describedby]="current.isSelf ? 'member-self-reason' : null"
+                (click)="remove()"
+              >
+                Remove from organization
+              </button>
+            </div>
+          </section>
+        }
+      }
+    }
+    @default never;
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

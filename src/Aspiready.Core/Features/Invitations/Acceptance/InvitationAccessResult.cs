@@ -12,7 +12,7 @@ public sealed record InvitationAccessResult(InvitationAccessOutcome Outcome, Inv
 
         return new InvitationAccessResult(
             InvitationAccessOutcome.Valid,
-            new InvitationSummary(invitation.Id, invitation.Email, invitation.ExpiresAt, invitation.Language, invitation.Kind, invitation.OrganizationId, organizationName, accountExists),
+            new InvitationSummary(invitation.Id, invitation.Email, invitation.ExpiresAt, invitation.Language, invitation.Kind, invitation.OrganizationId, organizationName, accountExists, invitation.OrganizationRole),
             invitation.TokenHash);
     }
 }

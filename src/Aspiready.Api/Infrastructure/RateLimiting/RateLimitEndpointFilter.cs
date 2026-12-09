@@ -9,6 +9,7 @@ internal sealed partial class RateLimitEndpointFilter(
     RateLimitPartitions partitions,
     ValkeyRateLimiter limiter,
     IReadOnlyList<IRateLimitAccountSource> accountSources,
+    IRateLimitOrganizationSource organizationSource,
     ILogger<RateLimitEndpointFilter> logger) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
@@ -55,6 +56,13 @@ internal sealed partial class RateLimitEndpointFilter(
         if (accountId is not null)
         {
             decisions.Add(await limiter.AcquireForAccountAsync(policy, accountId.Value, httpContext.RequestAborted).ConfigureAwait(false));
+        }
+
+        Guid? organizationId = partitions.HasFlag(RateLimitPartitions.Organization) ? await organizationSource.FindAsync(httpContext, httpContext.RequestAborted).ConfigureAwait(false) : null;
+
+        if (organizationId is not null)
+        {
+            decisions.Add(await limiter.AcquireForOrganizationAsync(policy, organizationId.Value, httpContext.RequestAborted).ConfigureAwait(false));
         }
 
         return decisions;

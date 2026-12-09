@@ -63,14 +63,19 @@ export class InvitationAcceptance {
   readonly problemCode = this.problemCodeSignal.asReadonly();
   readonly recoveryKey = this.recoveryKeySignal.asReadonly();
   readonly organizationId = this.organizationIdSignal.asReadonly();
-  readonly organizationName = computed(() =>
-    this.summarySignal()?.kind === 'organization' ? this.summarySignal()?.organizationName : null,
-  );
-  readonly existingAccount = computed(() => {
-    const summary = this.summarySignal();
+  readonly forOrganization = computed(() => {
+    const kind = this.summarySignal()?.kind;
 
-    return summary?.kind === 'organization' && summary.accountExists;
+    return kind === 'organization' || kind === 'member';
   });
+  readonly memberInvitation = computed(() => this.summarySignal()?.kind === 'member');
+  readonly organizationName = computed(() =>
+    this.forOrganization() ? this.summarySignal()?.organizationName : null,
+  );
+  readonly organizationRole = computed(() => this.summarySignal()?.organizationRole ?? 'member');
+  readonly existingAccount = computed(
+    () => this.forOrganization() && this.summarySignal()?.accountExists === true,
+  );
 
   async open(): Promise<boolean> {
     this.pendingToken = this.takeTokenFromFragment() ?? this.pendingToken;

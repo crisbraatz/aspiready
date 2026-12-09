@@ -1,0 +1,94 @@
+using System.Net;
+
+using Aspiready.Core.Common.Email;
+using Aspiready.Core.Common.Localization;
+using Aspiready.Core.Common.Site;
+using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Features.Organizations.Members.Notifications.SendMembershipNotificationEmail;
+
+using Microsoft.Extensions.Options;
+
+namespace Aspiready.Tests.Features.Organizations.Members.Notifications.SendMembershipNotificationEmail;
+
+[Trait("Category", "Unit")]
+public sealed class MembershipNotificationEmailComposerTests
+{
+    private static readonly DateTimeOffset OccurredAt = new(2026, 12, 2, 14, 5, 0, TimeSpan.FromHours(-3));
+
+    private static MembershipNotificationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
+
+    [Theory]
+    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Your role in Acme Learning on aspiready is now administrator.")]
+    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Your role in Acme Learning on aspiready is now member.")]
+    [InlineData("en", MembershipNotificationKind.Blocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was blocked.")]
+    [InlineData("en", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was restored.")]
+    [InlineData("en", MembershipNotificationKind.Removed, MembershipRole.Member, "You were removed from Acme Learning on aspiready.")]
+    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Seu papel em Acme Learning no aspiready agora é administrador(a).")]
+    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Seu papel em Acme Learning no aspiready agora é membro.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Blocked, MembershipRole.Member, "Seu acesso a Acme Learning no aspiready foi bloqueado.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Seu acesso a Acme Learning no aspiready foi restaurado.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Removed, MembershipRole.Member, "Você foi removido de Acme Learning no aspiready.")]
+    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Tu rol en Acme Learning en aspiready ahora es administrador.")]
+    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Tu rol en Acme Learning en aspiready ahora es miembro.")]
+    [InlineData("es", MembershipNotificationKind.Blocked, MembershipRole.Member, "Tu acceso a Acme Learning en aspiready fue bloqueado.")]
+    [InlineData("es", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Tu acceso a Acme Learning en aspiready fue restablecido.")]
+    [InlineData("es", MembershipNotificationKind.Removed, MembershipRole.Member, "Fuiste eliminado de Acme Learning en aspiready.")]
+    public void NamesTheOrganizationAndWhatChangedInEveryLanguageAndKind(string language, MembershipNotificationKind kind, MembershipRole role, string notice)
+    {
+        EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, "Acme Learning", kind, role, OccurredAt);
+
+        Assert.Contains(notice, content.TextBody, StringComparison.Ordinal);
+        Assert.Contains(WebUtility.HtmlEncode(notice), content.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains("Ana Person", content.TextBody, StringComparison.Ordinal);
+        Assert.Contains($"lang=\"{language}\"", content.HtmlBody, StringComparison.Ordinal);
+        Assert.Equal("person@example.test", content.RecipientAddress);
+    }
+
+    [Fact]
+    public void ShowsTheUtcTimeAndLinksOnlyToTheLocalizedSiteHome()
+    {
+        EmailContent content = Composer.Compose("person@example.test", "Ana Person", "es", "Acme", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt);
+
+        Assert.Contains("17:05", content.TextBody, StringComparison.Ordinal);
+        Assert.Contains("UTC", content.TextBody, StringComparison.Ordinal);
+        Assert.Contains("https://aspiready.example.test/es/", content.TextBody, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://aspiready.example.test/es/\"", content.HtmlBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("token", content.TextBody, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("ignored/path", content.TextBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EscapesTheOrganizationNameInHtmlAndKeepsItOutOfTheSubject()
+    {
+        const string name = "<script>alert(1)</script> & \"Co\"";
+
+        EmailContent content = Composer.Compose("person@example.test", "Ana Person", "en", name, MembershipNotificationKind.Removed, MembershipRole.Member, OccurredAt);
+
+        Assert.DoesNotContain("<script>", content.HtmlBody, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;Co&quot;", content.HtmlBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("script", content.Subject, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EveryLanguageAndKindHasItsOwnSubjectWithoutTheOrganizationName()
+    {
+        string[] subjects =
+        [
+            .. SupportedLanguage.All.SelectMany(language => Enum.GetValues<MembershipNotificationKind>()
+                .Select(kind => Composer.Compose("person@example.test", "Ana Person", language, "Unique Name", kind, MembershipRole.Member, OccurredAt).Subject)),
+        ];
+
+        Assert.Equal(SupportedLanguage.All.Count * Enum.GetValues<MembershipNotificationKind>().Length, subjects.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(subjects, subject => Assert.DoesNotContain("Unique Name", subject, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CarriesNoActorDataAndBlankArgumentsAreRejected()
+    {
+        EmailContent content = Composer.Compose("person@example.test", "Ana Person", "en", "Acme", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt);
+
+        Assert.DoesNotContain("Administrator", content.TextBody, StringComparison.Ordinal);
+        _ = Assert.Throws<ArgumentException>(() => Composer.Compose("person@example.test", "Ana Person", "en", " ", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt));
+        _ = Assert.Throws<ArgumentException>(() => Composer.Compose(" ", "Ana Person", "en", "Acme", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt));
+    }
+}

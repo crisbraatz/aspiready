@@ -41,6 +41,12 @@ public static class JoinOrganizationHandler
             .SingleOrDefaultAsync(membership => membership.AccountId == command.AccountId && membership.OrganizationId == accepted.OrganizationId, cancellationToken)
             .ConfigureAwait(false);
 
+        if (accepted.Kind == InvitationKind.Member && existing is not null && existing.Status != MembershipStatus.Removed)
+        {
+            return JoinOrganizationResult.AlreadyMember;
+        }
+
+        bool restored = existing is not null;
         Grant(platform, existing, accepted, command.AccountId, now);
 
         accepted.State = InvitationState.Accepted;
@@ -48,7 +54,8 @@ public static class JoinOrganizationHandler
         accepted.AcceptedByAccountId = command.AccountId;
 
         _ = platform.AuditEntries.Add(AuditEntries.ByAccount(AuditActions.InvitationAccepted, accepted.OrganizationId, accepted.Id, command.AccountId, clientAddressHash, now));
-        _ = platform.AuditEntries.Add(AuditEntries.ByAccount(AuditActions.MembershipGranted, accepted.OrganizationId, command.AccountId, command.AccountId, clientAddressHash, now));
+        string membershipAction = restored && accepted.Kind == InvitationKind.Member ? AuditActions.MembershipRestored : AuditActions.MembershipGranted;
+        _ = platform.AuditEntries.Add(AuditEntries.ByAccount(membershipAction, accepted.OrganizationId, command.AccountId, command.AccountId, clientAddressHash, now));
 
         return new JoinOrganizationResult(JoinOrganizationOutcome.Joined, accepted.OrganizationId);
     }
@@ -64,7 +71,12 @@ public static class JoinOrganizationHandler
             return JoinOrganizationResult.Expired;
         }
 
-        if (access != InvitationAccessOutcome.Valid || invitation!.Kind != InvitationKind.Organization)
+        if (access != InvitationAccessOutcome.Valid || invitation!.Kind == InvitationKind.Installer)
+        {
+            return JoinOrganizationResult.Invalid;
+        }
+
+        if (invitation.Kind == InvitationKind.Member && !await IsOrganizationActiveAsync(platform, invitation.OrganizationId, cancellationToken).ConfigureAwait(false))
         {
             return JoinOrganizationResult.Invalid;
         }
@@ -78,6 +90,11 @@ public static class JoinOrganizationHandler
         return string.Equals(accountEmail, invitation.NormalizedEmail, StringComparison.Ordinal) ? null : JoinOrganizationResult.WrongAccount;
     }
 
+    private static Task<bool> IsOrganizationActiveAsync(PlatformDbContext platform, Guid organizationId, CancellationToken cancellationToken)
+    {
+        return platform.Organizations.AnyAsync(organization => organization.Id == organizationId && organization.Status == OrganizationStatus.Active, cancellationToken);
+    }
+
     private static void Grant(PlatformDbContext platform, Membership? existing, Invitation invitation, Guid accountId, DateTimeOffset now)
     {
         if (existing is null)
@@ -89,12 +106,20 @@ public static class JoinOrganizationHandler
                 Role = invitation.OrganizationRole,
                 Status = MembershipStatus.Active,
                 CreatedAt = now,
+                JoinedAt = now,
             });
 
             return;
         }
 
+        if (existing.Status == MembershipStatus.Removed)
+        {
+            existing.JoinedAt = now;
+        }
+
         existing.Role = invitation.OrganizationRole;
         existing.Status = MembershipStatus.Active;
+        existing.BlockedAt = null;
+        existing.RemovedAt = null;
     }
 }

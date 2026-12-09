@@ -1,0 +1,73 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@members.invite.title">
+  Invite member
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted" i18n="@@members.invite.body">
+      We e-mail a link that works for 24 hours.
+    </p>
+    <form id="invite-member-form" class="flex flex-col gap-4" novalidate (submit)="invite($event)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n="@@members.invite.email.label">E-mail</mat-label>
+        <input
+          matInput
+          type="email"
+          autocomplete="off"
+          [errorStateMatcher]="email.errorStateMatcher"
+          [formField]="email.form.email"
+        />
+        @if (email.errorMessage(); as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-radio-group
+        class="flex flex-col gap-2"
+        aria-label="Role"
+        i18n-aria-label="@@members.invite.role.label"
+        [value]="role()"
+        (change)="role.set($event.value)"
+      >
+        <mat-radio-button value="member">
+          <span class="flex flex-col">
+            <span class="font-medium" i18n="@@members.invite.role.member">Member</span>
+            <span class="text-sm/5 text-muted" i18n="@@members.invite.role.memberHint"
+              >Can see the members of the organization.</span
+            >
+          </span>
+        </mat-radio-button>
+        <mat-radio-button value="administrator">
+          <span class="flex flex-col">
+            <span class="font-medium" i18n="@@members.invite.role.administrator"
+              >Administrator</span
+            >
+            <span class="text-sm/5 text-muted" i18n="@@members.invite.role.administratorHint"
+              >Can also invite, change roles, block and remove members.</span
+            >
+          </span>
+        </mat-radio-button>
+      </mat-radio-group>
+    </form>
+    <app-dialog-feedback
+      busyText="Sending…"
+      i18n-busyText="@@members.invite.busy"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@members.invite.cancel" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="submit"
+    form="invite-member-form"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@members.invite.submit"
+  >
+    Send invitation
+  </button>
+</mat-dialog-actions>

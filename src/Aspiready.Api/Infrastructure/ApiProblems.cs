@@ -204,6 +204,48 @@ internal static class ApiProblems
         return Create(ProblemCodes.OrganizationMultipleNotAllowed, StatusCodes.Status409Conflict, "This installation allows a single organization.");
     }
 
+    public static ProblemHttpResult MembershipNotFound()
+    {
+        return Create(ProblemCodes.MembershipNotFound, StatusCodes.Status404NotFound, "The member was not found.");
+    }
+
+    public static ProblemHttpResult MembershipAlreadyMember()
+    {
+        return Create(ProblemCodes.MembershipAlreadyMember, StatusCodes.Status409Conflict, "The person is already a member of the organization.");
+    }
+
+    public static ProblemHttpResult MembershipSelf()
+    {
+        return Create(ProblemCodes.MembershipSelf, StatusCodes.Status409Conflict, "You cannot change your own membership.");
+    }
+
+    public static ProblemHttpResult MembershipLastAdministrator()
+    {
+        return Create(ProblemCodes.MembershipLastAdministrator, StatusCodes.Status409Conflict, "The organization needs at least one active administrator.");
+    }
+
+    public static ProblemHttpResult MembershipVersionMismatch()
+    {
+        return Create(ProblemCodes.MembershipVersionMismatch, StatusCodes.Status412PreconditionFailed, "The member changed since it was loaded.");
+    }
+
+    public static ProblemHttpResult InvitationAlreadyPending()
+    {
+        return Create(ProblemCodes.InvitationAlreadyPending, StatusCodes.Status409Conflict, "The e-mail address already has a pending invitation to the organization.");
+    }
+
+    public static ProblemHttpResult InvitationNotFound()
+    {
+        return Create(ProblemCodes.InvitationNotFound, StatusCodes.Status404NotFound, "The invitation was not found.");
+    }
+
+    public static ProblemHttpResult InvitationRoleInvalid()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["role"] = [ProblemCodes.InvitationRoleInvalid] };
+
+        return Validation(errors);
+    }
+
     public static ProblemHttpResult RateLimitExceeded()
     {
         return Create(ProblemCodes.RateLimitExceeded, StatusCodes.Status429TooManyRequests, "Too many requests.");

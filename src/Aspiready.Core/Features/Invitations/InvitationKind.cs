@@ -4,4 +4,5 @@ public enum InvitationKind
 {
     Installer,
     Organization,
+    Member,
 }

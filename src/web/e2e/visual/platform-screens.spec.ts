@@ -34,7 +34,7 @@ interface Listing {
 
 async function mockListing(page: Page, change: (listing: Listing) => void): Promise<void> {
   const listing = await page.evaluate(async (): Promise<Listing> => {
-    const response = await fetch('/api/platform/organizations?page=1&pageSize=50');
+    const response = await fetch('/api/platform/organizations?page=1&pageSize=20');
 
     return (await response.json()) as Listing;
   });

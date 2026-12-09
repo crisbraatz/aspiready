@@ -1,15 +1,25 @@
 <app-account-panel>
   <app-step-progress [current]="1" />
   @if (acceptance.organizationName(); as organization) {
-    <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.organization.title">
-      You're invited to administer {{ organization }}
-    </h1>
+    @if (acceptance.memberInvitation()) {
+      <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.member.title">
+        You're invited to join {{ organization }} as {{ roleText() }}
+      </h1>
+    } @else {
+      <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.organization.title">
+        You're invited to administer {{ organization }}
+      </h1>
+    }
   } @else {
     <h1 panelTitle appFocusOnRender i18n="@@invitation.accept.title">
       You're invited to set up aspiready
     </h1>
   }
-  @if (acceptance.organizationName()) {
+  @if (acceptance.memberInvitation()) {
+    <p panelBody i18n="@@invitation.accept.member.body">
+      Create your account to join it. You'll see its members next.
+    </p>
+  } @else if (acceptance.organizationName()) {
     <p panelBody i18n="@@invitation.accept.organization.body">
       Create your account to start administering it. You'll set up its name and logo next.
     </p>

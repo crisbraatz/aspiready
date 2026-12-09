@@ -10,9 +10,9 @@ namespace Aspiready.Core.Features.Platform.Organizations.ListPlatformOrganizatio
 
 public static class ListPlatformOrganizationsHandler
 {
-    public const int DefaultPageSize = 50;
+    public const int DefaultPageSize = 20;
 
-    public const int MaxPageSize = 100;
+    public const int MaxPageSize = 20;
 
     public static async Task<ListPlatformOrganizationsResult> HandleAsync(
         ListPlatformOrganizationsQuery query,

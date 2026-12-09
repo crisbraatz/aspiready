@@ -46,6 +46,45 @@ public static class OrganizationAccess
         return organization is null ? (OrganizationAdministration.NotFound, null) : (OrganizationAdministration.Allowed, organization);
     }
 
+    public static async Task<OrganizationAccessLevel> ResolveForMembersAsync(PlatformDbContext platform, Guid accountId, Guid organizationId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+
+        OrganizationAccessLevel level = await ResolveAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+
+        if (level is not (OrganizationAccessLevel.Member or OrganizationAccessLevel.Administrator))
+        {
+            return OrganizationAccessLevel.None;
+        }
+
+        bool active = await platform.Organizations
+            .AnyAsync(organization => organization.Id == organizationId && organization.Status == OrganizationStatus.Active, cancellationToken)
+            .ConfigureAwait(false);
+
+        return active ? level : OrganizationAccessLevel.None;
+    }
+
+    public static async Task<OrganizationAdministration> ResolveForMemberAdministrationAsync(PlatformDbContext platform, Guid accountId, Guid organizationId, CancellationToken cancellationToken)
+    {
+        OrganizationAccessLevel level = await ResolveForMembersAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+
+        return CheckAdministration(level);
+    }
+
+    public static async Task<OrganizationAdministration> ResolveForLockedMemberAdministrationAsync(PlatformDbContext platform, Guid accountId, Guid organizationId, CancellationToken cancellationToken)
+    {
+        OrganizationAdministration administration = await ResolveForMemberAdministrationAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+
+        if (administration != OrganizationAdministration.Allowed)
+        {
+            return administration;
+        }
+
+        await MembershipLock.AcquireAsync(platform, organizationId, cancellationToken).ConfigureAwait(false);
+
+        return await ResolveForMemberAdministrationAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+    }
+
     public static OrganizationAccessLevel Decide(bool isPlatformAdministrator, MembershipRole? role)
     {
         return role switch

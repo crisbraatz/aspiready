@@ -121,6 +121,29 @@ public sealed class AntiforgeryTests : IAsyncLifetime
         using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
     }
 
+    [Theory]
+    [InlineData("PUT", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/role")]
+    [InlineData("POST", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/block")]
+    [InlineData("DELETE", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/block")]
+    [InlineData("DELETE", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11")]
+    [InlineData("POST", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/invitations")]
+    [InlineData("POST", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/invitations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a12/resend")]
+    [InlineData("PUT", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/invitations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a12")]
+    [InlineData("DELETE", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/invitations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a12")]
+    [InlineData("POST", "/api/invitations/current/membership")]
+    public async Task EveryStateChangingRouteOfTheMembersFeatureRejectsARequestWithoutTheAntiforgeryToken(string method, string path)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true)).ConfigureAwait(true);
+        using HttpRequestMessage request = new(new HttpMethod(method), new Uri(path, UriKind.Relative)) { Content = JsonContent.Create(new { }) };
+
+        using HttpResponseMessage response = await session.SendAsync(request).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
+    }
+
     [Fact]
     public async Task ValidHeaderPassesTheFilterAndReachesTheEndpoint()
     {

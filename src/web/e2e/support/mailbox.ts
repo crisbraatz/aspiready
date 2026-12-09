@@ -10,6 +10,7 @@ export interface Mailbox {
   clear(): Promise<void>;
   latestInvitationLink(): Promise<string>;
   messageWithSubject(subject: string): Promise<MailMessage>;
+  messageTo(address: string, subject: string): Promise<MailMessage>;
   latestRecoveryCode(options: RecoveryCodeQuery): Promise<string>;
   countMessages(subject: string): Promise<number>;
   invitationTo(address: string, options?: InvitationQuery): Promise<InvitationMail>;
@@ -243,6 +244,8 @@ export const test = base.extend<{ mailbox: Mailbox }>({
       latestInvitationLink: (): Promise<string> => latestInvitationLink(mailpit, installerEmail),
       messageWithSubject: (subject: string): Promise<MailMessage> =>
         messageWithSubject(mailpit, installerEmail, subject),
+      messageTo: (address: string, subject: string): Promise<MailMessage> =>
+        messageWithSubject(mailpit, address, subject),
       latestRecoveryCode: (query: RecoveryCodeQuery): Promise<string> =>
         latestRecoveryCode(mailpit, installerEmail, query),
       countMessages: (subject: string): Promise<number> => countMessages(mailpit, subject),

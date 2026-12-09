@@ -1,5 +1,5 @@
 /**
- * An organization the signed-in account administers.
+ * An organization the signed-in account belongs to.
  */
 export interface MyOrganizationResponse {
   /** The identifier of the organization. */
@@ -20,4 +20,6 @@ export interface MyOrganizationResponse {
   needsConfiguration: boolean;
   /** Whether the organization database is ready, so the configuration can be completed. */
   ready: boolean;
+  /** The role of the account in the organization, either `administrator` or `member`. */
+  role: string;
 }

@@ -14,6 +14,7 @@ describe('JoinOrganizationPage', () => {
   async function render(
     account: SessionAccount,
     outcome: JoinOutcome = { kind: 'joined', organizationId },
+    member = false,
   ): Promise<{
     element: HTMLElement;
     fixture: ComponentFixture<JoinOrganizationPage>;
@@ -23,6 +24,8 @@ describe('JoinOrganizationPage', () => {
     const acceptance = {
       summary: signal({ email: 'Ana@Example.com', expiresAt: '2026-12-02T10:00:00Z' }),
       organizationName: signal('Acme'),
+      memberInvitation: signal(member),
+      organizationRole: signal('member'),
       currentAccount: vi.fn(() => Promise.resolve(account)),
       join: vi.fn(() => Promise.resolve(outcome)),
       signOut: vi.fn(() => Promise.resolve(true)),
@@ -76,6 +79,46 @@ describe('JoinOrganizationPage', () => {
     await fixture.whenStable();
 
     expect(navigate).toHaveBeenCalledWith(['/organizations', organizationId, 'configure']);
+  });
+
+  it('lets a member invitation join and opens the Members page', async () => {
+    const { element, fixture, navigate } = await render(
+      { kind: 'signedIn', email: 'ana@example.com' },
+      { kind: 'joined', organizationId },
+      true,
+    );
+
+    expect(element.querySelector('h1')?.textContent.trim()).toBe('Join Acme');
+    expect(element.querySelector('p')?.textContent.trim()).toBe(
+      "You'll join this organization as Member.",
+    );
+    button(element, 'Join organization').click();
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/organizations', organizationId, 'members']);
+  });
+
+  it('names the role for a signed out visitor with a member invitation', async () => {
+    const { element } = await render({ kind: 'signedOut' }, undefined, true);
+
+    expect(element.querySelector('h1')?.textContent.trim()).toBe(
+      "You're invited to join Acme as Member",
+    );
+  });
+
+  it('says in the visitor language that the account already belongs to the organization', async () => {
+    const { element, fixture } = await render(
+      { kind: 'signedIn', email: 'ana@example.com' },
+      { kind: 'failed', problemCode: 'membership.alreadyMember' },
+      true,
+    );
+
+    button(element, 'Join organization').click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('[role="alert"]')?.textContent.trim()).toBe(
+      'This person is already a member of the organization.',
+    );
   });
 
   it('shows the wrong account state without revealing the invited e-mail', async () => {

@@ -1,0 +1,48 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none">
+  @if (unblocking) {
+    <ng-container i18n="@@members.unblock.title">Unblock this member?</ng-container>
+  } @else {
+    <ng-container i18n="@@members.block.title">Block this member?</ng-container>
+  }
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted">
+      @if (unblocking) {
+        <ng-container i18n="@@members.unblock.body"
+          >{{ data.member.name }} gets back access to the organization on their next request and we
+          tell them by e-mail.</ng-container
+        >
+      } @else {
+        <ng-container i18n="@@members.block.body"
+          >{{ data.member.name }} loses access to the organization on their next request and we tell
+          them by e-mail. You can unblock them later.</ng-container
+        >
+      }
+    </p>
+    <app-dialog-feedback
+      [busyText]="unblocking ? unblockingText : blockingText"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@members.block.cancel" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    (click)="confirm()"
+  >
+    @if (unblocking) {
+      <ng-container i18n="@@members.unblock.confirm">Unblock member</ng-container>
+    } @else {
+      <ng-container i18n="@@members.block.confirm">Block member</ng-container>
+    }
+  </button>
+</mat-dialog-actions>
