@@ -13,6 +13,11 @@ public static class GetOrganizationHandler
 
         OrganizationAccessLevel level = await OrganizationAccess.ResolveAsync(platform, query.AccountId, query.OrganizationId, cancellationToken).ConfigureAwait(false);
 
+        if (level is OrganizationAccessLevel.Member or OrganizationAccessLevel.Administrator && await OrganizationAccess.IsSuspendedAsync(platform, query.OrganizationId, cancellationToken).ConfigureAwait(false))
+        {
+            return GetOrganizationResult.NotFound;
+        }
+
         OrganizationAdministration administration = OrganizationAccess.CheckAdministration(level);
 
         GetOrganizationResult? denied = administration switch
@@ -28,9 +33,9 @@ public static class GetOrganizationHandler
 
     private static async Task<GetOrganizationResult> LoadAsync(GetOrganizationQuery query, PlatformDbContext platform, CancellationToken cancellationToken)
     {
-        return await platform.Organizations
+        GetOrganizationResult? found = await platform.Organizations
             .AsNoTracking()
-            .Where(organization => organization.Id == query.OrganizationId)
+            .Where(organization => organization.Id == query.OrganizationId && organization.Status != OrganizationStatus.Suspended)
             .Select(organization => new GetOrganizationResult(
                 GetOrganizationOutcome.Found,
                 organization.Name,
@@ -38,7 +43,9 @@ public static class GetOrganizationHandler
                 organization.LogoObjectId,
                 platform.DatabaseLocations.Any(location => location.OrganizationId == organization.Id && location.LastMigratedAt != null),
                 organization.Version))
-            .SingleAsync(cancellationToken)
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        return found ?? GetOrganizationResult.NotFound;
     }
 }

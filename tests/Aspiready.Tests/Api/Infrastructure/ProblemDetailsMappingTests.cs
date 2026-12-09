@@ -68,6 +68,13 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("InvitationNotPending", 409, "invitation.notPending")]
     [InlineData("InvitationChanged", 409, "invitation.changed")]
     [InlineData("InvitationWrongAccount", 403, "invitation.wrongAccount")]
+    [InlineData("AccountNotFound", 404, "account.notFound")]
+    [InlineData("AccountSelf", 409, "account.self")]
+    [InlineData("AccountLastPlatformAdministrator", 409, "account.lastPlatformAdministrator")]
+    [InlineData("AccountVersionMismatch", 412, "account.versionMismatch")]
+    [InlineData("PlatformSearchTooLong", 400, "platform.search.tooLong")]
+    [InlineData("OrganizationNotActive", 409, "organization.notActive")]
+    [InlineData("OrganizationNotSuspended", 409, "organization.notSuspended")]
     public async Task EveryProblemCarriesItsStatusAndStableCode(string factory, int status, string code)
     {
         ProblemHttpResult problem = (ProblemHttpResult)typeof(ApiProblems).GetMethod(factory)!.Invoke(obj: null, parameters: null)!;

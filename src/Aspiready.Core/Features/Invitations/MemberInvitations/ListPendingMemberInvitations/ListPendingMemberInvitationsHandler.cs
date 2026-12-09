@@ -1,5 +1,5 @@
+using Aspiready.Core.Common.Paging;
 using Aspiready.Core.Common.Time;
-using Aspiready.Core.Features.Organizations.Members;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +14,7 @@ public static class ListPendingMemberInvitationsHandler
         ArgumentNullException.ThrowIfNull(platform);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
-        int page = MemberPaging.NormalizePage(query.Page);
+        int page = ListPaging.NormalizePage(query.Page);
         MemberInvitationOutcome? denied = await MemberInvitationRules.CheckAccessAsync(platform, query.AccountId, query.OrganizationId, cancellationToken).ConfigureAwait(false);
 
         if (denied is not null)
@@ -29,8 +29,8 @@ public static class ListPendingMemberInvitationsHandler
         List<Invitation> rows = await listed
             .OrderByDescending(invitation => invitation.CreatedAt)
             .ThenByDescending(invitation => invitation.Id)
-            .Skip((page - 1) * MemberPaging.PageSize)
-            .Take(MemberPaging.PageSize)
+            .Skip((page - 1) * ListPaging.PageSize)
+            .Take(ListPaging.PageSize)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

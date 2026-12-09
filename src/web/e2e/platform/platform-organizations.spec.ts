@@ -41,7 +41,7 @@ test.describe('platform organizations', () => {
 
     await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
     await openSecurity(page, screens);
-    await page.getByRole('link', { name: organization.securityPlatformLink }).click();
+    await page.getByRole('link', { name: organization.securityPlatformLink, exact: true }).click();
     await expect(page.getByRole('heading', { name: organization.platformTitle })).toBeVisible();
     await expect(platformRow(page, installerOrganizationName)).toContainText(
       organization.statusActive,

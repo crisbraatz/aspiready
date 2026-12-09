@@ -14,8 +14,8 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';
-import { GrantCeremony } from '../grant-ceremony';
-import { GrantedOutcome, GrantSteps } from '../grant-steps';
+import { GrantCeremony } from '../../../../shared/grant-ceremony/grant-ceremony';
+import { GrantedOutcome, GrantSteps } from '../../../../shared/grant-ceremony/grant-steps';
 import { TotpManagement } from '../totp-management';
 
 const action = 'totp.disable';

@@ -6,4 +6,5 @@ public enum BeginGrantOutcome
     AlreadyEnabled,
     NotEnabled,
     AccountNotFound,
+    Forbidden,
 }

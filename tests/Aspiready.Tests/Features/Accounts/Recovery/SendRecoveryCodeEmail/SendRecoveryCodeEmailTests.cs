@@ -6,7 +6,9 @@ using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Tests.Features.Platform.Accounts;
 using Aspiready.Tests.Infrastructure;
+using Aspiready.Tests.Support;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
@@ -157,6 +159,26 @@ public sealed class SendRecoveryCodeEmailTests : IAsyncLifetime
         await InvokeAsync(new SendRecoveryCodeEmailCommand(recovery.Id, recovery.CodeRequestedAt)).ConfigureAwait(true);
 
         await AssertNothingHappenedAsync(fixture, recovery.Id).ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task AnAccountBlockedThroughThePlatformSendsNothingAndMintsNoCode()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAccountChangeSupport.SignInAdministratorAsync(fixture, api).ConfigureAwait(true);
+        Guid accountId = await SeedAccountAsync(fixture, "en").ConfigureAwait(true);
+        await PlatformAccountChangeSupport.BlockThroughThePlatformAsync(fixture, administrator, accountId).ConfigureAwait(true);
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the block notification is delivered").ConfigureAwait(true);
+        fixture.Emails.Clear();
+        AccountRecovery recovery = await SeedRecoveryAsync(fixture, accountId).ConfigureAwait(true);
+
+        await InvokeAsync(new SendRecoveryCodeEmailCommand(recovery.Id, recovery.CodeRequestedAt)).ConfigureAwait(true);
+
+        AccountRecovery stored = await ReadAsync(fixture, recovery.Id).ConfigureAwait(true);
+        Assert.Empty(fixture.Emails.Delivered);
+        Assert.Null(stored.CodeHash);
+        Assert.Null(stored.CodeIssuedAt);
     }
 
     [Fact]

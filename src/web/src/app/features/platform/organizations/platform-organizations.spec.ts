@@ -194,4 +194,156 @@ describe('PlatformOrganizations', () => {
 
     expect(await result).toEqual({ kind: 'failed', problemCode: 'invitation.notPending' });
   });
+
+  describe('detail', () => {
+    const detail = {
+      organizationId: 'o1',
+      name: 'Acme Ltd',
+      status: 'active',
+      responsibleEmail: null,
+      invitationManageable: false,
+      databaseName: 'org_1',
+      logoVersion: null,
+      createdAt: '2026-12-01T10:00:00Z',
+      version: '3',
+    };
+
+    it('loads the detail of an organization', async () => {
+      const result = service.detail('o1');
+
+      const request = await answer('/api/platform/organizations/o1', detail);
+
+      expect(request.method).toBe('GET');
+      expect(await result).toEqual({ kind: 'loaded', value: detail });
+    });
+
+    it.each([
+      [403, 'authorization.forbidden', 'forbidden'],
+      [404, 'organization.notFound', 'notFound'],
+      [500, 'problem.generic', 'failed'],
+    ])('maps a %i detail answer to %s', async (status, code, kind) => {
+      const result = service.detail('o1');
+
+      await answer('/api/platform/organizations/o1', { code }, status);
+
+      expect(await result).toEqual({ kind });
+    });
+
+    it('lists the members of an organization and converts the paging numbers', async () => {
+      const result = service.members('o1', 2);
+
+      await answer('/api/platform/organizations/o1/members?page=2', {
+        items: [],
+        page: '2',
+        pageSize: '20',
+        total: '33',
+      });
+
+      expect(await result).toEqual({
+        kind: 'loaded',
+        value: { items: [], page: 2, total: 33 },
+      });
+    });
+
+    it('lists the pending invitations of an organization and converts the paging numbers', async () => {
+      const result = service.invitations('o1', 1);
+
+      await answer('/api/platform/organizations/o1/invitations?page=1', {
+        items: [],
+        page: '1',
+        pageSize: '20',
+        total: '2',
+      });
+
+      expect(await result).toEqual({
+        kind: 'loaded',
+        value: { items: [], page: 1, total: 2 },
+      });
+    });
+
+    it('maps a missing organization on the lists to not found', async () => {
+      const members = service.members('o1', 1);
+      await answer(
+        '/api/platform/organizations/o1/members?page=1',
+        { code: 'organization.notFound' },
+        404,
+      );
+      const invitations = service.invitations('o1', 1);
+      await answer(
+        '/api/platform/organizations/o1/invitations?page=1',
+        { code: 'authorization.forbidden' },
+        403,
+      );
+
+      expect(await members).toEqual({ kind: 'notFound' });
+      expect(await invitations).toEqual({ kind: 'forbidden' });
+    });
+  });
+
+  describe('suspension', () => {
+    const suspended = {
+      organizationId: 'o1',
+      name: 'Acme Ltd',
+      status: 'suspended',
+      responsibleEmail: null,
+      invitationManageable: false,
+      databaseName: 'org_1',
+      logoVersion: null,
+      createdAt: '2026-12-01T10:00:00Z',
+      version: '4',
+    };
+
+    it('suspends with the loaded version in If-Match', async () => {
+      const result = service.suspend('o1', '3');
+
+      const request = await answer('/api/platform/organizations/o1/suspension', suspended);
+
+      expect(request.method).toBe('POST');
+      expect(request.headers.get('If-Match')).toBe('3');
+      expect(await result).toEqual({ kind: 'changed', organization: suspended });
+    });
+
+    it('reactivates with the loaded version in If-Match', async () => {
+      const result = service.reactivate('o1', 4);
+
+      const request = await answer('/api/platform/organizations/o1/suspension', suspended);
+
+      expect(request.method).toBe('DELETE');
+      expect(request.headers.get('If-Match')).toBe('4');
+      expect(await result).toEqual({ kind: 'changed', organization: suspended });
+    });
+
+    it.each([
+      [412, 'organization.versionMismatch', { kind: 'versionMismatch' }],
+      [403, 'authorization.forbidden', { kind: 'forbidden' }],
+      [404, 'organization.notFound', { kind: 'notFound' }],
+      [409, 'organization.notActive', { kind: 'failed', problemCode: 'organization.notActive' }],
+      [
+        409,
+        'organization.notSuspended',
+        { kind: 'failed', problemCode: 'organization.notSuspended' },
+      ],
+    ])('maps %i %s', async (status, code, expected) => {
+      const result = service.suspend('o1', '3');
+
+      await answer('/api/platform/organizations/o1/suspension', { code }, status);
+
+      expect(await result).toEqual(expected);
+    });
+
+    it('reports a rate limit with its countdown', async () => {
+      const result = service.reactivate('o1', '3');
+
+      await answer(
+        '/api/platform/organizations/o1/suspension',
+        { code: 'rateLimit.exceeded' },
+        429,
+        {
+          'Retry-After': '45',
+        },
+      );
+
+      expect(await result).toEqual({ kind: 'rateLimited', retryAfterSeconds: 45 });
+    });
+  });
 });

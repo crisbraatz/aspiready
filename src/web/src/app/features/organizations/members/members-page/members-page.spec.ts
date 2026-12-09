@@ -25,7 +25,7 @@ import {
   MemberInvitationOutcome,
   PendingInvitationsPage,
 } from '../members';
-import { MembersNotice } from '../members-notice';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { MembersPage } from './members-page';
 
 const organization: MyOrganizationResponse = {
@@ -99,7 +99,7 @@ describe('MembersPage', () => {
     const open =
       vi.fn<(component: unknown, config: unknown) => { afterClosed: () => Observable<unknown> }>();
     open.mockReturnValue({ afterClosed: () => of(setup.dialogResult) });
-    const notice = new MembersNotice();
+    const notice = new OrganizationAccessNotice();
 
     if (setup.announced !== undefined) {
       notice.announce(setup.announced);
@@ -123,7 +123,7 @@ describe('MembersPage', () => {
         },
         { provide: Members, useValue: { listMembers, listPending, listBlocked, resend } },
         { provide: MatDialog, useValue: { open } },
-        { provide: MembersNotice, useValue: notice },
+        { provide: OrganizationAccessNotice, useValue: notice },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],

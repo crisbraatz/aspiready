@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { OrganizationResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
@@ -29,9 +29,10 @@ import {
   defaultRetrySeconds,
   RateLimitNotice,
 } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { LogoOutcome, Organizations } from '../../organizations';
 
-type SettingsState = 'loading' | 'ready' | 'notFound' | 'forbidden' | 'error';
+type SettingsState = 'loading' | 'ready' | 'forbidden' | 'error';
 
 type SettingsMessage = 'nameSaved' | 'logoSaved' | 'logoRemoved';
 
@@ -56,7 +57,9 @@ type SettingsMessage = 'nameSaved' | 'logoSaved' | 'logoRemoved';
 })
 export class OrganizationSettingsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly organizations = inject(Organizations);
+  private readonly notice = inject(OrganizationAccessNotice);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -98,6 +101,12 @@ export class OrganizationSettingsPage implements OnInit {
     if (outcome.kind === 'loaded') {
       this.show(outcome.organization);
       this.state.set('ready');
+
+      return;
+    }
+
+    if (outcome.kind === 'notFound') {
+      await this.notice.leave(this.router);
 
       return;
     }
@@ -221,6 +230,12 @@ export class OrganizationSettingsPage implements OnInit {
 
   private async reload(resetName: boolean): Promise<void> {
     const outcome = await this.organizations.load(this.organizationId);
+
+    if (outcome.kind === 'notFound') {
+      await this.notice.leave(this.router);
+
+      return;
+    }
 
     if (outcome.kind !== 'loaded') {
       return;

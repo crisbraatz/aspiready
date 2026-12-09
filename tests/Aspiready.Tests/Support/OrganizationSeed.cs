@@ -70,6 +70,20 @@ internal static class OrganizationSeed
         return new SeededOrganization(organization, invitation, token);
     }
 
+    public static async Task ClearNameAsync(IntegrationFixture fixture, Guid organizationId)
+    {
+        ArgumentNullException.ThrowIfNull(fixture);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            _ = await platform.Organizations
+                .Where(organization => organization.Id == organizationId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(organization => organization.Name, (string?)null).SetProperty(organization => organization.NormalizedName, (string?)null), TestContext.Current.CancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
     public static async Task WaitUntilSentAsync(IntegrationFixture fixture, Guid organizationId)
     {
         ArgumentNullException.ThrowIfNull(fixture);

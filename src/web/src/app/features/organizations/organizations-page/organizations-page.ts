@@ -19,19 +19,19 @@ import { Chip } from '../../../shared/chip/chip';
 import { FocusOnRender } from '../../../shared/focus-on-render/focus-on-render';
 import { OrganizationLogo } from '../../../shared/organization-logo/organization-logo';
 import { isAdministrator, roleLabel } from '../members/member-role';
-import { MembersNotice } from '../members/members-notice';
+import { OrganizationAccessNotice } from '../organization-access-notice';
 import { Organizations } from '../organizations';
 
 type OrganizationsState = 'loading' | 'ready' | 'error';
 
-type OrganizationStatus = 'active' | 'needsConfiguration' | 'preparing' | 'suspended';
+type OrganizationStatus = 'active' | 'needsConfiguration' | 'preparing';
 
 function statusOf(organization: MyOrganizationResponse): OrganizationStatus {
   if (organization.needsConfiguration) {
     return organization.ready ? 'needsConfiguration' : 'preparing';
   }
 
-  return organization.status === 'active' ? 'active' : 'suspended';
+  return 'active';
 }
 
 function manageLinkOf(organization: MyOrganizationResponse): string[] {
@@ -72,7 +72,7 @@ function soleLinkOf(organization: MyOrganizationResponse): string[] | null {
 export class OrganizationsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly organizations = inject(Organizations);
-  private readonly notice = inject(MembersNotice);
+  private readonly notice = inject(OrganizationAccessNotice);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);

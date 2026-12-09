@@ -65,4 +65,16 @@ public static class AuditActions
     public const string MembershipRemoved = "MembershipRemoved";
 
     public const string MembershipRestored = "MembershipRestored";
+
+    public const string AccountBlocked = "AccountBlocked";
+
+    public const string AccountUnblocked = "AccountUnblocked";
+
+    public const string PlatformAdministratorGranted = "PlatformAdministratorGranted";
+
+    public const string PlatformAdministratorRevoked = "PlatformAdministratorRevoked";
+
+    public const string OrganizationSuspended = "OrganizationSuspended";
+
+    public const string OrganizationReactivated = "OrganizationReactivated";
 }

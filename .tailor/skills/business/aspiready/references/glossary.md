@@ -4,6 +4,9 @@
 |---|---|
 | Platform | The whole aspiready installation: accounts, organizations and platform administration. |
 | Platform administrator | Account with full authority over the platform. There are one or more, all equal. |
+| Blocked account | An account a platform administrator blocked: no sessions, no sign-in and no recovery (both answer like an unknown account); memberships stay and return with Unblock. |
+| Suspended organization | An organization a platform administrator suspended: invisible and unreachable for every member, administrators included, with data, memberships and invitations kept until Reactivate. |
+| Last access | The last time an account signed in or used a session, shown on Platform → Accounts ("Never" when none). |
 | Organization | A tenant. Owns its own business database and its members. |
 | Initial organization | The organization created by bootstrap, starting in `NeedsConfiguration`. |
 | Responsible person | The e-mail a platform administrator names when creating an organization (or the installer for the initial one). Accepting the organization invitation makes them its administrator; they configure the organization (name, optional logo) once. |

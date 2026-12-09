@@ -11,7 +11,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TotpEnrollmentResponse } from '../../../../api/generated/model';
 import { ProblemCode } from '../../../../core/http/problem-messages';
-import { GrantCeremony, PasskeyStepOutcome } from '../grant-ceremony';
+import {
+  GrantCeremony,
+  PasskeyStepOutcome,
+} from '../../../../shared/grant-ceremony/grant-ceremony';
 import { EnrollmentConfirmation, EnrollmentStart, TotpManagement } from '../totp-management';
 import { EnableTotpDialog } from './enable-totp-dialog';
 

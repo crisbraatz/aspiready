@@ -189,15 +189,6 @@
           Open your organizations, their members and settings.
         </p>
         <div class="flex flex-col gap-2 md:flex-row md:justify-end">
-          @if (security.summary()?.isPlatformAdministrator) {
-            <a
-              mat-stroked-button
-              routerLink="/platform/organizations"
-              i18n="@@security.organizations.platform"
-            >
-              Platform organizations
-            </a>
-          }
           @if (membersLink(); as link) {
             <a mat-stroked-button i18n="@@security.organizations.members" [routerLink]="link">
               Members
@@ -208,6 +199,39 @@
           </a>
         </div>
       </section>
+      @if (security.summary()?.isPlatformAdministrator) {
+        <section
+          class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+          aria-labelledby="security-platform-title"
+        >
+          <h2
+            id="security-platform-title"
+            class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+            i18n="@@security.platform.title"
+          >
+            Platform
+          </h2>
+          <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@security.platform.body">
+            Manage the organizations and accounts of this installation.
+          </p>
+          <div class="flex flex-col gap-2 md:flex-row md:justify-end">
+            <a
+              mat-stroked-button
+              routerLink="/platform/organizations"
+              i18n="@@security.platform.organizations"
+            >
+              Organizations
+            </a>
+            <a
+              mat-stroked-button
+              routerLink="/platform/accounts"
+              i18n="@@security.platform.accounts"
+            >
+              Accounts
+            </a>
+          </div>
+        </section>
+      }
       <section
         class="flex flex-col gap-3 border-t border-outline-variant pt-6"
         aria-labelledby="security-devices-title"

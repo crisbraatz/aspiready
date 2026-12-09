@@ -1,0 +1,224 @@
+<app-account-panel width="wide">
+  @let currentState = state();
+  @if (currentState === 'ready') {
+    @if (account(); as current) {
+      <app-platform-header section="accounts">
+        <a
+          platformBack
+          routerLink="/platform/accounts"
+          class="self-start text-sm/5 font-medium text-primary"
+          i18n="@@platform.account.back"
+        >
+          Back to accounts
+        </a>
+        <div class="flex min-w-0 items-center gap-4">
+          <app-avatar size="large" [name]="current.name" />
+          <div class="flex min-w-0 flex-col gap-1">
+            <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+              {{ current.name }}
+            </h1>
+            <p class="m-0 min-w-0 text-base/6 break-words text-muted">
+              @for (part of emailParts(); track $index) {
+                <span>{{ part }}</span><wbr />
+              }
+            </p>
+            @if (current.isPlatformAdministrator) {
+              <div class="flex flex-wrap items-center gap-2">
+                <app-chip tone="secondary" i18n="@@platform.account.administratorChip"
+                  >Platform administrator</app-chip
+                >
+              </div>
+            }
+          </div>
+        </div>
+      </app-platform-header>
+      <div role="status" class="empty:hidden">
+        @if (messageText(); as text) {
+          <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+        }
+      </div>
+      @if (failure(); as text) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ text }}
+        </div>
+      }
+      <dl class="m-0 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-base/6">
+        <dt class="text-muted" i18n="@@platform.account.status">Status</dt>
+        <dd class="m-0">
+          @if (blocked()) {
+            <app-chip tone="error" i18n="@@platform.account.status.blocked.value">Blocked</app-chip>
+          } @else {
+            <app-chip tone="success" i18n="@@platform.account.status.active.value">Active</app-chip>
+          }
+        </dd>
+        <dt class="text-muted" i18n="@@platform.account.created">Created</dt>
+        <dd class="m-0">
+          <time [attr.datetime]="current.createdAt">{{
+            current.createdAt | date: 'mediumDate'
+          }}</time>
+        </dd>
+        <dt class="text-muted" i18n="@@platform.account.lastAccess">Last access</dt>
+        <dd class="m-0">
+          @if (current.lastAccessAt; as lastAccess) {
+            <time [attr.datetime]="lastAccess">{{ lastAccess | dateTime }}</time>
+          } @else {
+            <span class="text-muted" i18n="@@platform.account.never">Never</span>
+          }
+        </dd>
+        <dt class="text-muted" i18n="@@platform.account.sessions">Active sessions</dt>
+        <dd class="m-0 tabular-nums">{{ sessionCount() }}</dd>
+      </dl>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="account-organizations-title"
+      >
+        <h2
+          id="account-organizations-title"
+          class="m-0 flex items-baseline gap-2 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        >
+          <span i18n="@@platform.account.organizations.title">Organizations</span>
+          <span class="text-base/6 font-normal text-muted tabular-nums">{{
+            organizations()?.total ?? 0
+          }}</span>
+        </h2>
+        @if (rows().length === 0) {
+          <p
+            class="m-0 text-base/[25px] text-pretty text-muted"
+            i18n="@@platform.account.organizations.empty"
+          >
+            This account doesn't belong to any organization.
+          </p>
+        } @else {
+          <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+            @for (row of rows(); track row.organizationId) {
+              <li>
+                <a
+                  class="-mx-3 flex min-h-12 items-center gap-4 rounded-control px-3 py-3 text-on-surface no-underline hover:bg-surface focus-visible:bg-surface"
+                  [routerLink]="row.link"
+                >
+                  <app-organization-logo
+                    [organizationId]="row.organizationId"
+                    [version]="row.logoVersion"
+                    [name]="row.name"
+                  />
+                  <span
+                    class="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-4"
+                  >
+                    <span class="min-w-0 text-base/6 font-medium break-words md:flex-1">
+                      @if (row.name; as name) {
+                        {{ name }}
+                      } @else {
+                        <span class="text-muted" i18n="@@platform.account.organizations.unnamed"
+                          >Not named yet</span
+                        >
+                      }
+                    </span>
+                    <span class="flex flex-wrap items-center gap-2">
+                      <app-chip
+                        ><span class="sr-only" i18n="@@platform.account.organizations.role"
+                          >Role:
+                        </span>
+                        {{ row.roleText }}</app-chip
+                      >
+                      <app-chip [tone]="row.membershipTone"
+                        ><span class="sr-only" i18n="@@platform.account.organizations.membership"
+                          >Membership:
+                        </span>
+                        {{ row.membershipText }}</app-chip
+                      >
+                      <app-chip [tone]="row.statusTone"
+                        ><span
+                          class="text-muted"
+                          i18n="@@platform.account.organizations.organization"
+                          >Organization:
+                        </span>
+                        {{ row.statusText }}</app-chip
+                      >
+                    </span>
+                  </span>
+                  <app-icon name="chevronRight" class="text-muted" />
+                </a>
+              </li>
+            }
+          </ul>
+          <app-pager
+            label="Organizations pages"
+            i18n-label="@@platform.account.organizations.pagesLabel"
+            [page]="organizations()?.page ?? 1"
+            [total]="organizations()?.total ?? 0"
+            [pageSize]="pageSize"
+            (pageRequested)="goToOrganizations($event)"
+          />
+        }
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="account-access-title"
+      >
+        <h2
+          id="account-access-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@platform.account.access.title"
+        >
+          Access
+        </h2>
+        @if (current.isSelf) {
+          <p
+            id="account-self-reason"
+            class="m-0 text-sm/5 text-pretty text-muted"
+            i18n="@@platform.account.self"
+          >
+            You can't change your own account.
+          </p>
+        }
+        <div class="flex flex-col gap-2 md:flex-row md:flex-wrap">
+          <button
+            mat-stroked-button
+            disabledInteractive
+            type="button"
+            [class]="
+              blocked()
+                ? 'w-full md:w-auto'
+                : 'w-full [--mat-button-outlined-label-text-color:var(--mat-sys-error)] md:w-auto'
+            "
+            [disabled]="current.isSelf"
+            [attr.aria-describedby]="current.isSelf ? 'account-self-reason' : null"
+            (click)="toggleBlock()"
+          >
+            @if (blocked()) {
+              <ng-container i18n="@@platform.account.unblock">Unblock account</ng-container>
+            } @else {
+              <ng-container i18n="@@platform.account.block">Block account</ng-container>
+            }
+          </button>
+          <button
+            mat-stroked-button
+            disabledInteractive
+            type="button"
+            class="w-full md:w-auto"
+            [disabled]="current.isSelf"
+            [attr.aria-describedby]="current.isSelf ? 'account-self-reason' : null"
+            (click)="toggleAdministrator()"
+          >
+            @if (current.isPlatformAdministrator) {
+              <ng-container i18n="@@platform.account.administrator.remove"
+                >Remove platform administrator</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@platform.account.administrator.make"
+                >Make platform administrator</ng-container
+              >
+            }
+          </button>
+        </div>
+      </section>
+    }
+  } @else {
+    <app-platform-page-state [state]="currentState" subject="account" (retry)="load()" />
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

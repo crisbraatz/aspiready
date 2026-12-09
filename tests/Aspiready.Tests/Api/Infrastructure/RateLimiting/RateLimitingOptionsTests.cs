@@ -68,6 +68,16 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromHours(1), options.OrganizationInvitationSending.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void PlatformChangesDefaultsToThirtyPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(30, options.PlatformChanges.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.PlatformChanges.Window);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
@@ -84,6 +94,7 @@ public sealed class RateLimitingOptionsTests
     [InlineData(RateLimitPolicies.LogoUploads)]
     [InlineData(RateLimitPolicies.OrganizationChanges)]
     [InlineData(RateLimitPolicies.MembershipChanges)]
+    [InlineData(RateLimitPolicies.PlatformChanges)]
     [InlineData(RateLimitPolicies.OrganizationInvitationSending)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
@@ -104,6 +115,7 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.LogoUploads] = options.LogoUploads,
             [RateLimitPolicies.OrganizationChanges] = options.OrganizationChanges,
             [RateLimitPolicies.MembershipChanges] = options.MembershipChanges,
+            [RateLimitPolicies.PlatformChanges] = options.PlatformChanges,
             [RateLimitPolicies.OrganizationInvitationSending] = options.OrganizationInvitationSending,
         };
 

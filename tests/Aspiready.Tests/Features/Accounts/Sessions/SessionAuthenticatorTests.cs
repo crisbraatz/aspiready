@@ -148,6 +148,42 @@ public sealed class SessionAuthenticatorTests : IAsyncLifetime
         Assert.Equal(_time.GetUtcNow(), afterLongGap);
     }
 
+    [Fact]
+    public async Task LastAccessMovesForwardInTheSameThrottledWriteAsLastUsed()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        (Guid accountId, StartedDeviceSession started) = await StartAsync(fixture, AccountStatus.Active).ConfigureAwait(true);
+        Assert.Null(await LastAccessAsync(fixture, accountId).ConfigureAwait(true));
+
+        _time.Advance(SessionAuthenticator.LastUsedWriteInterval - TimeSpan.FromSeconds(1));
+        _ = await AuthenticateAsync(fixture, started.Token).ConfigureAwait(true);
+        DateTimeOffset? afterShortGap = await LastAccessAsync(fixture, accountId).ConfigureAwait(true);
+
+        _time.Advance(TimeSpan.FromSeconds(2));
+        _ = await AuthenticateAsync(fixture, started.Token).ConfigureAwait(true);
+        DateTimeOffset? afterLongGap = await LastAccessAsync(fixture, accountId).ConfigureAwait(true);
+
+        Assert.Null(afterShortGap);
+        Assert.Equal(_time.GetUtcNow(), afterLongGap);
+    }
+
+    [Fact]
+    public async Task LastAccessIsSetWhenTheSessionStartsThroughTheAccount()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Guid accountId = await AddAccountAsync(platform, AccountStatus.Active).ConfigureAwait(true);
+            Account account = await platform.Users.SingleAsync(candidate => candidate.Id == accountId, TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            _ = DeviceSessionStarter.Start(platform, account, userAgent: null, ClientAddressHash, _time.GetUtcNow());
+            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+
+        _ = Assert.NotNull(await LastAccessAsync(fixture, await FirstAccountIdAsync(fixture).ConfigureAwait(true)).ConfigureAwait(true));
+    }
+
     private static async Task<Guid> AddAccountAsync(PlatformDbContext platform, AccountStatus status)
     {
         Account account = new()
@@ -198,6 +234,24 @@ public sealed class SessionAuthenticatorTests : IAsyncLifetime
         await using (platform.ConfigureAwait(false))
         {
             return await platform.DeviceSessions.AsNoTracking().Where(session => session.Id == sessionId).Select(session => session.LastUsedAt).SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task<DateTimeOffset?> LastAccessAsync(IntegrationFixture fixture, Guid accountId)
+    {
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            return await platform.Users.AsNoTracking().Where(account => account.Id == accountId).Select(account => account.LastAccessAt).SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task<Guid> FirstAccountIdAsync(IntegrationFixture fixture)
+    {
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            return await platform.Users.AsNoTracking().Select(account => account.Id).SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
     }
 }

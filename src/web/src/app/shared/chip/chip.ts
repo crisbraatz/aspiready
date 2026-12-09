@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type ChipTone = 'neutral' | 'primary' | 'success' | 'error';
+export type ChipTone = 'neutral' | 'primary' | 'secondary' | 'success' | 'error';
 
 const toneClasses: Readonly<Record<ChipTone, string>> = {
   neutral: 'border-outline text-muted',
   primary: 'border-primary text-primary',
+  secondary: 'border-secondary text-secondary',
   success: 'border-success text-success',
   error: 'border-error text-error',
 };

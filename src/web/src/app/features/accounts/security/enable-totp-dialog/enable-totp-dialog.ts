@@ -20,8 +20,12 @@ import { focusHeadingAfterRender } from '../../../../shared/focus-on-render/focu
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { TotpEnrollmentDetails } from '../../../../shared/totp-enrollment/totp-enrollment-details';
-import { GrantCeremony } from '../grant-ceremony';
-import { GrantNotice, grantNoticeMessage, noticeOfPasskeyFailure } from '../grant-notice';
+import { GrantCeremony } from '../../../../shared/grant-ceremony/grant-ceremony';
+import {
+  GrantNotice,
+  grantNoticeMessage,
+  noticeOfPasskeyFailure,
+} from '../../../../shared/grant-ceremony/grant-notice';
 import { TotpManagement } from '../totp-management';
 
 type EnableStep = 'passkey' | 'scan' | 'done';

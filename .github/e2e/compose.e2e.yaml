@@ -45,6 +45,7 @@ services:
       RateLimiting__LogoUploads__PermitLimit: "1000"
       RateLimiting__OrganizationChanges__PermitLimit: "1000"
       RateLimiting__MembershipChanges__PermitLimit: "1000"
+      RateLimiting__PlatformChanges__PermitLimit: "1000"
       RateLimiting__OrganizationInvitationSending__PermitLimit: "1000"
       Organizations__AllowMultiple: "true"
       Passkeys__ServerDomain: "localhost"

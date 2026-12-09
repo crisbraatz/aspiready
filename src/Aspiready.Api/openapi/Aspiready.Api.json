@@ -1564,7 +1564,7 @@
           "Grants"
         ],
         "summary": "Starts a grant for a sensitive operation.",
-        "description": "A grant proves that the person is present: a fresh passkey ceremony with user verification, restricted to the passkeys of the signed-in account, plus a TOTP code when TOTP is enabled.\nIt is valid for five minutes, can be used once and is bound to the account, the action, the resource and the organization (none for now).\nThe challenge of the returned options is stored on the server and can be used by this grant only, once.",
+        "description": "A grant proves that the person is present: a fresh passkey ceremony with user verification, restricted to the passkeys of the signed-in account, plus a TOTP code when TOTP is enabled.\nFor `platformAdministrator.grant` and `platformAdministrator.revoke` the resource is the identifier of the target account, as a GUID.\nIt is valid for five minutes, can be used once and is bound to the account, the action, the resource and the organization (none for now).\nThe challenge of the returned options is stored on the server and can be used by this grant only, once.",
         "operationId": "BeginGrant",
         "requestBody": {
           "content": {
@@ -1599,6 +1599,16 @@
           },
           "401": {
             "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The action is `platformAdministrator.grant` or `platformAdministrator.revoke` and the account is not an active platform administrator (code `authorization.forbidden`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3866,6 +3876,732 @@
         }
       }
     },
+    "/api/platform/accounts": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Lists the accounts of the installation.",
+        "description": "Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. A page beyond the last returns the last page.\nThe response is never stored by caches.",
+        "operationId": "ListPlatformAccounts",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "The text to look for in the name or the e-mail address, up to 100 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Either `all` (the default), `active` or `blocked`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The status filter is unknown (code `validation.failed`) or the search is longer than 100 characters (code `platform.search.tooLong`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/accounts/{accountId}": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Gets an account.",
+        "description": "Only platform administrators can read accounts. The detail holds the facts of the list plus whether the account is a platform administrator, the number of active sessions and the `version` to send in the `If-Match` header of the changes.\nThe response is never stored by caches.",
+        "operationId": "GetPlatformAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/accounts/{accountId}/organizations": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Lists the organizations an account belongs to.",
+        "description": "Only platform administrators can read it. Active and blocked memberships are listed, 20 per page ordered by organization name (organizations without a name last), whatever the status of the organization. Removed memberships are not listed. A page beyond the last returns the last page.\nThe response is never stored by caches.",
+        "operationId": "ListPlatformAccountOrganizations",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountOrganizationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/accounts/{accountId}/block": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Blocks an active account.",
+        "description": "Only platform administrators can block. The request carries the account `version` read from the account detail in the `If-Match` header. Blocking ends every session of the account, its sign-in steps, recoveries and unused grants in the same transaction, so the next request of the person is unauthenticated. The person can no longer sign in or recover the account, and the refusal does not say that the account is blocked. Memberships and roles are kept. The person is notified by e-mail. A platform administrator cannot block themselves, and the last active platform administrator cannot be blocked.",
+        "operationId": "BlockAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account was blocked. The body holds the updated account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `account.self`) or blocking it would leave the platform without an active administrator (code `account.lastPlatformAdministrator`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the account is not active (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Unblocks a blocked account.",
+        "description": "Only platform administrators can unblock. The request carries the account `version` in the `If-Match` header. The account can sign in again; no earlier session comes back, and memberships and roles are as they were. The person is notified by e-mail.",
+        "operationId": "UnblockAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account was unblocked. The body holds the updated account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `account.self`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the account is not blocked (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/accounts/{accountId}/platform-administrator": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Makes an active account a platform administrator.",
+        "description": "Only platform administrators can grant. The caller first completes a grant ceremony for `platformAdministrator.grant` with the account id as the resource (passkey, plus the TOTP code when TOTP is enabled) and sends the grant id in the body with the account `version` in the `If-Match` header. The grant is consumed. The new administrator reaches the platform routes on the next request and is notified by e-mail.",
+        "operationId": "GrantPlatformAdministrator",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformAdministratorChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The account is now a platform administrator. The body holds the updated account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`), the grant is missing (code `grant.required`) or the grant is not usable for this account and action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `account.self`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the account no longer fits the change (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/accounts/{accountId}/platform-administrator/revocation": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Removes platform administrator access from an account.",
+        "description": "Only platform administrators can revoke. The caller first completes a grant ceremony for `platformAdministrator.revoke` with the account id as the resource and sends the grant id in the body with the account `version` in the `If-Match` header. The grant is consumed. The next request of the revoked person to a platform route is refused. The person is notified by e-mail. The last active platform administrator cannot be revoked, and nobody can revoke themselves.",
+        "operationId": "RevokePlatformAdministrator",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformAdministratorChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The access was removed. The body holds the updated account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccountDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`), the grant is missing (code `grant.required`) or the grant is not usable for this account and action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the caller (code `account.self`) or it is the last active platform administrator (code `account.lastPlatformAdministrator`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the account no longer fits the change (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/platform/organizations": {
       "post": {
         "tags": [
@@ -4026,6 +4762,224 @@
         }
       }
     },
+    "/api/platform/organizations/{organizationId}": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Gets an organization.",
+        "description": "Only platform administrators can read it. Any organization is returned, suspended ones included, and the caller does not need to be a member.\nThe response is never stored by caches.",
+        "operationId": "GetPlatformOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations/{organizationId}/members": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Lists the members of an organization.",
+        "description": "Only platform administrators can read it, whatever the status of the organization and without being a member. Active and blocked members are listed, 20 per page ordered by name. Removed members are not listed. A page beyond the last returns the last page.\nThe response is never stored by caches.",
+        "operationId": "ListPlatformOrganizationMembers",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationMembersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations/{organizationId}/invitations": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Lists the pending member invitations of an organization.",
+        "description": "Only platform administrators can read it, whatever the status of the organization and without being a member. Pending invitations are listed, expired ones included and flagged, 20 per page, newest first. A page beyond the last returns the last page.\nThe response is never stored by caches.",
+        "operationId": "ListPlatformOrganizationInvitations",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationInvitationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/platform/organizations/{organizationId}/invitation": {
       "delete": {
         "tags": [
@@ -4082,6 +5036,26 @@
           },
           "409": {
             "description": "No invitation is pending, it was accepted or the organization is already active (code `invitation.notPending`) or the invitation changed while the request ran (code `invitation.changed`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4187,6 +5161,246 @@
           },
           "503": {
             "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform/organizations/{organizationId}/suspension": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Suspends an active organization.",
+        "description": "Only platform administrators can suspend. The request carries the organization `version` in the `If-Match` header. Every member, administrators included, loses access at once: the organization is gone from the list and every organization route answers `organization.notFound`, and pending member invitations stop working. Memberships, roles, data and invitations are kept. Platform administrators keep reading it. Every active administrator of an active account is notified by e-mail.",
+        "operationId": "SuspendOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization was suspended. The body holds the updated organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The organization is not active (code `organization.notActive`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `organization.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Reactivates a suspended organization.",
+        "description": "Only platform administrators can reactivate. The request carries the organization `version` in the `If-Match` header. Access comes back with the same roles, and invitations that did not expire work again. Every active administrator of an active account is notified by e-mail.",
+        "operationId": "ReactivateOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization was reactivated. The body holds the updated organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrganizationDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an active platform administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The organization is not suspended (code `organization.notSuspended`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `organization.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4383,14 +5597,14 @@
         "properties": {
           "action": {
             "type": "string",
-            "description": "The operation: `totp.enable`, `totp.disable` or `recoveryKey.regenerate`."
+            "description": "The operation: `totp.enable`, `totp.disable`, `recoveryKey.regenerate`, `platformAdministrator.grant` or `platformAdministrator.revoke`."
           },
           "resourceId": {
             "type": [
               "null",
               "string"
             ],
-            "description": "The resource the grant is bound to, up to 128 characters. It defaults to the account id."
+            "description": "The resource the grant is bound to, up to 128 characters. It defaults to the account id, except for the platform administrator actions, where it is required and is the target account id as a GUID."
           }
         },
         "description": "The sensitive operation the person wants to confirm."
@@ -5159,6 +6373,519 @@
           }
         },
         "description": "One page of pending member invitations, newest first."
+      },
+      "PlatformAccountDetailResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "status",
+          "createdAt",
+          "lastAccessAt",
+          "isPlatformAdministrator",
+          "activeSessionCount",
+          "isSelf",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the account.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The account name."
+          },
+          "email": {
+            "type": "string",
+            "description": "The account e-mail address."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `active` or `blocked`."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the account was created.",
+            "format": "date-time"
+          },
+          "lastAccessAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the account was last used to access the platform. Null when it never was.",
+            "format": "date-time"
+          },
+          "isPlatformAdministrator": {
+            "type": "boolean",
+            "description": "Whether the account is a platform administrator."
+          },
+          "activeSessionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of device sessions still inside the idle and absolute limits.",
+            "format": "int32"
+          },
+          "isSelf": {
+            "type": "boolean",
+            "description": "Whether the account is the caller's own. Actions on one's own account are refused."
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version to send in the `If-Match` header of block, unblock, make and remove platform administrator.",
+            "format": "int32"
+          }
+        },
+        "description": "An account as the platform administrators see it in the detail."
+      },
+      "PlatformAccountOrganizationResponse": {
+        "required": [
+          "organizationId",
+          "name",
+          "logoVersion",
+          "role",
+          "membershipStatus",
+          "organizationStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name. It is null until the name is set."
+          },
+          "logoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the logo for `GET /api/organizations/{id}/logo?v=`. Null when the organization has no logo.",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "description": "Either `administrator` or `member`."
+          },
+          "membershipStatus": {
+            "type": "string",
+            "description": "Either `active` or `blocked`. Removed memberships are not listed."
+          },
+          "organizationStatus": {
+            "type": "string",
+            "description": "Either `preparing`, `needsConfiguration`, `active` or `suspended`."
+          }
+        },
+        "description": "An organization an account belongs to."
+      },
+      "PlatformAccountOrganizationsResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformAccountOrganizationResponse"
+            },
+            "description": "The organizations of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of organizations per page, always 20.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of organizations the account belongs to.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of the organizations of an account, ordered by name."
+      },
+      "PlatformAccountResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "status",
+          "createdAt",
+          "lastAccessAt"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the account.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The account name."
+          },
+          "email": {
+            "type": "string",
+            "description": "The account e-mail address."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `active` or `blocked`."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the account was created.",
+            "format": "date-time"
+          },
+          "lastAccessAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the account was last used to access the platform. Null when it never was.",
+            "format": "date-time"
+          }
+        },
+        "description": "An account as the platform administrators see it in the list."
+      },
+      "PlatformAccountsResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformAccountResponse"
+            },
+            "description": "The accounts of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of accounts per page, always 20.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of accounts that match the search and the status filter.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of accounts, ordered by name."
+      },
+      "PlatformAdministratorChangeRequest": {
+        "required": [
+          "grantId"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `platformAdministrator.grant` or `platformAdministrator.revoke` ceremony for this account, completed by the caller.",
+            "format": "uuid"
+          }
+        },
+        "description": "Confirms a change of platform administrator access."
+      },
+      "PlatformOrganizationDetailResponse": {
+        "required": [
+          "organizationId",
+          "name",
+          "status",
+          "responsibleEmail",
+          "invitationManageable",
+          "databaseName",
+          "logoVersion",
+          "createdAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "description": "The identifier of the organization.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name. It is null until the name is set."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `preparing` (the database is not ready), `needsConfiguration`, `active` or `suspended`."
+          },
+          "responsibleEmail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address the pending invitation was sent to. Null when no invitation is pending."
+          },
+          "invitationManageable": {
+            "type": "boolean",
+            "description": "Whether the invitation can be resent, changed or cancelled: the organization needs configuration and its invitation was not accepted."
+          },
+          "databaseName": {
+            "type": "string",
+            "description": "The name of the organization database."
+          },
+          "logoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the logo for `GET /api/organizations/{id}/logo?v=`. Null when the organization has no logo.",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the organization was created.",
+            "format": "date-time"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version of the organization, to send in `If-Match` when suspending or reactivating it.",
+            "format": "uint32"
+          }
+        },
+        "description": "An organization as the platform administrators see it, whatever its status."
+      },
+      "PlatformOrganizationInvitationResponse": {
+        "required": [
+          "invitationId",
+          "email",
+          "role",
+          "sentAt",
+          "expiresAt",
+          "expired"
+        ],
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "description": "The identifier of the invitation.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address the invitation was sent to."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role the person receives: `administrator` or `member`."
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the invitation e-mail was sent. Null until it is sent.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the invitation expires.",
+            "format": "date-time"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "Whether the invitation already expired and can no longer be accepted."
+          }
+        },
+        "description": "A pending member invitation."
+      },
+      "PlatformOrganizationInvitationsResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformOrganizationInvitationResponse"
+            },
+            "description": "The invitations of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of invitations per page, always 20.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of pending invitations.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of the pending member invitations of an organization, newest first."
+      },
+      "PlatformOrganizationMemberResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "role",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the account.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The account name."
+          },
+          "email": {
+            "type": "string",
+            "description": "The account e-mail address."
+          },
+          "role": {
+            "type": "string",
+            "description": "Either `administrator` or `member`."
+          },
+          "status": {
+            "type": "string",
+            "description": "Either `active` or `blocked`. Removed members are not listed."
+          }
+        },
+        "description": "A member of an organization."
+      },
+      "PlatformOrganizationMembersResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformOrganizationMemberResponse"
+            },
+            "description": "The members of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of members per page, always 20.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of active and blocked members.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of the members of an organization, ordered by name."
       },
       "PlatformOrganizationResponse": {
         "required": [

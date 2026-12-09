@@ -9,7 +9,11 @@ import { MatInputHarness } from '@angular/material/input/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ProblemCode } from '../../../../core/http/problem-messages';
-import { CodeStepOutcome, GrantCeremony, PasskeyStepOutcome } from '../grant-ceremony';
+import {
+  CodeStepOutcome,
+  GrantCeremony,
+  PasskeyStepOutcome,
+} from '../../../../shared/grant-ceremony/grant-ceremony';
 import { DisableResult, TotpManagement } from '../totp-management';
 import { DisableTotpDialog } from './disable-totp-dialog';
 
@@ -93,7 +97,7 @@ describe('DisableTotpDialog', () => {
     expect(element.querySelector('h2')?.textContent.trim()).toBe("Confirm it's you");
     expect(element.querySelector('app-step-progress')?.textContent).toContain('Step 1 of 2');
     expect(element.textContent).toContain('Use your passkey to turn off two-step verification.');
-    expect(prepare).toHaveBeenCalledWith('totp.disable');
+    expect(prepare).toHaveBeenCalledWith('totp.disable', undefined);
     expect(element.querySelector('input')).toBeNull();
   });
 

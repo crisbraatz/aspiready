@@ -1,0 +1,126 @@
+<app-account-panel width="table">
+  @let currentState = state();
+  @if (currentState === 'ready') {
+    <app-platform-header section="accounts">
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@platform.accounts.title"
+      >
+        Accounts
+      </h1>
+    </app-platform-header>
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full md:max-w-96">
+        <mat-label i18n="@@platform.accounts.search.placeholder">Name or e-mail</mat-label>
+        <app-icon matPrefix name="search" class="ml-3 text-muted" />
+        <input
+          #search
+          matInput
+          type="search"
+          autocomplete="off"
+          aria-label="Search by name or e-mail"
+          i18n-aria-label="@@platform.accounts.search.label"
+          [attr.maxlength]="searchMaximumLength"
+          [value]="searchText()"
+          (input)="searchFor(search.value)"
+        />
+      </mat-form-field>
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        class="w-full md:w-auto"
+        aria-label="Status"
+        i18n-aria-label="@@platform.accounts.filter.label"
+        [value]="status()"
+        (change)="filterByStatus($event)"
+      >
+        <mat-button-toggle value="all" class="flex-1" i18n="@@platform.accounts.filter.all"
+          >All</mat-button-toggle
+        >
+        <mat-button-toggle value="active" class="flex-1" i18n="@@platform.accounts.filter.active"
+          >Active</mat-button-toggle
+        >
+        <mat-button-toggle value="blocked" class="flex-1" i18n="@@platform.accounts.filter.blocked"
+          >Blocked</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+    </div>
+    <div role="status" [class.sr-only]="rows().length > 0">
+      @if (rows().length === 0) {
+        <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@platform.accounts.empty">
+          No accounts match this search.
+        </p>
+      } @else {
+        @let count = total();
+        <span i18n="@@platform.accounts.found">{count, plural,
+          =1 {1 account found}
+          other {{{ count }} accounts found}
+        }</span>
+      }
+    </div>
+    @if (rows().length === 0) {
+      @if (filtered()) {
+        <button
+          mat-button
+          type="button"
+          class="-ml-3 self-start"
+          i18n="@@platform.accounts.clearFilters"
+          (click)="clearFilters()"
+        >
+          Clear filters
+        </button>
+      }
+    } @else {
+      <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+        @for (row of rows(); track row.accountId) {
+          <li>
+            <app-member-row [member]="row">
+              @if (row.blocked) {
+                <app-chip tone="error" i18n="@@platform.accounts.status.blocked">Blocked</app-chip>
+              } @else {
+                <app-chip tone="success" i18n="@@platform.accounts.status.active">Active</app-chip>
+              }
+              <ng-container rowMeta>
+                <span class="flex flex-col">
+                  <span class="text-xs/4 text-muted" i18n="@@platform.accounts.created"
+                    >Created</span
+                  >
+                  <time class="text-sm/5 whitespace-nowrap" [attr.datetime]="row.createdAt">{{
+                    row.createdAt | date: 'mediumDate'
+                  }}</time>
+                </span>
+                <span class="flex flex-col">
+                  <span class="text-xs/4 text-muted" i18n="@@platform.accounts.lastAccess"
+                    >Last access</span
+                  >
+                  @if (row.lastAccessAt; as lastAccess) {
+                    <time class="text-sm/5 whitespace-nowrap" [attr.datetime]="lastAccess">{{
+                      lastAccess | dateTime
+                    }}</time>
+                  } @else {
+                    <span class="text-sm/5 text-muted" i18n="@@platform.accounts.never">Never</span>
+                  }
+                </span>
+              </ng-container>
+            </app-member-row>
+          </li>
+        }
+      </ul>
+      <app-pager
+        label="Accounts pages"
+        i18n-label="@@platform.accounts.pagesLabel"
+        [page]="page()"
+        [total]="total()"
+        [pageSize]="pageSize"
+        (pageRequested)="goTo($event)"
+      />
+    }
+  } @else {
+    <app-platform-page-state [state]="currentState" subject="accounts" (retry)="load()" />
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

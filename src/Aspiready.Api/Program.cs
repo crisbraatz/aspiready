@@ -53,9 +53,21 @@ using Aspiready.Api.Features.Organizations.Members.ListMembers;
 using Aspiready.Api.Features.Organizations.Members.RemoveMember;
 using Aspiready.Api.Features.Organizations.Members.UnblockMember;
 using Aspiready.Api.Features.Organizations.Settings.RenameOrganization;
+using Aspiready.Api.Features.Platform.Accounts.BlockAccount;
+using Aspiready.Api.Features.Platform.Accounts.GetPlatformAccount;
+using Aspiready.Api.Features.Platform.Accounts.GrantPlatformAdministrator;
+using Aspiready.Api.Features.Platform.Accounts.ListPlatformAccountOrganizations;
+using Aspiready.Api.Features.Platform.Accounts.ListPlatformAccounts;
+using Aspiready.Api.Features.Platform.Accounts.RevokePlatformAdministrator;
+using Aspiready.Api.Features.Platform.Accounts.UnblockAccount;
 using Aspiready.Api.Features.Platform.Localization.GetLocalizationSettings;
 using Aspiready.Api.Features.Platform.Organizations.CreateOrganization;
+using Aspiready.Api.Features.Platform.Organizations.GetPlatformOrganization;
+using Aspiready.Api.Features.Platform.Organizations.ListPlatformOrganizationInvitations;
+using Aspiready.Api.Features.Platform.Organizations.ListPlatformOrganizationMembers;
 using Aspiready.Api.Features.Platform.Organizations.ListPlatformOrganizations;
+using Aspiready.Api.Features.Platform.Organizations.ReactivateOrganization;
+using Aspiready.Api.Features.Platform.Organizations.SuspendOrganization;
 using Aspiready.Api.Features.Platform.Support.GetSupportContacts;
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.RateLimiting;
@@ -241,6 +253,26 @@ RouteGroupBuilder organizationLogoUploads = app.MapGroup("/api/organizations")
 
 _ = organizationLogoUploads.MapUploadOrganizationLogo();
 
+RouteGroupBuilder platformAccounts = app.MapGroup("/api/platform/accounts")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformAccounts.MapListPlatformAccounts();
+_ = platformAccounts.MapGetPlatformAccount();
+_ = platformAccounts.MapListPlatformAccountOrganizations();
+
+RouteGroupBuilder platformAccountChanges = app.MapGroup("/api/platform/accounts")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.PlatformChanges, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformAccountChanges.MapBlockAccount();
+_ = platformAccountChanges.MapUnblockAccount();
+_ = platformAccountChanges.MapGrantPlatformAdministrator();
+_ = platformAccountChanges.MapRevokePlatformAdministrator();
+
 RouteGroupBuilder platformOrganizationCreation = app.MapGroup("/api/platform/organizations")
     .WithTags("Platform")
     .RequireAuthorization()
@@ -255,7 +287,19 @@ RouteGroupBuilder platformOrganizations = app.MapGroup("/api/platform/organizati
     .AddEndpointFilter<AntiforgeryEndpointFilter>();
 
 _ = platformOrganizations.MapListPlatformOrganizations();
-_ = platformOrganizations.MapRevokeOrganizationInvitation();
+_ = platformOrganizations.MapGetPlatformOrganization();
+_ = platformOrganizations.MapListPlatformOrganizationMembers();
+_ = platformOrganizations.MapListPlatformOrganizationInvitations();
+
+RouteGroupBuilder platformOrganizationChanges = app.MapGroup("/api/platform/organizations")
+    .WithTags("Platform")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.PlatformChanges, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = platformOrganizationChanges.MapRevokeOrganizationInvitation();
+_ = platformOrganizationChanges.MapSuspendOrganization();
+_ = platformOrganizationChanges.MapReactivateOrganization();
 
 RouteGroupBuilder platformInvitations = app.MapGroup("/api/platform/organizations")
     .WithTags("Platform")

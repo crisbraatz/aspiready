@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Time;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,7 @@ public sealed class SessionAuthenticator(PlatformDbContext platform, IOptions<Se
     {
         ArgumentException.ThrowIfNullOrEmpty(tokenHash);
 
-        DateTimeOffset now = timeProvider.GetUtcNow();
+        DateTimeOffset now = timeProvider.GetStorableUtcNow();
 
         Candidate? candidate = await platform.DeviceSessions
             .AsNoTracking()
@@ -32,6 +33,11 @@ public sealed class SessionAuthenticator(PlatformDbContext platform, IOptions<Se
             _ = await platform.DeviceSessions
                 .Where(session => session.Id == candidate.SessionId)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.LastUsedAt, now), cancellationToken)
+                .ConfigureAwait(false);
+
+            _ = await platform.Users
+                .Where(account => account.Id == candidate.AccountId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(account => account.LastAccessAt, now), cancellationToken)
                 .ConfigureAwait(false);
         }
 

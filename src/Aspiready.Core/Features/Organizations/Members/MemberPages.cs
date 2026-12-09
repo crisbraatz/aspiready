@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Paging;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +19,8 @@ internal static class MemberPages
             .Join(platform.Users, membership => membership.AccountId, account => account.Id, (membership, account) => new { account.Id, account.Name, account.Email })
             .OrderBy(row => row.Name)
             .ThenBy(row => row.Id)
-            .Skip((page - 1) * MemberPaging.PageSize)
-            .Take(MemberPaging.PageSize)
+            .Skip((page - 1) * ListPaging.PageSize)
+            .Take(ListPaging.PageSize)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

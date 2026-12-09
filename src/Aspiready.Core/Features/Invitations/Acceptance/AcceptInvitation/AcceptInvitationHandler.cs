@@ -63,7 +63,7 @@ public static partial class AcceptInvitationHandler
         await passkeyStore.AddOrUpdatePasskeyAsync(account, command.Passkey, cancellationToken).ConfigureAwait(false);
         Record(platform, accepted, account, clientAddressHash, now);
 
-        StartedDeviceSession session = DeviceSessionStarter.Start(platform, account.Id, command.UserAgent, clientAddressHash, now);
+        StartedDeviceSession session = DeviceSessionStarter.Start(platform, account, command.UserAgent, clientAddressHash, now);
         await DeviceSessionEnder.EndByTokenHashAsync(platform, command.PreviousSessionTokenHash, cancellationToken).ConfigureAwait(false);
 
         return new AcceptInvitationResult(AcceptInvitationOutcome.Created, account.Id, recoveryKey.Value, session.SessionId, session.Token, accepted.OrganizationId);

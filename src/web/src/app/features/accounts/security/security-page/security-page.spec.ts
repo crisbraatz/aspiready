@@ -203,7 +203,7 @@ describe('SecurityPage', () => {
     expect(link?.getAttribute('href')).toBe('/organizations');
   });
 
-  it('links platform administrators to the platform organizations', async () => {
+  it('shows platform administrators a Platform section linking organizations and accounts', async () => {
     const { element } = await render({
       summary: {
         name: 'Ana',
@@ -213,14 +213,33 @@ describe('SecurityPage', () => {
       },
     });
 
-    const link = Array.from(element.querySelectorAll('a')).find(
-      (anchor) => anchor.textContent.trim() === 'Platform organizations',
-    );
+    const section = element.querySelector('section[aria-labelledby="security-platform-title"]');
+    const links = Array.from(section?.querySelectorAll('a') ?? []).map((anchor) => [
+      anchor.textContent.trim(),
+      anchor.getAttribute('href'),
+    ]);
 
-    expect(link?.getAttribute('href')).toBe('/platform/organizations');
+    expect(section?.querySelector('h2')?.textContent.trim()).toBe('Platform');
+    expect(links).toEqual([
+      ['Organizations', '/platform/organizations'],
+      ['Accounts', '/platform/accounts'],
+    ]);
   });
 
-  it('hides the platform link from other accounts', async () => {
+  it('no longer lists the platform organizations among the organization links', async () => {
+    const { element } = await render({
+      summary: {
+        name: 'Ana',
+        email: 'ana@example.test',
+        totpEnabled: false,
+        isPlatformAdministrator: true,
+      },
+    });
+
+    expect(element.textContent).not.toContain('Platform organizations');
+  });
+
+  it('hides the Platform section from other accounts', async () => {
     const { element } = await render({
       summary: {
         name: 'Ana',
@@ -230,7 +249,8 @@ describe('SecurityPage', () => {
       },
     });
 
-    expect(element.textContent).not.toContain('Platform organizations');
+    expect(element.querySelector('#security-platform-title')).toBeNull();
+    expect(element.querySelector('a[href^="/platform"]')).toBeNull();
   });
 
   it('loads the data when it opens', async () => {

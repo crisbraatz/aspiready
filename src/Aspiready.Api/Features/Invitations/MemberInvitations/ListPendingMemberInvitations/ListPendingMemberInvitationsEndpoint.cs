@@ -1,10 +1,10 @@
 using Aspiready.Api.Features.Organizations;
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Common.Paging;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Invitations.MemberInvitations;
 using Aspiready.Core.Features.Invitations.MemberInvitations.ListPendingMemberInvitations;
-using Aspiready.Core.Features.Organizations.Members;
 
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -66,6 +66,6 @@ internal static class ListPendingMemberInvitationsEndpoint
 
         PendingMemberInvitationResponse[] items = [.. result.Items.Select(invitation => new PendingMemberInvitationResponse(invitation.InvitationId, invitation.Email, MembershipRoles.ToText(invitation.Role), invitation.SentAt, invitation.ExpiresAt, invitation.Expired))];
 
-        return TypedResults.Ok(new PendingMemberInvitationsResponse(items, result.Page, MemberPaging.PageSize, result.Total));
+        return TypedResults.Ok(new PendingMemberInvitationsResponse(items, result.Page, ListPaging.PageSize, result.Total));
     }
 }

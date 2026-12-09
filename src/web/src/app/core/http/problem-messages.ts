@@ -53,6 +53,13 @@ export const problemMessages = {
   'invitation.notFound': $localize`:@@problem.invitation.notFound:We couldn't find that invitation.`,
   'invitation.role.invalid': $localize`:@@problem.invitation.role.invalid:Choose Administrator or Member.`,
   'session.notFound': $localize`:@@problem.session.notFound:This session no longer exists.`,
+  'account.notFound': $localize`:@@problem.account.notFound:We couldn't find that account.`,
+  'account.self': $localize`:@@problem.account.self:You can't change your own account. Ask another platform administrator.`,
+  'account.lastPlatformAdministrator': $localize`:@@problem.account.lastPlatformAdministrator:The platform needs at least one active platform administrator. Make someone else a platform administrator first.`,
+  'account.versionMismatch': $localize`:@@problem.account.versionMismatch:Someone else changed this account. We loaded the latest version. Review it and try again.`,
+  'platform.search.tooLong': $localize`:@@problem.platform.search.tooLong:Use 100 characters or fewer.`,
+  'organization.notActive': $localize`:@@problem.organization.notActive:Only active organizations can be suspended.`,
+  'organization.notSuspended': $localize`:@@problem.organization.notSuspended:This organization isn't suspended.`,
 } as const;
 
 export type ProblemCode = keyof typeof problemMessages;

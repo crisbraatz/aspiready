@@ -14,7 +14,7 @@ public static class ListMyOrganizationsHandler
         return await platform.Memberships
             .AsNoTracking()
             .Where(membership => membership.AccountId == query.AccountId && membership.Status == MembershipStatus.Active)
-            .Join(platform.Organizations, membership => membership.OrganizationId, organization => organization.Id, (membership, organization) => new { membership.Role, Organization = organization })
+            .Join(platform.Organizations.Where(organization => organization.Status != OrganizationStatus.Suspended), membership => membership.OrganizationId, organization => organization.Id, (membership, organization) => new { membership.Role, Organization = organization })
             .OrderBy(joined => joined.Organization.CreatedAt)
             .ThenBy(joined => joined.Organization.Id)
             .Select(joined => new MyOrganizationSummary(

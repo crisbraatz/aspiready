@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Platform.Organizations;
+
+public sealed record OrganizationStatusChangeResult(OrganizationStatusChangeOutcome Outcome);

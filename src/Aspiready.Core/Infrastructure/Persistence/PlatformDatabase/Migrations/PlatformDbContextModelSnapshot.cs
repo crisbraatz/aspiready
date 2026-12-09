@@ -31,6 +31,11 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
+                    b.Property<int>("AdministrationVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
@@ -49,6 +54,9 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<DateTimeOffset?>("LastAccessAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -111,6 +119,8 @@ namespace Aspiready.Core.Infrastructure.Persistence.PlatformDatabase.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex(new[] { "Name", "Id" }, "IX_AspNetUsers_Name_Id");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });

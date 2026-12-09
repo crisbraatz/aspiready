@@ -1,0 +1,61 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none">
+  @if (reactivating) {
+    <ng-container i18n="@@platform.organization.reactivate.title"
+      >Reactivate {{ name }}?</ng-container
+    >
+  } @else {
+    <ng-container i18n="@@platform.organization.suspend.title">Suspend {{ name }}?</ng-container>
+  }
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted">
+      @if (reactivating) {
+        <ng-container i18n="@@platform.organization.reactivate.body"
+          >Its members get access again from their next request, and the organization works as it
+          did before.</ng-container
+        >
+      } @else {
+        <ng-container i18n="@@platform.organization.suspend.body"
+          >Its members lose access from their next request. Nothing is deleted, and you can
+          reactivate the organization later.</ng-container
+        >
+      }
+    </p>
+    <app-dialog-feedback
+      [busyText]="reactivating ? reactivatingText : suspendingText"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.organization.suspend.cancel" (click)="cancel()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    [class]="
+      reactivating
+        ? ''
+        : '[--mat-button-filled-container-color:var(--mat-sys-error)] [--mat-button-filled-label-text-color:var(--mat-sys-on-error)]'
+    "
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    (click)="confirm()"
+  >
+    @if (reactivating) {
+      <ng-container i18n="@@platform.organization.reactivate.confirm"
+        >Reactivate organization</ng-container
+      >
+    } @else {
+      <ng-container i18n="@@platform.organization.suspend.confirm"
+        >Suspend organization</ng-container
+      >
+    }
+  </button>
+</mat-dialog-actions>

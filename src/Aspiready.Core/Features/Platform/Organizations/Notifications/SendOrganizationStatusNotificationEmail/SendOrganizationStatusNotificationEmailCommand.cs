@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Platform.Organizations.Notifications.SendOrganizationStatusNotificationEmail;
+
+public sealed record SendOrganizationStatusNotificationEmailCommand(Guid AccountId, Guid OrganizationId, OrganizationStatusNotificationKind Kind, DateTimeOffset OccurredAt);

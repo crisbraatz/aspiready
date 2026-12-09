@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AccountService } from '../../../api/generated/account/account.service';
 import { problemCodeOf } from '../../../core/http/problem-code-of';
 import { ProblemCode } from '../../../core/http/problem-messages';
-import { isExpiredGrant } from './expired-grant';
+import { isExpiredGrant } from '../../../shared/grant-ceremony/expired-grant';
 
 export type RecoveryKeyRegeneration =
   | { readonly kind: 'created'; readonly recoveryKey: string }

@@ -102,6 +102,31 @@ describe('PlatformOrganizationsPage', () => {
     expect(element.querySelector('.bg-secondary.h-0\\.5')).not.toBeNull();
   });
 
+  it('shows the shared platform navigation with Organizations as the current page', async () => {
+    const { element } = await render(loaded([organization({})]));
+    const current = element.querySelector('app-platform-header nav a[aria-current="page"]');
+
+    expect(current?.textContent.trim()).toBe('Organizations');
+    expect(
+      element.querySelector('app-platform-header nav a[href="/platform/accounts"]'),
+    ).not.toBeNull();
+  });
+
+  it('links each organization name to its detail', async () => {
+    const { element } = await render(
+      loaded([organization({}), organization({ organizationId: 'b', name: null })]),
+    );
+    const links = rowsOf(element).map((row) => [
+      row.querySelector('a')?.textContent.trim(),
+      row.querySelector('a')?.getAttribute('href'),
+    ]);
+
+    expect(links).toEqual([
+      ['Acme Ltd', '/platform/organizations/a'],
+      ['Not named yet', '/platform/organizations/b'],
+    ]);
+  });
+
   it('lists name, status, responsible e-mail, creation date and database name', async () => {
     const { element } = await render(
       loaded([

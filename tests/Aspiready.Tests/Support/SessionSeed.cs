@@ -54,4 +54,18 @@ internal static class SessionSeed
                 .ConfigureAwait(false);
         }
     }
+
+    public static async Task SetCreatedAsync(IntegrationFixture fixture, Guid sessionId, DateTimeOffset createdAt)
+    {
+        ArgumentNullException.ThrowIfNull(fixture);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            _ = await platform.DeviceSessions
+                .Where(session => session.Id == sessionId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.CreatedAt, createdAt), TestContext.Current.CancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
 }

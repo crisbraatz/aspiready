@@ -6,14 +6,15 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { OrganizationResponse } from '../../../../api/generated/model';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { LogoPicker } from '../../../../shared/logo-picker/logo-picker';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { LogoOutcome, OrganizationLoad, Organizations, RenameOutcome } from '../../organizations';
 import { OrganizationSettingsPage } from './organization-settings-page';
 
@@ -48,6 +49,8 @@ describe('OrganizationSettingsPage', () => {
 
   async function render(): Promise<{
     fixture: ComponentFixture<OrganizationSettingsPage>;
+    navigate: MockInstance<Router['navigate']>;
+    notice: OrganizationAccessNotice;
     element: HTMLElement;
     loader: HarnessLoader;
   }> {
@@ -63,10 +66,14 @@ describe('OrganizationSettingsPage', () => {
         { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const notice = TestBed.inject(OrganizationAccessNotice);
     const fixture = TestBed.createComponent(OrganizationSettingsPage);
     await fixture.whenStable();
 
     return {
+      navigate,
+      notice,
       fixture,
       element: fixture.nativeElement as HTMLElement,
       loader: TestbedHarnessEnvironment.loader(fixture),
@@ -243,19 +250,32 @@ describe('OrganizationSettingsPage', () => {
     expect(document.activeElement?.textContent.trim()).toBe('Change image');
   });
 
-  it('says so when the organization is not found or is forbidden', async () => {
+  it('goes back to My organizations with the access notice when the organization is not found', async () => {
     load.mockResolvedValue({ kind: 'notFound' });
-    const missing = await render();
-    expect(missing.element.querySelector('h1')?.textContent.trim()).toBe(
-      "We can't find this organization",
-    );
+    const { navigate, notice } = await render();
 
-    TestBed.resetTestingModule();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations'], { replaceUrl: true });
+    expect(notice.take('lostAccess')).toBe(true);
+  });
+
+  it('keeps the forbidden state for a member who is not an administrator', async () => {
     load.mockResolvedValue({ kind: 'forbidden' });
-    const forbidden = await render();
-    expect(forbidden.element.querySelector('h1')?.textContent.trim()).toBe(
-      "You can't change these settings",
-    );
+    const { element, navigate, notice } = await render();
+
+    expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't change these settings");
+    expect(navigate).not.toHaveBeenCalled();
+    expect(notice.take('lostAccess')).toBe(false);
+  });
+
+  it('goes back to My organizations when the reload after a save loses access', async () => {
+    rename.mockResolvedValue({ kind: 'versionMismatch' });
+    const { loader, navigate, notice } = await render();
+    load.mockResolvedValue({ kind: 'notFound' });
+
+    await saveName(loader, 'Acme Brasil');
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations'], { replaceUrl: true });
+    expect(notice.take('lostAccess')).toBe(true);
   });
 
   it('offers to try again when loading fails', async () => {

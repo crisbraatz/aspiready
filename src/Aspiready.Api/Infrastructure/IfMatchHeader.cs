@@ -8,8 +8,16 @@ internal static class IfMatchHeader
 
     public static uint? ParseVersion(string? value)
     {
-        string trimmed = (value ?? string.Empty).Trim().Trim('"');
+        return uint.TryParse(Unquote(value), NumberStyles.None, CultureInfo.InvariantCulture, out uint version) ? version : null;
+    }
 
-        return uint.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out uint version) ? version : null;
+    public static int? ParseCounter(string? value)
+    {
+        return int.TryParse(Unquote(value), NumberStyles.None, CultureInfo.InvariantCulture, out int counter) && counter > 0 ? counter : null;
+    }
+
+    private static string Unquote(string? value)
+    {
+        return (value ?? string.Empty).Trim().Trim('"');
     }
 }

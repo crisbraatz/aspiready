@@ -10,7 +10,11 @@ import { MatInputHarness } from '@angular/material/input/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AccountSecurity } from '../account-security';
-import { CodeStepOutcome, GrantCeremony, PasskeyStepOutcome } from '../grant-ceremony';
+import {
+  CodeStepOutcome,
+  GrantCeremony,
+  PasskeyStepOutcome,
+} from '../../../../shared/grant-ceremony/grant-ceremony';
 import {
   RecoveryKeyAcknowledgment,
   RecoveryKeyManagement,
@@ -110,7 +114,7 @@ describe('RegenerateRecoveryKeyDialog', () => {
 
     expect(element.querySelector('h2')?.textContent.trim()).toBe('Generate a new recovery key');
     expect(element.querySelector('app-step-progress')?.textContent).toContain('Step 1 of 2');
-    expect(prepare).toHaveBeenCalledWith('recoveryKey.regenerate');
+    expect(prepare).toHaveBeenCalledWith('recoveryKey.regenerate', undefined);
   });
 
   it('counts three steps when two-step verification is on', async () => {

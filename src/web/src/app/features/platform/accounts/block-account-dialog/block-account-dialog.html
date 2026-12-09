@@ -1,0 +1,55 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none">
+  @if (unblocking) {
+    <ng-container i18n="@@platform.account.unblock.title"
+      >Unblock {{ data.account.name }}?</ng-container
+    >
+  } @else {
+    <ng-container i18n="@@platform.account.block.title"
+      >Block {{ data.account.name }}?</ng-container
+    >
+  }
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-base/[25px] text-muted">
+      @if (unblocking) {
+        <ng-container i18n="@@platform.account.unblock.body"
+          >This person can sign in again. No earlier session comes back. Their memberships and roles
+          are as they were, and we tell them by e-mail.</ng-container
+        >
+      } @else {
+        <ng-container i18n="@@platform.account.block.body"
+          >Every session of this person ends at once, and they can neither sign in nor recover the
+          account. Their memberships stay as they are, and we tell them by e-mail. You can unblock
+          them later.</ng-container
+        >
+      }
+    </p>
+    <app-dialog-feedback
+      [busyText]="unblocking ? unblockingText : blockingText"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.account.block.cancel" (click)="cancel()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    (click)="confirm()"
+  >
+    @if (unblocking) {
+      <ng-container i18n="@@platform.account.unblock.confirm">Unblock account</ng-container>
+    } @else {
+      <ng-container i18n="@@platform.account.block.confirm">Block account</ng-container>
+    }
+  </button>
+</mat-dialog-actions>

@@ -6,6 +6,7 @@ using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Passkeys;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Tests.Features.Platform.Accounts;
 using Aspiready.Tests.Infrastructure;
 using Aspiready.Tests.Support;
 
@@ -103,6 +104,7 @@ public sealed class SignInWithPasskeyTests : IAsyncLifetime
             Assert.False(string.IsNullOrEmpty(audit.ClientAddressHash));
             Assert.DoesNotContain("203.0.113.55", audit.ClientAddressHash, StringComparison.Ordinal);
             Assert.Equal(0, await platform.SignInChallenges.CountAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+            Assert.Equal(audit.OccurredAt, await platform.Users.AsNoTracking().Where(candidate => candidate.Id == account.AccountId).Select(candidate => candidate.LastAccessAt).SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
         }
 
         Assert.Equal(4u, await StoredSignCountAsync(api, account.AccountId).ConfigureAwait(true));
@@ -144,6 +146,27 @@ public sealed class SignInWithPasskeyTests : IAsyncLifetime
 
         using HttpResponseMessage probe = await session.PostAsync(ProbePath, body: null).ConfigureAwait(true);
         _ = await ProblemAssert.HoldsAsync(probe, HttpStatusCode.Unauthorized, "authentication.required").ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task ABlockedAccountThroughThePlatformGetsTheSameRefusalAsAnUnknownCredential()
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = await SignInAccount.CreateAsync(fixture, api).ConfigureAwait(true);
+        using SoftwareAuthenticator stranger = new();
+        string accountHandle = account.AccountId.ToString();
+        using SeededAccount administrator = await PlatformAccountChangeSupport.SignInAdministratorAsync(fixture, api).ConfigureAwait(true);
+        string unknown = await FailureAsync(api, options => stranger.Get(options, accountHandle)).ConfigureAwait(true);
+
+        await PlatformAccountChangeSupport.BlockThroughThePlatformAsync(fixture, administrator, account.AccountId).ConfigureAwait(true);
+        string blocked = await FailureAsync(api, options => account.Authenticator.Get(options, accountHandle)).ConfigureAwait(true);
+
+        Assert.Equal(unknown, blocked);
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Assert.Equal(0, await platform.DeviceSessions.CountAsync(session => session.AccountId == account.AccountId, TestContext.Current.CancellationToken).ConfigureAwait(true));
+        }
     }
 
     [Fact]

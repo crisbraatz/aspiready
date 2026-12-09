@@ -4,6 +4,7 @@ using System.Text.Json;
 using Aspiready.Core.Common.Time;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Recovery;
+using Aspiready.Tests.Features.Platform.Accounts;
 using Aspiready.Tests.Infrastructure;
 using Aspiready.Tests.Support;
 
@@ -54,6 +55,24 @@ public sealed class StartRecoveryTests : IAsyncLifetime
         Assert.Equal(new Guid?[] { active, blocked, unconfirmed, null }.Order(), rows.Select(row => row.AccountId).Order());
         Assert.All(rows, row => Assert.Equal(RecoveryStage.ProofPending, row.Stage));
         Assert.Equal(4, rows.Select(row => row.EmailHash).Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public async Task ABlockedAccountThroughThePlatformAnswersExactlyLikeAnUnknownAddress()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAccountChangeSupport.SignInAdministratorAsync(fixture, api).ConfigureAwait(true);
+        Guid blocked = await RecoveryFlow.CreateAccountAsync(api, fixture, "blocked-by-platform@example.test").ConfigureAwait(true);
+        await PlatformAccountChangeSupport.BlockThroughThePlatformAsync(fixture, administrator, blocked).ConfigureAwait(true);
+
+        (HttpStatusCode blockedStatus, string blockedBody, string[] blockedHeaders, string blockedCookie) = await AnswerAsync(api, "blocked-by-platform@example.test").ConfigureAwait(true);
+        (HttpStatusCode unknownStatus, string unknownBody, string[] unknownHeaders, string unknownCookie) = await AnswerAsync(api, "nobody@example.test").ConfigureAwait(true);
+
+        Assert.Equal(unknownStatus, blockedStatus);
+        Assert.Equal(unknownBody, blockedBody);
+        Assert.Equal(unknownHeaders, blockedHeaders);
+        Assert.Equal(unknownCookie, blockedCookie);
     }
 
     [Fact]

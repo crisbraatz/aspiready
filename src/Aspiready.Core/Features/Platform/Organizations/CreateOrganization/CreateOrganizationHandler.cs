@@ -63,7 +63,7 @@ public static class CreateOrganizationHandler
 
     private static async Task<CreateOrganizationOutcome?> DecideAsync(CreateOrganizationCommand command, string normalizedName, PlatformDbContext platform, OrganizationOptions options, CancellationToken cancellationToken)
     {
-        if (!await platform.PlatformAdministrators.AnyAsync(administrator => administrator.AccountId == command.AccountId, cancellationToken).ConfigureAwait(false))
+        if (!await PlatformAccess.IsActiveAdministratorAsync(platform, command.AccountId, cancellationToken).ConfigureAwait(false))
         {
             return CreateOrganizationOutcome.NotPlatformAdministrator;
         }

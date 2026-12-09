@@ -1,0 +1,254 @@
+<app-account-panel width="wide">
+  @let currentState = state();
+  @if (currentState === 'ready') {
+    @if (organization(); as current) {
+      <app-platform-header section="organizations">
+        <a
+          platformBack
+          routerLink="/platform/organizations"
+          class="self-start text-sm/5 font-medium text-primary"
+          i18n="@@platform.organization.back"
+        >
+          Back to organizations
+        </a>
+        <div class="flex min-w-0 items-center gap-4">
+          <app-organization-logo
+            size="large"
+            [organizationId]="current.organizationId"
+            [version]="current.logoVersion"
+            [name]="current.name"
+          />
+          <div class="flex min-w-0 flex-col items-start gap-1">
+            <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+              @if (current.name; as name) {
+                {{ name }}
+              } @else {
+                <span class="text-muted" i18n="@@platform.organization.unnamed">Not named yet</span>
+              }
+            </h1>
+            <app-chip [tone]="statusTone()">{{ statusText() }}</app-chip>
+          </div>
+        </div>
+      </app-platform-header>
+      <div role="status" class="empty:hidden">
+        @if (messageText(); as text) {
+          <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+        }
+      </div>
+      @if (failure(); as text) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ text }}
+        </div>
+      }
+      <dl class="m-0 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-base/6">
+        <dt class="text-muted" i18n="@@platform.organization.created">Created</dt>
+        <dd class="m-0">
+          <time [attr.datetime]="current.createdAt">{{
+            current.createdAt | date: 'mediumDate'
+          }}</time>
+        </dd>
+        <dt class="text-muted" i18n="@@platform.organization.database">Database</dt>
+        <dd class="m-0 flex min-w-0 items-center gap-1">
+          <span class="min-w-0 font-mono text-sm/5 break-all">{{ current.databaseName }}</span>
+          <button
+            mat-icon-button
+            type="button"
+            class="shrink-0"
+            matTooltip="Copy"
+            i18n-matTooltip="@@platform.organization.copy"
+            aria-label="Copy database name"
+            i18n-aria-label="@@platform.organization.copyLabel"
+            (click)="copy(current.databaseName)"
+          >
+            <app-icon name="contentCopy" />
+          </button>
+        </dd>
+        <dt class="text-muted" i18n="@@platform.organization.responsible">Responsible</dt>
+        <dd class="m-0 min-w-0 break-words">
+          @let invitation = responsible();
+          @if (invitation.kind === 'pending') {
+            <ng-container i18n="@@platform.organization.responsible.pending"
+              >Pending: {{ invitation.email }}</ng-container
+            >
+          } @else if (invitation.kind === 'notPending') {
+            <span i18n="@@platform.organization.responsible.notPending">Expired or cancelled</span>
+          } @else if (invitation.kind === 'accepted') {
+            <span i18n="@@platform.organization.responsible.accepted">Accepted</span>
+          } @else {
+            <span class="text-muted" i18n="@@platform.organization.responsible.none">None</span>
+          }
+        </dd>
+      </dl>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="organization-members-title"
+      >
+        <h2
+          id="organization-members-title"
+          class="m-0 flex items-baseline gap-2 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        >
+          <span i18n="@@platform.organization.members.title">Members</span>
+          <span class="text-base/6 font-normal text-muted tabular-nums">{{
+            members()?.total ?? 0
+          }}</span>
+        </h2>
+        @if (memberRows().length === 0) {
+          <p
+            class="m-0 text-base/[25px] text-pretty text-muted"
+            i18n="@@platform.organization.members.empty"
+          >
+            This organization has no members yet.
+          </p>
+        } @else {
+          <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+            @for (row of memberRows(); track row.accountId) {
+              <li>
+                <app-member-row [member]="row">
+                  <app-chip>{{ row.roleText }}</app-chip>
+                  @if (row.blocked) {
+                    <app-chip tone="error" i18n="@@platform.organization.members.blocked"
+                      >Blocked</app-chip
+                    >
+                  }
+                </app-member-row>
+              </li>
+            }
+          </ul>
+          <app-pager
+            label="Members pages"
+            i18n-label="@@platform.organization.members.pagesLabel"
+            [page]="members()?.page ?? 1"
+            [total]="members()?.total ?? 0"
+            [pageSize]="pageSize"
+            (pageRequested)="goToMembers($event)"
+          />
+        }
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="organization-invitations-title"
+      >
+        <h2
+          id="organization-invitations-title"
+          class="m-0 flex items-baseline gap-2 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        >
+          <span i18n="@@platform.organization.invitations.title">Pending invitations</span>
+          <span class="text-base/6 font-normal text-muted tabular-nums">{{
+            invitations()?.total ?? 0
+          }}</span>
+        </h2>
+        @if (invitationRows().length === 0) {
+          <p
+            class="m-0 text-base/[25px] text-pretty text-muted"
+            i18n="@@platform.organization.invitations.empty"
+          >
+            No pending invitations.
+          </p>
+        } @else {
+          <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+            @for (row of invitationRows(); track row.invitationId) {
+              <li class="flex flex-col gap-2 py-3 lg:flex-row lg:items-center lg:gap-6">
+                <span class="flex min-w-0 flex-col gap-1 lg:flex-1">
+                  <span class="text-base/6 font-medium break-words">
+                    @for (part of row.emailParts; track $index) {
+                      <span>{{ part }}</span><wbr />
+                    }
+                  </span>
+                  <span class="flex flex-wrap items-center gap-2">
+                    <app-chip>{{ row.roleText }}</app-chip>
+                    @if (row.expired) {
+                      <app-chip tone="error" i18n="@@platform.organization.invitations.expired"
+                        >Expired</app-chip
+                      >
+                    }
+                  </span>
+                </span>
+                <span class="text-sm/5 whitespace-nowrap text-muted">
+                  @if (row.expired) {
+                    <ng-container i18n="@@platform.organization.invitations.expiredAt"
+                      >Expired on
+                      <time [attr.datetime]="row.expiresAt">{{
+                        row.expiresAt | dateTime
+                      }}</time></ng-container
+                    >
+                  } @else {
+                    <ng-container i18n="@@platform.organization.invitations.expiresAt"
+                      >Expires
+                      <time [attr.datetime]="row.expiresAt">{{
+                        row.expiresAt | dateTime
+                      }}</time></ng-container
+                    >
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+          <app-pager
+            label="Pending invitations pages"
+            i18n-label="@@platform.organization.invitations.pagesLabel"
+            [page]="invitations()?.page ?? 1"
+            [total]="invitations()?.total ?? 0"
+            [pageSize]="pageSize"
+            (pageRequested)="goToInvitations($event)"
+          />
+        }
+      </section>
+      <section
+        class="flex flex-col gap-3 border-t border-outline-variant pt-6"
+        aria-labelledby="organization-status-title"
+      >
+        <h2
+          id="organization-status-title"
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@platform.organization.status.title"
+        >
+          Status
+        </h2>
+        @if (status() === 'suspended') {
+          <p
+            class="m-0 text-base/[25px] text-pretty text-muted"
+            i18n="@@platform.organization.status.suspendedBody"
+          >
+            Its members have no access until you reactivate it.
+          </p>
+        } @else if (!changeable()) {
+          <p
+            id="organization-suspend-reason"
+            class="m-0 text-sm/5 text-pretty text-muted"
+            i18n="@@platform.organization.suspend.reason"
+          >
+            Only active organizations can be suspended.
+          </p>
+        }
+        <button
+          mat-stroked-button
+          disabledInteractive
+          type="button"
+          [class]="
+            status() === 'active'
+              ? 'w-full [--mat-button-outlined-label-text-color:var(--mat-sys-error)] md:w-auto md:self-start'
+              : 'w-full md:w-auto md:self-start'
+          "
+          [disabled]="!changeable()"
+          [attr.aria-describedby]="changeable() ? null : 'organization-suspend-reason'"
+          (click)="toggleSuspension()"
+        >
+          @if (status() === 'suspended') {
+            <ng-container i18n="@@platform.organization.reactivate"
+              >Reactivate organization</ng-container
+            >
+          } @else {
+            <ng-container i18n="@@platform.organization.suspend">Suspend organization</ng-container>
+          }
+        </button>
+      </section>
+    }
+  } @else {
+    <app-platform-page-state [state]="currentState" subject="organization" (retry)="load()" />
+  }
+  <app-language-selector
+    panelFooter
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+</app-account-panel>

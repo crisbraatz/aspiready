@@ -1,4 +1,7 @@
+using System.Globalization;
+
 using Aspiready.Core.Features.Accounts.Passkeys;
+using Aspiready.Core.Features.Platform;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +27,11 @@ public static class BeginGrantHandler
 
         BeginGrantResult? rejection = Decide(command, account);
 
+        if (rejection is null && SensitiveOperations.IsPlatformAdministratorChange(command.Action) && !await PlatformAccess.IsActiveAdministratorAsync(platform, command.AccountId, cancellationToken).ConfigureAwait(false))
+        {
+            rejection = BeginGrantResult.Forbidden;
+        }
+
         if (rejection is not null)
         {
             return rejection;
@@ -35,7 +43,7 @@ public static class BeginGrantHandler
             Id = Guid.CreateVersion7(now),
             AccountId = command.AccountId,
             Action = command.Action,
-            ResourceId = command.ResourceId ?? command.AccountId.ToString(),
+            ResourceId = ResourceFor(command),
             OrganizationId = null,
             State = GrantState.Pending,
             CreatedAt = now,
@@ -46,6 +54,13 @@ public static class BeginGrantHandler
         PasskeyChallenges.Issue(platform, PasskeyChallengeKind.Grant, command.ChallengeHash, grant.Id, now);
 
         return new BeginGrantResult(BeginGrantOutcome.Created, grant.Id);
+    }
+
+    private static string ResourceFor(BeginGrantCommand command)
+    {
+        return SensitiveOperations.IsPlatformAdministratorChange(command.Action)
+            ? Guid.ParseExact(command.ResourceId!, "D").ToString("D", CultureInfo.InvariantCulture)
+            : command.ResourceId ?? command.AccountId.ToString();
     }
 
     private static BeginGrantResult? Decide(BeginGrantCommand command, Account? account)

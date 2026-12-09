@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using Aspiready.Core.Common.Time;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -62,6 +63,55 @@ internal static class GrantFlow
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         return grantId;
+    }
+
+    public static async Task<Guid> GrantedForAsync(ApiSession session, SignInAccount account, string action, string resourceId, uint signCount = 1, string? totpKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(account);
+
+        using HttpResponseMessage begun = await BeginAsync(session, action, resourceId).ConfigureAwait(false);
+        Assert.Equal(HttpStatusCode.Created, begun.StatusCode);
+        using JsonDocument body = JsonDocument.Parse(await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false));
+        Guid grantId = body.RootElement.GetProperty("grantId").GetGuid();
+        string options = body.RootElement.GetProperty("passkeyOptions").GetRawText();
+        using HttpResponseMessage passkey = await PasskeyAsync(session, grantId, account.Authenticator.Get(options, account.AccountId.ToString(), signCount)).ConfigureAwait(false);
+        Assert.Equal(HttpStatusCode.OK, passkey.StatusCode);
+
+        if (totpKey is not null)
+        {
+            using HttpResponseMessage code = await CodeAsync(session, grantId, TotpSeed.CurrentCode(totpKey)).ConfigureAwait(false);
+            Assert.Equal(HttpStatusCode.NoContent, code.StatusCode);
+        }
+
+        return grantId;
+    }
+
+    public static async Task<Guid> SeedGrantedAsync(IntegrationFixture fixture, Guid accountId, string action, string resourceId)
+    {
+        ArgumentNullException.ThrowIfNull(fixture);
+
+        DateTimeOffset now = fixture.Time.GetStorableUtcNow();
+        SensitiveOperationGrant grant = new()
+        {
+            Id = Guid.CreateVersion7(now),
+            AccountId = accountId,
+            Action = action,
+            ResourceId = resourceId,
+            OrganizationId = null,
+            State = GrantState.Granted,
+            CreatedAt = now,
+            ExpiresAt = now + SensitiveOperationGrant.Lifetime,
+        };
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            _ = platform.SensitiveOperationGrants.Add(grant);
+            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
+        }
+
+        return grant.Id;
     }
 
     public static async Task<SensitiveOperationGrant> LoadAsync(IntegrationFixture fixture, Guid grantId)

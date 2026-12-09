@@ -17,4 +17,8 @@ public sealed class Account : IdentityUser<Guid>
     public DateTimeOffset? RecoveryKeyAcknowledgedAt { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? LastAccessAt { get; set; }
+
+    public int AdministrationVersion { get; set; } = 1;
 }

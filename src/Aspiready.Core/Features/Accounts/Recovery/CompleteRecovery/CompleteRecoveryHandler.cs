@@ -63,7 +63,7 @@ public static class CompleteRecoveryHandler
         await EndSessionsAsync(platform, account.Id, command.PreviousSessionTokenHash, cancellationToken).ConfigureAwait(false);
 
         string clientAddressHash = await addressHasher.HashAsync(command.ClientAddress, cancellationToken).ConfigureAwait(false);
-        StartedDeviceSession session = DeviceSessionStarter.Start(platform, account.Id, command.UserAgent, clientAddressHash, now);
+        StartedDeviceSession session = DeviceSessionStarter.Start(platform, account, command.UserAgent, clientAddressHash, now);
 
         _ = platform.AuditEntries.Add(new AuditEntry
         {

@@ -30,5 +30,7 @@ internal static class RateLimitPolicies
 
     public const string MembershipChanges = "membership-changes";
 
+    public const string PlatformChanges = "platform-changes";
+
     public const string OrganizationInvitationSending = "organization-invitation-sending";
 }

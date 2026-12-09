@@ -13,9 +13,7 @@ public static class GetOrganizationLogoHandler
         ArgumentNullException.ThrowIfNull(platform);
         ArgumentNullException.ThrowIfNull(storage);
 
-        OrganizationAccessLevel level = await OrganizationAccess.ResolveAsync(platform, query.AccountId, query.OrganizationId, cancellationToken).ConfigureAwait(false);
-
-        if (level == OrganizationAccessLevel.None)
+        if (!await OrganizationAccess.ResolveForLogoAsync(platform, query.AccountId, query.OrganizationId, cancellationToken).ConfigureAwait(false))
         {
             return GetOrganizationLogoResult.NotFound;
         }

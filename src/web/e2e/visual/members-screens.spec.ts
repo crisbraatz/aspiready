@@ -80,7 +80,8 @@ async function mockProblem(
       return;
     }
 
-    const headers = status === 429 ? { 'Retry-After': String(rateLimitSeconds) } : {};
+    const headers: Record<string, string> =
+      status === 429 ? { 'Retry-After': String(rateLimitSeconds) } : {};
 
     await fulfillProblem(route, status, code, headers);
   });

@@ -1,0 +1,109 @@
+@let currentStep = step();
+<h2 #heading mat-dialog-title tabindex="-1" class="outline-none">{{ title() }}</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    @if (totalSteps() > 1) {
+      <app-step-progress [current]="stepNumber()" [total]="totalSteps()" />
+    }
+    @switch (currentStep) {
+      @case ('passkey') {
+        <p class="m-0 text-base/[25px] text-muted">
+          @if (granting) {
+            <ng-container i18n="@@platform.administrator.grant.body"
+              >{{ data.account.name }} will be able to manage every organization and account of this
+              installation from their next request, and we tell them by e-mail. Confirm with your
+              passkey to continue.</ng-container
+            >
+          } @else {
+            <ng-container i18n="@@platform.administrator.revoke.body"
+              >{{ data.account.name }} loses access to the platform pages on their next request, and
+              we tell them by e-mail. Confirm with your passkey to continue.</ng-container
+            >
+          }
+        </p>
+      }
+      @case ('code') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@platform.administrator.code.body">
+          Enter the 6‑digit code from your authenticator app to confirm.
+        </p>
+      }
+      @default never;
+    }
+    @if (noticeMessage(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+    <app-dialog-feedback
+      [busyText]="changingText"
+      [busy]="busy()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+    @if (currentStep === 'code') {
+      <form
+        id="platform-administrator-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="confirmCode($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+          <mat-label i18n="@@platform.administrator.code.label">Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [errorStateMatcher]="code.errorStateMatcher"
+            [formField]="code.form.code"
+          />
+          @if (code.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+        <div role="status" class="text-sm/5 text-muted empty:hidden">
+          @let attempts = attemptsRemaining();
+          @if (attempts !== null) {
+            <span i18n="@@platform.administrator.code.attempts">{attempts, plural,
+              =1 {1 attempt left}
+              other {{{ attempts }} attempts left}
+            }</span>
+          }
+        </div>
+      </form>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@platform.administrator.cancel" (click)="cancel()">
+    Cancel
+  </button>
+  @if (currentStep === 'passkey') {
+    <button
+      mat-flat-button
+      disabledInteractive
+      type="button"
+      [disabled]="busy() || rateLimitSeconds() !== null"
+      [attr.aria-busy]="busy()"
+      (click)="usePasskey()"
+    >
+      @if (busy()) {
+        <span i18n="@@platform.administrator.waiting">Waiting for your device…</span>
+      } @else {
+        <span i18n="@@platform.administrator.passkey">Confirm with passkey</span>
+      }
+    </button>
+  } @else {
+    <button
+      mat-flat-button
+      disabledInteractive
+      type="submit"
+      form="platform-administrator-form"
+      [disabled]="busy()"
+      [attr.aria-busy]="busy()"
+      i18n="@@platform.administrator.code.submit"
+    >
+      Confirm
+    </button>
+  }
+</mat-dialog-actions>

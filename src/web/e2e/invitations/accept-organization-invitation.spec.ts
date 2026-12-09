@@ -72,7 +72,7 @@ test.describe('accept an organization invitation with a new account', () => {
     await expect(person.page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
     await expect(person.page.getByText(organization.organizationConfigured)).toBeVisible();
     await expect(
-      person.page.getByRole('link', { name: organization.securityPlatformLink }),
+      person.page.getByRole('link', { name: organization.securityPlatformLink, exact: true }),
     ).toHaveCount(0);
     await person.page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
     await expect(person.page).toHaveURL(

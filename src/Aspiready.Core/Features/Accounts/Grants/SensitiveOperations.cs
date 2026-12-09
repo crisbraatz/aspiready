@@ -8,8 +8,17 @@ public static class SensitiveOperations
 
     public const string RecoveryKeyRegenerate = "recoveryKey.regenerate";
 
+    public const string PlatformAdministratorGrant = "platformAdministrator.grant";
+
+    public const string PlatformAdministratorRevoke = "platformAdministrator.revoke";
+
+    public static bool IsPlatformAdministratorChange(string? action)
+    {
+        return action is PlatformAdministratorGrant or PlatformAdministratorRevoke;
+    }
+
     public static bool IsKnown(string? action)
     {
-        return action is TotpEnable or TotpDisable or RecoveryKeyRegenerate;
+        return action is TotpEnable or TotpDisable or RecoveryKeyRegenerate or PlatformAdministratorGrant or PlatformAdministratorRevoke;
     }
 }

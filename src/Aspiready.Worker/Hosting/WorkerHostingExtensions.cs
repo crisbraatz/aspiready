@@ -3,7 +3,9 @@ using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Invitations.Delivery;
 using Aspiready.Core.Features.Organizations.Members.Notifications;
+using Aspiready.Core.Features.Platform.Accounts.Notifications;
 using Aspiready.Core.Features.Platform.Bootstrap;
+using Aspiready.Core.Features.Platform.Organizations.Notifications;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -28,6 +30,8 @@ internal static class WorkerHostingExtensions
         _ = builder.AddAuthenticationStatePurge();
         _ = builder.AddSecurityNotificationDelivery();
         _ = builder.AddMembershipNotificationDelivery();
+        _ = builder.AddAccountAdministrationNotificationDelivery();
+        _ = builder.AddOrganizationStatusNotificationDelivery();
         _ = builder.AddRecoveryCodeDelivery();
         _ = builder.AddBootstrap();
         _ = builder.AddSmtpEmail();

@@ -18,8 +18,7 @@ export const routes: Routes = [
   },
   {
     path: 'platform',
-    loadChildren: () =>
-      import('./features/platform/organizations/platform.routes').then((m) => m.platformRoutes),
+    loadChildren: () => import('./features/platform/platform.routes').then((m) => m.platformRoutes),
   },
   {
     path: 'recovery',

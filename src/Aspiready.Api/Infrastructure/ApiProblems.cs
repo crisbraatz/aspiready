@@ -246,6 +246,43 @@ internal static class ApiProblems
         return Validation(errors);
     }
 
+    public static ProblemHttpResult AccountNotFound()
+    {
+        return Create(ProblemCodes.AccountNotFound, StatusCodes.Status404NotFound, "The account was not found.");
+    }
+
+    public static ProblemHttpResult AccountSelf()
+    {
+        return Create(ProblemCodes.AccountSelf, StatusCodes.Status409Conflict, "You cannot change your own account.");
+    }
+
+    public static ProblemHttpResult AccountLastPlatformAdministrator()
+    {
+        return Create(ProblemCodes.AccountLastPlatformAdministrator, StatusCodes.Status409Conflict, "The platform needs at least one active administrator.");
+    }
+
+    public static ProblemHttpResult AccountVersionMismatch()
+    {
+        return Create(ProblemCodes.AccountVersionMismatch, StatusCodes.Status412PreconditionFailed, "The account changed since it was loaded.");
+    }
+
+    public static ProblemHttpResult PlatformSearchTooLong()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["search"] = [ProblemCodes.PlatformSearchTooLong] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult OrganizationNotActive()
+    {
+        return Create(ProblemCodes.OrganizationNotActive, StatusCodes.Status409Conflict, "Only an active organization can be suspended.");
+    }
+
+    public static ProblemHttpResult OrganizationNotSuspended()
+    {
+        return Create(ProblemCodes.OrganizationNotSuspended, StatusCodes.Status409Conflict, "Only a suspended organization can be reactivated.");
+    }
+
     public static ProblemHttpResult RateLimitExceeded()
     {
         return Create(ProblemCodes.RateLimitExceeded, StatusCodes.Status429TooManyRequests, "Too many requests.");

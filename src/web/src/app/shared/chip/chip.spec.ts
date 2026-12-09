@@ -16,6 +16,7 @@ describe('Chip', () => {
   it.each([
     ['neutral', 'text-muted'],
     ['primary', 'text-primary'],
+    ['secondary', 'text-secondary'],
     ['success', 'text-success'],
     ['error', 'text-error'],
   ] as const)('renders the %s tone', (tone, expected) => {

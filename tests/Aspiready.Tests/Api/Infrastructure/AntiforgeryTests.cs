@@ -122,6 +122,28 @@ public sealed class AntiforgeryTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("POST", "/api/platform/accounts/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/block")]
+    [InlineData("DELETE", "/api/platform/accounts/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/block")]
+    [InlineData("POST", "/api/platform/accounts/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/platform-administrator")]
+    [InlineData("POST", "/api/platform/accounts/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/platform-administrator/revocation")]
+    [InlineData("POST", "/api/platform/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/suspension")]
+    [InlineData("DELETE", "/api/platform/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/suspension")]
+    [InlineData("POST", "/api/platform/organizations")]
+    [InlineData("DELETE", "/api/platform/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/invitation")]
+    public async Task EveryStateChangingPlatformRouteRejectsARequestWithoutTheAntiforgeryToken(string method, string path)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true)).ConfigureAwait(true);
+        using HttpRequestMessage request = new(new HttpMethod(method), new Uri(path, UriKind.Relative)) { Content = JsonContent.Create(new { }) };
+
+        using HttpResponseMessage response = await session.SendAsync(request).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
+    }
+
+    [Theory]
     [InlineData("PUT", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/role")]
     [InlineData("POST", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/block")]
     [InlineData("DELETE", "/api/organizations/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a10/members/6f1c2f8e-8f0b-4a53-9d3a-3f7c2d1b9a11/block")]

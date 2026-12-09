@@ -6,7 +6,7 @@ import { describe, expect, it, type MockInstance, vi } from 'vitest';
 import { MyOrganizationResponse } from '../../../api/generated/model';
 import { LanguagePreference } from '../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../core/language/localization-settings';
-import { MembersNotice } from '../members/members-notice';
+import { OrganizationAccessNotice } from '../organization-access-notice';
 import { Organizations } from '../organizations';
 import { OrganizationsPage } from './organizations-page';
 
@@ -33,7 +33,7 @@ describe('OrganizationsPage', () => {
     list: ReturnType<typeof vi.fn>;
   }> {
     const list = vi.fn(() => Promise.resolve(items));
-    const notice = new MembersNotice();
+    const notice = new OrganizationAccessNotice();
 
     if (lostAccess) {
       notice.announce('lostAccess');
@@ -43,7 +43,7 @@ describe('OrganizationsPage', () => {
       providers: [
         provideRouter([]),
         { provide: Organizations, useValue: { list } },
-        { provide: MembersNotice, useValue: notice },
+        { provide: OrganizationAccessNotice, useValue: notice },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
@@ -122,7 +122,12 @@ describe('OrganizationsPage', () => {
   it('offers no Members link while an organization is not active', async () => {
     const { element } = await render([
       organization({ needsConfiguration: true, status: 'needsConfiguration' }),
-      organization({ organizationId: 'c', status: 'suspended', role: 'member' }),
+      organization({
+        organizationId: 'c',
+        needsConfiguration: true,
+        status: 'needsConfiguration',
+        role: 'member',
+      }),
     ]);
     const rows = Array.from(element.querySelectorAll('li'));
 
@@ -167,7 +172,7 @@ describe('OrganizationsPage', () => {
 
   it('stays on the list for a single member organization that is not active', async () => {
     const { navigate, element } = await render([
-      organization({ role: 'member', status: 'suspended' }),
+      organization({ role: 'member', needsConfiguration: true, status: 'needsConfiguration' }),
     ]);
 
     expect(navigate).not.toHaveBeenCalled();

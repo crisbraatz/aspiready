@@ -1,0 +1,3 @@
+namespace Aspiready.Core.Features.Platform.Accounts.Notifications.SendAccountAdministrationNotificationEmail;
+
+public sealed record SendAccountAdministrationNotificationEmailCommand(Guid AccountId, AccountAdministrationNotificationKind Kind, DateTimeOffset OccurredAt);

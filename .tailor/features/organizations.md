@@ -227,3 +227,5 @@ Logo objects live in RustFS under `orgs/{organizationId:N}/logo/{objectId:N}`.
 - Page size reduced to 20 (default and maximum) during members-and-roles.
 - The exemplar slice `AcceptInstallerInvitation` was renamed `AcceptInvitation` (route unchanged) instead of
   duplicating it, and `.tailor/exemplar.md` was updated.
+- Suspend / Reactivate and the platform organization detail arrived in platform-administration; a settings `404` now
+  leaves to My organizations with the access notice.

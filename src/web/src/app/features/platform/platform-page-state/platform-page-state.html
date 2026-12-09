@@ -1,0 +1,58 @@
+@let currentState = state();
+@switch (currentState) {
+  @case ('loading') {
+    <h1 appFocusOnRender class="text-2xl/8 font-bold tracking-[-0.015em]">{{ text().loading }}</h1>
+    <mat-progress-bar
+      mode="indeterminate"
+      aria-label="Loading"
+      i18n-aria-label="@@platform.state.loadingLabel"
+    />
+  }
+  @case ('forbidden') {
+    <h1
+      appFocusOnRender
+      class="text-2xl/8 font-bold tracking-[-0.015em]"
+      i18n="@@platform.state.forbidden.title"
+    >
+      You can't open this page
+    </h1>
+    <p class="m-0 text-base/[25px] text-pretty text-muted">{{ text().forbiddenBody }}</p>
+    <a
+      mat-flat-button
+      routerLink="/account/security"
+      class="w-full md:w-auto md:self-start"
+      i18n="@@platform.state.goToSecurity"
+    >
+      Go to Security
+    </a>
+  }
+  @case ('notFound') {
+    @if (text().gone; as gone) {
+      <h1 appFocusOnRender class="text-2xl/8 font-bold tracking-[-0.015em]">{{ gone.title }}</h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@platform.state.gone.body">
+        It may not exist.
+      </p>
+      <a mat-flat-button class="w-full md:w-auto md:self-start" [routerLink]="gone.link">{{
+        gone.back
+      }}</a>
+    }
+  }
+  @case ('error') {
+    <h1 appFocusOnRender class="text-2xl/8 font-bold tracking-[-0.015em]">
+      {{ text().errorTitle }}
+    </h1>
+    <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@platform.state.error.body">
+      Try again.
+    </p>
+    <button
+      mat-flat-button
+      type="button"
+      class="w-full md:w-auto md:self-start"
+      i18n="@@platform.state.error.retry"
+      (click)="retry.emit()"
+    >
+      Try again
+    </button>
+  }
+  @default never;
+}

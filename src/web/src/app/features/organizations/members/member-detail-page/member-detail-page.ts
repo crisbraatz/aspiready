@@ -25,8 +25,8 @@ import { BlockMemberDialog } from '../block-member-dialog/block-member-dialog';
 import { ChangeRoleDialog } from '../change-role-dialog/change-role-dialog';
 import { isAdministrator, roleLabel } from '../member-role';
 import { MemberDialogData, MembershipDialogResult } from '../membership-dialog';
-import { openMembersDialog } from '../members-dialog';
-import { MembersNotice } from '../members-notice';
+import { openDialog } from '../../../../shared/dialog/open-dialog';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { Members } from '../members';
 import { RemoveMemberDialog } from '../remove-member-dialog/remove-member-dialog';
 
@@ -54,7 +54,7 @@ export class MemberDetailPage implements OnInit {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly members = inject(Members);
-  private readonly notice = inject(MembersNotice);
+  private readonly notice = inject(OrganizationAccessNotice);
   private readonly date = new Intl.DateTimeFormat(inject(LOCALE_ID), { dateStyle: 'medium' });
 
   protected readonly localization = inject(LocalizationSettings);
@@ -105,7 +105,7 @@ export class MemberDetailPage implements OnInit {
         this.state.set('ready');
         break;
       case 'lostAccess':
-        await this.leave();
+        await this.notice.leave(this.router);
         break;
       case 'memberGone':
         this.state.set('memberGone');
@@ -129,7 +129,7 @@ export class MemberDetailPage implements OnInit {
   }
 
   private async act(
-    dialog: Parameters<typeof openMembersDialog>[1],
+    dialog: Parameters<typeof openDialog>[1],
     success: DetailMessage | null,
   ): Promise<void> {
     const member = this.member();
@@ -141,7 +141,7 @@ export class MemberDetailPage implements OnInit {
     this.message.set(null);
     this.failure.set(null);
     const data: MemberDialogData = { organizationId: this.organizationId, member };
-    const result = await openMembersDialog<MembershipDialogResult>(this.dialog, dialog, data);
+    const result = await openDialog<MembershipDialogResult>(this.dialog, dialog, data);
 
     switch (result?.kind) {
       case 'changed':
@@ -156,16 +156,11 @@ export class MemberDetailPage implements OnInit {
         await this.reloadAfterConflict();
         break;
       case 'lostAccess':
-        await this.leave();
+        await this.notice.leave(this.router);
         break;
       case undefined:
         break;
     }
-  }
-
-  private async leave(): Promise<void> {
-    this.notice.announce('lostAccess');
-    await this.router.navigate(['/organizations'], { replaceUrl: true });
   }
 
   private async reloadAfterConflict(): Promise<void> {

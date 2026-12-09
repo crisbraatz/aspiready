@@ -1,4 +1,5 @@
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Platform;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -27,11 +28,42 @@ public static class OrganizationAccess
         return facts is null ? OrganizationAccessLevel.None : Decide(facts.IsPlatformAdministrator, facts.Role);
     }
 
+    public static async Task<bool> ResolveForLogoAsync(PlatformDbContext platform, Guid accountId, Guid organizationId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+
+        OrganizationAccessLevel level = await ResolveAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+
+        if (level == OrganizationAccessLevel.None)
+        {
+            return false;
+        }
+
+        bool suspended = await IsSuspendedAsync(platform, organizationId, cancellationToken).ConfigureAwait(false);
+
+        return !suspended || await PlatformAccess.IsActiveAdministratorAsync(platform, accountId, cancellationToken).ConfigureAwait(false);
+    }
+
+    public static async Task<bool> IsSuspendedAsync(PlatformDbContext platform, Guid organizationId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+
+        return await platform.Organizations
+            .AnyAsync(organization => organization.Id == organizationId && organization.Status == OrganizationStatus.Suspended, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public static async Task<(OrganizationAdministration Administration, Organization? Organization)> LoadForAdministrationAsync(PlatformDbContext platform, Guid accountId, Guid organizationId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(platform);
 
         OrganizationAccessLevel level = await ResolveAsync(platform, accountId, organizationId, cancellationToken).ConfigureAwait(false);
+
+        if (level is OrganizationAccessLevel.Member or OrganizationAccessLevel.Administrator && await IsSuspendedAsync(platform, organizationId, cancellationToken).ConfigureAwait(false))
+        {
+            return (OrganizationAdministration.NotFound, null);
+        }
+
         OrganizationAdministration administration = CheckAdministration(level);
 
         if (administration != OrganizationAdministration.Allowed)
@@ -40,7 +72,7 @@ public static class OrganizationAccess
         }
 
         Organization? organization = await platform.Organizations
-            .SingleOrDefaultAsync(candidate => candidate.Id == organizationId && candidate.Status != OrganizationStatus.Suspended, cancellationToken)
+            .SingleOrDefaultAsync(candidate => candidate.Id == organizationId, cancellationToken)
             .ConfigureAwait(false);
 
         return organization is null ? (OrganizationAdministration.NotFound, null) : (OrganizationAdministration.Allowed, organization);

@@ -1,15 +1,9 @@
 import { MemberResponse } from '../../../api/generated/model';
+import { emailParts, MemberRowData } from '../../../shared/member-row/member-row-data';
 
-export interface MemberRowData extends MemberResponse {
-  readonly link: readonly string[];
-  readonly emailParts: readonly string[];
-}
+export type OrganizationMemberRow = MemberResponse & MemberRowData;
 
-export function emailParts(email: string): readonly string[] {
-  return email.split(/(?<=[.@])/u);
-}
-
-export function toMemberRow(organizationId: string, member: MemberResponse): MemberRowData {
+export function toMemberRow(organizationId: string, member: MemberResponse): OrganizationMemberRow {
   return {
     ...member,
     link: ['/organizations', organizationId, 'members', member.accountId],

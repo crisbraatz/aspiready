@@ -56,6 +56,7 @@ export class GrantsService {
   private readonly http = inject(HttpClient);
   /**
    * A grant proves that the person is present: a fresh passkey ceremony with user verification, restricted to the passkeys of the signed-in account, plus a TOTP code when TOTP is enabled.
+   * For `platformAdministrator.grant` and `platformAdministrator.revoke` the resource is the identifier of the target account, as a GUID.
    * It is valid for five minutes, can be used once and is bound to the account, the action, the resource and the organization (none for now).
    * The challenge of the returned options is stored on the server and can be used by this grant only, once.
    * @summary Starts a grant for a sensitive operation.

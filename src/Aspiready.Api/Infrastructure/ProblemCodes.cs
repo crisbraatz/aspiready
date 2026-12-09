@@ -90,6 +90,20 @@ internal static class ProblemCodes
 
     public const string InvitationRoleInvalid = "invitation.role.invalid";
 
+    public const string AccountNotFound = "account.notFound";
+
+    public const string AccountSelf = "account.self";
+
+    public const string AccountLastPlatformAdministrator = "account.lastPlatformAdministrator";
+
+    public const string AccountVersionMismatch = "account.versionMismatch";
+
+    public const string PlatformSearchTooLong = "platform.search.tooLong";
+
+    public const string OrganizationNotActive = "organization.notActive";
+
+    public const string OrganizationNotSuspended = "organization.notSuspended";
+
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
     public const string RateLimitUnavailable = "rateLimit.unavailable";

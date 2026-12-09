@@ -487,6 +487,69 @@
         <target>Esta sessão não existe mais.</target>
       </segment>
     </unit>
+    <unit id="problem.account.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:56</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t find that account.</source>
+        <target>Não encontramos essa conta.</target>
+      </segment>
+    </unit>
+    <unit id="problem.account.self">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:57</note>
+      </notes>
+      <segment>
+        <source>You can&apos;t change your own account. Ask another platform administrator.</source>
+        <target>Você não pode alterar a sua própria conta. Peça a outro administrador da plataforma.</target>
+      </segment>
+    </unit>
+    <unit id="problem.account.lastPlatformAdministrator">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:58</note>
+      </notes>
+      <segment>
+        <source>The platform needs at least one active platform administrator. Make someone else a platform administrator first.</source>
+        <target>A plataforma precisa de pelo menos um administrador da plataforma ativo. Torne outra pessoa administradora da plataforma primeiro.</target>
+      </segment>
+    </unit>
+    <unit id="problem.account.versionMismatch">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:59</note>
+      </notes>
+      <segment>
+        <source>Someone else changed this account. We loaded the latest version. Review it and try again.</source>
+        <target>Outra pessoa alterou esta conta. Carregamos a versão mais recente. Revise e tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="problem.platform.search.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:60</note>
+      </notes>
+      <segment>
+        <source>Use 100 characters or fewer.</source>
+        <target>Use 100 caracteres ou menos.</target>
+      </segment>
+    </unit>
+    <unit id="problem.organization.notActive">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:61</note>
+      </notes>
+      <segment>
+        <source>Only active organizations can be suspended.</source>
+        <target>Somente organizações ativas podem ser suspensas.</target>
+      </segment>
+    </unit>
+    <unit id="problem.organization.notSuspended">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:62</note>
+      </notes>
+      <segment>
+        <source>This organization isn&apos;t suspended.</source>
+        <target>Esta organização não está suspensa.</target>
+      </segment>
+    </unit>
     <unit id="common.language.label">
       <notes>
         <note category="location">src/app/core/language/language-selector.html:3,4</note>
@@ -1238,7 +1301,7 @@
     </unit>
     <unit id="totp.enable.passkey.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:66</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:70</note>
       </notes>
       <segment>
         <source>Confirm it&apos;s you</source>
@@ -1247,7 +1310,7 @@
     </unit>
     <unit id="totp.enable.scan.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:68</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:72</note>
       </notes>
       <segment>
         <source>Scan the QR code</source>
@@ -1256,20 +1319,11 @@
     </unit>
     <unit id="totp.enable.done.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:70</note>
+        <note category="location">src/app/features/accounts/security/enable-totp-dialog/enable-totp-dialog.ts:74</note>
       </notes>
       <segment>
         <source>Two-step verification is on</source>
         <target>A verificação em duas etapas está ativada</target>
-      </segment>
-    </unit>
-    <unit id="totp.dialog.cancelled">
-      <notes>
-        <note category="location">src/app/features/accounts/security/grant-notice.ts:14</note>
-      </notes>
-      <segment>
-        <source>Passkey confirmation was cancelled. Nothing was changed. Try again when ready.</source>
-        <target>A confirmação com a chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
       </segment>
     </unit>
     <unit id="recoveryKey.regenerate.passkey.body">
@@ -1606,18 +1660,9 @@
         <target> Abra suas organizações, os membros e as configurações delas. </target>
       </segment>
     </unit>
-    <unit id="security.organizations.platform">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:198,201</note>
-      </notes>
-      <segment>
-        <source> Platform organizations </source>
-        <target> Organizações da plataforma </target>
-      </segment>
-    </unit>
     <unit id="security.organizations.members">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:203,206</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:194,197</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -1626,16 +1671,52 @@
     </unit>
     <unit id="security.organizations.open">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:207,210</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:198,201</note>
       </notes>
       <segment>
         <source> Open organizations </source>
         <target>Abrir organizações</target>
       </segment>
     </unit>
+    <unit id="security.platform.title">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:212,214</note>
+      </notes>
+      <segment>
+        <source> Platform </source>
+        <target>Plataforma</target>
+      </segment>
+    </unit>
+    <unit id="security.platform.body">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:215,217</note>
+      </notes>
+      <segment>
+        <source> Manage the organizations and accounts of this installation. </source>
+        <target>Gerencie as organizações e as contas desta instalação.</target>
+      </segment>
+    </unit>
+    <unit id="security.platform.organizations">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:223,226</note>
+      </notes>
+      <segment>
+        <source> Organizations </source>
+        <target>Organizações</target>
+      </segment>
+    </unit>
+    <unit id="security.platform.accounts">
+      <notes>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:230,232</note>
+      </notes>
+      <segment>
+        <source> Accounts </source>
+        <target>Contas</target>
+      </segment>
+    </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:223,225</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -1644,7 +1725,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:233,235</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:257,259</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -1653,7 +1734,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:271,273</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -1662,7 +1743,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:252,254</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:276,278</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -1671,7 +1752,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:256,258</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:280,282</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -1680,7 +1761,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:265,267</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:289,291</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -1689,7 +1770,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:277,279</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:301,303</note>
       </notes>
       <segment>
         <source>End</source>
@@ -2810,7 +2891,7 @@
     </unit>
     <unit id="members.role.unchanged">
       <notes>
-        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:34,37</note>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:38,41</note>
       </notes>
       <segment>
         <source> Choose a different role to save. </source>
@@ -2819,7 +2900,7 @@
     </unit>
     <unit id="members.role.busy">
       <notes>
-        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:39</note>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:43</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -2828,7 +2909,7 @@
     </unit>
     <unit id="members.role.cancel">
       <notes>
-        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:48,50</note>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:52,54</note>
       </notes>
       <segment>
         <source>Cancel</source>
@@ -2837,7 +2918,7 @@
     </unit>
     <unit id="members.role.save">
       <notes>
-        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:59,61</note>
+        <note category="location">src/app/features/organizations/members/change-role-dialog/change-role-dialog.html:63,65</note>
       </notes>
       <segment>
         <source> Save role </source>
@@ -3019,7 +3100,7 @@
     </unit>
     <unit id="members.detail.back">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:80,82</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:77,79</note>
       </notes>
       <segment>
         <source> Back to members </source>
@@ -3028,7 +3109,7 @@
     </unit>
     <unit id="members.detail.role">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:94,96</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:91,93</note>
       </notes>
       <segment>
         <source>Role</source>
@@ -3037,7 +3118,7 @@
     </unit>
     <unit id="members.detail.status">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:101,103</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:95,97</note>
       </notes>
       <segment>
         <source>Status</source>
@@ -3046,7 +3127,7 @@
     </unit>
     <unit id="members.detail.status.blocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:107,109</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:98,100</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -3055,7 +3136,7 @@
     </unit>
     <unit id="members.detail.status.active">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:113,116</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:100,103</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -3064,7 +3145,7 @@
     </unit>
     <unit id="members.detail.joined">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:117,119</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:103,105</note>
       </notes>
       <segment>
         <source>Joined</source>
@@ -3073,7 +3154,7 @@
     </unit>
     <unit id="members.detail.access.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:132,134</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:118,120</note>
       </notes>
       <segment>
         <source> Access </source>
@@ -3082,7 +3163,7 @@
     </unit>
     <unit id="members.detail.self">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:140,141</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:126,127</note>
       </notes>
       <segment>
         <source> You can&apos;t change your own membership. Ask another administrator. </source>
@@ -3091,7 +3172,7 @@
     </unit>
     <unit id="members.detail.changeRole">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:154,156</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:140,142</note>
       </notes>
       <segment>
         <source> Change role </source>
@@ -3100,7 +3181,7 @@
     </unit>
     <unit id="members.detail.unblock">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:166,167</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:152,153</note>
       </notes>
       <segment>
         <source>Unblock member</source>
@@ -3109,7 +3190,7 @@
     </unit>
     <unit id="members.detail.block">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:168,170</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:154,156</note>
       </notes>
       <segment>
         <source>Block member</source>
@@ -3118,7 +3199,7 @@
     </unit>
     <unit id="members.detail.remove">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:181,182</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.html:167,168</note>
       </notes>
       <segment>
         <source> Remove from organization </source>
@@ -3127,7 +3208,7 @@
     </unit>
     <unit id="members.detail.roleChanged">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:82</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:84</note>
       </notes>
       <segment>
         <source>Role changed.</source>
@@ -3136,7 +3217,7 @@
     </unit>
     <unit id="members.detail.blocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:84</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:86</note>
       </notes>
       <segment>
         <source>Member blocked.</source>
@@ -3145,7 +3226,7 @@
     </unit>
     <unit id="members.detail.unblocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:86</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:88</note>
       </notes>
       <segment>
         <source>Member unblocked.</source>
@@ -3280,7 +3361,7 @@
     </unit>
     <unit id="members.you">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:130,131</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:127,128</note>
       </notes>
       <segment>
         <source>You</source>
@@ -3289,7 +3370,7 @@
     </unit>
     <unit id="members.active.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:138,139</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:134,135</note>
       </notes>
       <segment>
         <source>Members pages</source>
@@ -3298,7 +3379,7 @@
     </unit>
     <unit id="members.pending.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:155,156</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:151,152</note>
       </notes>
       <segment>
         <source>Pending invitations</source>
@@ -3307,7 +3388,7 @@
     </unit>
     <unit id="members.pending.empty">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:162,164</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:158,160</note>
       </notes>
       <segment>
         <source> No pending invitations. </source>
@@ -3316,7 +3397,7 @@
     </unit>
     <unit id="members.pending.expired">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:183,185</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:173,175</note>
       </notes>
       <segment>
         <source>Expired</source>
@@ -3325,7 +3406,7 @@
     </unit>
     <unit id="members.pending.sentAt">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:192,193</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:181,182</note>
       </notes>
       <segment>
         <source>Sent <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.sentAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ sent }}"/></pc></source>
@@ -3334,7 +3415,7 @@
     </unit>
     <unit id="members.pending.sending">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:195,196</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:184,185</note>
       </notes>
       <segment>
         <source>Sending…</source>
@@ -3343,7 +3424,7 @@
     </unit>
     <unit id="members.pending.expiresAt">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:201,204</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:190,193</note>
       </notes>
       <segment>
         <source>Expires <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
@@ -3356,7 +3437,7 @@
     </unit>
     <unit id="members.pending.manage">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:217,218</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:206,207</note>
       </notes>
       <segment>
         <source> Manage </source>
@@ -3365,7 +3446,7 @@
     </unit>
     <unit id="members.pending.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:223,224</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:212,213</note>
       </notes>
       <segment>
         <source>Pending invitations pages</source>
@@ -3374,7 +3455,7 @@
     </unit>
     <unit id="members.blocked.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:240,241</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:229,230</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -3383,7 +3464,7 @@
     </unit>
     <unit id="members.blocked.empty">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:247,249</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:236,238</note>
       </notes>
       <segment>
         <source> No blocked members. </source>
@@ -3392,7 +3473,7 @@
     </unit>
     <unit id="members.blocked.chip">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:257,259</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:243,244</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -3401,7 +3482,7 @@
     </unit>
     <unit id="members.blocked.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:264,265</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:249,250</note>
       </notes>
       <segment>
         <source>Blocked members pages</source>
@@ -3410,7 +3491,7 @@
     </unit>
     <unit id="members.pending.menu.resend">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:286,288</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:271,273</note>
       </notes>
       <segment>
         <source>Resend invitation</source>
@@ -3419,7 +3500,7 @@
     </unit>
     <unit id="members.pending.menu.change">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:289,291</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:274,276</note>
       </notes>
       <segment>
         <source>Change e-mail</source>
@@ -3428,7 +3509,7 @@
     </unit>
     <unit id="members.pending.menu.cancel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:292,295</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:277,280</note>
       </notes>
       <segment>
         <source>Cancel invitation</source>
@@ -3437,7 +3518,7 @@
     </unit>
     <unit id="members.pending.manageLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:131</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:135</note>
       </notes>
       <segment>
         <source>Manage the invitation for <ph id="0" equiv="email" disp="invitation.email"/></source>
@@ -3446,7 +3527,7 @@
     </unit>
     <unit id="members.message.removed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:142</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:146</note>
       </notes>
       <segment>
         <source>Member removed.</source>
@@ -3455,7 +3536,7 @@
     </unit>
     <unit id="members.message.invited">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:144</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:148</note>
       </notes>
       <segment>
         <source>Invitation sent.</source>
@@ -3464,7 +3545,7 @@
     </unit>
     <unit id="members.message.resent">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:146</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:150</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -3473,7 +3554,7 @@
     </unit>
     <unit id="members.message.changed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:148</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:152</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -3482,7 +3563,7 @@
     </unit>
     <unit id="members.message.cancelled">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:150</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:154</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -3619,8 +3700,8 @@
     </unit>
     <unit id="organizations.unnamed">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:82,84</note>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:85</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:83,85</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:87</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -3629,7 +3710,7 @@
     </unit>
     <unit id="organizations.status.active">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:92,94</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:90,92</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -3638,7 +3719,7 @@
     </unit>
     <unit id="organizations.status.needsConfiguration">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:99,102</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:95,97</note>
       </notes>
       <segment>
         <source>Needs configuration</source>
@@ -3647,25 +3728,16 @@
     </unit>
     <unit id="organizations.status.preparing">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:106,108</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:99,101</note>
       </notes>
       <segment>
         <source>Preparing</source>
         <target>Em preparação</target>
       </segment>
     </unit>
-    <unit id="organizations.status.suspended">
-      <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:113,115</note>
-      </notes>
-      <segment>
-        <source>Suspended</source>
-        <target>Suspensa</target>
-      </segment>
-    </unit>
     <unit id="organizations.members">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:132,133</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:116,117</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -3674,7 +3746,7 @@
     </unit>
     <unit id="organizations.setup">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:149,150</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:133,134</note>
       </notes>
       <segment>
         <source>Set up</source>
@@ -3683,7 +3755,7 @@
     </unit>
     <unit id="organizations.settings">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:151,152</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:135,136</note>
       </notes>
       <segment>
         <source>Settings</source>
@@ -3692,7 +3764,7 @@
     </unit>
     <unit id="organizations.membersLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:93</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:95</note>
       </notes>
       <segment>
         <source>Members of <ph id="0" equiv="name" disp="name"/></source>
@@ -3701,7 +3773,7 @@
     </unit>
     <unit id="organizations.settingsLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:94</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:96</note>
       </notes>
       <segment>
         <source>Settings of <ph id="0" equiv="name" disp="name"/></source>
@@ -3710,7 +3782,7 @@
     </unit>
     <unit id="organizations.setupLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:95</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:97</note>
       </notes>
       <segment>
         <source>Set up <ph id="0" equiv="name" disp="name"/></source>
@@ -3780,37 +3852,9 @@
         <target>Carregando</target>
       </segment>
     </unit>
-    <unit id="organization.settings.notFound.title">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:24,27</note>
-      </notes>
-      <segment>
-        <source> We can&apos;t find this organization </source>
-        <target>Não encontramos esta organização</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.notFound.body">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:30,33</note>
-      </notes>
-      <segment>
-        <source> Check the link you used, or go back to your account. </source>
-        <target>Confira o link que você usou ou volte para a sua conta.</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.goToSecurity">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:38,41</note>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:61,65</note>
-      </notes>
-      <segment>
-        <source> Go to Security </source>
-        <target>Ir para Segurança</target>
-      </segment>
-    </unit>
     <unit id="organization.settings.forbidden.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:47,50</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:24,27</note>
       </notes>
       <segment>
         <source> You can&apos;t change these settings </source>
@@ -3819,16 +3863,25 @@
     </unit>
     <unit id="organization.settings.forbidden.body">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:53,56</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:30,33</note>
       </notes>
       <segment>
         <source> Only administrators of the organization can change its settings. </source>
         <target>Somente administradores da organização podem alterar as configurações dela.</target>
       </segment>
     </unit>
+    <unit id="organization.settings.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:38,42</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+        <target>Ir para Segurança</target>
+      </segment>
+    </unit>
     <unit id="organization.settings.error.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:70,73</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:47,50</note>
       </notes>
       <segment>
         <source> We can&apos;t load your settings </source>
@@ -3837,7 +3890,7 @@
     </unit>
     <unit id="organization.settings.error.body">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:76,79</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:53,56</note>
       </notes>
       <segment>
         <source> Try again. </source>
@@ -3846,7 +3899,7 @@
     </unit>
     <unit id="organization.settings.error.retry">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:85,88</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:62,65</note>
       </notes>
       <segment>
         <source> Try again </source>
@@ -3855,7 +3908,7 @@
     </unit>
     <unit id="organization.settings.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:102,104</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:79,81</note>
       </notes>
       <segment>
         <source> Settings </source>
@@ -3864,7 +3917,7 @@
     </unit>
     <unit id="organization.settings.unnamed">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:108,110</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:85,87</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -3873,7 +3926,7 @@
     </unit>
     <unit id="organization.settings.members">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:120,123</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:97,100</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -3882,7 +3935,7 @@
     </unit>
     <unit id="organization.settings.back">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:128,130</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:105,107</note>
       </notes>
       <segment>
         <source> Back to Security </source>
@@ -3891,7 +3944,7 @@
     </unit>
     <unit id="organization.settings.saving">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:139,142</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:116,119</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -3900,7 +3953,7 @@
     </unit>
     <unit id="organization.settings.name.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:156,159</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:133,136</note>
       </notes>
       <segment>
         <source> Name </source>
@@ -3909,7 +3962,7 @@
     </unit>
     <unit id="organization.settings.name.label">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:164,166</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:141,143</note>
       </notes>
       <segment>
         <source>Organization name</source>
@@ -3918,7 +3971,7 @@
     </unit>
     <unit id="organization.settings.name.hint">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:175,177</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:152,154</note>
       </notes>
       <segment>
         <source>1–100 characters</source>
@@ -3927,7 +3980,7 @@
     </unit>
     <unit id="organization.settings.name.save">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:187,189</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:164,166</note>
       </notes>
       <segment>
         <source> Save name </source>
@@ -3936,7 +3989,7 @@
     </unit>
     <unit id="organization.settings.logo.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:206,208</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:183,185</note>
       </notes>
       <segment>
         <source> Logo </source>
@@ -3945,7 +3998,7 @@
     </unit>
     <unit id="organization.settings.nameSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:76</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:79</note>
       </notes>
       <segment>
         <source>Name saved.</source>
@@ -3954,7 +4007,7 @@
     </unit>
     <unit id="organization.settings.logoSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:78</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:81</note>
       </notes>
       <segment>
         <source>Logo saved.</source>
@@ -3963,11 +4016,605 @@
     </unit>
     <unit id="organization.settings.logoRemoved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:80</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:83</note>
       </notes>
       <segment>
         <source>Logo removed.</source>
         <target>Logotipo removido.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblock.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Unblock <ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/>?</source>
+        <target>Desbloquear <ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/>?</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Block <ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/>?</source>
+        <target>Bloquear <ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/>?</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblock.body">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:17,20</note>
+      </notes>
+      <segment>
+        <source>This person can sign in again. No earlier session comes back. Their memberships and roles are as they were, and we tell them by e-mail.</source>
+        <target>Esta pessoa pode entrar novamente. Nenhuma sessão anterior volta. Os vínculos e os papéis dela continuam como estavam, e avisamos a pessoa por e-mail.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block.body">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:22,25</note>
+      </notes>
+      <segment>
+        <source>Every session of this person ends at once, and they can neither sign in nor recover the account. Their memberships stay as they are, and we tell them by e-mail. You can unblock them later.</source>
+        <target>Todas as sessões desta pessoa terminam de imediato, e ela não poderá entrar nem recuperar a conta. Os vínculos dela com as organizações continuam como estão, e avisamos a pessoa por e-mail. Você pode desbloqueá-la depois.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block.cancel">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:39,42</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target> Cancelar </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblock.confirm">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:50,52</note>
+      </notes>
+      <segment>
+        <source>Unblock account</source>
+        <target>Desbloquear conta</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block.confirm">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.html:52,55</note>
+      </notes>
+      <segment>
+        <source>Block account</source>
+        <target>Bloquear conta</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block.busy">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.ts:24</note>
+      </notes>
+      <segment>
+        <source>Blocking…</source>
+        <target>Bloqueando…</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblock.busy">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/block-account-dialog/block-account-dialog.ts:25</note>
+      </notes>
+      <segment>
+        <source>Unblocking…</source>
+        <target>Desbloqueando…</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.back">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:12,14</note>
+      </notes>
+      <segment>
+        <source> Back to accounts </source>
+        <target> Voltar para contas </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.administratorChip">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:28,30</note>
+      </notes>
+      <segment>
+        <source>Platform administrator</source>
+        <target>Administrador da plataforma</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.status">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:46,48</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Situação</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.status.blocked.value">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:49,51</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+        <target>Bloqueada</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.status.active.value">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:51,54</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+        <target>Ativa</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.created">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source>Created</source>
+        <target>Criada em</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.lastAccess">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:60,62</note>
+      </notes>
+      <segment>
+        <source>Last access</source>
+        <target>Último acesso</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.never">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:65,68</note>
+      </notes>
+      <segment>
+        <source>Never</source>
+        <target>Nunca</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.sessions">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:68,69</note>
+      </notes>
+      <segment>
+        <source>Active sessions</source>
+        <target>Sessões ativas</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:79,80</note>
+      </notes>
+      <segment>
+        <source>Organizations</source>
+        <target>Organizações</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.empty">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:89,92</note>
+      </notes>
+      <segment>
+        <source> This account doesn&apos;t belong to any organization. </source>
+        <target> Esta conta não pertence a nenhuma organização. </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.unnamed">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:112,114</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+        <target>Ainda sem nome</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.role">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:120,121</note>
+      </notes>
+      <segment>
+        <source>Role: </source>
+        <target>Papel:  </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.membership">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:125,127</note>
+      </notes>
+      <segment>
+        <source>Membership: </source>
+        <target>Vínculo:  </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.organization">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:133,135</note>
+      </notes>
+      <segment>
+        <source>Organization: </source>
+        <target>Organização:  </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.organizations.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:145,146</note>
+      </notes>
+      <segment>
+        <source>Organizations pages</source>
+        <target>Páginas de organizações</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.access.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:163,165</note>
+      </notes>
+      <segment>
+        <source> Access </source>
+        <target> Acesso </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.self">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:171,173</note>
+      </notes>
+      <segment>
+        <source> You can&apos;t change your own account. </source>
+        <target> Você não pode alterar a sua própria conta. </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblock">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:188,190</note>
+      </notes>
+      <segment>
+        <source>Unblock account</source>
+        <target> Desbloquear conta </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.block">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:190,192</note>
+      </notes>
+      <segment>
+        <source>Block account</source>
+        <target> Bloquear conta </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.administrator.remove">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:204,206</note>
+      </notes>
+      <segment>
+        <source>Remove platform administrator</source>
+        <target>Remover administrador da plataforma</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.administrator.make">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:208,211</note>
+      </notes>
+      <segment>
+        <source>Make platform administrator</source>
+        <target>Tornar administrador da plataforma</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.membership.blocked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:81</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+        <target>Bloqueado</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.membership.active">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:82</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+        <target>Ativo</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.blocked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:133</note>
+      </notes>
+      <segment>
+        <source>Account blocked. Every session ended.</source>
+        <target>Conta bloqueada. Todas as sessões foram encerradas.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.unblocked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:135</note>
+      </notes>
+      <segment>
+        <source>Account unblocked.</source>
+        <target>Conta desbloqueada.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.administratorGranted">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:137</note>
+      </notes>
+      <segment>
+        <source>Platform administrator added.</source>
+        <target>Administrador da plataforma adicionado.</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.administratorRevoked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:139</note>
+      </notes>
+      <segment>
+        <source>Platform administrator removed.</source>
+        <target>Administrador da plataforma removido.</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Accounts </source>
+        <target> Contas </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.search.placeholder">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:15,16</note>
+      </notes>
+      <segment>
+        <source>Name or e-mail</source>
+        <target>Nome ou e-mail</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.search.label">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Search by name or e-mail</source>
+        <target>Buscar por nome ou e-mail</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.filter.label">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:33</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Situação</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.filter.all">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:38,40</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Todas</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.filter.active">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:41,43</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+        <target>Ativas</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.filter.blocked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+        <target>Bloqueadas</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.empty">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:51,53</note>
+      </notes>
+      <segment>
+        <source> No accounts match this search. </source>
+        <target> Nenhuma conta corresponde a esta busca. </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.found">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:55,60</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 account found} other {<ph id="0" equiv="INTERPOLATION"/> accounts found}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 conta encontrada} other {<ph id="0" equiv="INTERPOLATION"/> contas encontradas}}</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.clearFilters">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:70,73</note>
+      </notes>
+      <segment>
+        <source> Clear filters </source>
+        <target> Limpar filtros </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.status.blocked">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:79,81</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+        <target>Bloqueada</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.status.active">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:81,83</note>
+      </notes>
+      <segment>
+        <source>Active</source>
+        <target>Ativa</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.created">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:86,88</note>
+      </notes>
+      <segment>
+        <source>Created</source>
+        <target>Criada em</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.lastAccess">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:94,96</note>
+      </notes>
+      <segment>
+        <source>Last access</source>
+        <target>Último acesso</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.never">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:101,103</note>
+      </notes>
+      <segment>
+        <source>Never</source>
+        <target>Nunca</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:110,111</note>
+      </notes>
+      <segment>
+        <source>Accounts pages</source>
+        <target>Páginas de contas</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.grant.body">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:13,15</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/> will be able to manage every organization and account of this installation from their next request, and we tell them by e-mail. Confirm with your passkey to continue.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/> poderá gerenciar todas as organizações e contas desta instalação a partir da próxima requisição, e avisamos a pessoa por e-mail. Confirme com sua passkey para continuar.</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.revoke.body">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:19,20</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/> loses access to the platform pages on their next request, and we tell them by e-mail. Confirm with your passkey to continue.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ data.account.name }}"/> perde o acesso às páginas da plataforma na próxima requisição, e avisamos a pessoa por e-mail. Confirme com sua passkey para continuar.</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.code.body">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:27,30</note>
+      </notes>
+      <segment>
+        <source> Enter the 6‑digit code from your authenticator app to confirm. </source>
+        <target> Digite o código de 6 dígitos do seu app autenticador para confirmar. </target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.code.label">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:51,53</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Código</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.code.attempts">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:67,71</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 tentativa restante} other {<ph id="0" equiv="INTERPOLATION"/> tentativas restantes}}</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.cancel">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:79,81</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target> Cancelar </target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.waiting">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:91,93</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+        <target>Aguardando seu dispositivo…</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.passkey">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:93,97</note>
+      </notes>
+      <segment>
+        <source>Confirm with passkey</source>
+        <target>Confirmar com passkey</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.code.submit">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.html:106,110</note>
+      </notes>
+      <segment>
+        <source> Confirm </source>
+        <target> Confirmar </target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.busy">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.ts:70</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+        <target>Salvando…</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.code.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.ts:76</note>
+      </notes>
+      <segment>
+        <source>Enter your code</source>
+        <target>Digite seu código</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.grant.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.ts:80</note>
+      </notes>
+      <segment>
+        <source>Make <ph id="0" equiv="name" disp="name"/> a platform administrator?</source>
+        <target>Tornar <ph id="0" equiv="name" disp="name"/> administrador da plataforma?</target>
+      </segment>
+    </unit>
+    <unit id="platform.administrator.revoke.title">
+      <notes>
+        <note category="location">src/app/features/platform/accounts/platform-administrator-dialog/platform-administrator-dialog.ts:81</note>
+      </notes>
+      <segment>
+        <source>Remove platform administrator from <ph id="0" equiv="name" disp="name"/>?</source>
+        <target>Remover o papel de administrador da plataforma de <ph id="0" equiv="name" disp="name"/>?</target>
       </segment>
     </unit>
     <unit id="platform.cancel.title">
@@ -4156,99 +4803,404 @@
         <target> Criar </target>
       </segment>
     </unit>
-    <unit id="platform.organizations.loading">
+    <unit id="platform.status.active">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:10,13</note>
+        <note category="location">src/app/features/platform/organizations/organization-status.ts:32</note>
       </notes>
       <segment>
-        <source> Loading organizations… </source>
-        <target> Carregando organizações… </target>
+        <source>Active</source>
+        <target>Ativa</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.loadingLabel">
+    <unit id="platform.status.needsConfiguration">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:15</note>
+        <note category="location">src/app/features/platform/organizations/organization-status.ts:34</note>
       </notes>
       <segment>
-        <source>Loading</source>
-        <target>Carregando</target>
+        <source>Needs configuration</source>
+        <target>Requer configuração</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.forbidden.title">
+    <unit id="platform.status.suspended">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:24,27</note>
+        <note category="location">src/app/features/platform/organizations/organization-status.ts:36</note>
       </notes>
       <segment>
-        <source> You can&apos;t open this page </source>
-        <target> Você não pode abrir esta página </target>
+        <source>Suspended</source>
+        <target>Suspensa</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.forbidden.body">
+    <unit id="platform.status.preparing">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:30,34</note>
+        <note category="location">src/app/features/platform/organizations/organization-status.ts:38</note>
       </notes>
       <segment>
-        <source> Only platform administrators can manage the organizations of this installation. </source>
-        <target> Somente administradores da plataforma podem gerenciar as organizações desta instalação. </target>
+        <source>Preparing</source>
+        <target>Preparando</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.goToSecurity">
+    <unit id="platform.organization.reactivate.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:38,42</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:4,5</note>
       </notes>
       <segment>
-        <source> Go to Security </source>
-        <target> Ir para Segurança </target>
+        <source>Reactivate <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>?</source>
+        <target>Reativar <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>?</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.error.title">
+    <unit id="platform.organization.suspend.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:47,50</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:7,8</note>
       </notes>
       <segment>
-        <source> We can&apos;t load the organizations </source>
-        <target> Não foi possível carregar as organizações </target>
+        <source>Suspend <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>?</source>
+        <target>Suspender <ph id="0" equiv="INTERPOLATION" disp="{{ name }}"/>?</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.error.body">
+    <unit id="platform.organization.reactivate.body">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:53,56</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:15,19</note>
       </notes>
       <segment>
-        <source> Try again. </source>
-        <target> Tente novamente. </target>
+        <source>Its members get access again from their next request, and the organization works as it did before.</source>
+        <target>Os membros voltam a ter acesso a partir da próxima requisição, e a organização funciona como antes.</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.error.retry">
+    <unit id="platform.organization.suspend.body">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:62,65</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:20,24</note>
       </notes>
       <segment>
-        <source> Try again </source>
-        <target> Tentar novamente </target>
+        <source>Its members lose access from their next request. Nothing is deleted, and you can reactivate the organization later.</source>
+        <target>Os membros perdem o acesso a partir da próxima requisição. Nada é excluído, e você pode reativar a organização depois.</target>
       </segment>
     </unit>
-    <unit id="platform.organizations.badge">
+    <unit id="platform.organization.suspend.cancel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:71,74</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:36,40</note>
       </notes>
       <segment>
-        <source>Platform admin</source>
-        <target>Administração da plataforma</target>
+        <source> Cancel </source>
+        <target> Cancelar </target>
       </segment>
     </unit>
-    <unit id="platform.organizations.back">
+    <unit id="platform.organization.reactivate.confirm">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:79,82</note>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:53,56</note>
       </notes>
       <segment>
-        <source> Back to Security </source>
-        <target> Voltar para Segurança </target>
+        <source>Reactivate organization</source>
+        <target>Reativar organização</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspend.confirm">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.html:57,61</note>
+      </notes>
+      <segment>
+        <source>Suspend organization</source>
+        <target>Suspender organização</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspend.unnamed">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.ts:30</note>
+      </notes>
+      <segment>
+        <source>this organization</source>
+        <target>esta organização</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspend.busy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.ts:32</note>
+      </notes>
+      <segment>
+        <source>Suspending…</source>
+        <target>Suspendendo…</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.reactivate.busy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/organization-suspension-dialog/organization-suspension-dialog.ts:33</note>
+      </notes>
+      <segment>
+        <source>Reactivating…</source>
+        <target>Reativando…</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.back">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:12,14</note>
+      </notes>
+      <segment>
+        <source> Back to organizations </source>
+        <target> Voltar para organizações </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.unnamed">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:26,29</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+        <target>Sem nome ainda</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.created">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source>Created</source>
+        <target>Criada em</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.database">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:50,51</note>
+      </notes>
+      <segment>
+        <source>Database</source>
+        <target>Banco de dados</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.copy">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:58</note>
+      </notes>
+      <segment>
+        <source>Copy</source>
+        <target>Copiar</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.copyLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:59,60</note>
+      </notes>
+      <segment>
+        <source>Copy database name</source>
+        <target>Copiar o nome do banco de dados</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.responsible">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:66,67</note>
+      </notes>
+      <segment>
+        <source>Responsible</source>
+        <target>Responsável</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.responsible.pending">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:71,72</note>
+      </notes>
+      <segment>
+        <source>Pending: <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.email }}"/></source>
+        <target>Pendente: <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.email }}"/></target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.responsible.notPending">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:74,75</note>
+      </notes>
+      <segment>
+        <source>Expired or cancelled</source>
+        <target>Expirado ou cancelado</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.responsible.accepted">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:76,78</note>
+      </notes>
+      <segment>
+        <source>Accepted</source>
+        <target>Aceito</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.responsible.none">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:78,82</note>
+      </notes>
+      <segment>
+        <source>None</source>
+        <target>Nenhum</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.members.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Members</source>
+        <target>Membros</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.members.empty">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:100,103</note>
+      </notes>
+      <segment>
+        <source> This organization has no members yet. </source>
+        <target> Esta organização ainda não tem membros. </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.members.blocked">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:110,112</note>
+      </notes>
+      <segment>
+        <source>Blocked</source>
+        <target>Bloqueado</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.members.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:118,119</note>
+      </notes>
+      <segment>
+        <source>Members pages</source>
+        <target>Páginas de membros</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:135,136</note>
+      </notes>
+      <segment>
+        <source>Pending invitations</source>
+        <target>Convites pendentes</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.empty">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:145,148</note>
+      </notes>
+      <segment>
+        <source> No pending invitations. </source>
+        <target> Nenhum convite pendente. </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.expired">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:161,163</note>
+      </notes>
+      <segment>
+        <source>Expired</source>
+        <target>Expirado</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.expiredAt">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:169,173</note>
+      </notes>
+      <segment>
+        <source>Expired on <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                        row.expiresAt | dateTime
+                      }}"/></pc></source>
+        <target>Expirou em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                        row.expiresAt | dateTime
+                      }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.expiresAt">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:177,180</note>
+      </notes>
+      <segment>
+        <source>Expires <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                        row.expiresAt | dateTime
+                      }}"/></pc></source>
+        <target>Expira em <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                        row.expiresAt | date: &apos;medium&apos;
+                      }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.invitations.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:187,188</note>
+      </notes>
+      <segment>
+        <source>Pending invitations pages</source>
+        <target>Páginas de convites pendentes</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.status.title">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:205,207</note>
+      </notes>
+      <segment>
+        <source> Status </source>
+        <target> Situação </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.status.suspendedBody">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:212,214</note>
+      </notes>
+      <segment>
+        <source> Its members have no access until you reactivate it. </source>
+        <target> Os membros ficam sem acesso até você reativá-la. </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspend.reason">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:220,223</note>
+      </notes>
+      <segment>
+        <source> Only active organizations can be suspended. </source>
+        <target> Somente organizações ativas podem ser suspensas. </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.reactivate">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:237,239</note>
+      </notes>
+      <segment>
+        <source>Reactivate organization</source>
+        <target> Reativar organização </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspend">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:240,242</note>
+      </notes>
+      <segment>
+        <source>Suspend organization</source>
+        <target> Suspender organização </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.copied">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:169</note>
+      </notes>
+      <segment>
+        <source>Database name copied.</source>
+        <target>Nome do banco de dados copiado.</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.suspended">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:171</note>
+      </notes>
+      <segment>
+        <source>Organization suspended. Its members lose access from their next request.</source>
+        <target>Organização suspensa. Os membros perdem o acesso a partir da próxima requisição.</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.reactivated">
+      <notes>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:173</note>
+      </notes>
+      <segment>
+        <source>Organization reactivated.</source>
+        <target>Organização reativada.</target>
       </segment>
     </unit>
     <unit id="platform.organizations.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:89,91</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:12,15</note>
       </notes>
       <segment>
         <source> Organizations </source>
@@ -4257,7 +5209,7 @@
     </unit>
     <unit id="platform.organizations.create">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:101,103</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:24,26</note>
       </notes>
       <segment>
         <source> Create organization </source>
@@ -4266,7 +5218,7 @@
     </unit>
     <unit id="platform.organizations.singleNote">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:109,112</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:32,35</note>
       </notes>
       <segment>
         <source> This installation runs a single organization (Organizations:AllowMultiple). </source>
@@ -4275,7 +5227,7 @@
     </unit>
     <unit id="platform.organizations.empty">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:132,135</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:51,54</note>
       </notes>
       <segment>
         <source> There are no organizations yet. </source>
@@ -4284,7 +5236,7 @@
     </unit>
     <unit id="platform.organizations.tableLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:138,139</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:57,58</note>
       </notes>
       <segment>
         <source>Organizations</source>
@@ -4293,7 +5245,7 @@
     </unit>
     <unit id="platform.organizations.col.logo">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:146,148</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:65,67</note>
       </notes>
       <segment>
         <source>Logo</source>
@@ -4302,7 +5254,7 @@
     </unit>
     <unit id="platform.organizations.col.name">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:149,151</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:68,70</note>
       </notes>
       <segment>
         <source>Organization</source>
@@ -4311,17 +5263,17 @@
     </unit>
     <unit id="platform.organizations.col.status">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:152,155</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:71,74</note>
       </notes>
       <segment>
         <source>Status</source>
-        <target>Status</target>
+        <target>Situação</target>
       </segment>
     </unit>
     <unit id="platform.organizations.col.responsible">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:158,161</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:264,266</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:77,79</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:180,182</note>
       </notes>
       <segment>
         <source>Responsible</source>
@@ -4330,8 +5282,8 @@
     </unit>
     <unit id="platform.organizations.col.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:164,166</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:273,275</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:80,82</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:189,191</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -4340,7 +5292,7 @@
     </unit>
     <unit id="platform.organizations.col.actions">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:167,170</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:83,86</note>
       </notes>
       <segment>
         <source>Actions</source>
@@ -4349,7 +5301,7 @@
     </unit>
     <unit id="platform.organizations.unnamed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:188,190</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:107,110</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -4358,7 +5310,7 @@
     </unit>
     <unit id="platform.organizations.copy">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:207</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:123</note>
       </notes>
       <segment>
         <source>Copy</source>
@@ -4367,7 +5319,7 @@
     </unit>
     <unit id="platform.organizations.status.active">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:221,224</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:137,140</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -4376,7 +5328,7 @@
     </unit>
     <unit id="platform.organizations.status.needsConfiguration">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:228,231</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:144,147</note>
       </notes>
       <segment>
         <source>Needs configuration</source>
@@ -4385,7 +5337,7 @@
     </unit>
     <unit id="platform.organizations.status.preparing">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:235,237</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:151,153</note>
       </notes>
       <segment>
         <source>Preparing</source>
@@ -4394,7 +5346,7 @@
     </unit>
     <unit id="platform.organizations.status.suspended">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:249,252</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:165,168</note>
       </notes>
       <segment>
         <source>Suspended</source>
@@ -4403,7 +5355,7 @@
     </unit>
     <unit id="platform.organizations.manage">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:289,290</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:205,207</note>
       </notes>
       <segment>
         <source> Manage </source>
@@ -4412,7 +5364,7 @@
     </unit>
     <unit id="platform.organizations.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:299</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:215</note>
       </notes>
       <segment>
         <source>Pages</source>
@@ -4421,7 +5373,7 @@
     </unit>
     <unit id="platform.organizations.previous">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:309,311</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:225,228</note>
       </notes>
       <segment>
         <source> Previous </source>
@@ -4430,7 +5382,7 @@
     </unit>
     <unit id="platform.organizations.pageOf">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:315,316</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:231,233</note>
       </notes>
       <segment>
         <source>Page <ph id="0" equiv="INTERPOLATION" disp="{{ page() }}"/></source>
@@ -4439,7 +5391,7 @@
     </unit>
     <unit id="platform.organizations.next">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:325,327</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:241,244</note>
       </notes>
       <segment>
         <source> Next </source>
@@ -4448,7 +5400,7 @@
     </unit>
     <unit id="platform.organizations.menu.resend">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:341,343</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:261,263</note>
       </notes>
       <segment>
         <source>Resend invitation</source>
@@ -4457,7 +5409,7 @@
     </unit>
     <unit id="platform.organizations.menu.change">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:344,347</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:264,267</note>
       </notes>
       <segment>
         <source>Change e-mail</source>
@@ -4466,7 +5418,7 @@
     </unit>
     <unit id="platform.organizations.menu.cancel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:348,352</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:268,272</note>
       </notes>
       <segment>
         <source>Cancel invitation</source>
@@ -4475,7 +5427,7 @@
     </unit>
     <unit id="platform.organizations.copyLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:124</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:113</note>
       </notes>
       <segment>
         <source>Copy database name of <ph id="0" equiv="label" disp="label"/></source>
@@ -4484,7 +5436,7 @@
     </unit>
     <unit id="platform.organizations.manageLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:125</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:114</note>
       </notes>
       <segment>
         <source>Manage invitation for <ph id="0" equiv="label" disp="label"/></source>
@@ -4493,7 +5445,7 @@
     </unit>
     <unit id="platform.organizations.preparingLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:126</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:115</note>
       </notes>
       <segment>
         <source>Preparing the database of <ph id="0" equiv="label" disp="label"/></source>
@@ -4502,7 +5454,7 @@
     </unit>
     <unit id="platform.organizations.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:144</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:133</note>
       </notes>
       <segment>
         <source>Organization created. We&apos;ll e-mail the invitation as soon as its database is ready.</source>
@@ -4511,7 +5463,7 @@
     </unit>
     <unit id="platform.organizations.resent">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:146</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:135</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -4520,7 +5472,7 @@
     </unit>
     <unit id="platform.organizations.changed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:148</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:137</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -4529,7 +5481,7 @@
     </unit>
     <unit id="platform.organizations.cancelled">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:150</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:139</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -4538,20 +5490,272 @@
     </unit>
     <unit id="platform.organizations.copied">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:152</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:141</note>
       </notes>
       <segment>
         <source>Database name copied.</source>
         <target>Nome do banco de dados copiado.</target>
       </segment>
     </unit>
+    <unit id="platform.header.badge">
+      <notes>
+        <note category="location">src/app/features/platform/platform-header/platform-header.html:5,7</note>
+      </notes>
+      <segment>
+        <source>Platform admin</source>
+        <target>Administração da plataforma</target>
+      </segment>
+    </unit>
+    <unit id="platform.header.back">
+      <notes>
+        <note category="location">src/app/features/platform/platform-header/platform-header.html:14,18</note>
+      </notes>
+      <segment>
+        <source> Back to Security </source>
+        <target> Voltar para Segurança </target>
+      </segment>
+    </unit>
+    <unit id="platform.header.navigationLabel">
+      <notes>
+        <note category="location">src/app/features/platform/platform-header/platform-header.html:18</note>
+      </notes>
+      <segment>
+        <source>Platform</source>
+        <target>Plataforma</target>
+      </segment>
+    </unit>
+    <unit id="platform.header.organizations">
+      <notes>
+        <note category="location">src/app/features/platform/platform-header/platform-header.ts:21</note>
+      </notes>
+      <segment>
+        <source>Organizations</source>
+        <target>Organizações</target>
+      </segment>
+    </unit>
+    <unit id="platform.header.accounts">
+      <notes>
+        <note category="location">src/app/features/platform/platform-header/platform-header.ts:26</note>
+      </notes>
+      <segment>
+        <source>Accounts</source>
+        <target>Contas</target>
+      </segment>
+    </unit>
+    <unit id="platform.state.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:7</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Carregando</target>
+      </segment>
+    </unit>
+    <unit id="platform.state.forbidden.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:16,18</note>
+      </notes>
+      <segment>
+        <source> You can&apos;t open this page </source>
+        <target> Você não pode abrir esta página </target>
+      </segment>
+    </unit>
+    <unit id="platform.state.goToSecurity">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:25,29</note>
+      </notes>
+      <segment>
+        <source> Go to Security </source>
+        <target> Ir para Segurança </target>
+      </segment>
+    </unit>
+    <unit id="platform.state.gone.body">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:32,34</note>
+      </notes>
+      <segment>
+        <source> It may not exist. </source>
+        <target> Ela pode não existir. </target>
+      </segment>
+    </unit>
+    <unit id="platform.state.error.body">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:44,47</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target> Tente novamente. </target>
+      </segment>
+    </unit>
+    <unit id="platform.state.error.retry">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:53,57</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Tentar novamente </target>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.forbidden.body">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:25</note>
+      </notes>
+      <segment>
+        <source>Only platform administrators can manage the organizations of this installation.</source>
+        <target> Somente administradores da plataforma podem gerenciar as organizações desta instalação. </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.forbidden.body">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:26</note>
+      </notes>
+      <segment>
+        <source>Only platform administrators can manage the accounts of this installation.</source>
+        <target> Somente administradores da plataforma podem gerenciar as contas desta instalação. </target>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.loading">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:30</note>
+      </notes>
+      <segment>
+        <source>Loading organizations…</source>
+        <target> Carregando organizações… </target>
+      </segment>
+    </unit>
+    <unit id="platform.organizations.error.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:32</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t load the organizations</source>
+        <target> Não foi possível carregar as organizações </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.loading">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:35</note>
+      </notes>
+      <segment>
+        <source>Loading the organization…</source>
+        <target> Carregando a organização… </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.error.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:37</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t load this organization</source>
+        <target> Não foi possível carregar esta organização </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.gone.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:39</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t find this organization</source>
+        <target> Não encontramos esta organização </target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.gone.back">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:40</note>
+      </notes>
+      <segment>
+        <source>Back to organizations</source>
+        <target> Voltar para organizações </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.loading">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:45</note>
+      </notes>
+      <segment>
+        <source>Loading accounts…</source>
+        <target> Carregando contas… </target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.error.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:47</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t load the accounts</source>
+        <target> Não foi possível carregar as contas </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.loading">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:50</note>
+      </notes>
+      <segment>
+        <source>Loading the account…</source>
+        <target> Carregando a conta… </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.error.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:52</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t load this account</source>
+        <target> Não foi possível carregar esta conta </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.gone.title">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:54</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t find this account</source>
+        <target> Não encontramos esta conta </target>
+      </segment>
+    </unit>
+    <unit id="platform.account.gone.back">
+      <notes>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.ts:55</note>
+      </notes>
+      <segment>
+        <source>Back to accounts</source>
+        <target> Voltar para contas </target>
+      </segment>
+    </unit>
     <unit id="platform.organizations.pageTitle">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform.routes.ts:9</note>
+        <note category="location">src/app/features/platform/platform.routes.ts:9</note>
       </notes>
       <segment>
         <source>Organizations (Platform admin) – aspiready</source>
         <target>Organizações (administração da plataforma) – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="platform.organization.pageTitle">
+      <notes>
+        <note category="location">src/app/features/platform/platform.routes.ts:18</note>
+      </notes>
+      <segment>
+        <source>Organization (Platform admin) – aspiready</source>
+        <target>Organização (administração da plataforma) – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="platform.accounts.pageTitle">
+      <notes>
+        <note category="location">src/app/features/platform/platform.routes.ts:27</note>
+      </notes>
+      <segment>
+        <source>Accounts (Platform admin) – aspiready</source>
+        <target>Contas (administração da plataforma) – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="platform.account.pageTitle">
+      <notes>
+        <note category="location">src/app/features/platform/platform.routes.ts:36</note>
+      </notes>
+      <segment>
+        <source>Account (Platform admin) – aspiready</source>
+        <target>Conta (administração da plataforma) – aspiready</target>
       </segment>
     </unit>
     <unit id="common.brand.logoAlt">
@@ -4561,6 +5765,15 @@
       <segment>
         <source>aspiready</source>
         <target>aspiready</target>
+      </segment>
+    </unit>
+    <unit id="totp.dialog.cancelled">
+      <notes>
+        <note category="location">src/app/shared/grant-ceremony/grant-notice.ts:14</note>
+      </notes>
+      <segment>
+        <source>Passkey confirmation was cancelled. Nothing was changed. Try again when ready.</source>
+        <target>A confirmação com a chave de acesso foi cancelada. Nada foi alterado. Tente novamente quando quiser.</target>
       </segment>
     </unit>
     <unit id="logo.picker.previewLabel">

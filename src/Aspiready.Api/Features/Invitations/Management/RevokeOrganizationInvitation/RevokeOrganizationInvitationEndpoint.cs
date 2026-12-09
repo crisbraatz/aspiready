@@ -21,7 +21,9 @@ internal static class RevokeOrganizationInvitationEndpoint
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return group;
     }
@@ -42,6 +44,8 @@ internal static class RevokeOrganizationInvitationEndpoint
     /// <response code="403">The account is not a platform administrator (code <c>authorization.forbidden</c>).</response>
     /// <response code="404">The organization does not exist (code <c>organization.notFound</c>).</response>
     /// <response code="409">No invitation is pending, it was accepted or the organization is already active (code <c>invitation.notPending</c>) or the invitation changed while the request ran (code <c>invitation.changed</c>).</response>
+    /// <response code="429">Too many changes (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>
+    /// <response code="503">The request limiter is unavailable (code <c>rateLimit.unavailable</c>). Nothing changed.</response>
     internal static async Task<Results<NoContent, ProblemHttpResult>> Handle(Guid organizationId, IMessageBus bus, HttpContext httpContext, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(bus);

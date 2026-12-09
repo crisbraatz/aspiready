@@ -318,6 +318,59 @@ public sealed class GrantCeremonyTests : IAsyncLifetime
         Assert.Equal(GrantState.Pending, (await GrantFlow.LoadAsync(fixture, foreignGrant).ConfigureAwait(true)).State);
     }
 
+    [Theory]
+    [InlineData("platformAdministrator.grant")]
+    [InlineData("platformAdministrator.revoke")]
+    public async Task APlatformAdministratorGrantIsStoredBoundToTheCanonicalTargetId(string action)
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = await SignInAccount.CreateAsync(fixture, api).ConfigureAwait(true);
+        using ApiSession session = await SignedInAsync(fixture, api, account).ConfigureAwait(true);
+        Guid target = Guid.NewGuid();
+
+        using HttpResponseMessage response = await GrantFlow.BeginAsync(session, action, target.ToString("N")).ConfigureAwait(true);
+        using JsonDocument rejected = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "validation.failed").ConfigureAwait(true);
+        using HttpResponseMessage valid = await GrantFlow.BeginAsync(session, action, target.ToString("D")).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await valid.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        SensitiveOperationGrant grant = await GrantFlow.LoadAsync(fixture, body.RootElement.GetProperty("grantId").GetGuid()).ConfigureAwait(true);
+        Assert.Equal(HttpStatusCode.Created, valid.StatusCode);
+        Assert.Equal(target.ToString("D"), grant.ResourceId);
+        Assert.Equal(action, grant.Action);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-a-guid")]
+    [InlineData("00000000-0000-0000-0000-000000000000")]
+    public async Task APlatformAdministratorGrantNeedsAGuidResource(string? resourceId)
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = await SignInAccount.CreateAsync(fixture, api).ConfigureAwait(true);
+        using ApiSession session = await SignedInAsync(fixture, api, account).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await GrantFlow.BeginAsync(session, SensitiveOperations.PlatformAdministratorGrant, resourceId).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "validation.failed").ConfigureAwait(true);
+        Assert.Equal(0, await CountAsync(fixture, "SensitiveOperationGrants").ConfigureAwait(true));
+    }
+
+    [Theory]
+    [InlineData("platformAdministrator.grant")]
+    [InlineData("platformAdministrator.revoke")]
+    public async Task APlatformAdministratorGrantIsForbiddenToAnAccountThatIsNotOne(string action)
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        Guid plainId = await PlatformScope.CreateAccountAsync(api.Services, "plain-grant@example.test").ConfigureAwait(true);
+        StartedDeviceSession started = await SessionSeed.StartAsync(fixture, plainId).ConfigureAwait(true);
+        using ApiSession plain = await SessionSeed.SignedInAsync(api, started).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await GrantFlow.BeginAsync(plain, action, Guid.NewGuid().ToString("D")).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.Forbidden, "authorization.forbidden").ConfigureAwait(true);
+        Assert.Equal(0, await CountAsync(fixture, "SensitiveOperationGrants").ConfigureAwait(true));
+    }
+
     [Fact]
     public async Task GrantCeremoniesAreLimitedPerAccount()
     {

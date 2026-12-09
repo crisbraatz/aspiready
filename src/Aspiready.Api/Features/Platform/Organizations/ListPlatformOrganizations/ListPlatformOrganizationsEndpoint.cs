@@ -70,19 +70,10 @@ internal static class ListPlatformOrganizationsEndpoint
 
     private static PlatformOrganizationResponse ToResponse(PlatformOrganizationSummary summary)
     {
-        string status = summary.Status switch
-        {
-            PlatformOrganizationStatus.Preparing => "preparing",
-            PlatformOrganizationStatus.NeedsConfiguration => "needsConfiguration",
-            PlatformOrganizationStatus.Active => "active",
-            PlatformOrganizationStatus.Suspended => "suspended",
-            _ => throw new ArgumentOutOfRangeException(nameof(summary), summary.Status, "Unknown organization status."),
-        };
-
         return new PlatformOrganizationResponse(
             summary.OrganizationId,
             summary.Name,
-            status,
+            PlatformOrganizationStatusTexts.ToText(summary.Status),
             summary.ResponsibleEmail,
             summary.InvitationManageable,
             summary.DatabaseName,

@@ -15,5 +15,10 @@ public sealed class BeginGrantValidator : AbstractValidator<BeginGrantCommand>
         _ = RuleFor(command => command.ResourceId)
             .MaximumLength(SensitiveOperationGrantConfiguration.ResourceIdMaxLength)
             .WithErrorCode(InvalidCode);
+
+        _ = RuleFor(command => command.ResourceId)
+            .Must(resourceId => Guid.TryParseExact(resourceId, "D", out Guid parsed) && parsed != Guid.Empty)
+            .When(command => SensitiveOperations.IsPlatformAdministratorChange(command.Action))
+            .WithErrorCode(InvalidCode);
     }
 }

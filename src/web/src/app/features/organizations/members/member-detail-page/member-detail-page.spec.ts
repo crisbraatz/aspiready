@@ -12,7 +12,7 @@ import { BlockMemberDialog } from '../block-member-dialog/block-member-dialog';
 import { ChangeRoleDialog } from '../change-role-dialog/change-role-dialog';
 import { MembershipDialogResult } from '../membership-dialog';
 import { MemberLoad, Members } from '../members';
-import { MembersNotice } from '../members-notice';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { RemoveMemberDialog } from '../remove-member-dialog/remove-member-dialog';
 import { MemberDetailPage } from './member-detail-page';
 
@@ -38,7 +38,7 @@ describe('MemberDetailPage', () => {
     const open =
       vi.fn<(component: unknown, config: unknown) => { afterClosed: () => Observable<unknown> }>();
     open.mockReturnValue({ afterClosed: () => of(dialogResult) });
-    const notice = new MembersNotice();
+    const notice = new OrganizationAccessNotice();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -55,7 +55,7 @@ describe('MemberDetailPage', () => {
         },
         { provide: Members, useValue: { detail: load } },
         { provide: MatDialog, useValue: { open } },
-        { provide: MembersNotice, useValue: notice },
+        { provide: OrganizationAccessNotice, useValue: notice },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],

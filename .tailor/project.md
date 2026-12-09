@@ -143,6 +143,7 @@ feature that first uses them adds them at this version.
 | Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
 | Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
 | Members and roles: member invitations, roles, block and remove | [features/members-and-roles.md](features/members-and-roles.md) | 2026-12-09 |
+| Platform administration: accounts, platform administrators and organization suspension | [features/platform-administration.md](features/platform-administration.md) | 2026-12-09 |
 
 ## Pending
 
@@ -162,41 +163,44 @@ None (`warningsBaseline` is null).
 2. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
 3. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
    secrets, because the key ring lives in the same database (ADR 0022).
-4. Blocking an account rejects its sessions but leaves the rows; platform administration must end every
-   session of the account on block so an unblock does not revive them.
-5. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
+4. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
    only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
-6. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
+5. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
    it; align both when the shells are built. Account → Security is the provisional signed-in destination
    until the app shell exists.
-7. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
+6. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
    registry mirror or authenticated pulls if they appear.
-8. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
+7. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
    secret). Staging and production send through the configured SMTP provider.
-9. Native-speaker review of the pt-BR and es copy of the recovery and organization screens and e-mails.
-10. The support link opens in a new tab without a visible cue; add one.
-11. Orphaned logo objects (a failed commit after the upload, or a reset) stay in the bucket; add a periodic
+8. Native-speaker review of the pt-BR and es copy of the recovery and organization screens and e-mails.
+9. The support link opens in a new tab without a visible cue; add one.
+10. Orphaned logo objects (a failed commit after the upload, or a reset) stay in the bucket; add a periodic
     sweep of unreferenced `orgs/*/logo/` keys or a bucket lifecycle rule.
-12. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
-13. One intermittent backend `Assert.Empty` failure was seen during features 4 and 5 and not identified (the
+11. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
+12. One intermittent backend `Assert.Empty` failure was seen during features 4 and 5 and not identified (the
     e-mail leak between tests was fixed in `IntegrationFixture.ResetAsync`); find it if it recurs. The e2e
     spec `members/manage-members.spec.ts` (block and unblock) timed out about once per full run under load
     and passed alone; one test race was fixed, find the remaining one.
-14. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
+13. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
     are verified only with mocked responses and component tests, not end to end.
-15. Custom roles beyond the built-in Administrator and Member.
-16. Profile photo: the avatar already accepts `photoUrl`; upload and storage belong to Profile and account.
-17. Platform administrators see an organization's members (today they get 404 unless they are members).
-18. Members get more detail and colleague features later (only administrators see invitations and blocked
+14. Custom roles beyond the built-in Administrator and Member.
+15. Profile photo: the avatar already accepts `photoUrl`; upload and storage belong to Profile and account.
+16. Members get more detail and colleague features later (only administrators see invitations and blocked
     members today).
-19. The last-administrator refusal is reachable only through a race and is covered by backend concurrency
+17. The last-administrator refusal is reachable only through a race and is covered by backend concurrency
     tests, not end to end.
+18. Blocking an organization's only administrator leaves it without an active administrator until the account
+    is unblocked; consider a platform action to appoint an administrator.
+19. Member-invitation e-mails already queued when an organization is suspended still go out; their links are
+    refused.
+20. The backend suite takes about 21 minutes and needs a clean Podman VM: leftover Testcontainers (Ryuk
+    disabled) can starve it and make whole-project runs look hung.
+21. Replace the provisional Security entry to the platform pages with the admin shell navigation.
 
 Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
 
-1. Platform administration.
-2. Profile and account.
-3. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+1. Profile and account.
+2. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
 
 ## History
 
@@ -206,3 +210,4 @@ Foundation capabilities to deliver, in this order, each through `tailor-add-feat
 - 2026-12-07 · tailor-add-feature · account recovery with e-mail code, recovery key and support contacts
 - 2026-12-08 · tailor-add-feature · organizations: creation, configuration, logo and organization invitations
 - 2026-12-09 · tailor-add-feature · members and roles: member invitations, roles, block and remove
+- 2026-12-09 · tailor-add-feature · platform administration: accounts, platform administrators and organization suspension

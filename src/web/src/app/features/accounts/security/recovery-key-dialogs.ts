@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { RegenerateRecoveryKeyDialog } from './regenerate-recovery-key-dialog/regenerate-recovery-key-dialog';
-import { openSecurityDialog } from './security-dialog-config';
+import { openSecurityDialog } from './open-security-dialog';
 
 @Injectable({ providedIn: 'root' })
 export class RecoveryKeyDialogs {

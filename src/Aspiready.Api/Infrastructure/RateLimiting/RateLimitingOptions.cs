@@ -32,6 +32,8 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions MembershipChanges { get; set; } = new() { PermitLimit = 30 };
 
+    public RateLimitPolicyOptions PlatformChanges { get; set; } = new() { PermitLimit = 30 };
+
     public RateLimitPolicyOptions OrganizationInvitationSending { get; set; } = new() { PermitLimit = 50, Window = TimeSpan.FromHours(1) };
 
     public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
@@ -54,6 +56,7 @@ internal sealed class RateLimitingOptions
             RateLimitPolicies.LogoUploads => LogoUploads,
             RateLimitPolicies.OrganizationChanges => OrganizationChanges,
             RateLimitPolicies.MembershipChanges => MembershipChanges,
+            RateLimitPolicies.PlatformChanges => PlatformChanges,
             RateLimitPolicies.OrganizationInvitationSending => OrganizationInvitationSending,
             _ => throw new ArgumentOutOfRangeException(nameof(policy), "Unknown rate limit policy."),
         };

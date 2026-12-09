@@ -31,8 +31,8 @@
     afterwards only organization administrators rename it in Settings. Revealing a taken name is accepted
     because only platform and organization administrators see names being chosen.
 6b. Organization status is `NeedsConfiguration`, `Active` or `Suspended`; platform administrators also see
-    "preparing" while the database is not ready. A `Suspended` organization keeps its data and cannot be
-    configured, renamed or have its logo changed.
+    "preparing" while the database is not ready. A `Suspended` organization keeps its data, cannot be
+    configured, renamed or have its logo changed, and is invisible to its members (rule 14o).
 6c. The logo is optional. The browser converts any image it can open to PNG, JPEG or WebP (SVG, GIF, BMP to
     PNG; HEIC, AVIF and others to JPEG; WebP becomes PNG where the browser cannot encode WebP), redraws it
     without metadata, keeps its proportions and shrinks it only as needed to fit 1 MiB with a long side of at
@@ -84,7 +84,7 @@
     status, never their personal credentials or profile.
 13. Platform administrators enter organizations explicitly, with visible context and audit.
 14. Platform administrators can block accounts globally. Organization suspension preserves data and allows
-    reactivation.
+    reactivation (rules 14j to 14q).
 14a. Members. Every active member of an `Active` organization lists the other active members (name, e-mail,
      avatar) and opens a detail (role, status, joined date) with no actions. Only organization administrators
      invite, see pending invitations and the Blocked section, change roles, block, unblock and remove. Anyone who
@@ -122,6 +122,45 @@
      administrators.
 14i. Every paged list (members, blocked members, pending invitations, platform organizations) has 20 items per
      page, by default and at most; a page beyond the last is clamped to the last.
+
+### Platform administration
+
+14j. Platform administrator access. Every platform route (`/api/platform/...`) requires an active account with a
+     `PlatformAdministrators` row, read from the database on every request; anyone else gets `403`
+     (`authorization.forbidden`) and the web never shows the links. A just-blocked or just-revoked administrator is
+     refused on the next request. The row means granted; revoking deletes it and history lives in the audit.
+14k. Account block and unblock. Block (platform administrator, confirmation, `If-Match` on the account version) sets
+     the account Blocked and, in the same transaction, deletes its sessions, sign-in challenges, recoveries and
+     unconsumed grants; it e-mails the person and is audited. A blocked person cannot sign in or recover, and both
+     answer exactly like an unknown account. Unblock sets Active, also ends any session left by a sign-in/block race,
+     revives nothing, e-mails and audits. Memberships and roles are untouched by both. A status that no longer fits
+     is a stale view (`412` `account.versionMismatch`).
+14l. No self-block and no self-revoke. A platform administrator cannot block, unblock, grant or revoke their own
+     account (`409` `account.self`, checked before the last-administrator rule); another administrator does it. The
+     UI disables the actions with a visible reason.
+14m. The last platform administrator. Blocking or revoking an administrator is refused with `409`
+     `account.lastPlatformAdministrator` when no other active administrator (a row and an Active account) would
+     remain. Changes take `PlatformAdministrators` first, then the account or organization row, then re-check the
+     actor, so two administrators acting on each other never leave zero. Blocking an organization's only
+     administrator is allowed and leaves the organization without one until unblock.
+14n. Grant and revoke platform administrator need a fresh passkey grant (plus TOTP when enabled) bound to the actor,
+     the action (`platformAdministrator.grant` or `.revoke`) and the target account, single use, consumed last. The
+     change takes effect on the next request, increments the account version, e-mails the person and is audited.
+14o. Organization suspension. A platform administrator suspends an `Active` organization and reactivates a
+     `Suspended` one (confirmation, `If-Match` on the organization version; stale `412`, wrong status `409`
+     `organization.notActive` / `organization.notSuspended`; only from the organization detail). Suspension takes
+     effect on the next request: every member, administrators included, gets the organization-not-found refusal on
+     every organization route (members, settings, logo, invitations), it leaves My organizations and the Security
+     link, open screens return to My organizations, and member invitations answer the generic invalid-link result.
+     Memberships and invitations are untouched, so reactivation restores roles and unexpired invitations. The
+     organization administrators are e-mailed on both; platform administrators keep seeing everything.
+14p. Read-only platform view of members. The platform organization detail lists active and blocked members and
+     pending invitations (20 per page each) with no management action; a member links to the account detail. The
+     organization's own Members page stays members-only.
+14q. Platform limits. Block, unblock, grant, revoke, suspend, reactivate and cancel of the responsible invitation
+     count against `PlatformChanges` (30 per 15 minutes per account); creation, resend and change e-mail keep their
+     own policies. The account search is at most 100 characters (`400` `platform.search.tooLong`). Notification
+     e-mails carry only the site link, the encoded name and no actor data; logs, traces and audit hold ids only.
 
 ## Authentication and sessions
 

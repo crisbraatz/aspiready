@@ -1,4 +1,5 @@
 using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Features.Platform;
 using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,7 @@ public static class OrganizationInvitationManagement
     {
         ArgumentNullException.ThrowIfNull(platform);
 
-        if (!await platform.PlatformAdministrators.AnyAsync(administrator => administrator.AccountId == accountId, cancellationToken).ConfigureAwait(false))
+        if (!await PlatformAccess.IsActiveAdministratorAsync(platform, accountId, cancellationToken).ConfigureAwait(false))
         {
             return Rejected(InvitationManagementOutcome.NotPlatformAdministrator);
         }

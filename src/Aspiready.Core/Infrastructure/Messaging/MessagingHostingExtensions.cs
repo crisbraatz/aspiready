@@ -5,6 +5,8 @@ using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 using Aspiready.Core.Features.Organizations.Logo.DeleteLogoObject;
 using Aspiready.Core.Features.Organizations.Members.Notifications.SendMembershipNotificationEmail;
+using Aspiready.Core.Features.Platform.Accounts.Notifications.SendAccountAdministrationNotificationEmail;
+using Aspiready.Core.Features.Platform.Organizations.Notifications.SendOrganizationStatusNotificationEmail;
 using Aspiready.Core.Features.Platform.Organizations.ProvisionOrganizationDatabase;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
@@ -45,6 +47,10 @@ public static class MessagingHostingExtensions
     public const string SecurityNotificationEmailQueue = "security-notification-email";
 
     public const string MembershipNotificationEmailQueue = "membership-notification-email";
+
+    public const string AccountAdministrationNotificationEmailQueue = "account-administration-notification-email";
+
+    public const string OrganizationStatusNotificationEmailQueue = "organization-status-notification-email";
 
     public const string RecoveryCodeEmailQueue = "recovery-code-email";
 
@@ -121,6 +127,8 @@ public static class MessagingHostingExtensions
             _ = options.ListenToRabbitQueue(InvitationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(SecurityNotificationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(MembershipNotificationEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(AccountAdministrationNotificationEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(OrganizationStatusNotificationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(RecoveryCodeEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(OrganizationProvisioningQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(ObjectStorageCleanupQueue).UseDurableInbox();
@@ -134,6 +142,8 @@ public static class MessagingHostingExtensions
         _ = options.PublishMessage<SendInvitationEmailCommand>().ToRabbitQueue(InvitationEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<SendSecurityNotificationEmailCommand>().ToRabbitQueue(SecurityNotificationEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<SendMembershipNotificationEmailCommand>().ToRabbitQueue(MembershipNotificationEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendAccountAdministrationNotificationEmailCommand>().ToRabbitQueue(AccountAdministrationNotificationEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendOrganizationStatusNotificationEmailCommand>().ToRabbitQueue(OrganizationStatusNotificationEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<SendRecoveryCodeEmailCommand>().ToRabbitQueue(RecoveryCodeEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<ProvisionOrganizationDatabaseCommand>().ToRabbitQueue(OrganizationProvisioningQueue).UseDurableOutbox();
         _ = options.PublishMessage<DeleteLogoObjectCommand>().ToRabbitQueue(ObjectStorageCleanupQueue).UseDurableOutbox();

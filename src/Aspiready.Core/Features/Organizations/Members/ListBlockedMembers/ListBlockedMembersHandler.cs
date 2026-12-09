@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Paging;
 using Aspiready.Core.Infrastructure.Persistence;
 
 namespace Aspiready.Core.Features.Organizations.Members.ListBlockedMembers;
@@ -9,7 +10,7 @@ public static class ListBlockedMembersHandler
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(platform);
 
-        int page = MemberPaging.NormalizePage(query.Page);
+        int page = ListPaging.NormalizePage(query.Page);
         OrganizationAccessLevel level = await OrganizationAccess.ResolveForMembersAsync(platform, query.AccountId, query.OrganizationId, cancellationToken).ConfigureAwait(false);
 
         return level == OrganizationAccessLevel.None

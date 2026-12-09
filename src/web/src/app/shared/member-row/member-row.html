@@ -1,0 +1,22 @@
+<a
+  class="-mx-3 flex min-h-12 items-center gap-4 rounded-control px-3 py-3 text-on-surface no-underline hover:bg-surface focus-visible:bg-surface"
+  [routerLink]="member().link"
+>
+  <app-avatar [name]="member().name" />
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-6">
+    <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:flex-1">
+      <span class="min-w-0 text-base/6 font-medium break-words">{{ member().name }}</span>
+      <ng-content />
+    </span>
+    <span class="min-w-0 text-sm/5 break-words text-muted lg:flex-1">
+      @for (part of member().emailParts; track $index) {
+        <span>{{ part }}</span><wbr />
+      }
+    </span>
+    <span
+      class="grid grid-cols-1 gap-x-6 gap-y-1 empty:hidden sm:grid-cols-[auto_auto] sm:justify-start lg:w-auto lg:shrink-0"
+      ><ng-content select="[rowMeta]"
+    /></span>
+  </span>
+  <app-icon name="chevronRight" class="text-muted" />
+</a>

@@ -35,35 +35,22 @@ import {
   defaultRetrySeconds,
   RateLimitNotice,
 } from '../../../../shared/rate-limit-notice/rate-limit-notice';
-import { openSecurityDialog } from '../../../accounts/security/security-dialog-config';
+import { PlatformHeader } from '../../platform-header/platform-header';
+import { PlatformPageState } from '../../platform-page-state/platform-page-state';
+import { platformPageSize } from '../../platform-page';
+import { openSecurityDialog } from '../../../accounts/security/open-security-dialog';
 import { CancelInvitationDialog } from '../cancel-invitation-dialog/cancel-invitation-dialog';
 import { ChangeResponsibleDialog } from '../change-responsible-dialog/change-responsible-dialog';
 import { CreateOrganizationDialog } from '../create-organization-dialog/create-organization-dialog';
 import { InvitationTarget } from '../invitation-target';
-import { platformPageSize, PlatformOrganizations } from '../platform-organizations';
+import { platformStatusOf } from '../organization-status';
+import { PlatformOrganizations } from '../platform-organizations';
 
 type PlatformState = 'loading' | 'ready' | 'forbidden' | 'error';
-
-type PlatformStatus = 'preparing' | 'needsConfiguration' | 'active' | 'suspended';
 
 type PageMessage = 'created' | 'resent' | 'changed' | 'cancelled' | 'copied';
 
 const refreshMilliseconds = 5000;
-
-function statusOf(organization: PlatformOrganizationResponse): PlatformStatus {
-  switch (organization.status) {
-    case 'preparing':
-      return 'preparing';
-    case 'needsConfiguration':
-      return 'needsConfiguration';
-    case 'suspended':
-      return 'suspended';
-    case 'active':
-      return 'active';
-    default:
-      return 'preparing';
-  }
-}
 
 function emailParts(email: string | null): readonly string[] {
   return email?.split(/(?<=[.@])/u) ?? [];
@@ -80,6 +67,8 @@ function emailParts(email: string | null): readonly string[] {
     MatProgressBarModule,
     MatTooltipModule,
     OrganizationLogo,
+    PlatformHeader,
+    PlatformPageState,
     RateLimitNotice,
     RouterLink,
   ],
@@ -124,7 +113,7 @@ export class PlatformOrganizationsPage implements OnInit {
         copyLabel: $localize`:@@platform.organizations.copyLabel:Copy database name of ${label}:label:`,
         manageLabel: $localize`:@@platform.organizations.manageLabel:Manage invitation for ${label}:label:`,
         preparingLabel: $localize`:@@platform.organizations.preparingLabel:Preparing the database of ${label}:label:`,
-        statusKind: statusOf(organization),
+        statusKind: platformStatusOf(organization.status),
         emailParts: emailParts(organization.responsibleEmail),
         createdText: this.date.format(new Date(organization.createdAt)),
         canCancel: organization.invitationManageable && organization.responsibleEmail !== null,
@@ -291,7 +280,9 @@ export class PlatformOrganizationsPage implements OnInit {
   }
 
   private hasPreparing(): boolean {
-    return this.items().some((organization) => statusOf(organization) === 'preparing');
+    return this.items().some(
+      (organization) => platformStatusOf(organization.status) === 'preparing',
+    );
   }
 
   private scheduleRefresh(): void {

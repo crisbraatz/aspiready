@@ -7,7 +7,7 @@ import { hasFieldProblem } from '../../../core/http/field-problem';
 import { problemCodeOf } from '../../../core/http/problem-code-of';
 import { ProblemCode } from '../../../core/http/problem-messages';
 import { normalizeSixDigitCode } from '../../../shared/totp-code/totp-code';
-import { isExpiredGrant } from './expired-grant';
+import { isExpiredGrant } from '../../../shared/grant-ceremony/expired-grant';
 
 export type EnrollmentStart =
   | { readonly kind: 'started'; readonly enrollment: TotpEnrollmentResponse }

@@ -5,6 +5,16 @@ namespace Aspiready.Core.Features.Accounts.Sessions;
 
 public static class DeviceSessionStarter
 {
+    public static StartedDeviceSession Start(PlatformDbContext platform, Account account, string? userAgent, string clientAddressHash, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+
+        StartedDeviceSession started = Start(platform, account.Id, userAgent, clientAddressHash, now);
+        account.LastAccessAt = now;
+
+        return started;
+    }
+
     public static StartedDeviceSession Start(PlatformDbContext platform, Guid accountId, string? userAgent, string clientAddressHash, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(platform);

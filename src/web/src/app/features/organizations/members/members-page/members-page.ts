@@ -39,12 +39,13 @@ import { CancelMemberInvitationDialog } from '../cancel-member-invitation-dialog
 import { ChangeInvitationEmailDialog } from '../change-invitation-email-dialog/change-invitation-email-dialog';
 import { InvitationTarget } from '../invitation-target';
 import { InviteMemberDialog } from '../invite-member-dialog/invite-member-dialog';
-import { MemberRow } from '../member-row/member-row';
-import { emailParts, toMemberRow } from '../member-row-data';
+import { MemberRow } from '../../../../shared/member-row/member-row';
+import { emailParts } from '../../../../shared/member-row/member-row-data';
+import { toMemberRow } from '../member-row-data';
 import { isAdministrator, roleLabel } from '../member-role';
 import { InvitationDialogResult } from '../membership-dialog';
-import { openMembersDialog } from '../members-dialog';
-import { MembersNotice } from '../members-notice';
+import { openDialog } from '../../../../shared/dialog/open-dialog';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import {
   MemberLoad,
   Members,
@@ -88,7 +89,7 @@ export class MembersPage implements OnInit {
   private readonly injector = inject(Injector);
   private readonly organizations = inject(Organizations);
   private readonly members = inject(Members);
-  private readonly notice = inject(MembersNotice);
+  private readonly notice = inject(OrganizationAccessNotice);
   private readonly locale = inject(LOCALE_ID);
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -177,7 +178,7 @@ export class MembersPage implements OnInit {
     const organization = organizations?.find((item) => item.organizationId === this.organizationId);
 
     if (members.kind === 'lostAccess' || (organizations !== null && organization === undefined)) {
-      await this.leave();
+      await this.notice.leave(this.router);
 
       return;
     }
@@ -225,18 +226,16 @@ export class MembersPage implements OnInit {
 
   protected async invite(): Promise<void> {
     this.clearNotices();
-    const result = await openMembersDialog<InvitationDialogResult>(
-      this.dialog,
-      InviteMemberDialog,
-      { organizationId: this.organizationId },
-    );
+    const result = await openDialog<InvitationDialogResult>(this.dialog, InviteMemberDialog, {
+      organizationId: this.organizationId,
+    });
 
     if (result === true) {
       this.message.set('invited');
       await this.goToPending(1);
       this.focusHeading();
     } else if (isLostAccess(result)) {
-      await this.leave();
+      await this.notice.leave(this.router);
     }
   }
 
@@ -255,7 +254,7 @@ export class MembersPage implements OnInit {
         this.message.set('resent');
         break;
       case 'lostAccess':
-        await this.leave();
+        await this.notice.leave(this.router);
 
         return;
       case 'rateLimited':
@@ -291,10 +290,10 @@ export class MembersPage implements OnInit {
     target: InvitationTarget,
   ): Promise<void> {
     this.clearNotices();
-    const result = await openMembersDialog<InvitationDialogResult>(this.dialog, dialogType, target);
+    const result = await openDialog<InvitationDialogResult>(this.dialog, dialogType, target);
 
     if (isLostAccess(result)) {
-      await this.leave();
+      await this.notice.leave(this.router);
 
       return;
     }
@@ -321,15 +320,10 @@ export class MembersPage implements OnInit {
     if (outcome.kind === 'loaded') {
       apply(outcome.value);
     } else if (outcome.kind === 'lostAccess') {
-      await this.leave();
+      await this.notice.leave(this.router);
     } else {
       this.failure.set(problemMessage('problem.generic'));
     }
-  }
-
-  private async leave(): Promise<void> {
-    this.notice.announce('lostAccess');
-    await this.router.navigate(['/organizations'], { replaceUrl: true });
   }
 
   private focusHeading(): void {

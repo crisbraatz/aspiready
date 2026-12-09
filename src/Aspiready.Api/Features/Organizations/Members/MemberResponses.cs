@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Paging;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Organizations.Members;
 
@@ -11,7 +12,7 @@ internal static class MemberResponses
 
         MemberResponse[] items = [.. page.Items.Select(member => new MemberResponse(member.AccountId, member.Name, member.Email, member.IsSelf))];
 
-        return new MembersResponse(items, page.Page, MemberPaging.PageSize, page.Total, MembershipRoles.ToText(page.ViewerRole ?? MembershipRole.Member));
+        return new MembersResponse(items, page.Page, ListPaging.PageSize, page.Total, MembershipRoles.ToText(page.ViewerRole ?? MembershipRole.Member));
     }
 
     public static MemberDetailResponse ToResponse(MemberDetailResult result)

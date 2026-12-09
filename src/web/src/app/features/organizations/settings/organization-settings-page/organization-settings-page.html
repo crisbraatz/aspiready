@@ -15,29 +15,6 @@
         i18n-aria-label="@@organization.settings.loadingLabel"
       />
     }
-    @case ('notFound') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@organization.settings.notFound.title"
-      >
-        We can't find this organization
-      </h1>
-      <p
-        class="m-0 text-base/[25px] text-pretty text-muted"
-        i18n="@@organization.settings.notFound.body"
-      >
-        Check the link you used, or go back to your account.
-      </p>
-      <a
-        mat-flat-button
-        routerLink="/account/security"
-        class="w-full md:w-auto md:self-start"
-        i18n="@@organization.settings.goToSecurity"
-      >
-        Go to Security
-      </a>
-    }
     @case ('forbidden') {
       <h1
         appFocusOnRender

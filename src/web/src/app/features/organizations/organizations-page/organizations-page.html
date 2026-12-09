@@ -98,11 +98,6 @@
                       @case ('preparing') {
                         <app-chip i18n="@@organizations.status.preparing">Preparing</app-chip>
                       }
-                      @case ('suspended') {
-                        <app-chip tone="error" i18n="@@organizations.status.suspended"
-                          >Suspended</app-chip
-                        >
-                      }
                       @default never;
                     }
                     <app-chip>{{ row.roleText }}</app-chip>
