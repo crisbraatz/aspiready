@@ -45,16 +45,16 @@ feature that first uses them adds them at this version.
 
 | Technology | Version | Why |
 |---|---|---|
-| .NET SDK / runtime, C# | SDK 10.0.404, runtime 10.0.15, C# 14 | LTS release; every dependency has a stable build for it (ADR 0001) |
-| ASP.NET Core | 10.0.15 | Minimal APIs, native validation, OpenAPI 3.1, Identity with passkeys |
+| .NET SDK / runtime, C# | SDK 10.0.405, runtime 10.0.16, C# 14 | LTS release; every dependency has a stable build for it (ADR 0001) |
+| ASP.NET Core | 10.0.16 | Minimal APIs, native validation, OpenAPI 3.1, Identity with passkeys |
 | .NET Aspire (AppHost, hosting packages, CLI) | 17.0.0 | Composition of every resource locally; generates the Compose file for delivery (ADR 0002) |
 | Aspire Dashboard image | `mcr.microsoft.com/aspire/dashboard:17.0.0` | Telemetry viewer in every environment (ADR 0011) |
-| Microsoft.Extensions.Hosting / Diagnostics.HealthChecks | 10.0.15 | Host defaults and health checks in Core |
+| Microsoft.Extensions.Hosting / Diagnostics.HealthChecks | 10.0.16 | Host defaults and health checks in Core |
 | Microsoft.Extensions.Http.Resilience / ServiceDiscovery | 10.11.1 | HTTP resilience and service discovery as host defaults in Core |
 | OpenTelemetry (Exporter.OpenTelemetryProtocol, Extensions.Hosting, Instrumentation.AspNetCore, Http, Runtime) | 1.21.0 | Traces, metrics and logs correlated across Api, Worker and messaging (ADR 0011) |
 | Npgsql.OpenTelemetry | 10.0.4 | Database tracing; the EF Core instrumentation is prerelease and excluded |
 | PostgreSQL | image `postgres:19.0` | Platform database plus one database per organization (ADR 0004, 0006) |
-| Entity Framework Core (+Design, dotnet-ef local tool) | 10.0.15 | ORM with one migration lineage for both database kinds; migrations created with the repository tool manifest |
+| Entity Framework Core (+Design, dotnet-ef local tool) | 10.0.16 | ORM with one migration lineage for both database kinds; migrations created with the repository tool manifest |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | PostgreSQL provider for EF Core |
 | WolverineFx (+EntityFrameworkCore, +Postgresql, +RabbitMQ, +FluentValidation, +RuntimeCompilation) | 6.66.1 | Messaging, handlers, per-database inbox and outbox (ADR 0005, 0007); runtime code generation in dynamic mode (ADR 0023) |
 | FluentValidation | 12.2.0 | Validation in Core through Wolverine |
@@ -62,15 +62,15 @@ feature that first uses them adds them at this version.
 | Valkey | image `valkey:9.2.1` | Distributed cache and atomic counters, BSD-3-Clause (ADR 0008) |
 | Microsoft.Extensions.Caching.Hybrid | 10.11.1, not used yet | L1 memory plus L2 Valkey cache |
 | StackExchange.Redis | 3.4.35 | Valkey client for atomic rate-limit counters |
-| Microsoft.Extensions.Caching.StackExchangeRedis | 10.0.15, not used yet | L2 cache adapter for HybridCache |
+| Microsoft.Extensions.Caching.StackExchangeRedis | 10.0.16, not used yet | L2 cache adapter for HybridCache |
 | MailKit | 5.0.0 | SMTP sending from the Worker (ADR 0009) |
 | Mailpit | image `axllent/mailpit:v1.34.1` | Local SMTP catcher with basic-auth UI, local only |
 | RustFS | image `rustfs/rustfs:1.0.7` | S3-compatible object storage, Apache-2.0 (ADR 0010) |
 | AWSSDK.S3 | 4.1.4 | RustFS client: path-style, checksums `WHEN_REQUIRED`, private bucket created at bootstrap (ADR 0010 addendum) |
-| ASP.NET Core Identity (+Identity.EntityFrameworkCore) | 10.0.15 | Native passkeys and TOTP over the EF user store (ADR 0013); sessions use a custom server-side scheme (ADR 0025) |
+| ASP.NET Core Identity (+Identity.EntityFrameworkCore) | 10.0.16 | Native passkeys and TOTP over the EF user store (ADR 0013); sessions use a custom server-side scheme (ADR 0025) |
 | Net.Codecrete.QrCodeGenerator | 3.2.1 | TOTP enrollment QR code rendered as SVG on the server, no dependencies (ADR 0024) |
-| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.15 | Data Protection key ring in the platform database (ADR 0022) |
-| Microsoft.AspNetCore.OpenApi / Microsoft.Extensions.ApiDescription.Server | 10.0.15 | OpenAPI 3.1 document generated at build time (ADR 0014) |
+| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.16 | Data Protection key ring in the platform database (ADR 0022) |
+| Microsoft.AspNetCore.OpenApi / Microsoft.Extensions.ApiDescription.Server | 10.0.16 | OpenAPI 3.1 document generated at build time (ADR 0014) |
 | Scalar.AspNetCore | 3.4.0 | API reference UI at `/api/docs`, enabled in local and staging (ADR 0014) |
 | Caddy | 2.11.9 (digest-pinned) | Single same-origin HTTPS entry in every environment (ADR 0012) |
 | Angular | 22.3.0 | Standalone, signals, zoneless frontend (ADR 0015) |
@@ -82,7 +82,7 @@ feature that first uses them adds them at this version.
 | Node.js / npm | 26.14.0 / 11.21.3 | Frontend toolchain; Node 26 LTS |
 | Orval | 8.51.0 | Angular HttpClient services and types generated from the OpenAPI document (ADR 0014) |
 | xunit.v3.mtp-v2 (xUnit v3 on Microsoft.Testing.Platform) | 4.0.3 | Backend test framework (ADR 0018) |
-| Testcontainers (+PostgreSql, +RabbitMq, +Redis with the Valkey image), Respawn, NSubstitute, Microsoft.AspNetCore.Mvc.Testing, Aspire.Hosting.Testing | 4.17.0, 7.0.0, 6.2.0, 10.0.15, 17.0.0 | Real containers, per-test cleanup, boundary doubles, in-process API, AppHost smoke |
+| Testcontainers (+PostgreSql, +RabbitMq, +Redis with the Valkey image), Respawn, NSubstitute, Microsoft.AspNetCore.Mvc.Testing, Aspire.Hosting.Testing | 4.17.0, 7.0.0, 6.2.0, 10.0.16, 17.0.0 | Real containers, per-test cleanup, boundary doubles, in-process API, AppHost smoke |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 | `FakeTimeProvider` for expiry and audit times in tests |
 | Vitest / jsdom | 5.1.2 / 31.0.1 | Frontend unit tests through `@angular/build:unit-test` (ADR 0019) |
 | Playwright / @axe-core/playwright | 1.65.1 / 4.14.1 | End-to-end tests and WCAG 2.2 AA checks (ADR 0019) |
@@ -90,7 +90,7 @@ feature that first uses them adds them at this version.
 | ESLint, angular-eslint, typescript-eslint, Prettier | 10.16.0, 22.8.0, 8.74.0, 3.10.1 | Frontend lint and format (ADR 0020) |
 | Podman | 6.x locally | Local container runtime for Aspire and Testcontainers |
 | GitHub Actions, GHCR | n/a | CI and image registry (ADR 0021) |
-| Base images | `aspnet:10.0.15-noble-chiseled`, `runtime:10.0.15-noble-chiseled-extra` (Worker, needs ICU for localized e-mails), `node:26.14.0-alpine`, `caddy:2.11.9`, digest-pinned in the project files | Small, non-root runtime images |
+| Base images | `aspnet:10.0.16-noble-chiseled`, `runtime:10.0.16-noble-chiseled-extra` (Worker, needs ICU for localized e-mails), `node:26.14.0-alpine`, `caddy:2.11.9`, digest-pinned in the project files | Small, non-root runtime images |
 | gitleaks / osv-scanner | 8.30.1 / 2.7.1 | Local pre-commit and pre-push hooks and CI scans |
 
 ## Architecture
