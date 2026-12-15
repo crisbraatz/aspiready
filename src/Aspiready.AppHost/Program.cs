@@ -263,10 +263,15 @@ if (builder.ExecutionContext.IsPublishMode)
             .WithEnvironment("Localization__Language", localizationLanguage);
     }
 
+    foreach (IResourceBuilder<DotnetProjectResource> supportContact in new[] { api, worker })
+    {
+        _ = supportContact
+            .WithEnvironment("Support__Email", supportEmail)
+            .WithEnvironment("Support__Url", supportUrl);
+    }
+
     _ = api
         .WithEnvironment("Passkeys__ServerDomain", siteAddress)
-        .WithEnvironment("Support__Email", supportEmail)
-        .WithEnvironment("Support__Url", supportUrl)
         .WithEnvironment("ApiReference__Enabled", apiReferenceEnabled)
         .WithEnvironment("ForwardedHeaders__KnownNetworks__0", composeNetworkSubnet)
         .WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);

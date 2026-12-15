@@ -12,4 +12,5 @@ public sealed record PlatformAccountDetail(
     bool IsPlatformAdministrator,
     int ActiveSessionCount,
     bool IsSelf,
-    int Version);
+    int Version,
+    Guid? PhotoVersion);

@@ -13,6 +13,7 @@ namespace Aspiready.Api.Features.Platform.Accounts;
 /// <param name="ActiveSessionCount">The number of device sessions still inside the idle and absolute limits.</param>
 /// <param name="IsSelf">Whether the account is the caller's own. Actions on one's own account are refused.</param>
 /// <param name="Version">The version to send in the <c>If-Match</c> header of block, unblock, make and remove platform administrator.</param>
+/// <param name="PhotoVersion">The version of the photo for <c>GET /api/accounts/{accountId}/photo?v=</c>. Null when the account has no photo.</param>
 internal sealed record PlatformAccountDetailResponse(
     Guid AccountId,
     string Name,
@@ -23,4 +24,5 @@ internal sealed record PlatformAccountDetailResponse(
     bool IsPlatformAdministrator,
     int ActiveSessionCount,
     bool IsSelf,
-    int Version);
+    int Version,
+    Guid? PhotoVersion);

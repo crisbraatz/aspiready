@@ -126,4 +126,24 @@ public sealed class GetMemberTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TheDetailCarriesThePhotoVersionOrNull()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        using SeededAccount viewer = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "photo-detail-viewer@example.test", seeded.Organization.Id, MembershipRole.Member).ConfigureAwait(true);
+        Guid withPhoto = await OrganizationMembershipSeed.AddMemberAsync(fixture, api, "photo-detail-with@example.test", "With Photo", seeded.Organization.Id).ConfigureAwait(true);
+        Guid without = await OrganizationMembershipSeed.AddMemberAsync(fixture, api, "photo-detail-without@example.test", "Without Photo", seeded.Organization.Id).ConfigureAwait(true);
+        Guid photo = await AccountPhotoSeed.SetAsync(fixture, withPhoto).ConfigureAwait(true);
+
+        using HttpResponseMessage first = await viewer.Session.GetAsync($"/api/organizations/{seeded.Organization.Id}/members/{withPhoto}").ConfigureAwait(true);
+        using HttpResponseMessage second = await viewer.Session.GetAsync($"/api/organizations/{seeded.Organization.Id}/members/{without}").ConfigureAwait(true);
+        using JsonDocument firstBody = JsonDocument.Parse(await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        using JsonDocument secondBody = JsonDocument.Parse(await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(photo, firstBody.RootElement.GetProperty("photoVersion").GetGuid());
+        Assert.Equal(JsonValueKind.Null, secondBody.RootElement.GetProperty("photoVersion").ValueKind);
+    }
 }

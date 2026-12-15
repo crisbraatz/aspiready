@@ -39,6 +39,41 @@ public sealed class CompleteRecoveryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CompletingReturnsTheLanguageAndAppearanceOfTheAccount()
+    {
+        Scenario scenario = await PrepareAsync(withTotp: false).ConfigureAwait(true);
+        using IDisposable lease = scenario;
+        await AccountPreferencesSeed.SetAsync(scenario.Fixture, scenario.AccountId, "pt-BR", AccountAppearance.Dark).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await RecoveryFlow.CompleteAsync(scenario.Session).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("pt-BR", body.RootElement.GetProperty("language").GetString());
+        Assert.Equal("Dark", body.RootElement.GetProperty("appearance").GetString());
+    }
+
+    [Fact]
+    public async Task ASingleLanguageInstallationReturnsTheConfiguredLanguage()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory single = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["Localization:Mode"] = "single", ["Localization:Language"] = "es" });
+        await using (single.ConfigureAwait(true))
+        {
+            Scenario scenario = await PrepareAsync(withTotp: false, api: single).ConfigureAwait(true);
+            using IDisposable lease = scenario;
+            await AccountPreferencesSeed.SetAsync(fixture, scenario.AccountId, "pt-BR", AccountAppearance.Light).ConfigureAwait(true);
+
+            using HttpResponseMessage response = await RecoveryFlow.CompleteAsync(scenario.Session).ConfigureAwait(true);
+            using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            Assert.Equal("es", body.RootElement.GetProperty("language").GetString());
+            Assert.Equal("Light", body.RootElement.GetProperty("appearance").GetString());
+        }
+    }
+
+    [Fact]
     public async Task CompletingAppliesEveryEffectInOneTransaction()
     {
         Scenario scenario = await PrepareAsync(withTotp: true).ConfigureAwait(true);
@@ -127,7 +162,7 @@ public sealed class CompleteRecoveryTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, rejectedChallenge.StatusCode);
         using JsonDocument problem = await ProblemAssert.HoldsAsync(oldCode, HttpStatusCode.BadRequest, "totp.codeInvalid").ConfigureAwait(true);
         Assert.Equal(HttpStatusCode.OK, acceptedChallenge.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, newCode.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, newCode.StatusCode);
     }
 
     [Fact]
@@ -469,10 +504,10 @@ public sealed class CompleteRecoveryTests : IAsyncLifetime
             TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task<Scenario> PrepareAsync(bool withTotp, bool registerPasskey = true, bool confirmTotp = true)
+    private static async Task<Scenario> PrepareAsync(bool withTotp, bool registerPasskey = true, bool confirmTotp = true, ApiFactory? api = null)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(false);
-        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(false);
+        api ??= await fixture.GetApiAsync().ConfigureAwait(false);
         (Guid accountId, string recoveryKey) = await RecoveryFlow.CreateRecoverableAccountAsync(api, fixture, Email).ConfigureAwait(false);
         Scenario scenario = new(fixture, api, accountId, recoveryKey);
 

@@ -18,6 +18,7 @@ internal static class PlatformAccountDetailResponses
             detail.IsPlatformAdministrator,
             detail.ActiveSessionCount,
             detail.IsSelf,
-            detail.Version);
+            detail.Version,
+            detail.PhotoVersion);
     }
 }

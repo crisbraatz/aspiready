@@ -6,4 +6,5 @@ public enum MembershipNotificationKind
     Blocked,
     Unblocked,
     Removed,
+    MemberAccountDeleted,
 }

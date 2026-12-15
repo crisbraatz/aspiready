@@ -58,6 +58,14 @@ export default defineConfig(
     },
   },
   {
+    files: ['public/**/*.js'],
+    extends: [eslint.configs.recommended],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { document: 'readonly', localStorage: 'readonly' },
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       ...asErrors(angular.configs.templateRecommended),

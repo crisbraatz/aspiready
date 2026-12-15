@@ -7,7 +7,9 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Appearance } from '../../../core/appearance/appearance';
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
+import { SignedInPreferences } from '../../../core/account-preferences/signed-in-preferences';
 import { PasskeyError } from '../../../shared/passkeys/passkey-error';
 import { Passkeys } from '../../../shared/passkeys/passkeys';
 import { SignIn } from './sign-in';
@@ -60,6 +62,31 @@ describe('SignIn', () => {
     request.flush({ totpRequired: false });
 
     expect(await outcome).toBe('signedIn');
+  });
+
+  it('applies the appearance and remembers the language of the account after signing in', async () => {
+    const remember = vi.spyOn(TestBed.inject(SignedInPreferences), 'remember');
+    const outcome = service.signInWithPasskey();
+    await answerOptions();
+    (await signInRequest()).flush({ totpRequired: false, language: 'es', appearance: 'Dark' });
+
+    expect(await outcome).toBe('signedIn');
+    expect(remember).toHaveBeenCalledExactlyOnceWith({
+      totpRequired: false,
+      language: 'es',
+      appearance: 'Dark',
+    });
+    expect(TestBed.inject(Appearance).choice()).toBe('Dark');
+  });
+
+  it('keeps the preferences back until the code is verified', async () => {
+    const remember = vi.spyOn(TestBed.inject(SignedInPreferences), 'remember');
+    const outcome = service.signInWithPasskey();
+    await answerOptions();
+    (await signInRequest()).flush({ totpRequired: true, language: null, appearance: null });
+
+    expect(await outcome).toBe('totpRequired');
+    expect(remember).not.toHaveBeenCalled();
   });
 
   it('reports that a TOTP code is required', async () => {
@@ -276,10 +303,11 @@ describe('SignIn', () => {
     it('sends the code and reports the session', async () => {
       const outcome = service.verifyCode('123456');
       const request = controller.expectOne('/api/auth/sign-in/challenge/code');
-      request.flush(null, { status: 204, statusText: 'No Content' });
+      request.flush({ language: 'pt-BR', appearance: 'Light' });
 
       expect(request.request.body).toEqual({ code: '123456' });
       expect(await outcome).toBe('signedIn');
+      expect(TestBed.inject(Appearance).choice()).toBe('Light');
     });
 
     it('keeps the attempts the server reports after a wrong code', async () => {

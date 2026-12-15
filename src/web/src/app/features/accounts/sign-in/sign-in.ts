@@ -7,6 +7,7 @@ import { hasFieldProblem } from '../../../core/http/field-problem';
 import { problemOf } from '../../../core/http/problem-code-of';
 import { ProblemDetailsError } from '../../../core/http/problem-details-error';
 import { ProblemCode } from '../../../core/http/problem-messages';
+import { SignedInPreferences } from '../../../core/account-preferences/signed-in-preferences';
 import { ServiceFailure, serviceFailureOf } from '../../../core/http/service-failure';
 import { FreshRequest } from '../../../shared/passkeys/fresh-request';
 import { PasskeyError, PasskeyFailure } from '../../../shared/passkeys/passkey-error';
@@ -37,6 +38,7 @@ export class SignIn {
   private readonly antiforgery = inject(AntiforgeryService);
   private readonly authentication = inject(AuthenticationService);
   private readonly passkeys = inject(Passkeys);
+  private readonly preferences = inject(SignedInPreferences);
 
   private readonly noticeSignal = signal<SignInNotice | null>(null);
   private readonly retryAfterSecondsSignal = signal<number | null>(null);
@@ -66,7 +68,13 @@ export class SignIn {
       const credential = await this.passkeys.get(options);
       const response = await firstValueFrom(this.authentication.signInWithPasskey({ credential }));
 
-      return response.totpRequired ? 'totpRequired' : 'signedIn';
+      if (response.totpRequired) {
+        return 'totpRequired';
+      }
+
+      this.preferences.remember(response);
+
+      return 'signedIn';
     } catch (error) {
       const failure = this.recordFailure(error);
 
@@ -99,7 +107,9 @@ export class SignIn {
 
   async verifyCode(code: string): Promise<CodeOutcome> {
     try {
-      await firstValueFrom(this.authentication.verifySignInCode({ code }));
+      this.preferences.remember(
+        await firstValueFrom(this.authentication.verifySignInCode({ code })),
+      );
 
       return 'signedIn';
     } catch (error) {

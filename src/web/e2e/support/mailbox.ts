@@ -26,6 +26,7 @@ export interface InvitationMail extends MailMessage {
 }
 
 export interface RecoveryCodeQuery {
+  readonly to?: string;
   readonly subject: string;
   readonly codeLine: RegExp;
   readonly differentFrom?: string;
@@ -148,7 +149,10 @@ async function latestRecoveryCode(
     .poll(
       async () => {
         const search = await mailpit.get('/api/v1/search', {
-          params: { query: `to:${installerEmail} subject:"${query.subject}"`, limit: 1 },
+          params: {
+            query: `to:${query.to ?? installerEmail} subject:"${query.subject}"`,
+            limit: 1,
+          },
         });
         const results = (await search.json()) as MailpitSearchResponse;
         const id = results.messages.at(0)?.ID;

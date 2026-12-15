@@ -16,7 +16,7 @@ internal static class MemberPages
         int total = await memberships.CountAsync(cancellationToken).ConfigureAwait(false);
 
         var rows = await memberships
-            .Join(platform.Users, membership => membership.AccountId, account => account.Id, (membership, account) => new { account.Id, account.Name, account.Email })
+            .Join(platform.Users, membership => membership.AccountId, account => account.Id, (membership, account) => new { account.Id, account.Name, account.Email, account.PhotoObjectId })
             .OrderBy(row => row.Name)
             .ThenBy(row => row.Id)
             .Skip((page - 1) * ListPaging.PageSize)
@@ -24,7 +24,7 @@ internal static class MemberPages
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        MemberSummary[] items = [.. rows.Select(row => new MemberSummary(row.Id, row.Name, row.Email ?? string.Empty, row.Id == viewerAccountId))];
+        MemberSummary[] items = [.. rows.Select(row => new MemberSummary(row.Id, row.Name, row.Email ?? string.Empty, row.Id == viewerAccountId, row.PhotoObjectId))];
 
         return new MemberPage(MemberQueryOutcome.Found, items, page, total, viewerRole);
     }

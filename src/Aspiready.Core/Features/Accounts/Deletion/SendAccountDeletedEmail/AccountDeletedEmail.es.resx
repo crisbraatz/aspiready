@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Subject" xml:space="preserve">
+    <value>Tu cuenta de aspiready fue eliminada</value>
+  </data>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hola,</value>
+  </data>
+  <data name="Body" xml:space="preserve">
+    <value>Tu cuenta de aspiready fue eliminada. Se borraron tu nombre, correo electrónico, foto, llaves de acceso, autenticador y clave de recuperación, y se te quitó de tus organizaciones. Esto no se puede deshacer.</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Eliminada el {0:dd/MM/yyyy HH:mm} UTC.</value>
+  </data>
+  <data name="NotYou" xml:space="preserve">
+    <value>Si no eliminaste esta cuenta, ponte en contacto con el soporte de inmediato.</value>
+  </data>
+  <data name="SupportEmail" xml:space="preserve">
+    <value>Correo electrónico de soporte: {0}</value>
+  </data>
+  <data name="SupportLink" xml:space="preserve">
+    <value>Página de soporte: {0}</value>
+  </data>
+  <data name="SupportAdministrator" xml:space="preserve">
+    <value>Ponte en contacto con el administrador de esta instalación.</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>aspiready</value>
+  </data>
+</root>

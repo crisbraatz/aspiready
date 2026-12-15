@@ -1,7 +1,7 @@
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Common.Images;
 using Aspiready.Core.Features.Accounts.Sessions;
-using Aspiready.Core.Features.Organizations.Logo;
 using Aspiready.Core.Features.Organizations.Logo.UploadOrganizationLogo;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -19,8 +19,8 @@ internal static class UploadOrganizationLogoEndpoint
 
         _ = group.MapPut("{organizationId:guid}/logo", Handle)
             .WithName("UploadOrganizationLogo")
-            .Accepts<byte[]>(LogoFormat.Png, LogoFormat.Jpeg, LogoFormat.WebP)
-            .WithMetadata(new RequestSizeLimitAttribute(LogoFormat.MaxBytes))
+            .Accepts<byte[]>(ImageFormat.Png, ImageFormat.Jpeg, ImageFormat.WebP)
+            .WithMetadata(new RequestSizeLimitAttribute(ImageFormat.MaxBytes))
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)

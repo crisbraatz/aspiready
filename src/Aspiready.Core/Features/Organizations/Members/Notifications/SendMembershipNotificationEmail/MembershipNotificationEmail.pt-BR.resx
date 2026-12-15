@@ -42,6 +42,9 @@
   <data name="Subject.Removed" xml:space="preserve">
     <value>Você foi removido de uma organização</value>
   </data>
+  <data name="Subject.MemberAccountDeleted" xml:space="preserve">
+    <value>Um membro de uma organização excluiu a conta</value>
+  </data>
   <data name="Greeting" xml:space="preserve">
     <value>Olá, {0},</value>
   </data>
@@ -56,6 +59,9 @@
   </data>
   <data name="Body.Removed" xml:space="preserve">
     <value>Você foi removido de {0} no aspiready. Sua conta não mudou.</value>
+  </data>
+  <data name="Body.MemberAccountDeleted" xml:space="preserve">
+    <value>Um membro de {0} no aspiready excluiu a conta e não faz mais parte da organização.</value>
   </data>
   <data name="Role.Administrator" xml:space="preserve">
     <value>administrador(a)</value>

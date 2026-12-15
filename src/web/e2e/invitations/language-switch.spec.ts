@@ -67,7 +67,7 @@ test.describe('language switch', () => {
     await expect(page.getByText(copy.nameRequired)).toBeVisible();
   });
 
-  test('keeps the code step when the language changes', async ({
+  test('keeps the code step when the language changes and lands in the account language', async ({
     page,
     context,
     mailbox,
@@ -103,7 +103,9 @@ test.describe('language switch', () => {
       device.nextCode(),
     );
 
-    await expect(page).toHaveURL(new RegExp(`/${target}/account/security$`, 'u'));
-    await expect(page.getByRole('heading', { name: targetAccount.securityTitle })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
+    await expect(
+      page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
   });
 });

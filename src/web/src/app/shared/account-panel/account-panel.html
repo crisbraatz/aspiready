@@ -1,13 +1,5 @@
 <main [class]="classes()">
-  <picture class="self-center">
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg" />
-    <img
-      class="h-10 w-auto"
-      src="brand/logo-light.svg"
-      i18n-alt="@@common.brand.logoAlt"
-      alt="aspiready"
-    />
-  </picture>
+  <app-brand-logo class="self-center" />
   <section
     class="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 text-on-surface md:p-6"
   >

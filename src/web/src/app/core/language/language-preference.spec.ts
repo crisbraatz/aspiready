@@ -42,6 +42,15 @@ describe('LanguagePreference', () => {
     expect(fakeDocument.location.assign).toHaveBeenCalledWith('/en/invitation/passkey?a=1#step');
   });
 
+  it('opens a URL under the language and saves the cookie', () => {
+    const fakeDocument = setUp('/en/sign-in');
+
+    TestBed.inject(LanguagePreference).openInLanguage('es', '/account/security?tab=1');
+
+    expect(fakeDocument.cookie).toContain('aspiready-language=es');
+    expect(fakeDocument.location.assign).toHaveBeenCalledWith('/es/account/security?tab=1');
+  });
+
   it('adds the prefix when the path has none', () => {
     const fakeDocument = setUp('/');
 

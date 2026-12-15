@@ -29,7 +29,7 @@ public static class ListPlatformAccountsHandler
             .ThenBy(account => account.Id)
             .Skip((page - 1) * ListPaging.PageSize)
             .Take(ListPaging.PageSize)
-            .Select(account => new PlatformAccountSummary(account.Id, account.Name, account.Email ?? string.Empty, account.Status, account.CreatedAt, account.LastAccessAt))
+            .Select(account => new PlatformAccountSummary(account.Id, account.Name, account.Email ?? string.Empty, account.Status, account.CreatedAt, account.LastAccessAt, account.PhotoObjectId))
             .ToArrayAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -38,11 +38,13 @@ public static class ListPlatformAccountsHandler
 
     private static IQueryable<Account> Filter(IQueryable<Account> accounts, ListPlatformAccountsQuery query)
     {
+        IQueryable<Account> existing = accounts.Where(account => account.Status != AccountStatus.Deleted);
+
         IQueryable<Account> filtered = query.Status switch
         {
-            PlatformAccountStatusFilter.Active => accounts.Where(account => account.Status == AccountStatus.Active),
-            PlatformAccountStatusFilter.Blocked => accounts.Where(account => account.Status == AccountStatus.Blocked),
-            PlatformAccountStatusFilter.All => accounts,
+            PlatformAccountStatusFilter.Active => existing.Where(account => account.Status == AccountStatus.Active),
+            PlatformAccountStatusFilter.Blocked => existing.Where(account => account.Status == AccountStatus.Blocked),
+            PlatformAccountStatusFilter.All => existing,
             _ => throw new ArgumentOutOfRangeException(nameof(query), query.Status, "Unknown account status filter."),
         };
 

@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Images;
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Organizations.Logo.DeleteLogoObject;
@@ -39,14 +40,14 @@ public static class UploadOrganizationLogoHandler
             return (UploadOrganizationLogoResult.Of(UploadOrganizationLogoOutcome.VersionMismatch), null);
         }
 
-        byte[] content = await ReadAsync(command.Content, cancellationToken).ConfigureAwait(false);
+        byte[] content = await ImageContent.ReadBoundedAsync(command.Content, cancellationToken).ConfigureAwait(false);
 
-        if (content.Length > LogoFormat.MaxBytes)
+        if (content.Length > ImageFormat.MaxBytes)
         {
             return (UploadOrganizationLogoResult.Of(UploadOrganizationLogoOutcome.TooLarge), null);
         }
 
-        string? contentType = LogoFormat.Detect(content);
+        string? contentType = ImageFormat.Detect(content);
 
         if (contentType is null)
         {
@@ -75,25 +76,5 @@ public static class UploadOrganizationLogoHandler
         _ = platform.AuditEntries.Add(AuditEntries.ByAccount(AuditActions.OrganizationLogoChanged, organization.Id, organization.Id, command.AccountId, clientAddressHash, now));
 
         return (new UploadOrganizationLogoResult(UploadOrganizationLogoOutcome.Uploaded, objectId), cleanup);
-    }
-
-    private static async Task<byte[]> ReadAsync(Stream source, CancellationToken cancellationToken)
-    {
-        using MemoryStream buffer = new();
-        byte[] chunk = new byte[16 * 1024];
-
-        while (buffer.Length <= LogoFormat.MaxBytes)
-        {
-            int read = await source.ReadAsync(chunk, cancellationToken).ConfigureAwait(false);
-
-            if (read == 0)
-            {
-                break;
-            }
-
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-        }
-
-        return buffer.ToArray();
     }
 }

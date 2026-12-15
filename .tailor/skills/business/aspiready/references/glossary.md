@@ -50,6 +50,8 @@
 | Organization context | The organization selected in a browser tab; each tab keeps its own, authorized by the server on every request. |
 | Database location | The platform record that tells where an organization's database lives. |
 | Localization mode | `multi` (browser detection among en, pt-BR, es, fallback en, persisted preference) or `single` (one forced language, no detection). Default: `multi`. |
-| Appearance | System, Light or Dark theme preference. |
+| Appearance | System, Light or Dark theme preference, kept on the account. |
+| Deleted account | The anonymous tombstone left by account deletion; shown as "Deleted account" wherever history refers to it. |
+| E-mail change | Moving an account to a new address, proven by a code sent to it after a sensitive grant. |
 | Single-organization mode | `Organizations:AllowMultiple = false` (the default): platform administrators cannot create more organizations. |
 | Multi-organization mode | `Organizations:AllowMultiple = true`: platform administrators can create more organizations (local development and e2e run in this mode). |

@@ -26,6 +26,7 @@ const detail: MemberDetailResponse = {
   isSelf: false,
   version: '7',
   viewerRole: 'administrator',
+  photoVersion: null,
 };
 
 describe('MemberDetailPage', () => {
@@ -84,6 +85,14 @@ describe('MemberDetailPage', () => {
     expect(element.querySelector('dl')?.textContent).toContain('Member');
     expect(element.querySelector('dl')?.textContent).toContain('Active');
     expect(element.querySelector('dl time')?.getAttribute('datetime')).toBe('2026-12-08T10:00:00Z');
+  });
+
+  it('shows the photo of the member when there is one', async () => {
+    const { element } = await render([loaded({ photoVersion: 'abc' })]);
+
+    expect(element.querySelector('app-avatar img')?.getAttribute('src')).toBe(
+      '/api/accounts/m1/photo?v=abc',
+    );
   });
 
   it('shows a blocked status', async () => {

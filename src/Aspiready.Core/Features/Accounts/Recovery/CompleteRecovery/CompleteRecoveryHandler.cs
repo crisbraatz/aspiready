@@ -76,7 +76,7 @@ public static class CompleteRecoveryHandler
         });
 
         return (
-            new CompleteRecoveryResult(CompleteRecoveryOutcome.Completed, account.Id, recoveryKey.Value, session.SessionId, session.Token),
+            new CompleteRecoveryResult(CompleteRecoveryOutcome.Completed, account.Id, recoveryKey.Value, session.SessionId, session.Token, account.Language, account.Appearance),
             new SendSecurityNotificationEmailCommand(account.Id, SecurityNotificationKind.AccountRecovered, now));
     }
 

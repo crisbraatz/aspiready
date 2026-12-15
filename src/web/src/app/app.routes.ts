@@ -8,8 +8,7 @@ export const routes: Routes = [
   },
   {
     path: 'account',
-    loadChildren: () =>
-      import('./features/accounts/security/security.routes').then((m) => m.securityRoutes),
+    loadChildren: () => import('./features/accounts/account.routes').then((m) => m.accountRoutes),
   },
   {
     path: 'organizations',

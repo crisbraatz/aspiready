@@ -44,6 +44,7 @@ function member(overrides: Partial<MemberResponse>): MemberResponse {
     name: 'Ana Barros',
     email: 'ana@example.com',
     isSelf: false,
+    photoVersion: null,
     ...overrides,
   };
 }

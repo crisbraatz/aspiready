@@ -1,5 +1,6 @@
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.SignIn.SignInWithPasskey;
 
@@ -44,10 +45,11 @@ internal static class SignInWithPasskeyEndpoint
     /// <param name="challengeCookie">The partial sign-in cookie.</param>
     /// <param name="antiforgery">Issues the antiforgery token for the new identity.</param>
     /// <param name="sessionOptions">The session lifetimes.</param>
+    /// <param name="localization">The localization settings of the installation.</param>
     /// <param name="logger">Records why a passkey was refused, without personal data.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <response code="200">The assertion was accepted. The body says whether a TOTP code is still required.</response>
+    /// <response code="200">The assertion was accepted. The body says whether a TOTP code is still required and, once the session exists, holds the language and appearance of the account.</response>
     /// <response code="400">The sign-in failed (code <c>signIn.failed</c>) or the antiforgery token is missing (code <c>antiforgery.invalid</c>).</response>
     /// <response code="429">Too many attempts (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>
     /// <response code="503">The request limiter is unavailable (code <c>rateLimit.unavailable</c>).</response>
@@ -58,6 +60,7 @@ internal static class SignInWithPasskeyEndpoint
         SignInChallengeCookie challengeCookie,
         IAntiforgery antiforgery,
         IOptions<SessionOptions> sessionOptions,
+        IOptions<LocalizationOptions> localization,
         ILogger<SignInWithPasskeyRequest> logger,
         HttpContext httpContext,
         CancellationToken cancellationToken)
@@ -68,6 +71,7 @@ internal static class SignInWithPasskeyEndpoint
         ArgumentNullException.ThrowIfNull(challengeCookie);
         ArgumentNullException.ThrowIfNull(antiforgery);
         ArgumentNullException.ThrowIfNull(sessionOptions);
+        ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(httpContext);
 
@@ -89,13 +93,13 @@ internal static class SignInWithPasskeyEndpoint
         {
             challengeCookie.Write(httpContext.Response, result.ChallengeId!.Value, result.AccountId!.Value, result.ChallengeExpiresAt!.Value);
             AntiforgeryTokens.Issue(antiforgery, httpContext);
-        }
-        else
-        {
-            SessionSignIn.Complete(httpContext, antiforgery, sessionOptions.Value, result.SessionToken!, result.SessionId!.Value, result.AccountId!.Value);
+
+            return TypedResults.Ok(new SignInResponse(TotpRequired: true, Language: null, Appearance: null));
         }
 
-        return TypedResults.Ok(new SignInResponse(result.Outcome == SignInWithPasskeyOutcome.TotpRequired));
+        SessionSignIn.Complete(httpContext, antiforgery, sessionOptions.Value, result.SessionToken!, result.SessionId!.Value, result.AccountId!.Value);
+
+        return TypedResults.Ok(new SignInResponse(TotpRequired: false, RequestLanguage.Resolve(localization.Value, result.Language), result.Appearance!.Value.ToString()));
     }
 
     private static async Task<SignInWithPasskeyCommand?> CreateCommandAsync(SignInWithPasskeyRequest request, SignInManager<Account> signInManager, ILogger logger, HttpContext httpContext)

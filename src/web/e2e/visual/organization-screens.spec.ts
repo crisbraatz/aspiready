@@ -65,7 +65,9 @@ test('@visual organization screens in every state', async ({
   }
 
   await submit.click();
-  await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: account.securityTitle, selected: true }),
+  ).toBeVisible();
   await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
   await captureAllSizes(page, prefix, 'security-configured');
 

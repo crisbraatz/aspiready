@@ -42,7 +42,7 @@ export class AttemptedErrorStateMatcher extends ErrorStateMatcher {
   }
 }
 
-export function totpCodeForm(): TotpCodeForm {
+export function totpCodeForm(formatProblem: ProblemCode = 'totp.code.format'): TotpCodeForm {
   const model = signal<TotpCodeModel>({ code: '' });
   const attempted = signal(false);
   const rejection = linkedSignal<string, ProblemCode | null>({
@@ -53,7 +53,7 @@ export function totpCodeForm(): TotpCodeForm {
     validate(path.code, ({ value }) =>
       isSixDigitCode(value())
         ? undefined
-        : { kind: 'format', message: problemMessage('totp.code.format') },
+        : { kind: 'format', message: problemMessage(formatProblem) },
     );
     validate(path.code, () => {
       const problem = rejection();

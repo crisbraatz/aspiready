@@ -10,4 +10,9 @@ export interface MemberResponse {
   email: string;
   /** Whether the member is the signed-in account. */
   isSelf: boolean;
+  /**
+   * The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the member has no photo.
+   * @nullable
+   */
+  photoVersion: string | null;
 }

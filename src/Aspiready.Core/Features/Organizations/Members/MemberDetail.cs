@@ -8,4 +8,5 @@ public sealed record MemberDetail(
     MembershipStatus Status,
     DateTimeOffset JoinedAt,
     bool IsSelf,
-    uint Version);
+    uint Version,
+    Guid? PhotoVersion);

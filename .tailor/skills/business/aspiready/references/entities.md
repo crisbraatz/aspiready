@@ -4,7 +4,7 @@
 
 | Entity | Notes |
 |---|---|
-| Account | Profile (name, optional photo), e-mail (confirmed), status (active, blocked), language and appearance preferences. No password. `LastAccessAt` is the last sign-in or authenticated use (written with the 5-minute session write; survives sign-out and expiry; null shows "Never"). `AdministrationVersion` (integer, starts at 1) is the `If-Match` version of the platform view, incremented by block, unblock, grant and revoke and checked explicitly under the account row lock; it is not a concurrency token. Blocked means no sign-in, no recovery and no session (a block deletes sessions, challenges, recoveries and grants); memberships stay unchanged. |
+| Account | Profile (name, optional photo), e-mail (confirmed), status (active, blocked), language and appearance preferences. No password. `LastAccessAt` is the last sign-in or authenticated use (written with the 5-minute session write; survives sign-out and expiry; null shows "Never"). `AdministrationVersion` (integer, starts at 1) is the `If-Match` version of the platform view, incremented by block, unblock, grant and revoke and checked explicitly under the account row lock; it is not a concurrency token. Blocked means no sign-in, no recovery and no session (a block deletes sessions, challenges, recoveries and grants); memberships stay unchanged. Profile and account adds `Appearance` (System, Light, Dark), `PhotoObjectId` and `PhotoContentType`, `ProfileVersion` (the `If-Match` version of the profile, separate from session writes) and the `Deleted` status with `DeletedAt`: an anonymous tombstone with name, e-mail, normalized fields, language and last access cleared, no credentials and a rotated security stamp; it keeps the id so audit and history resolve, never appears in platform views and its address is free for a new account. |
 | Platform administrator | A `PlatformAdministrators` row for an account: its presence means granted (`GrantedAt` reset on every grant), revoking deletes it, history lives in the audit. An active platform administrator is a row and an Active account. |
 | Passkey credential | Many per account; user verification required. |
 | TOTP authenticator | Optional, one per account; the secret is stored encrypted. |
@@ -12,6 +12,7 @@
 | Account recovery | One row per recovery attempt: HMAC of the normalized e-mail, the account when eligible, stage (`ProofPending`, then `SessionOpen`), state version, code hash and request/issue times, failed attempts (max 5), pending passkey, pending TOTP secret (encrypted) with its own attempts and confirmation, 15-minute expiry. Deleted on completion, cancel, exhaustion, regeneration or purge; abandoned rows never touch the account. |
 | Device session | Server-side row: hash of the cookie value, browser and system description, sign-in, last use (written at most every 5 minutes), idle and absolute expiry; current one labeled "this device". |
 | Sign-in challenge | The 5-minute partial sign-in between the passkey and the TOTP code, with its remaining attempts. |
+| Account e-mail change | One pending or confirmed change per account: new address, old address (for the notice), code hash, failed attempts (max 5), 15-minute expiry, state; confirmed rows are kept two hours so the old-address notice can be retried, then purged. Deleted on cancel, exhaustion, replacement or account deletion. |
 | Passkey challenge | Hash of an issued sign-in or grant assertion challenge; consumed once. |
 | Sensitive-operation grant | Single-use authorization for one action on one resource of one account (organization when applicable), with state, attempts and a 5-minute expiry. |
 | TOTP code use | Record that a code was accepted for an account, so it cannot be replayed inside its window. |
@@ -32,7 +33,7 @@ adopters add their features here.
 
 ## Object storage
 
-Account photos and organization logos in one private bucket (default `aspiready`), keyed per organization
-(`orgs/{organizationId}/logo/{objectId}`); logos are PNG, JPEG or WebP up to 1 MiB, never served through presigned
+Account photos and organization logos in one private bucket (default `aspiready`), keyed per account
+(`accounts/{accountId}/photo/{objectId}`) and per organization (`orgs/{organizationId}/logo/{objectId}`); logos are PNG, JPEG or WebP up to 1 MiB, never served through presigned
 URLs, and replaced objects are deleted by the Worker after the change commits. Placeholders with initials when
 absent or unavailable.

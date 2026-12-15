@@ -33,6 +33,28 @@ internal sealed class ProblemDetailsSchemaTransformer : IOpenApiSchemaTransforme
             },
         };
 
+        schema.Properties[ApiProblems.BlockersExtension] = BlockersSchema();
+
         return Task.CompletedTask;
+    }
+
+    private static OpenApiSchema BlockersSchema()
+    {
+        return new OpenApiSchema
+        {
+            Type = JsonSchemaType.Array,
+            Description = "Only with the code account.deletion.blocked: what stops the account from being deleted.",
+            Items = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Properties = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal)
+                {
+                    ["kind"] = new OpenApiSchema { Type = JsonSchemaType.String, Description = "Either platformAdministrator or organizationAdministrator." },
+                    ["organizationId"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null, Format = "uuid" },
+                    ["organizationName"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null },
+                    ["organizationStatus"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null, Description = "Either needsConfiguration, active or suspended." },
+                },
+            },
+        };
     }
 }

@@ -30,6 +30,7 @@ describe('membership dialogs', () => {
     isSelf: false,
     version: '7',
     viewerRole: 'administrator',
+    photoVersion: null,
   };
 
   async function render<T>(

@@ -17,4 +17,9 @@ export interface PlatformAccountResponse {
    * @nullable
    */
   lastAccessAt: string | null;
+  /**
+   * The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the account has no photo.
+   * @nullable
+   */
+  photoVersion: string | null;
 }

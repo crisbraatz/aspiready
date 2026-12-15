@@ -2,7 +2,7 @@
   class="-mx-3 flex min-h-12 items-center gap-4 rounded-control px-3 py-3 text-on-surface no-underline hover:bg-surface focus-visible:bg-surface"
   [routerLink]="member().link"
 >
-  <app-avatar [name]="member().name" />
+  <app-avatar [name]="member().name" [photoUrl]="photoUrl()" />
   <span class="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-6">
     <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:flex-1">
       <span class="min-w-0 text-base/6 font-medium break-words">{{ member().name }}</span>

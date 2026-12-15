@@ -60,7 +60,7 @@
       @if (member(); as current) {
         <header class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_auto] md:items-center">
           <div class="flex min-w-0 items-center gap-4 md:col-start-1">
-            <app-avatar size="large" [name]="current.name" />
+            <app-avatar size="large" [name]="current.name" [photoUrl]="photoUrl()" />
             <div class="flex min-w-0 flex-col">
               <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
                 {{ current.name }}

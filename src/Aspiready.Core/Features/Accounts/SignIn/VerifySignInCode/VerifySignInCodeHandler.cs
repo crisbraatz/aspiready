@@ -129,7 +129,7 @@ public static class VerifySignInCodeHandler
 
         await DeviceSessionEnder.EndByTokenHashAsync(platform, command.PreviousSessionTokenHash, cancellationToken).ConfigureAwait(false);
 
-        return new VerifySignInCodeResult(VerifySignInCodeOutcome.SignedIn, AttemptsRemaining: 0, account.Id, session.SessionId, session.Token);
+        return new VerifySignInCodeResult(VerifySignInCodeOutcome.SignedIn, AttemptsRemaining: 0, account.Id, session.SessionId, session.Token, account.Language, account.Appearance);
     }
 
     private static async Task DeleteChallengeAsync(PlatformDbContext platform, Guid challengeId, CancellationToken cancellationToken)

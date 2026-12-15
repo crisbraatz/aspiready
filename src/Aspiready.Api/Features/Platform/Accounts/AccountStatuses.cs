@@ -10,6 +10,7 @@ internal static class AccountStatuses
         {
             AccountStatus.Active => "active",
             AccountStatus.Blocked => "blocked",
+            AccountStatus.Deleted => "deleted",
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown account status."),
         };
     }

@@ -22,6 +22,7 @@ import { LanguagePreference } from '../../../../core/language/language-preferenc
 import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
+import { accountPhotoUrl } from '../../../../shared/account-photo/account-photo-url';
 import { Avatar } from '../../../../shared/avatar/avatar';
 import { Chip, ChipTone } from '../../../../shared/chip/chip';
 import { DateTimePipe } from '../../../../shared/date-time/date-time-pipe';
@@ -66,9 +67,18 @@ interface AccountOrganizationRow {
   readonly statusTone: ChipTone;
 }
 
+function membershipOf(status: string): { readonly tone: ChipTone; readonly text: string } {
+  switch (status) {
+    case 'blocked':
+      return { tone: 'error', text: $localize`:@@platform.account.membership.blocked:Blocked` };
+    default:
+      return { tone: 'success', text: $localize`:@@platform.account.membership.active:Active` };
+  }
+}
+
 function toRow(organization: PlatformAccountOrganizationResponse): AccountOrganizationRow {
   const status = platformStatusOf(organization.organizationStatus);
-  const blocked = organization.membershipStatus === 'blocked';
+  const membership = membershipOf(organization.membershipStatus);
 
   return {
     organizationId: organization.organizationId,
@@ -76,10 +86,8 @@ function toRow(organization: PlatformAccountOrganizationResponse): AccountOrgani
     logoVersion: organization.logoVersion,
     link: ['/platform/organizations', organization.organizationId],
     roleText: roleLabel(organization.role),
-    membershipTone: blocked ? 'error' : 'success',
-    membershipText: blocked
-      ? $localize`:@@platform.account.membership.blocked:Blocked`
-      : $localize`:@@platform.account.membership.active:Active`,
+    membershipTone: membership.tone,
+    membershipText: membership.text,
     statusText: platformStatusLabel(status),
     statusTone: platformStatusTone(status),
   };
@@ -118,6 +126,11 @@ export class PlatformAccountDetailPage implements OnInit {
 
   protected readonly state = signal<DetailState>('loading');
   protected readonly account = signal<PlatformAccountDetailResponse | null>(null);
+  protected readonly photoUrl = computed(() => {
+    const current = this.account();
+
+    return current === null ? null : accountPhotoUrl(current.accountId, current.photoVersion);
+  });
   protected readonly organizations =
     signal<PlatformPage<PlatformAccountOrganizationResponse> | null>(null);
   protected readonly message = signal<DetailMessage | null>(null);

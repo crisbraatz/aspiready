@@ -1,3 +1,4 @@
+import type { ProblemDetailsBlockersItem } from './problemDetailsBlockersItem';
 import type { ProblemDetailsErrors } from './problemDetailsErrors';
 
 export interface ProblemDetails {
@@ -18,4 +19,6 @@ export interface ProblemDetails {
   code?: string;
   /** Field errors keyed by the field name. Each value lists the codes of that field. */
   errors?: ProblemDetailsErrors;
+  /** Only with the code account.deletion.blocked: what stops the account from being deleted. */
+  blockers?: ProblemDetailsBlockersItem[];
 }

@@ -1,0 +1,215 @@
+@let currentStep = step();
+<h2 #heading mat-dialog-title tabindex="-1" class="outline-none">{{ title() }}</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <app-step-progress [current]="stepNumber()" [total]="totalSteps" />
+    @switch (currentStep) {
+      @case ('passkey') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@emailChange.dialog.passkey.body">
+          Use your passkey to start changing your e-mail address.
+        </p>
+      }
+      @case ('code') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@emailChange.dialog.code.body">
+          Enter the 6‑digit code from your authenticator app to start changing your e-mail address.
+        </p>
+      }
+      @case ('address') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@emailChange.dialog.address.body">
+          We'll send a 6‑digit code to the new address to confirm it's yours.
+        </p>
+      }
+      @case ('verify') {
+        <p class="m-0 text-base/[25px] text-muted" i18n="@@emailChange.dialog.verify.body">
+          If this address can be used, we sent a 6‑digit code to it. It expires in 15 minutes.
+        </p>
+      }
+      @default never;
+    }
+    @if (noticeMessage() ?? failure(); as message) {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ message }}
+      </div>
+    }
+    @if (rateLimitSeconds(); as seconds) {
+      <app-rate-limit-notice [seconds]="seconds" (elapsed)="clearRateLimit()" />
+    }
+    @if (currentStep === 'code') {
+      <form
+        id="change-email-code-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="continueWithCode($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+          <mat-label i18n="@@emailChange.dialog.code.label">Authenticator code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            spellcheck="false"
+            [errorStateMatcher]="authenticatorCode.errorStateMatcher"
+            [formField]="authenticatorCode.form.code"
+          />
+          @if (authenticatorCode.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+        <div role="status" class="text-sm/5 text-muted empty:hidden">
+          @let attempts = attemptsRemaining();
+          @if (attempts !== null) {
+            <span i18n="@@emailChange.dialog.code.attempts">{attempts, plural,
+              =1 {1 attempt left}
+              other {{{ attempts }} attempts left}
+            }</span>
+          }
+        </div>
+      </form>
+    } @else if (currentStep === 'address') {
+      <form
+        id="change-email-address-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="sendCode($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n="@@emailChange.dialog.address.label">New e-mail address</mat-label>
+          <input
+            matInput
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            spellcheck="false"
+            [errorStateMatcher]="address.errorStateMatcher"
+            [formField]="address.form.email"
+          />
+          @if (address.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+      </form>
+    } @else if (currentStep === 'verify') {
+      <form
+        id="change-email-verify-form"
+        class="flex flex-col gap-2"
+        novalidate
+        (submit)="confirm($event)"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+          <mat-label i18n="@@emailChange.dialog.verify.label">Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            spellcheck="false"
+            [errorStateMatcher]="emailCode.errorStateMatcher"
+            [formField]="emailCode.form.code"
+          />
+          @if (emailCode.errorMessage(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+      </form>
+      @if (remainingSeconds() > 0) {
+        <p class="m-0 text-sm/5 text-muted tabular-nums">
+          <span i18n="@@emailChange.dialog.verify.resendIn"
+            >Send a new code in {{ countdown() }}</span
+          >
+        </p>
+      } @else {
+        <button
+          mat-button
+          disabledInteractive
+          type="button"
+          class="self-start"
+          [disabled]="busy()"
+          i18n="@@emailChange.dialog.verify.resend"
+          (click)="resend()"
+        >
+          Send a new code
+        </button>
+      }
+      <div role="status" class="text-sm/5 text-muted empty:hidden">
+        @if (resent()) {
+          <span i18n="@@emailChange.dialog.verify.resent"
+            >If this address can be used, a new code is on its way.</span
+          >
+        }
+      </div>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @switch (currentStep) {
+    @case ('passkey') {
+      <button mat-button type="button" i18n="@@emailChange.dialog.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        (click)="usePasskey()"
+      >
+        @if (busy()) {
+          <span i18n="@@emailChange.dialog.waiting">Waiting for your device…</span>
+        } @else {
+          <span i18n="@@emailChange.dialog.passkey.use">Confirm with passkey</span>
+        }
+      </button>
+    }
+    @case ('code') {
+      <button mat-button type="button" i18n="@@emailChange.dialog.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="change-email-code-form"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        i18n="@@emailChange.dialog.code.submit"
+      >
+        Continue
+      </button>
+    }
+    @case ('address') {
+      <button mat-button type="button" i18n="@@emailChange.dialog.cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="change-email-address-form"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        i18n="@@emailChange.dialog.address.submit"
+      >
+        Send code
+      </button>
+    }
+    @case ('verify') {
+      <button mat-button type="button" i18n="@@emailChange.dialog.verify.cancel" (click)="cancel()">
+        Cancel change
+      </button>
+      <button
+        mat-flat-button
+        disabledInteractive
+        type="submit"
+        form="change-email-verify-form"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        i18n="@@emailChange.dialog.verify.submit"
+      >
+        Confirm
+      </button>
+    }
+    @default never;
+  }
+</mat-dialog-actions>

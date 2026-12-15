@@ -46,7 +46,7 @@ internal static class BlockAccountEndpoint
     /// <response code="400">The antiforgery token is missing (code <c>antiforgery.invalid</c>).</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     /// <response code="403">The account is not an active platform administrator (code <c>authorization.forbidden</c>).</response>
-    /// <response code="404">The account does not exist (code <c>account.notFound</c>).</response>
+    /// <response code="404">The account does not exist or was deleted (code <c>account.notFound</c>).</response>
     /// <response code="409">The account is the caller (code <c>account.self</c>) or blocking it would leave the platform without an active administrator (code <c>account.lastPlatformAdministrator</c>).</response>
     /// <response code="412">The version is missing or stale, or the account is not active (code <c>account.versionMismatch</c>).</response>
     /// <response code="429">Too many changes (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>

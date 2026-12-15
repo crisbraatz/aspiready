@@ -20,6 +20,11 @@ export class LanguagePreference {
     const { pathname, search, hash } = this.document.location;
     this.document.location.assign(`${withLanguagePrefix(pathname, code)}${search}${hash}`);
   }
+
+  openInLanguage(code: LanguageCode, url: string): void {
+    this.save(code);
+    this.document.location.assign(`/${code}${url}`);
+  }
 }
 
 function withLanguagePrefix(pathname: string, code: LanguageCode): string {

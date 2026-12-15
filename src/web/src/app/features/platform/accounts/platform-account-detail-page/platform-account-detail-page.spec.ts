@@ -30,6 +30,7 @@ const detail: PlatformAccountDetailResponse = {
   activeSessionCount: '2',
   isSelf: false,
   version: '5',
+  photoVersion: null,
 };
 
 function organization(
@@ -145,6 +146,14 @@ describe('PlatformAccountDetailPage', () => {
     );
     expect(element.querySelectorAll('dl time')[1].getAttribute('datetime')).toBe(
       '2026-12-09T09:12:00Z',
+    );
+  });
+
+  it('shows the photo of the account when there is one', async () => {
+    const { element } = await render([loadedAccount({ photoVersion: 'abc' })]);
+
+    expect(element.querySelector('app-avatar img')?.getAttribute('src')).toBe(
+      '/api/accounts/a1/photo?v=abc',
     );
   });
 

@@ -26,6 +26,7 @@ public static class IdentityStoreExtensions
             serviceProvider.GetRequiredService<PlatformDbContext>(),
             serviceProvider.GetRequiredService<IdentityErrorDescriber>(),
             serviceProvider.GetRequiredService<IDataProtectionProvider>()));
+        _ = services.AddScoped(serviceProvider => (IUserEmailStore<Account>)serviceProvider.GetRequiredService<IUserStore<Account>>());
         _ = services.AddScoped(serviceProvider => (IUserPasskeyStore<Account>)serviceProvider.GetRequiredService<IUserStore<Account>>());
         _ = services.AddScoped(serviceProvider => (IUserAuthenticationTokenStore<Account>)serviceProvider.GetRequiredService<IUserStore<Account>>());
         _ = services.AddScoped(serviceProvider => (IUserAuthenticatorKeyStore<Account>)serviceProvider.GetRequiredService<IUserStore<Account>>());

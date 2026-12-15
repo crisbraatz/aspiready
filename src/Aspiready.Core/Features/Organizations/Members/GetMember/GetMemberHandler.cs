@@ -32,7 +32,8 @@ public static class GetMemberHandler
                 membership.Status,
                 membership.JoinedAt,
                 account.Id == query.AccountId,
-                membership.Version))
+                membership.Version,
+                account.PhotoObjectId))
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 

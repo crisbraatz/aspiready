@@ -6,7 +6,9 @@ public sealed record SignInWithPasskeyResult(
     Guid? SessionId,
     string? SessionToken,
     Guid? ChallengeId,
-    DateTimeOffset? ChallengeExpiresAt)
+    DateTimeOffset? ChallengeExpiresAt,
+    string? Language,
+    AccountAppearance? Appearance)
 {
-    public static SignInWithPasskeyResult Failed { get; } = new(SignInWithPasskeyOutcome.Failed, AccountId: null, SessionId: null, SessionToken: null, ChallengeId: null, ChallengeExpiresAt: null);
+    public static SignInWithPasskeyResult Failed { get; } = new(SignInWithPasskeyOutcome.Failed, AccountId: null, SessionId: null, SessionToken: null, ChallengeId: null, ChallengeExpiresAt: null, Language: null, Appearance: null);
 }

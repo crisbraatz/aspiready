@@ -6,11 +6,17 @@ public static class AccountEmailLanguage
 {
     public static string Choose(LocalizationOptions localization, Account account)
     {
-        ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(account);
+
+        return Choose(localization, account.Language);
+    }
+
+    public static string Choose(LocalizationOptions localization, string accountLanguage)
+    {
+        ArgumentNullException.ThrowIfNull(localization);
 
         return string.Equals(localization.Mode, LocalizationMode.SingleLanguage, StringComparison.Ordinal)
             ? localization.Language
-            : account.Language;
+            : accountLanguage;
     }
 }

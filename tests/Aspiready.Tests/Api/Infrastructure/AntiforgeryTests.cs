@@ -13,6 +13,10 @@ public sealed class AntiforgeryTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await IntegrationFixture.ResetSharedAsync().ConfigureAwait(false);
+
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(false);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(false);
+        await PlatformScope.EnsureInstallationSecretAsync(api.Services, fixture.Time).ConfigureAwait(false);
     }
 
     public ValueTask DisposeAsync()
@@ -166,11 +170,35 @@ public sealed class AntiforgeryTests : IAsyncLifetime
         using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
     }
 
+    [Theory]
+    [InlineData("PUT", "/api/account/name")]
+    [InlineData("PUT", "/api/account/photo")]
+    [InlineData("DELETE", "/api/account/photo")]
+    [InlineData("PUT", "/api/account/language")]
+    [InlineData("PUT", "/api/account/appearance")]
+    [InlineData("POST", "/api/account/email-change")]
+    [InlineData("POST", "/api/account/email-change/resend")]
+    [InlineData("DELETE", "/api/account/email-change")]
+    [InlineData("POST", "/api/account/email-change/confirmation")]
+    [InlineData("DELETE", "/api/account")]
+    public async Task EveryStateChangingRouteOfTheProfileAndAccountFeatureRejectsARequestWithoutTheAntiforgeryToken(string method, string path)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        Guid accountId = await PlatformScope.CreateAccountAsync(api.Services).ConfigureAwait(true);
+        using ApiSession session = await SessionSeed.SignedInAsync(api, await SessionSeed.StartAsync(fixture, accountId).ConfigureAwait(true)).ConfigureAwait(true);
+        using HttpContent content = string.Equals(path, "/api/account/photo", StringComparison.Ordinal) && string.Equals(method, "PUT", StringComparison.Ordinal) ? new ByteArrayContent(LogoRequests.Png()) { Headers = { ContentType = new("image/png") } } : JsonContent.Create(new { });
+        using HttpRequestMessage request = new(new HttpMethod(method), new Uri(path, UriKind.Relative)) { Content = content };
+
+        using HttpResponseMessage response = await session.SendAsync(request).ConfigureAwait(true);
+
+        using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "antiforgery.invalid").ConfigureAwait(true);
+    }
+
     [Fact]
     public async Task ValidHeaderPassesTheFilterAndReachesTheEndpoint()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
-        _ = await InvitationSeed.InstallerAsync(fixture).ConfigureAwait(true);
         ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
         using ApiSession session = new(api);
         await session.RefreshAntiforgeryAsync().ConfigureAwait(true);

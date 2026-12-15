@@ -66,7 +66,7 @@ public static class SignInWithPasskeyHandler
 
         _ = platform.SignInChallenges.Add(challenge);
 
-        return new SignInWithPasskeyResult(SignInWithPasskeyOutcome.TotpRequired, account.Id, SessionId: null, SessionToken: null, challenge.Id, challenge.ExpiresAt);
+        return new SignInWithPasskeyResult(SignInWithPasskeyOutcome.TotpRequired, account.Id, SessionId: null, SessionToken: null, challenge.Id, challenge.ExpiresAt, Language: null, Appearance: null);
     }
 
     private static async Task<SignInWithPasskeyResult> StartSessionAsync(
@@ -82,6 +82,6 @@ public static class SignInWithPasskeyHandler
 
         await DeviceSessionEnder.EndByTokenHashAsync(platform, command.PreviousSessionTokenHash, cancellationToken).ConfigureAwait(false);
 
-        return new SignInWithPasskeyResult(SignInWithPasskeyOutcome.SignedIn, account.Id, session.SessionId, session.Token, ChallengeId: null, ChallengeExpiresAt: null);
+        return new SignInWithPasskeyResult(SignInWithPasskeyOutcome.SignedIn, account.Id, session.SessionId, session.Token, ChallengeId: null, ChallengeExpiresAt: null, account.Language, account.Appearance);
     }
 }

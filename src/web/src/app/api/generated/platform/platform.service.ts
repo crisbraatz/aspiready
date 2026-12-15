@@ -137,7 +137,7 @@ function filterParams(
 export class PlatformService {
   private readonly http = inject(HttpClient);
   /**
-   * Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. A page beyond the last returns the last page.
+   * Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. Deleted accounts never appear. A page beyond the last returns the last page.
    * The response is never stored by caches.
    * @summary Lists the accounts of the installation.
    */

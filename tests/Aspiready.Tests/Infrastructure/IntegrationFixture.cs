@@ -34,6 +34,8 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         MessagingHostingExtensions.SecurityNotificationEmailQueue,
         MessagingHostingExtensions.MembershipNotificationEmailQueue,
         MessagingHostingExtensions.RecoveryCodeEmailQueue,
+        MessagingHostingExtensions.EmailChangeEmailQueue,
+        MessagingHostingExtensions.AccountDeletionEmailQueue,
         MessagingHostingExtensions.OrganizationProvisioningQueue,
         MessagingHostingExtensions.ObjectStorageCleanupQueue,
     ];

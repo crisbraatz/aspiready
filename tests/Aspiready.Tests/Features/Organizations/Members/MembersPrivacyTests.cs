@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -80,7 +81,7 @@ public sealed class MembersPrivacyTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, unblocked.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
 
-        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count >= 7, "the invitation and notification e-mails are delivered").ConfigureAwait(true);
+        await Eventually.HoldsAsync(() => GuaranteedEmailsDelivered(fixture), "the e-mails that no later change can supersede are delivered").ConfigureAwait(true);
 
         string[] personal = [AdministratorName, AdministratorEmail, TargetName, TargetEmail, InviteeEmail, ChangedEmail, CancelledEmail, OrganizationName];
 
@@ -88,6 +89,16 @@ public sealed class MembersPrivacyTests : IAsyncLifetime
         AssertNoneIn(traces.Values, personal);
         AssertNoneIn(await AuditTextAsync(fixture, cancellationToken).ConfigureAwait(true), personal);
         Assert.NotEmpty(traces.Values);
+    }
+
+    private static bool GuaranteedEmailsDelivered(IntegrationFixture fixture)
+    {
+        // The invitations to the first and the cancelled address are skipped when the change reaches them while still pending,
+        // so only the last invitation and the four notifications to the member are certain.
+        IReadOnlyList<EmailContent> delivered = fixture.Emails.Delivered;
+
+        return delivered.Any(email => string.Equals(email.RecipientAddress, ChangedEmail, StringComparison.OrdinalIgnoreCase))
+            && delivered.Count(email => string.Equals(email.RecipientAddress, TargetEmail, StringComparison.OrdinalIgnoreCase)) >= 4;
     }
 
     private static async Task<HttpResponseMessage> Change(ApiSession session, MemberScenario scenario, Guid target, HttpMethod method, string suffix, object? body)

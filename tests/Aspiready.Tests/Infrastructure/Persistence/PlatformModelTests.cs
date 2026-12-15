@@ -25,6 +25,7 @@ public sealed class PlatformModelTests : IAsyncLifetime
 
     private static readonly string[] ExpectedTables =
     [
+        "AccountEmailChanges",
         "AccountRecoveries",
         "AspNetUsers",
         "AspNetUserPasskeys",

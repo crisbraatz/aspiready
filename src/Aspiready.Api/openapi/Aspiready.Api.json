@@ -512,7 +512,7 @@
         },
         "responses": {
           "200": {
-            "description": "The assertion was accepted. The body says whether a TOTP code is still required.",
+            "description": "The assertion was accepted. The body says whether a TOTP code is still required and, once the session exists, holds the language and appearance of the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -668,8 +668,15 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "The session was created and the cookie is set."
+          "200": {
+            "description": "The session was created and the cookie is set. The body holds the language and appearance of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifySignInCodeResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "The code is wrong or already used (code `totp.codeInvalid` with `attemptsRemaining`), it is not six digits (code `totp.code.format`), there is no valid partial sign-in (code `signIn.challengeInvalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
@@ -1150,7 +1157,7 @@
         "operationId": "CompleteRecovery",
         "responses": {
           "201": {
-            "description": "The recovery is complete. The body holds the new recovery key and the new session cookie is set.",
+            "description": "The recovery is complete. The body holds the new recovery key, the language and appearance of the account, and the new session cookie is set.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1431,6 +1438,185 @@
         }
       }
     },
+    "/api/account/profile": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Returns the profile of the signed-in account.",
+        "description": "The profile belongs to the signed-in account itself. The `ETag` header and the `version` field hold the profile version to send in the `If-Match` header of the changes. The response is never stored by caches.",
+        "operationId": "GetProfile",
+        "responses": {
+          "200": {
+            "description": "The profile of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/deletion": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Lists what stops the signed-in account from being deleted.",
+        "description": "An account cannot be deleted while it is the only active platform administrator or the only active administrator of an organization, whatever the status of that organization (active, suspended or still needing configuration). Someone else has to take over first. The list is a preview: the deletion checks it again at the moment it runs.",
+        "operationId": "GetAccountDeletion",
+        "responses": {
+          "200": {
+            "description": "The blockers, empty when the account can be deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/email-change": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Cancels the pending e-mail change of the signed-in account.",
+        "description": "Deletes the unfinished request and its code. It answers the same when there is none.",
+        "operationId": "CancelEmailChange",
+        "responses": {
+          "204": {
+            "description": "There is no pending e-mail change any more."
+          },
+          "400": {
+            "description": "The antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Asks to change the e-mail address of the signed-in account.",
+        "description": "Needs a ready grant for `email.change`, which is consumed once the address passed the format and same-address checks. A free address and an address that already has an account get the same answer and the same work: only the e-mail that reaches the new address differs, a 6-digit code for a free one and a notice without code for a taken one.\nThe request replaces any earlier unfinished request of the account and expires after 15 minutes. At most three messages per address and hour are sent, counted only for requests with a usable grant; the answer never reveals whether one was sent. Nothing changes on the account until the code is confirmed.",
+        "operationId": "RequestEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "The request was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The address is not valid (code `emailChange.email.format`), is the current address (code `emailChange.sameAddress`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, used, of another account or for another action (code `grant.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (code `rateLimit.exceeded`), or the notice of the previous change is still being sent. The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/account/sessions": {
       "get": {
         "tags": [
@@ -1547,6 +1733,658 @@
           },
           "401": {
             "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/name": {
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Changes the name of the signed-in account.",
+        "description": "The request carries the profile version read from the profile in the `If-Match` header; an older or missing version is refused so a stale page never overwrites a newer change. A change increments the version.",
+        "operationId": "ChangeName",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The name was changed."
+          },
+          "400": {
+            "description": "The name (codes `account.name.required`, `account.name.tooLong`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/language": {
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Changes the language of pages and e-mails for the signed-in account.",
+        "description": "The last change wins, so the request carries no `If-Match` header. In single-language installations only the configured language is accepted.",
+        "operationId": "ChangeLanguage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeLanguageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The language was changed."
+          },
+          "400": {
+            "description": "The language is not supported (code `account.language.unsupported`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/appearance": {
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Changes the appearance of the pages for the signed-in account.",
+        "description": "The last change wins, so the request carries no `If-Match` header.",
+        "operationId": "ChangeAppearance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAppearanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The appearance was changed."
+          },
+          "400": {
+            "description": "The appearance is not supported (code `account.appearance.unsupported`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/photo": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Removes the profile photo of the signed-in account.",
+        "description": "The request carries the profile version in the `If-Match` header. Removing when there is no photo succeeds without a change. The stored image is deleted afterwards.",
+        "operationId": "RemoveAccountPhoto",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The account has no photo."
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Stores the profile photo of the signed-in account.",
+        "description": "The body is the raw image: PNG, JPEG or WebP of at most 1 MB (1,048,576 bytes). The real format comes from the leading bytes of the file, whatever `Content-Type` says.\nThe request carries the profile version in the `If-Match` header: a missing or malformed value is refused before the body is read, a stale one before the photo is stored, and a change increments it. The previous photo is removed from the storage afterwards. The new photo version changes the image address, so caches never show an old photo.",
+        "operationId": "UploadAccountPhoto",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The photo is stored. The body holds its version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadAccountPhotoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The image is larger than 1 MB (code `account.photo.tooLarge`), is not a PNG, JPEG or WebP image (code `account.photo.unsupported`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not exist (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale (code `account.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many uploads (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The file storage is unavailable (code `storage.unavailable`) or the request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/email-change/resend": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Requests a new code for the pending e-mail change.",
+        "description": "Accepted only 60 seconds or more after the previous code request; earlier requests answer 429 with the seconds to wait in `Retry-After`.\nThe new code replaces the previous one once it is sent, the failed attempts are kept and the request expires 15 minutes after this one. Like the first request, the answer never reveals whether a message was sent, and at most three messages per address and hour are sent.",
+        "operationId": "ResendEmailChangeCode",
+        "responses": {
+          "202": {
+            "description": "The request was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChangeRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "There is no e-mail change waiting for a code (code `emailChange.notPending`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A code was requested less than 60 seconds ago or there are too many requests (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/email-change/confirmation": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Confirms the new e-mail address with the code sent to it.",
+        "description": "A missing, expired, wrong, replaced or already used code, and a request whose address already has an account, all answer the same `emailChange.codeInvalid`. At most five wrong codes are allowed per request; the fifth deletes it.\nSuccess changes the e-mail address and the sign-in name of the account and keeps every session, passkey, authenticator, recovery key and membership. Recoveries in progress end, and the previous address receives a notice. Values that are not six digits are rejected with a field error and do not count as an attempt.",
+        "operationId": "ConfirmEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The e-mail address was changed."
+          },
+          "400": {
+            "description": "The code is not valid (code `emailChange.codeInvalid`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address was taken by another account in the meantime (code `emailChange.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Deletes the signed-in account for good.",
+        "description": "Needs a ready grant for `account.delete` and the typed e-mail address of the account. It is immediate and cannot be undone: passkeys, authenticator, recovery key, sessions, pending e-mail change, photo, name and e-mail address are erased, the account leaves every organization and the address can be used again by a new account. What remains is an anonymous record that keeps the history (audit entries, who invited whom) consistent.\nThe request is refused while the account is the only active platform administrator or the only active administrator of an organization; the answer lists the blockers. The check runs under the same locks as the role and platform changes, so two last administrators deleting at once cannot both succeed.\nThe person receives a confirmation e-mail and the active administrators of the organizations the account belonged to receive a notice that a member deleted their account, without the name. The response clears the session cookie.",
+        "operationId": "DeleteAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The account was deleted and the session cookie cleared."
+          },
+          "400": {
+            "description": "The typed e-mail address is empty or does not match the account (code `account.deletion.emailMismatch` on the field `email`) or the antiforgery token is missing or invalid (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The grant is missing (code `grant.required`) or is unknown, expired, not ready, used, of another account or for another action (code `grant.invalid`). The grant is consumed only when nothing else refused the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account is the only active platform administrator or the only active administrator of an organization (code `account.deletion.blocked`, with the `blockers` list).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2062,6 +2900,69 @@
           },
           "409": {
             "description": "TOTP is not enabled (code `totp.notEnabled`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/{accountId}/photo": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Returns the profile photo of an account.",
+        "description": "Only the account itself, accounts that share an active organization with it and platform administrators can read the photo. Administrators of an organization can also read the photo of its blocked members. Everyone else gets the same answer as for an account without a photo.\nThe image is served with its verified type, `X-Content-Type-Options: nosniff`, an inline disposition, a sandboxing content security policy and a one-year immutable private cache. The `v` value changes with every photo, so a new photo has a new address.",
+        "operationId": "GetAccountPhoto",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The identifier of the account that owns the photo.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "v",
+            "in": "query",
+            "description": "The photo version from the profile, member or account response. A version that is not the current one is not found.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account has no such photo or the signed-in account may not see it (code `account.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The file storage is unavailable (code `storage.unavailable`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3882,7 +4783,7 @@
           "Platform"
         ],
         "summary": "Lists the accounts of the installation.",
-        "description": "Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. A page beyond the last returns the last page.\nThe response is never stored by caches.",
+        "description": "Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. Deleted accounts never appear. A page beyond the last returns the last page.\nThe response is never stored by caches.",
         "operationId": "ListPlatformAccounts",
         "parameters": [
           {
@@ -3896,7 +4797,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Either `all` (the default), `active` or `blocked`.",
+            "description": "Either `all` (the default), `active`, or `blocked`.",
             "schema": {
               "type": "string"
             }
@@ -4011,7 +4912,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4088,7 +4989,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4169,7 +5070,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4288,7 +5189,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4419,7 +5320,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4550,7 +5451,7 @@
             }
           },
           "404": {
-            "description": "The account does not exist (code `account.notFound`).",
+            "description": "The account does not exist or was deleted (code `account.notFound`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5546,6 +6447,22 @@
         },
         "description": "The result of accepting an invitation."
       },
+      "AccountDeletionResponse": {
+        "required": [
+          "blockers"
+        ],
+        "type": "object",
+        "properties": {
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeletionBlockerResponse"
+            },
+            "description": "The blockers. Empty when the account can be deleted."
+          }
+        },
+        "description": "What currently stops the signed-in account from being deleted."
+      },
       "AccountSecurityResponse": {
         "required": [
           "name",
@@ -5628,6 +6545,38 @@
         },
         "description": "The grant that was started and the passkey options that continue the ceremony."
       },
+      "ChangeAppearanceRequest": {
+        "required": [
+          "appearance"
+        ],
+        "type": "object",
+        "properties": {
+          "appearance": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `System`, `Light` or `Dark`."
+          }
+        },
+        "description": "The appearance of the pages for the signed-in account."
+      },
+      "ChangeLanguageRequest": {
+        "required": [
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `en`, `pt-BR` or `es`. In single-language installations only the configured language is accepted."
+          }
+        },
+        "description": "The language of pages and e-mails for the signed-in account."
+      },
       "ChangeMemberInvitationRecipientRequest": {
         "required": [
           "email"
@@ -5660,6 +6609,22 @@
         },
         "description": "The new role of a member."
       },
+      "ChangeNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The display name; whitespace is trimmed and collapsed, 1 to 100 characters."
+          }
+        },
+        "description": "The new name of the signed-in account."
+      },
       "ChangeOrganizationInvitationRecipientRequest": {
         "required": [
           "email",
@@ -5686,13 +6651,23 @@
       },
       "CompleteRecoveryResponse": {
         "required": [
-          "recoveryKey"
+          "recoveryKey",
+          "language",
+          "appearance"
         ],
         "type": "object",
         "properties": {
           "recoveryKey": {
             "type": "string",
             "description": "The new recovery key in groups of four characters. It is shown once and only its hash is stored."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language of the account (the configured language in single-language installations): `en`, `pt-BR` or `es`."
+          },
+          "appearance": {
+            "type": "string",
+            "description": "Either `System`, `Light` or `Dark`."
           }
         },
         "description": "The result of completing the recovery."
@@ -5712,6 +6687,22 @@
           }
         },
         "description": "The configuration of an organization."
+      },
+      "ConfirmEmailChangeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The 6-digit code; spaces are ignored."
+          }
+        },
+        "description": "The code sent to the new address."
       },
       "ConfirmRecoveryTotpRequest": {
         "required": [
@@ -5813,6 +6804,69 @@
         },
         "description": "The name the invitee typed on the first step."
       },
+      "DeleteAccountRequest": {
+        "required": [
+          "grantId",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `account.delete` ceremony.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address of the account, typed by the person. The match ignores letter case."
+          }
+        },
+        "description": "The proof that the person is present and wants this account deleted."
+      },
+      "DeletionBlockerResponse": {
+        "required": [
+          "kind",
+          "organizationId",
+          "organizationName",
+          "organizationStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Either `platformAdministrator` (the account is the only active platform administrator) or `organizationAdministrator` (the account is the only active administrator of an organization)."
+          },
+          "organizationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization, for `organizationAdministrator`. Otherwise null.",
+            "format": "uuid"
+          },
+          "organizationName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The organization name, for `organizationAdministrator`. Null otherwise and until the organization is configured."
+          },
+          "organizationStatus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `needsConfiguration`, `active` or `suspended`, for `organizationAdministrator`. Otherwise null."
+          }
+        },
+        "description": "Something that stops the signed-in account from being deleted until it is solved."
+      },
       "DeviceSessionResponse": {
         "required": [
           "id",
@@ -5870,6 +6924,26 @@
           }
         },
         "description": "Turns TOTP off."
+      },
+      "EmailChangeRequestResponse": {
+        "required": [
+          "resendAvailableAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "resendAvailableAt": {
+            "type": "string",
+            "description": "When a new code can be requested.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the request expires if the code is not used.",
+            "format": "date-time"
+          }
+        },
+        "description": "The timing of an e-mail change request."
       },
       "ExchangeInvitationTokenRequest": {
         "required": [
@@ -6036,7 +7110,8 @@
           "joinedAt",
           "isSelf",
           "version",
-          "viewerRole"
+          "viewerRole",
+          "photoVersion"
         ],
         "type": "object",
         "properties": {
@@ -6082,6 +7157,14 @@
           "viewerRole": {
             "type": "string",
             "description": "The role of the signed-in account in the organization, either `administrator` or `member`."
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the member has no photo.",
+            "format": "uuid"
           }
         },
         "description": "The detail of a member of an organization."
@@ -6091,7 +7174,8 @@
           "accountId",
           "name",
           "email",
-          "isSelf"
+          "isSelf",
+          "photoVersion"
         ],
         "type": "object",
         "properties": {
@@ -6111,6 +7195,14 @@
           "isSelf": {
             "type": "boolean",
             "description": "Whether the member is the signed-in account."
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the member has no photo.",
+            "format": "uuid"
           }
         },
         "description": "A member of an organization as the list shows them."
@@ -6385,7 +7477,8 @@
           "isPlatformAdministrator",
           "activeSessionCount",
           "isSelf",
-          "version"
+          "version",
+          "photoVersion"
         ],
         "type": "object",
         "properties": {
@@ -6444,6 +7537,14 @@
             ],
             "description": "The version to send in the `If-Match` header of block, unblock, make and remove platform administrator.",
             "format": "int32"
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the account has no photo.",
+            "format": "uuid"
           }
         },
         "description": "An account as the platform administrators see it in the detail."
@@ -6547,7 +7648,8 @@
           "email",
           "status",
           "createdAt",
-          "lastAccessAt"
+          "lastAccessAt",
+          "photoVersion"
         ],
         "type": "object",
         "properties": {
@@ -6580,6 +7682,14 @@
             ],
             "description": "When the account was last used to access the platform. Null when it never was.",
             "format": "date-time"
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the account has no photo.",
+            "format": "uuid"
           }
         },
         "description": "An account as the platform administrators see it in the list."
@@ -7047,8 +8157,94 @@
               }
             },
             "description": "Field errors keyed by the field name. Each value lists the codes of that field."
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "Either platformAdministrator or organizationAdministrator."
+                },
+                "organizationId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "format": "uuid"
+                },
+                "organizationName": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "organizationStatus": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "Either needsConfiguration, active or suspended."
+                }
+              }
+            },
+            "description": "Only with the code account.deletion.blocked: what stops the account from being deleted."
           }
         }
+      },
+      "ProfileResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "email",
+          "photoVersion",
+          "language",
+          "appearance",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The identifier of the account, used in `GET /api/accounts/{accountId}/photo?v=`.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The display name of the account."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e-mail address of the account."
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the account has no photo.",
+            "format": "uuid"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language of pages and e-mails: `en`, `pt-BR` or `es`."
+          },
+          "appearance": {
+            "type": "string",
+            "description": "Either `System`, `Light` or `Dark`."
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The profile version, also sent in the `ETag` header. Changes send it back in the `If-Match` header.",
+            "format": "int32"
+          }
+        },
+        "description": "The profile of the signed-in account."
       },
       "RecoveryCodeRequestResponse": {
         "required": [
@@ -7211,6 +8407,31 @@
         },
         "description": "The new name of an organization."
       },
+      "RequestEmailChangeRequest": {
+        "required": [
+          "grantId",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The grant of the `email.change` ceremony.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A valid e-mail address of at most 256 characters, different from the current one."
+          }
+        },
+        "description": "The new e-mail address and the grant that proves the person is present."
+      },
       "SignInChallengeResponse": {
         "required": [
           "attemptsRemaining",
@@ -7237,13 +8458,29 @@
       },
       "SignInResponse": {
         "required": [
-          "totpRequired"
+          "totpRequired",
+          "language",
+          "appearance"
         ],
         "type": "object",
         "properties": {
           "totpRequired": {
             "type": "boolean",
             "description": "`true` when no session exists yet and a 6-digit code must be sent to the challenge endpoint; `false` when the session cookie is set."
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the account (the configured language in single-language installations): `en`, `pt-BR` or `es`. Null while a code is still required."
+          },
+          "appearance": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Either `System`, `Light` or `Dark`. Null while a code is still required."
           }
         },
         "description": "The next step after a successful passkey assertion."
@@ -7355,6 +8592,20 @@
         },
         "description": "The new authenticator key, ready to be added to an authenticator app."
       },
+      "UploadAccountPhotoResponse": {
+        "required": [
+          "photoVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "photoVersion": {
+            "type": "string",
+            "description": "The version for `GET /api/accounts/{accountId}/photo?v=`. It changes with every photo.",
+            "format": "uuid"
+          }
+        },
+        "description": "The stored profile photo."
+      },
       "UploadOrganizationLogoResponse": {
         "required": [
           "logoVersion"
@@ -7437,6 +8688,24 @@
           }
         },
         "description": "The TOTP code the person typed."
+      },
+      "VerifySignInCodeResponse": {
+        "required": [
+          "language",
+          "appearance"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language of the account (the configured language in single-language installations): `en`, `pt-BR` or `es`."
+          },
+          "appearance": {
+            "type": "string",
+            "description": "Either `System`, `Light` or `Dark`."
+          }
+        },
+        "description": "The preferences of the account that just signed in."
       }
     }
   },

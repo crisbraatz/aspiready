@@ -19,6 +19,7 @@ import { ProblemCode, problemMessage } from '../../../../core/http/problem-messa
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
@@ -47,6 +48,7 @@ export class SignInCodePage implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly signIn = inject(SignIn);
+  private readonly signedInPreferences = inject(SignedInPreferences);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -113,7 +115,7 @@ export class SignInCodePage implements OnInit {
   private async finish(outcome: CodeOutcome): Promise<void> {
     switch (outcome) {
       case 'signedIn':
-        await this.router.navigateByUrl(resolveReturnUrl(this.returnUrl()));
+        await this.signedInPreferences.land(resolveReturnUrl(this.returnUrl()));
         return;
       case 'exhausted':
       case 'invalid':

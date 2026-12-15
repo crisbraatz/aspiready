@@ -144,6 +144,7 @@ feature that first uses them adds them at this version.
 | Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
 | Members and roles: member invitations, roles, block and remove | [features/members-and-roles.md](features/members-and-roles.md) | 2026-12-09 |
 | Platform administration: accounts, platform administrators and organization suspension | [features/platform-administration.md](features/platform-administration.md) | 2026-12-09 |
+| Profile and account: name, photo, preferences, e-mail change and account deletion | [features/profile-and-account.md](features/profile-and-account.md) | 2026-12-14 |
 
 ## Pending
 
@@ -166,16 +167,17 @@ None (`warningsBaseline` is null).
 4. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
    only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
 5. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
-   it; align both when the shells are built. Account → Security is the provisional signed-in destination
-   until the app shell exists.
+   it; align both when the shells are built. Account → Profile is the provisional signed-in destination
+   until the app shell exists. Signed-in Members and Platform pages still show the selector, which changes
+   only the local locale (the account language wins at the next sign-in); hide it for signed-in people.
 6. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
    registry mirror or authenticated pulls if they appear.
 7. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
    secret). Staging and production send through the configured SMTP provider.
 8. Native-speaker review of the pt-BR and es copy of the recovery and organization screens and e-mails.
 9. The support link opens in a new tab without a visible cue; add one.
-10. Orphaned logo objects (a failed commit after the upload, or a reset) stay in the bucket; add a periodic
-    sweep of unreferenced `orgs/*/logo/` keys or a bucket lifecycle rule.
+10. Orphaned logo and photo objects (a failed commit after the upload, or a reset) stay in the bucket; add a
+    periodic sweep of unreferenced `orgs/*/logo/` and `accounts/*/photo/` keys or a bucket lifecycle rule.
 11. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
 12. One intermittent backend `Assert.Empty` failure was seen during features 4 and 5 and not identified (the
     e-mail leak between tests was fixed in `IntegrationFixture.ResetAsync`); find it if it recurs. The e2e
@@ -184,7 +186,8 @@ None (`warningsBaseline` is null).
 13. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
     are verified only with mocked responses and component tests, not end to end.
 14. Custom roles beyond the built-in Administrator and Member.
-15. Profile photo: the avatar already accepts `photoUrl`; upload and storage belong to Profile and account.
+15. The organization logo upload still reads the request body inside its handler transaction; buffer it in the
+    endpoint like the profile photo (`ImageContent.ReadBoundedAsync`).
 16. Members get more detail and colleague features later (only administrators see invitations and blocked
     members today).
 17. The last-administrator refusal is reachable only through a race and is covered by backend concurrency
@@ -193,14 +196,23 @@ None (`warningsBaseline` is null).
     is unblocked; consider a platform action to appoint an administrator.
 19. Member-invitation e-mails already queued when an organization is suspended still go out; their links are
     refused.
-20. The backend suite takes about 21 minutes and needs a clean Podman VM: leftover Testcontainers (Ryuk
-    disabled) can starve it and make whole-project runs look hung.
+20. The backend suite takes about 40 minutes and needs a clean Podman VM: leftover Testcontainers (Ryuk
+    disabled) can starve it and make whole-project runs look hung. `BootstrapRunnerTests.ConcurrentRuns…` fails in
+    filtered runs (also on the previous commit) and passes in the full run; `TotpEnrollmentTests` once answered 500
+    instead of 403 under load. Broad filtered runs can exhaust local ephemeral ports (`Can't assign requested
+    address`).
 21. Replace the provisional Security entry to the platform pages with the admin shell navigation.
+22. A pending invitation to an address without an account can be claimed through an e-mail change by whoever
+    controls that mailbox; the invitation then fails as invalid. Decide whether e-mail change should refuse
+    addresses with pending invitations.
+23. An audit or history screen: "Deleted account" is the label ready for tombstones there.
+24. Local e2e on Podman: `E2E_ENGINE=podman E2E_COMPOSE="podman compose" E2E_HTTPS_PORT=8443
+    E2E_MAILPIT_PORT=18025` (the local Aspire stack holds 443), with `E2E_BASE_URL=https://localhost:8443` and
+    `E2E_MAILPIT_URL=http://localhost:18025` for Playwright.
 
 Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
 
-1. Profile and account.
-2. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+1. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
 
 ## History
 
@@ -211,3 +223,4 @@ Foundation capabilities to deliver, in this order, each through `tailor-add-feat
 - 2026-12-08 · tailor-add-feature · organizations: creation, configuration, logo and organization invitations
 - 2026-12-09 · tailor-add-feature · members and roles: member invitations, roles, block and remove
 - 2026-12-09 · tailor-add-feature · platform administration: accounts, platform administrators and organization suspension
+- 2026-12-14 · tailor-add-feature · profile and account: name, photo, preferences, e-mail change and account deletion (with a .NET 10.0.16 security patch)

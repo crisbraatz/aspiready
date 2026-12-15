@@ -13,6 +13,8 @@ public static class OpenTelemetryHostingExtensions
 {
     private const string OtlpEndpointKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
+    private const string UrlFullTag = "url.full";
+
     public static TBuilder AddOpenTelemetryDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -32,7 +34,7 @@ public static class OpenTelemetryHostingExtensions
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation())
             .WithTracing(tracing => tracing
-                .AddHttpClientInstrumentation());
+                .AddHttpClientInstrumentation(options => options.EnrichWithHttpRequestMessage = (activity, request) => activity.SetTag(UrlFullTag, OriginOnly(request.RequestUri))));
 
         if (!string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointKey]))
         {
@@ -40,5 +42,10 @@ public static class OpenTelemetryHostingExtensions
         }
 
         return builder;
+    }
+
+    private static string? OriginOnly(Uri? address)
+    {
+        return address?.GetLeftPart(UriPartial.Authority);
     }
 }

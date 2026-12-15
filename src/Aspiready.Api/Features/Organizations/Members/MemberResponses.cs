@@ -10,7 +10,7 @@ internal static class MemberResponses
     {
         ArgumentNullException.ThrowIfNull(page);
 
-        MemberResponse[] items = [.. page.Items.Select(member => new MemberResponse(member.AccountId, member.Name, member.Email, member.IsSelf))];
+        MemberResponse[] items = [.. page.Items.Select(member => new MemberResponse(member.AccountId, member.Name, member.Email, member.IsSelf, member.PhotoVersion))];
 
         return new MembersResponse(items, page.Page, ListPaging.PageSize, page.Total, MembershipRoles.ToText(page.ViewerRole ?? MembershipRole.Member));
     }
@@ -30,6 +30,7 @@ internal static class MemberResponses
             member.JoinedAt,
             member.IsSelf,
             member.Version,
-            MembershipRoles.ToText(result.ViewerRole ?? MembershipRole.Member));
+            MembershipRoles.ToText(result.ViewerRole ?? MembershipRole.Member),
+            member.PhotoVersion);
     }
 }

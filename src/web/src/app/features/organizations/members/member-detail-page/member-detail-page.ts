@@ -18,6 +18,7 @@ import { LanguagePreference } from '../../../../core/language/language-preferenc
 import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
+import { accountPhotoUrl } from '../../../../shared/account-photo/account-photo-url';
 import { Avatar } from '../../../../shared/avatar/avatar';
 import { Chip } from '../../../../shared/chip/chip';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
@@ -65,6 +66,11 @@ export class MemberDetailPage implements OnInit {
 
   protected readonly state = signal<DetailState>('loading');
   protected readonly member = signal<MemberDetailResponse | null>(null);
+  protected readonly photoUrl = computed(() => {
+    const current = this.member();
+
+    return current === null ? null : accountPhotoUrl(current.accountId, current.photoVersion);
+  });
   protected readonly message = signal<DetailMessage | null>(null);
   protected readonly failure = signal<string | null>(null);
 

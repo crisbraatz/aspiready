@@ -6,7 +6,7 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
 {
     private const string NoStore = "no-store";
 
-    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth", "/api/support", "/api/platform", "/api/organizations"];
+    private static readonly string[] SensitivePrefixes = ["/api/invitations", "/api/account", "/api/auth", "/api/support", "/api/platform", "/api/organizations", "/api/accounts"];
 
     public Task InvokeAsync(HttpContext context)
     {
@@ -19,7 +19,7 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
                 {
                     HttpResponse response = (HttpResponse)state;
 
-                    if (!IsCacheableLogo(response.HttpContext))
+                    if (!IsCacheableImage(response.HttpContext))
                     {
                         response.Headers[HeaderNames.CacheControl] = NoStore;
                     }
@@ -32,11 +32,16 @@ internal sealed class NoStoreMiddleware(RequestDelegate next)
         return next(context);
     }
 
-    private static bool IsCacheableLogo(HttpContext context)
+    private static bool IsImagePath(HttpContext context, string prefix, string suffix)
+    {
+        return context.Request.Path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)
+            && context.Request.Path.Value!.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsCacheableImage(HttpContext context)
     {
         return context.Response.StatusCode == StatusCodes.Status200OK
             && HttpMethods.IsGet(context.Request.Method)
-            && context.Request.Path.StartsWithSegments("/api/organizations", StringComparison.OrdinalIgnoreCase)
-            && context.Request.Path.Value!.EndsWith("/logo", StringComparison.OrdinalIgnoreCase);
+            && (IsImagePath(context, "/api/organizations", "/logo") || IsImagePath(context, "/api/accounts", "/photo"));
     }
 }

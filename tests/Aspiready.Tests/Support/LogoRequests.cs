@@ -26,10 +26,15 @@ internal static class LogoRequests
 
     public static async Task<HttpResponseMessage> UploadAsync(SeededAccount account, Guid organizationId, byte[] content, string? ifMatch, string contentType = "image/png", bool chunked = false)
     {
+        return await UploadToAsync(account, $"/api/organizations/{organizationId}/logo", content, ifMatch, contentType, chunked).ConfigureAwait(false);
+    }
+
+    public static async Task<HttpResponseMessage> UploadToAsync(SeededAccount account, string path, byte[] content, string? ifMatch, string contentType = "image/png", bool chunked = false)
+    {
         ArgumentNullException.ThrowIfNull(account);
         ArgumentNullException.ThrowIfNull(content);
 
-        using HttpRequestMessage request = new(HttpMethod.Put, new Uri($"/api/organizations/{organizationId}/logo", UriKind.Relative));
+        using HttpRequestMessage request = new(HttpMethod.Put, new Uri(path, UriKind.Relative));
         request.Content = chunked ? new StreamContent(new MemoryStream(content)) : new ByteArrayContent(content);
         request.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
 

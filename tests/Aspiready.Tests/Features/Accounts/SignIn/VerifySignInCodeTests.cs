@@ -37,7 +37,7 @@ public sealed class VerifySignInCodeTests : IAsyncLifetime
 
         using HttpResponseMessage response = await SignInFlow.PostCodeAsync(session, code).ConfigureAwait(true);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         string sessionCookie = session.LastSetCookies.Single(value => value.StartsWith(SignInFlow.SessionCookie + "=", StringComparison.Ordinal));
         Assert.Contains("httponly", sessionCookie, StringComparison.OrdinalIgnoreCase);
@@ -104,6 +104,43 @@ public sealed class VerifySignInCodeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ACorrectCodeReturnsTheLanguageAndAppearanceOfTheAccount()
+    {
+        (IntegrationFixture fixture, ApiFactory api, SignInAccount signInAccount, string key) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = signInAccount;
+        await AccountPreferencesSeed.SetAsync(fixture, account.AccountId, "es", AccountAppearance.Dark).ConfigureAwait(true);
+        using ApiSession session = await SignInFlow.StartChallengeAsync(api, account).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await SignInFlow.PostCodeAsync(session, TotpSeed.CurrentCode(key)).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("es", body.RootElement.GetProperty("language").GetString());
+        Assert.Equal("Dark", body.RootElement.GetProperty("appearance").GetString());
+    }
+
+    [Fact]
+    public async Task ASingleLanguageInstallationReturnsTheConfiguredLanguage()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory single = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["Localization:Mode"] = "single", ["Localization:Language"] = "es" });
+        await using (single.ConfigureAwait(true))
+        {
+            using SignInAccount account = await SignInAccount.CreateAsync(fixture, single).ConfigureAwait(true);
+            string key = await TotpSeed.EnableAsync(single.Services, account.AccountId).ConfigureAwait(true);
+            await AccountPreferencesSeed.SetAsync(fixture, account.AccountId, "pt-BR", AccountAppearance.Light).ConfigureAwait(true);
+            using ApiSession session = await SignInFlow.StartChallengeAsync(single, account).ConfigureAwait(true);
+
+            using HttpResponseMessage response = await SignInFlow.PostCodeAsync(session, TotpSeed.CurrentCode(key)).ConfigureAwait(true);
+            using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("es", body.RootElement.GetProperty("language").GetString());
+            Assert.Equal("Light", body.RootElement.GetProperty("appearance").GetString());
+        }
+    }
+
+    [Fact]
     public async Task TheFifthAttemptStillSucceedsWhenItIsCorrect()
     {
         (_, ApiFactory api, SignInAccount signInAccount, string key) = await PrepareAsync().ConfigureAwait(true);
@@ -118,7 +155,7 @@ public sealed class VerifySignInCodeTests : IAsyncLifetime
 
         using HttpResponseMessage response = await SignInFlow.PostCodeAsync(session, TotpSeed.CurrentCode(key)).ConfigureAwait(true);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(session.CookieValue(SignInFlow.SessionCookie));
     }
 
@@ -134,7 +171,7 @@ public sealed class VerifySignInCodeTests : IAsyncLifetime
 
         using HttpResponseMessage replay = await SignInFlow.PostCodeAsync(second, code).ConfigureAwait(true);
 
-        Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
         using JsonDocument problem = await ProblemAssert.HoldsAsync(replay, HttpStatusCode.BadRequest, "totp.codeInvalid").ConfigureAwait(true);
         Assert.Equal(4, problem.RootElement.GetProperty("attemptsRemaining").GetInt32());
         Assert.Null(second.CookieValue(SignInFlow.SessionCookie));
@@ -239,8 +276,8 @@ public sealed class VerifySignInCodeTests : IAsyncLifetime
 
             try
             {
-                Assert.Equal(1, responses.Count(response => response.StatusCode == HttpStatusCode.NoContent));
-                Assert.All(responses.Where(response => response.StatusCode != HttpStatusCode.NoContent), response => Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode));
+                Assert.Equal(1, responses.Count(response => response.StatusCode == HttpStatusCode.OK));
+                Assert.All(responses.Where(response => response.StatusCode != HttpStatusCode.OK), response => Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode));
             }
             finally
             {

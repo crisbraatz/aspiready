@@ -77,4 +77,22 @@ public static class AuditActions
     public const string OrganizationSuspended = "OrganizationSuspended";
 
     public const string OrganizationReactivated = "OrganizationReactivated";
+
+    public const string AccountRenamed = "AccountRenamed";
+
+    public const string AccountPhotoChanged = "AccountPhotoChanged";
+
+    public const string AccountPhotoRemoved = "AccountPhotoRemoved";
+
+    public const string AccountLanguageChanged = "AccountLanguageChanged";
+
+    public const string AccountAppearanceChanged = "AccountAppearanceChanged";
+
+    public const string EmailChangeRequested = "EmailChangeRequested";
+
+    public const string EmailChangeCodeSent = "EmailChangeCodeSent";
+
+    public const string AccountEmailChanged = "AccountEmailChanged";
+
+    public const string AccountDeleted = "AccountDeleted";
 }

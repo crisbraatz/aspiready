@@ -12,7 +12,7 @@
           Back to accounts
         </a>
         <div class="flex min-w-0 items-center gap-4">
-          <app-avatar size="large" [name]="current.name" />
+          <app-avatar size="large" [name]="current.name" [photoUrl]="photoUrl()" />
           <div class="flex min-w-0 flex-col gap-1">
             <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
               {{ current.name }}

@@ -132,7 +132,7 @@ them to the .NET configuration keys read by the `bootstrap`, `worker` and `api` 
 | `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET` | `Storage__AccessKey`, `Storage__SecretKey`, `Storage__Bucket` (and `Storage__ServiceUrl`, fixed to the `rustfs` service) | api, bootstrap, worker |
 | `ORGANIZATIONS_ALLOW_MULTIPLE` | `Organizations__AllowMultiple` | api, bootstrap, worker |
 | `SITE_ADDRESS` | `Site__PublicUrl` (`https://<site address>`), `Passkeys__ServerDomain` | bootstrap, worker, api |
-| `SUPPORT_EMAIL`, `SUPPORT_URL` | `Support__Email`, `Support__Url` | api |
+| `SUPPORT_EMAIL`, `SUPPORT_URL` | `Support__Email`, `Support__Url` | api, worker |
 
 Repository variable (Settings, Secrets and variables, Actions, Variables):
 
@@ -297,6 +297,12 @@ window by default. Organization creation and invitation management count per sig
 | Member invitations sent by an organization | The same three routes, counted per organization and only for its active administrators, so several administrators share one budget | 50 per hour | `RateLimiting__OrganizationInvitationSending__PermitLimit`, `RateLimiting__OrganizationInvitationSending__Window` |
 | Membership changes | Change role (`PUT /api/organizations/{id}/members/{accountId}/role`), block and unblock (`POST` and `DELETE .../block`) and remove (`DELETE .../members/{accountId}`), counted per account | 30 | `RateLimiting__MembershipChanges__PermitLimit`, `RateLimiting__MembershipChanges__Window` |
 | Platform changes | Block and unblock an account (`POST` and `DELETE /api/platform/accounts/{accountId}/block`), make and remove a platform administrator (`POST /api/platform/accounts/{accountId}/platform-administrator` and `.../revocation`), suspend and reactivate an organization (`POST` and `DELETE /api/platform/organizations/{id}/suspension`) and cancel the responsible invitation (`DELETE /api/platform/organizations/{id}/invitation`), counted per account | 30 | `RateLimiting__PlatformChanges__PermitLimit`, `RateLimiting__PlatformChanges__Window` |
+| Profile changes | `PUT /api/account/name`, `PUT /api/account/language`, `PUT /api/account/appearance` and `DELETE /api/account/photo`, counted per account | 30 | `RateLimiting__ProfileChanges__PermitLimit`, `RateLimiting__ProfileChanges__Window` |
+| Profile photo upload | `PUT /api/account/photo`, counted per account | 20 | `RateLimiting__PhotoUploads__PermitLimit`, `RateLimiting__PhotoUploads__Window` |
+| E-mail change requests | `POST /api/account/email-change` and `POST /api/account/email-change/resend`, counted per account | 5 per hour | `RateLimiting__EmailChangeRequests__PermitLimit`, `RateLimiting__EmailChangeRequests__Window` |
+| E-mail change messages per address | The code or notice e-mail sent to a new address, counted per address (hashed); beyond it the request still answers the same `202` and sends nothing | 3 per hour | `RateLimiting__EmailChangeEmail__PermitLimit`, `RateLimiting__EmailChangeEmail__Window` |
+| E-mail change verification | `POST /api/account/email-change/confirmation`, counted per account | 10 | `RateLimiting__EmailChangeVerification__PermitLimit`, `RateLimiting__EmailChangeVerification__Window` |
+| Account deletion | `DELETE /api/account`, counted per account | 5 | `RateLimiting__AccountDeletion__PermitLimit`, `RateLimiting__AccountDeletion__Window` |
 | Organization logo upload | `PUT /api/organizations/{id}/logo`, counted per account | 20 | `RateLimiting__LogoUploads__PermitLimit`, `RateLimiting__LogoUploads__Window` |
 
 Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
@@ -340,19 +346,24 @@ They come from configuration and are all optional:
 
 | Configuration key | Service | Default | Holds |
 |---|---|---|---|
-| `Support__Email` | api | empty | Support e-mail address, shown as a `mailto:` link. The deploy workflow sets it from the `SUPPORT_EMAIL` variable |
-| `Support__Url` | api | empty | Absolute `http` or `https` address of a support page, shown as a link. The deploy workflow sets it from the `SUPPORT_URL` variable |
-| `Support__Message__en`, `Support__Message__pt-BR`, `Support__Message__es` | api | empty | Message shown for the page language, at most 500 characters. Not exposed by the deploy workflow |
+| `Support__Email` | api, worker | empty | Support e-mail address, shown as a `mailto:` link and in the notice sent to the old address after an e-mail change. The deploy workflow sets it from the `SUPPORT_EMAIL` variable |
+| `Support__Url` | api, worker | empty | Absolute `http` or `https` address of a support page, shown as a link and in the same notice. The deploy workflow sets it from the `SUPPORT_URL` variable |
+| `Support__Message__en`, `Support__Message__pt-BR`, `Support__Message__es` | api, worker | empty | Message shown for the page language and in the same notice, at most 500 characters. Not exposed by the deploy workflow |
 
 When neither an e-mail nor an address is set, the screen tells the person to contact the administrator of this
 installation. An invalid value (e-mail format, an address that is not absolute `http` or `https`, a message over
 500 characters) stops the API at startup with a message naming the key, never the value. To set the messages,
-add them to the `api` service in a Compose override file (`docker-compose.override.yaml` in the deployment
-directory):
+add them to the `api` and `worker` services in a Compose override file (`docker-compose.override.yaml` in the
+deployment directory):
 
 ```yaml
 services:
   api:
+    environment:
+      Support__Message__en: "Reply within one business day at the address below."
+      Support__Message__pt-BR: "Responderemos em até um dia útil no endereço abaixo."
+      Support__Message__es: "Responderemos en un día hábil a la dirección indicada."
+  worker:
     environment:
       Support__Message__en: "Reply within one business day at the address below."
       Support__Message__pt-BR: "Responderemos em até um dia útil no endereço abaixo."

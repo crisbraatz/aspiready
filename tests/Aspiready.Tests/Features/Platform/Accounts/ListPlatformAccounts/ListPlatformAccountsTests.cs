@@ -87,7 +87,7 @@ public sealed class ListPlatformAccountsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheStatusFilterKeepsActiveOrBlockedAccountsAndAnUnknownStatusIsRejected()
+    public async Task TheStatusFilterKeepsActiveOrBlockedAccountsAndAnUnknownOrDeletedStatusIsRejected()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
@@ -98,13 +98,16 @@ public sealed class ListPlatformAccountsTests : IAsyncLifetime
         using HttpResponseMessage onlyActive = await administrator.Session.GetAsync($"{Path}?status=active").ConfigureAwait(true);
         using HttpResponseMessage onlyBlocked = await administrator.Session.GetAsync($"{Path}?status=blocked").ConfigureAwait(true);
         using HttpResponseMessage all = await administrator.Session.GetAsync($"{Path}?status=all").ConfigureAwait(true);
-        using HttpResponseMessage unknown = await administrator.Session.GetAsync($"{Path}?status=deleted").ConfigureAwait(true);
+        using HttpResponseMessage unknown = await administrator.Session.GetAsync($"{Path}?status=banana").ConfigureAwait(true);
+        using HttpResponseMessage deleted = await administrator.Session.GetAsync($"{Path}?status=deleted").ConfigureAwait(true);
 
         Assert.Equal([active, administrator.AccountId], await IdsAsync(onlyActive).ConfigureAwait(true));
         Assert.Equal([blocked], await IdsAsync(onlyBlocked).ConfigureAwait(true));
         Assert.Equal(3, (await IdsAsync(all).ConfigureAwait(true)).Length);
         using JsonDocument problem = await ProblemAssert.HoldsAsync(unknown, HttpStatusCode.BadRequest, "validation.failed").ConfigureAwait(true);
         Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty("status", out _));
+        using JsonDocument deletedProblem = await ProblemAssert.HoldsAsync(deleted, HttpStatusCode.BadRequest, "validation.failed").ConfigureAwait(true);
+        Assert.True(deletedProblem.RootElement.GetProperty("errors").TryGetProperty("status", out _));
     }
 
     [Fact]
@@ -197,5 +200,45 @@ public sealed class ListPlatformAccountsTests : IAsyncLifetime
     private static async Task<JsonDocument> ReadAsync(HttpResponseMessage response)
     {
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false));
+    }
+
+    [Fact]
+    public async Task EachAccountCarriesThePhotoVersionOrNull()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAdministratorSeed.SignedInAsync(fixture, api, "photo-list-admin@example.test", name: "Zed Administrator").ConfigureAwait(true);
+        Guid ana = await PlatformAccountSeed.AddAsync(fixture, api, "photo-list-ana@example.test", "Ana Beatriz").ConfigureAwait(true);
+        Guid photo = await AccountPhotoSeed.SetAsync(fixture, ana).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await administrator.Session.GetAsync(Path).ConfigureAwait(true);
+        using JsonDocument body = await ReadAsync(response).ConfigureAwait(true);
+
+        JsonElement[] items = [.. body.RootElement.GetProperty("items").EnumerateArray()];
+        Assert.Equal(photo, items[0].GetProperty("photoVersion").GetGuid());
+        Assert.Equal(JsonValueKind.Null, items[1].GetProperty("photoVersion").ValueKind);
+    }
+
+    [Fact]
+    public async Task ATombstoneNeverAppearsUnderAnyFilterOrSearch()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAdministratorSeed.SignedInAsync(fixture, api, "tombstone-admin@example.test", name: "Zed Administrator").ConfigureAwait(true);
+        Guid active = await PlatformAccountSeed.AddAsync(fixture, api, "alive@example.test", "Alive Person").ConfigureAwait(true);
+        Guid tombstone = await EmailChangeFlow.AddTombstoneAsync(fixture).ConfigureAwait(true);
+
+        using HttpResponseMessage all = await administrator.Session.GetAsync(Path).ConfigureAwait(true);
+        using HttpResponseMessage onlyActive = await administrator.Session.GetAsync($"{Path}?status=active").ConfigureAwait(true);
+        using HttpResponseMessage onlyBlocked = await administrator.Session.GetAsync($"{Path}?status=blocked").ConfigureAwait(true);
+        using HttpResponseMessage search = await administrator.Session.GetAsync($"{Path}?search=alive").ConfigureAwait(true);
+
+        using JsonDocument allBody = await ReadAsync(all).ConfigureAwait(true);
+
+        Assert.Equal([active, administrator.AccountId], await IdsAsync(all).ConfigureAwait(true));
+        Assert.Equal(2, allBody.RootElement.GetProperty("total").GetInt32());
+        Assert.DoesNotContain(tombstone, await IdsAsync(onlyActive).ConfigureAwait(true));
+        Assert.DoesNotContain(tombstone, await IdsAsync(onlyBlocked).ConfigureAwait(true));
+        Assert.Equal([active], await IdsAsync(search).ConfigureAwait(true));
     }
 }

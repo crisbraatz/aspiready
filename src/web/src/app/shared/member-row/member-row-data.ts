@@ -4,6 +4,7 @@ export interface MemberRowData {
   readonly email: string;
   readonly emailParts: readonly string[];
   readonly link: readonly string[];
+  readonly photoVersion?: string | null;
 }
 
 export function emailParts(email: string): readonly string[] {

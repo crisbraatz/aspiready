@@ -1,6 +1,19 @@
+using Aspiready.Api.Features.Accounts.Deletion.DeleteAccount;
+using Aspiready.Api.Features.Accounts.Deletion.GetAccountDeletion;
+using Aspiready.Api.Features.Accounts.Email.CancelEmailChange;
+using Aspiready.Api.Features.Accounts.Email.ConfirmEmailChange;
+using Aspiready.Api.Features.Accounts.Email.RequestEmailChange;
+using Aspiready.Api.Features.Accounts.Email.ResendEmailChangeCode;
 using Aspiready.Api.Features.Accounts.Grants.BeginGrant;
 using Aspiready.Api.Features.Accounts.Grants.VerifyGrantCode;
 using Aspiready.Api.Features.Accounts.Grants.VerifyGrantPasskey;
+using Aspiready.Api.Features.Accounts.Preferences.ChangeAppearance;
+using Aspiready.Api.Features.Accounts.Preferences.ChangeLanguage;
+using Aspiready.Api.Features.Accounts.Profile.ChangeName;
+using Aspiready.Api.Features.Accounts.Profile.GetProfile;
+using Aspiready.Api.Features.Accounts.Profile.Photo.GetAccountPhoto;
+using Aspiready.Api.Features.Accounts.Profile.Photo.RemoveAccountPhoto;
+using Aspiready.Api.Features.Accounts.Profile.Photo.UploadAccountPhoto;
 using Aspiready.Api.Features.Accounts.Recovery.CancelRecovery;
 using Aspiready.Api.Features.Accounts.Recovery.CompleteRecovery;
 using Aspiready.Api.Features.Accounts.Recovery.ConfirmRecoveryTotp;
@@ -195,9 +208,53 @@ RouteGroupBuilder account = app.MapGroup("/api/account")
 _ = account.MapAcknowledgeRecoveryKey();
 _ = account.MapRegenerateRecoveryKey();
 _ = account.MapGetAccountSecurity();
+_ = account.MapGetProfile();
+_ = account.MapGetAccountDeletion();
+_ = account.MapCancelEmailChange();
 _ = account.MapListSessions();
 _ = account.MapEndSession();
 _ = account.MapEndOtherSessions();
+
+RouteGroupBuilder profileChanges = account.MapGroup(string.Empty)
+    .WithTags("Account")
+    .RequireRateLimit(RateLimitPolicies.ProfileChanges, RateLimitPartitions.Account);
+
+_ = profileChanges.MapChangeName();
+_ = profileChanges.MapChangeLanguage();
+_ = profileChanges.MapChangeAppearance();
+_ = profileChanges.MapRemoveAccountPhoto();
+
+RouteGroupBuilder photoUploads = account.MapGroup(string.Empty)
+    .WithTags("Account")
+    .RequireRateLimit(RateLimitPolicies.PhotoUploads, RateLimitPartitions.Account);
+
+_ = photoUploads.MapUploadAccountPhoto();
+
+RouteGroupBuilder emailChangeRequests = account.MapGroup(string.Empty)
+    .WithTags("Account")
+    .RequireRateLimit(RateLimitPolicies.EmailChangeRequests, RateLimitPartitions.Account);
+
+_ = emailChangeRequests.MapRequestEmailChange();
+_ = emailChangeRequests.MapResendEmailChangeCode();
+
+RouteGroupBuilder emailChangeVerification = account.MapGroup(string.Empty)
+    .WithTags("Account")
+    .RequireRateLimit(RateLimitPolicies.EmailChangeVerification, RateLimitPartitions.Account);
+
+_ = emailChangeVerification.MapConfirmEmailChange();
+
+RouteGroupBuilder accountDeletion = account.MapGroup(string.Empty)
+    .WithTags("Account")
+    .RequireRateLimit(RateLimitPolicies.AccountDeletion, RateLimitPartitions.Account);
+
+_ = accountDeletion.MapDeleteAccount();
+
+RouteGroupBuilder accounts = app.MapGroup("/api/accounts")
+    .WithTags("Account")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = accounts.MapGetAccountPhoto();
 
 RouteGroupBuilder organizations = app.MapGroup("/api/organizations")
     .WithTags("Organizations")

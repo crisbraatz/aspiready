@@ -116,4 +116,20 @@ public sealed class ListBlockedMembersTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(0, body.RootElement.GetProperty("items").GetArrayLength());
     }
+
+    [Fact]
+    public async Task EachBlockedMemberCarriesThePhotoVersionOrNull()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        using SeededAccount administrator = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "photo-blocked-viewer@example.test", seeded.Organization.Id).ConfigureAwait(true);
+        Guid blocked = await OrganizationMembershipSeed.AddMemberAsync(fixture, api, "photo-blocked-one@example.test", "Bia Blocked", seeded.Organization.Id, status: MembershipStatus.Blocked).ConfigureAwait(true);
+        Guid photo = await AccountPhotoSeed.SetAsync(fixture, blocked).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await administrator.Session.GetAsync($"/api/organizations/{seeded.Organization.Id}/blocked-members").ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(photo, Assert.Single(body.RootElement.GetProperty("items").EnumerateArray()).GetProperty("photoVersion").GetGuid());
+    }
 }

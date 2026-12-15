@@ -23,4 +23,9 @@ export interface MemberDetailResponse {
   version: number | string;
   /** The role of the signed-in account in the organization, either `administrator` or `member`. */
   viewerRole: string;
+  /**
+   * The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the member has no photo.
+   * @nullable
+   */
+  photoVersion: string | null;
 }

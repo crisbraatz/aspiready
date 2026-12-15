@@ -10,11 +10,14 @@ import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { SignIn, SignInNotice, SignInOutcome } from '../sign-in';
 import { SignInPage } from './sign-in-page';
 
 describe('SignInPage', () => {
   const switchLanguage = vi.fn<(code: string) => void>();
+  const save = vi.fn<(code: string) => void>();
+  const openInLanguage = vi.fn<(code: string, url: string) => void>();
   const prepare = vi.fn<() => void>();
   const signInWithPasskey = vi.fn<() => Promise<SignInOutcome>>();
 
@@ -26,6 +29,7 @@ describe('SignInPage', () => {
     options: {
       returnUrl?: string;
       notice?: SignInNotice;
+      queryNotice?: string;
       problemCode?: ProblemCode;
       retryAfterSeconds?: number | null;
       mode?: string;
@@ -38,9 +42,10 @@ describe('SignInPage', () => {
     navigate: MockInstance<Router['navigate']>;
     navigateByUrl: MockInstance<Router['navigateByUrl']>;
   }> {
-    const queryParamMap = convertToParamMap(
-      options.returnUrl === undefined ? {} : { returnUrl: options.returnUrl },
-    );
+    const queryParamMap = convertToParamMap({
+      ...(options.returnUrl === undefined ? {} : { returnUrl: options.returnUrl }),
+      ...(options.queryNotice === undefined ? {} : { notice: options.queryNotice }),
+    });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -56,7 +61,7 @@ describe('SignInPage', () => {
           },
         },
         { provide: LocalizationSettings, useValue: { mode: signal(options.mode ?? 'multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage } },
+        { provide: LanguagePreference, useValue: { switchLanguage, save, openInLanguage } },
       ],
     });
     const router = TestBed.inject(Router);
@@ -115,6 +120,17 @@ describe('SignInPage', () => {
     await pressSignIn(loader);
 
     expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+  });
+
+  it('loads the return URL in the account language when it differs from the running one', async () => {
+    signInWithPasskey.mockResolvedValue('signedIn');
+    const { loader, navigateByUrl } = await render({ returnUrl: '/account/security?tab=1' });
+    TestBed.inject(SignedInPreferences).remember({ language: 'es', appearance: 'Dark' });
+
+    await pressSignIn(loader);
+
+    expect(openInLanguage).toHaveBeenCalledExactlyOnceWith('es', '/account/security?tab=1');
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('goes back to the local return URL after signing in', async () => {
@@ -251,6 +267,20 @@ describe('SignInPage', () => {
     expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe(
       'This sign-in step has expired. Sign in with your passkey again.',
     );
+  });
+
+  it('tells a person whose account was just deleted, in a status region', async () => {
+    const { element } = await render({ queryNotice: 'accountDeleted' });
+
+    expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe(
+      'Your account was deleted. Everything linked to it was erased.',
+    );
+  });
+
+  it('ignores any other notice value in the URL', async () => {
+    const { element } = await render({ queryNotice: '<b>hello</b>' });
+
+    expect(element.querySelector('[role="status"]')).toBeNull();
   });
 
   it('switches language through the preference', async () => {

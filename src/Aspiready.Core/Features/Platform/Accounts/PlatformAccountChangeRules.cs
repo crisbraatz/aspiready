@@ -75,7 +75,7 @@ internal static class PlatformAccountChangeRules
         Guid grantId = request.GrantId ?? Guid.Empty;
         bool grantProvided = grantId != Guid.Empty;
 
-        if (target is null)
+        if (target is null or { Status: AccountStatus.Deleted })
         {
             return PlatformAccountChangeFacts.NotFound(request.Change, grantProvided);
         }

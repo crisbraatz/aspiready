@@ -46,7 +46,9 @@ test('@visual account screens in every state', async ({
   const other = await virtualAuthenticator.openSecondDevice();
   await openSignIn(other.page, screens);
   await signInWithPasskey(other.page, screens);
-  await expect(other.page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+  await expect(
+    other.page.getByRole('tab', { name: account.securityTitle, selected: true }),
+  ).toBeVisible();
   await virtualAuthenticator.takeOverCounters(other);
 
   await openSecurity(page, screens);

@@ -39,7 +39,7 @@ internal static class GetPlatformAccountEndpoint
     /// <response code="200">The account.</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     /// <response code="403">The account is not an active platform administrator (code <c>authorization.forbidden</c>).</response>
-    /// <response code="404">The account does not exist (code <c>account.notFound</c>).</response>
+    /// <response code="404">The account does not exist or was deleted (code <c>account.notFound</c>).</response>
     internal static async Task<Results<Ok<PlatformAccountDetailResponse>, ProblemHttpResult>> Handle(Guid accountId, IMessageBus bus, HttpContext httpContext, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(bus);

@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { Appearance } from '../../core/appearance/appearance';
 import { StepProgress } from '../step-progress/step-progress';
 import { AccountPanel } from './account-panel';
 
@@ -66,6 +67,22 @@ describe('AccountPanel', () => {
     const logo = (fixture.nativeElement as HTMLElement).querySelector('img');
 
     expect(logo?.getAttribute('alt')).toBe('aspiready');
+  });
+
+  it.each([
+    ['light', 'brand/logo-light.svg'],
+    ['dark', 'brand/logo-dark.svg'],
+  ] as const)('shows the logo for the %s scheme', async (scheme, source) => {
+    await TestBed.configureTestingModule({
+      imports: [PanelHost],
+      providers: [{ provide: Appearance, useValue: { effective: signal(scheme) } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PanelHost);
+    await fixture.whenStable();
+
+    const logo = (fixture.nativeElement as HTMLElement).querySelector('img');
+
+    expect(logo?.getAttribute('src')).toBe(source);
   });
 
   it('leaves unused slots empty so they take no space', async () => {

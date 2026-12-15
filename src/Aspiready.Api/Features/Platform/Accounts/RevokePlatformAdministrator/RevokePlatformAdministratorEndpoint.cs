@@ -47,7 +47,7 @@ internal static class RevokePlatformAdministratorEndpoint
     /// <response code="400">The antiforgery token is missing (code <c>antiforgery.invalid</c>).</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     /// <response code="403">The account is not an active platform administrator (code <c>authorization.forbidden</c>), the grant is missing (code <c>grant.required</c>) or the grant is not usable for this account and action (code <c>grant.invalid</c>).</response>
-    /// <response code="404">The account does not exist (code <c>account.notFound</c>).</response>
+    /// <response code="404">The account does not exist or was deleted (code <c>account.notFound</c>).</response>
     /// <response code="409">The account is the caller (code <c>account.self</c>) or it is the last active platform administrator (code <c>account.lastPlatformAdministrator</c>).</response>
     /// <response code="412">The version is missing or stale, or the account no longer fits the change (code <c>account.versionMismatch</c>).</response>
     /// <response code="429">Too many changes (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>

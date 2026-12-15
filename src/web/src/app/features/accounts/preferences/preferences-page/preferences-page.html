@@ -1,0 +1,66 @@
+<h2 class="sr-only" i18n="@@account.preferences.title">Preferences</h2>
+<div role="status" class="sr-only">
+  @if (working()) {
+    <span i18n="@@preferences.saving">Saving…</span>
+  }
+</div>
+@if (failure(); as text) {
+  <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+    {{ text }}
+  </div>
+}
+@if (rateLimitSeconds(); as seconds) {
+  <app-rate-limit-notice [seconds]="seconds" (elapsed)="clearRateLimit()" />
+}
+@if (localization.mode() === 'multi') {
+  <section
+    class="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 md:p-6"
+    aria-labelledby="preferences-language-title"
+  >
+    <div class="flex flex-col gap-1">
+      <h3
+        id="preferences-language-title"
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        i18n="@@preferences.language.title"
+      >
+        Language
+      </h3>
+      <p class="m-0 text-sm/5 text-muted" i18n="@@preferences.language.description">
+        Pages and e-mails use this language.
+      </p>
+    </div>
+    @for (attempt of [selectorAttempt()]; track attempt) {
+      <app-language-selector mode="multi" (languageChange)="changeLanguage($event)" />
+    }
+    <p class="m-0 text-xs/[17px] text-muted" i18n="@@preferences.language.hint">
+      The page reloads in the language you choose.
+    </p>
+  </section>
+}
+<section
+  class="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 md:p-6"
+  aria-labelledby="preferences-appearance-title"
+>
+  <h3
+    id="preferences-appearance-title"
+    class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+    i18n="@@preferences.appearance.title"
+  >
+    Appearance
+  </h3>
+  <mat-button-toggle-group
+    class="self-start"
+    aria-labelledby="preferences-appearance-title"
+    [value]="appearance.choice()"
+    (change)="changeAppearance($event)"
+  >
+    <mat-button-toggle value="System" i18n="@@preferences.appearance.system"
+      >System</mat-button-toggle
+    >
+    <mat-button-toggle value="Light" i18n="@@preferences.appearance.light">Light</mat-button-toggle>
+    <mat-button-toggle value="Dark" i18n="@@preferences.appearance.dark">Dark</mat-button-toggle>
+  </mat-button-toggle-group>
+  <p class="m-0 text-xs/[17px] text-muted" i18n="@@preferences.appearance.hint">
+    System follows your device.
+  </p>
+</section>

@@ -111,6 +111,42 @@ public sealed class SignInWithPasskeyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SigningInReturnsTheLanguageAndAppearanceOfTheAccount()
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = await SignInAccount.CreateAsync(fixture, api).ConfigureAwait(true);
+        await AccountPreferencesSeed.SetAsync(fixture, account.AccountId, "pt-BR", AccountAppearance.Dark).ConfigureAwait(true);
+        using ApiSession session = new(api);
+
+        using HttpResponseMessage response = await SignInFlow.SignInWithAsync(session, account).ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("pt-BR", body.RootElement.GetProperty("language").GetString());
+        Assert.Equal("Dark", body.RootElement.GetProperty("appearance").GetString());
+    }
+
+    [Fact]
+    public async Task ASingleLanguageInstallationReturnsTheConfiguredLanguage()
+    {
+        (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
+        using SignInAccount account = await SignInAccount.CreateAsync(fixture, api).ConfigureAwait(true);
+        await AccountPreferencesSeed.SetAsync(fixture, account.AccountId, "pt-BR", AccountAppearance.Light).ConfigureAwait(true);
+        ApiFactory single = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { ["Localization:Mode"] = "single", ["Localization:Language"] = "es" });
+        await using (single.ConfigureAwait(true))
+        {
+            using ApiSession session = new(single);
+
+            using HttpResponseMessage response = await SignInFlow.SignInWithAsync(session, account).ConfigureAwait(true);
+            using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("es", body.RootElement.GetProperty("language").GetString());
+            Assert.Equal("Light", body.RootElement.GetProperty("appearance").GetString());
+        }
+    }
+
+    [Fact]
     public async Task SigningInWithTotpCreatesAChallengeAndNoSession()
     {
         (IntegrationFixture fixture, ApiFactory api) = await PrepareAsync().ConfigureAwait(true);
@@ -123,6 +159,8 @@ public sealed class SignInWithPasskeyTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(body.RootElement.GetProperty("totpRequired").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, body.RootElement.GetProperty("language").ValueKind);
+        Assert.Equal(JsonValueKind.Null, body.RootElement.GetProperty("appearance").ValueKind);
         Assert.Null(session.CookieValue(SignInFlow.SessionCookie));
         string cookie = session.LastSetCookies.Single(value => value.StartsWith(SignInFlow.ChallengeCookie + "=", StringComparison.Ordinal));
         Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);

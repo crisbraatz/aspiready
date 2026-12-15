@@ -61,7 +61,9 @@ test.describe('accept the installer invitation', () => {
 
     await configureOrganization(page, organization, installerOrganizationName);
     await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
-    await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
     await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
     await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);

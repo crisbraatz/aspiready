@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Images;
 using Aspiready.Core.Features.Organizations.Logo;
 using Aspiready.Core.Features.Organizations.Logo.DeleteLogoObject;
 using Aspiready.Core.Infrastructure.Storage;
@@ -17,7 +18,7 @@ public sealed class DeleteLogoObjectTests
         ObjectStorage storage = StorageTestSupport.Create(fixture);
         string key = OrganizationLogo.ObjectKey(Guid.NewGuid(), Guid.NewGuid());
         using MemoryStream content = new([1, 2, 3]);
-        await storage.PutAsync(key, content, LogoFormat.Png, cancellationToken).ConfigureAwait(true);
+        await storage.PutAsync(key, content, ImageFormat.Png, cancellationToken).ConfigureAwait(true);
         DeleteLogoObjectCommand command = new(key);
 
         await DeleteLogoObjectHandler.HandleAsync(command, storage, cancellationToken).ConfigureAwait(true);

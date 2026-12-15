@@ -9,6 +9,7 @@ import { AntiforgeryToken } from '../../../core/http/antiforgery-token';
 import { hasFieldProblem } from '../../../core/http/field-problem';
 import { problemCodeOf, problemOf } from '../../../core/http/problem-code-of';
 import { ProblemCode } from '../../../core/http/problem-messages';
+import { SignedInPreferences } from '../../../core/account-preferences/signed-in-preferences';
 import { ServiceFailure, serviceFailureOf } from '../../../core/http/service-failure';
 import { FreshRequest } from '../../../shared/passkeys/fresh-request';
 import { PasskeyError, PasskeyFailure } from '../../../shared/passkeys/passkey-error';
@@ -42,6 +43,7 @@ export class Recovery {
   private readonly accounts = inject(AccountService);
   private readonly recovery = inject(RecoveryService);
   private readonly passkeys = inject(Passkeys);
+  private readonly preferences = inject(SignedInPreferences);
 
   private readonly stageSignal = signal<RecoveryStage | null>(null);
   private readonly expiresAtSignal = signal<Date | null>(null);
@@ -177,6 +179,7 @@ export class Recovery {
       const response = await firstValueFrom(this.recovery.completeRecovery());
       const withTotp = this.totpRequiredSignal();
       this.forget();
+      this.preferences.remember(response);
       this.recoveryKeySignal.set(response.recoveryKey);
       this.completedWithTotpSignal.set(withTotp);
 

@@ -41,6 +41,16 @@ describe('totpCodeForm', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  it('reports the format problem it was created with', async () => {
+    const code = TestBed.runInInjectionContext(() => totpCodeForm('recovery.code.format'));
+    code.model.set({ code: '12' });
+
+    code.submit(vi.fn<() => Promise<void>>());
+    await Promise.resolve();
+
+    expect(code.errorMessage()).toBe('Enter the 6‑digit code from your e-mail.');
+  });
+
   it('runs the action for a valid code', async () => {
     const code = create();
     const action = vi.fn<() => Promise<void>>().mockResolvedValue();

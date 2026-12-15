@@ -71,7 +71,9 @@ test.describe('organization logo', () => {
       ).toBeVisible();
       await expectNoAccessibilityViolations(page);
       await page.getByRole('button', { name: organization.configureSkipLogo }).click();
-      await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+      await expect(
+        page.getByRole('tab', { name: account.securityTitle, selected: true }),
+      ).toBeVisible();
       await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
     } finally {
       await setStorageRunning(true);

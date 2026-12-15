@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
@@ -60,6 +61,41 @@ public sealed class AcceptMemberInvitationTests : IAsyncLifetime
             Assert.Equal(InvitationState.Accepted, invitation.State);
             Assert.Equal(membership.AccountId, invitation.AcceptedByAccountId);
             Assert.Empty(await platform.PlatformAdministrators.ToListAsync(cancellationToken).ConfigureAwait(true));
+        }
+    }
+
+    [Fact]
+    public async Task AnInvitationToTheAddressOfADeletedAccountCreatesAFreshAccount()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        using MemberScenario scenario = await MemberScenario.CreateAsync(fixture).ConfigureAwait(true);
+        using SeededAccount former = await scenario.SignInAsync(Invitee).ConfigureAwait(true);
+        using HttpResponseMessage deleted = await AccountDeletionFlow.DeleteAsync(fixture, former, Invitee).ConfigureAwait(true);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        SeededInvitation seeded = await MemberInvitationSeed.AddAsync(fixture, scenario.OrganizationId, Invitee).ConfigureAwait(true);
+        using ApiSession session = new(scenario.Api, clientAddress: "203.0.113.94");
+        using HttpResponseMessage exchange = await InvitationFlow.ExchangeAsync(session, seeded.Token).ConfigureAwait(true);
+        string options = await InvitationFlow.CreateOptionsAsync(session, "Ines Again").ConfigureAwait(true);
+        using SoftwareAuthenticator authenticator = new();
+
+        using HttpResponseMessage response = await InvitationFlow.AcceptAsync(session, "Ines Again", authenticator.Create(options)).ConfigureAwait(true);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Account fresh = await platform.Users.AsNoTracking().SingleAsync(account => account.Email == Invitee, cancellationToken).ConfigureAwait(true);
+            Account tombstone = await platform.Users.AsNoTracking().SingleAsync(account => account.Id == former.AccountId, cancellationToken).ConfigureAwait(true);
+            Membership membership = await platform.Memberships.AsNoTracking().SingleAsync(candidate => candidate.AccountId == fresh.Id, cancellationToken).ConfigureAwait(true);
+            Membership old = await platform.Memberships.AsNoTracking().SingleAsync(candidate => candidate.AccountId == former.AccountId, cancellationToken).ConfigureAwait(true);
+
+            Assert.NotEqual(former.AccountId, fresh.Id);
+            Assert.Equal(AccountStatus.Active, fresh.Status);
+            Assert.Equal("Ines Again", fresh.Name);
+            Assert.Equal(AccountStatus.Deleted, tombstone.Status);
+            Assert.Equal(MembershipStatus.Active, membership.Status);
+            Assert.Equal(MembershipStatus.Removed, old.Status);
         }
     }
 

@@ -25,6 +25,7 @@ describe('account access dialogs', () => {
     activeSessionCount: '2',
     isSelf: false,
     version: '7',
+    photoVersion: null,
   };
   const changed: AccountChangeOutcome = {
     kind: 'changed',

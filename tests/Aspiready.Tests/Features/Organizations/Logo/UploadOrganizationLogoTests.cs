@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 
+using Aspiready.Core.Common.Images;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Organizations.Logo;
@@ -106,7 +107,7 @@ public sealed class UploadOrganizationLogoTests : IAsyncLifetime
         using SeededAccount administrator = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "upload-large@example.test", seeded.Organization.Id).ConfigureAwait(true);
         uint version = await VersionAsync(administrator, seeded.Organization.Id).ConfigureAwait(true);
 
-        using HttpResponseMessage response = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(LogoFormat.MaxBytes + 1), Header(version), chunked: chunked).ConfigureAwait(true);
+        using HttpResponseMessage response = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(ImageFormat.MaxBytes + 1), Header(version), chunked: chunked).ConfigureAwait(true);
 
         using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.BadRequest, "organization.logo.tooLarge").ConfigureAwait(true);
         Assert.Null(await LogoVersionAsync(fixture, seeded.Organization.Id).ConfigureAwait(true));
@@ -121,7 +122,7 @@ public sealed class UploadOrganizationLogoTests : IAsyncLifetime
         using SeededAccount administrator = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "upload-limit@example.test", seeded.Organization.Id).ConfigureAwait(true);
         uint version = await VersionAsync(administrator, seeded.Organization.Id).ConfigureAwait(true);
 
-        using HttpResponseMessage response = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(LogoFormat.MaxBytes), Header(version)).ConfigureAwait(true);
+        using HttpResponseMessage response = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(ImageFormat.MaxBytes), Header(version)).ConfigureAwait(true);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

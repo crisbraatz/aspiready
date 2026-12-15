@@ -1,5 +1,6 @@
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts.Recovery.CompleteRecovery;
 
 using Microsoft.AspNetCore.Antiforgery;
@@ -41,9 +42,10 @@ internal static class CompleteRecoveryEndpoint
     /// <param name="recoveryCookie">The recovery cookie.</param>
     /// <param name="antiforgery">Issues the antiforgery token after the session starts.</param>
     /// <param name="sessionOptions">The session cookie options.</param>
+    /// <param name="localization">The localization settings of the installation.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <response code="201">The recovery is complete. The body holds the new recovery key and the new session cookie is set.</response>
+    /// <response code="201">The recovery is complete. The body holds the new recovery key, the language and appearance of the account, and the new session cookie is set.</response>
     /// <response code="400">There is no open recovery session or the account cannot be recovered (code <c>recovery.invalid</c>) or the antiforgery token is missing or invalid (code <c>antiforgery.invalid</c>).</response>
     /// <response code="409">The new passkey, or the confirmed new authenticator key of an account with TOTP, is still missing (code <c>recovery.incomplete</c>). Nothing was changed.</response>
     /// <response code="429">Too many requests (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>
@@ -53,6 +55,7 @@ internal static class CompleteRecoveryEndpoint
         RecoveryCookie recoveryCookie,
         IAntiforgery antiforgery,
         IOptions<SessionOptions> sessionOptions,
+        IOptions<LocalizationOptions> localization,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -60,6 +63,7 @@ internal static class CompleteRecoveryEndpoint
         ArgumentNullException.ThrowIfNull(recoveryCookie);
         ArgumentNullException.ThrowIfNull(antiforgery);
         ArgumentNullException.ThrowIfNull(sessionOptions);
+        ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(httpContext);
 
         RecoveryCookieState? state = recoveryCookie.Read(httpContext.Request);
@@ -78,25 +82,25 @@ internal static class CompleteRecoveryEndpoint
 
         CompleteRecoveryResult result = await bus.InvokeAsync<CompleteRecoveryResult>(command, cancellationToken).ConfigureAwait(false);
 
-        return ToResponse(result, antiforgery, sessionOptions.Value, httpContext);
+        return ToResponse(result, antiforgery, sessionOptions.Value, localization.Value, httpContext);
     }
 
-    private static Results<Created<CompleteRecoveryResponse>, ProblemHttpResult> ToResponse(CompleteRecoveryResult result, IAntiforgery antiforgery, SessionOptions sessionOptions, HttpContext httpContext)
+    private static Results<Created<CompleteRecoveryResponse>, ProblemHttpResult> ToResponse(CompleteRecoveryResult result, IAntiforgery antiforgery, SessionOptions sessionOptions, LocalizationOptions localization, HttpContext httpContext)
     {
         return result.Outcome switch
         {
-            CompleteRecoveryOutcome.Completed => Complete(result, antiforgery, sessionOptions, httpContext),
+            CompleteRecoveryOutcome.Completed => Complete(result, antiforgery, sessionOptions, localization, httpContext),
             CompleteRecoveryOutcome.Incomplete => ApiProblems.RecoveryIncomplete(),
             CompleteRecoveryOutcome.Invalid => RecoveryCookie.Refuse(httpContext.Response),
             _ => throw new ArgumentOutOfRangeException(nameof(result), result.Outcome, "Unknown recovery completion outcome."),
         };
     }
 
-    private static Created<CompleteRecoveryResponse> Complete(CompleteRecoveryResult result, IAntiforgery antiforgery, SessionOptions sessionOptions, HttpContext httpContext)
+    private static Created<CompleteRecoveryResponse> Complete(CompleteRecoveryResult result, IAntiforgery antiforgery, SessionOptions sessionOptions, LocalizationOptions localization, HttpContext httpContext)
     {
         SessionSignIn.Complete(httpContext, antiforgery, sessionOptions, result.SessionToken!, result.SessionId!.Value, result.AccountId!.Value);
         RecoveryCookie.Delete(httpContext.Response);
 
-        return TypedResults.Created(uri: (string?)null, new CompleteRecoveryResponse(result.RecoveryKey!));
+        return TypedResults.Created(uri: (string?)null, new CompleteRecoveryResponse(result.RecoveryKey!, RequestLanguage.Resolve(localization, result.Language), result.Appearance!.Value.ToString()));
     }
 }

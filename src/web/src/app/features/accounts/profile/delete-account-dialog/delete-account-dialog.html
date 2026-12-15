@@ -1,0 +1,195 @@
+@let currentStep = step();
+@let state = loadState();
+<h2 #heading mat-dialog-title tabindex="-1" class="outline-none">{{ title() }}</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    @if (state === 'loading') {
+      <p
+        role="status"
+        class="m-0 text-base/[25px] text-muted"
+        i18n="@@accountDeletion.dialog.loading"
+      >
+        Checking what this involves…
+      </p>
+    } @else if (state === 'failed') {
+      <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+        {{ genericFailure }}
+      </div>
+    } @else if (blockers().length > 0) {
+      <p class="m-0 text-base/[25px] text-muted" i18n="@@accountDeletion.dialog.blocked.body">
+        Someone else has to take over before you can delete your account:
+      </p>
+      <ul class="m-0 flex list-none flex-col gap-3 p-0">
+        @for (blocker of blockers(); track blocker.key) {
+          <li class="flex flex-col gap-1">
+            <span class="text-base/6">{{ blocker.text }}</span>
+            <a
+              class="inline-flex min-h-11 items-center self-start text-sm/5 font-medium text-primary"
+              [routerLink]="blocker.link"
+              (click)="close()"
+              >{{ blocker.linkText }}</a
+            >
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="m-0 flex list-disc flex-col gap-2 pl-5 text-base/[25px] text-muted">
+        <li i18n="@@accountDeletion.consequence.personal">
+          Your name, e-mail address and photo are erased.
+        </li>
+        <li i18n="@@accountDeletion.consequence.access">
+          Your passkeys, authenticator and recovery key are deleted and every session ends.
+        </li>
+        <li i18n="@@accountDeletion.consequence.organizations">
+          You leave all your organizations, and their administrators are told that a member deleted
+          their account.
+        </li>
+        <li i18n="@@accountDeletion.consequence.final">
+          This can't be undone. You can use this e-mail address again for a new account, but nothing
+          here comes back.
+        </li>
+      </ul>
+      @if (noticeMessage() ?? failure(); as message) {
+        <div role="alert" class="rounded-control border border-error p-3 text-sm/5 text-error">
+          {{ message }}
+        </div>
+      }
+      @if (rateLimitSeconds(); as seconds) {
+        <app-rate-limit-notice [seconds]="seconds" (elapsed)="clearRateLimit()" />
+      }
+      @switch (currentStep) {
+        @case ('passkey') {
+          <p class="m-0 text-base/[25px]" i18n="@@accountDeletion.dialog.passkey.body">
+            First, use your passkey to confirm it's you.
+          </p>
+        }
+        @case ('code') {
+          <form
+            id="delete-account-code-form"
+            class="flex flex-col gap-2"
+            novalidate
+            (submit)="continueWithCode($event)"
+          >
+            <p class="m-0 text-base/[25px]" i18n="@@accountDeletion.dialog.code.body">
+              Enter the 6‑digit code from your authenticator app.
+            </p>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="code-field">
+              <mat-label i18n="@@accountDeletion.dialog.code.label">Authenticator code</mat-label>
+              <input
+                matInput
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                spellcheck="false"
+                [errorStateMatcher]="authenticatorCode.errorStateMatcher"
+                [formField]="authenticatorCode.form.code"
+              />
+              @if (authenticatorCode.errorMessage(); as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+            <div role="status" class="text-sm/5 text-muted empty:hidden">
+              @let attempts = attemptsRemaining();
+              @if (attempts !== null) {
+                <span i18n="@@accountDeletion.dialog.code.attempts">{attempts, plural,
+                  =1 {1 attempt left}
+                  other {{{ attempts }} attempts left}
+                }</span>
+              }
+            </div>
+          </form>
+        }
+        @case ('confirm') {
+          <form
+            id="delete-account-confirm-form"
+            class="flex flex-col gap-2"
+            novalidate
+            (submit)="confirmDeletion($event)"
+          >
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label i18n="@@accountDeletion.dialog.confirm.label"
+                >Type your e-mail to confirm</mat-label
+              >
+              <input
+                matInput
+                type="email"
+                inputmode="email"
+                autocomplete="off"
+                spellcheck="false"
+                [formField]="confirmation.form.email"
+              />
+              <mat-hint class="break-all">{{ data.email }}</mat-hint>
+            </mat-form-field>
+          </form>
+        }
+        @default never;
+      }
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (state === 'failed') {
+    <button mat-button type="button" i18n="@@accountDeletion.dialog.close" (click)="close()">
+      Close
+    </button>
+    <button mat-flat-button type="button" i18n="@@accountDeletion.dialog.retry" (click)="load()">
+      Try again
+    </button>
+  } @else if (state === 'ready' && blockers().length > 0) {
+    <button mat-flat-button type="button" i18n="@@accountDeletion.dialog.close" (click)="close()">
+      Close
+    </button>
+  } @else {
+    <button mat-button type="button" i18n="@@accountDeletion.dialog.cancel" (click)="close()">
+      Cancel
+    </button>
+    @if (state === 'ready') {
+      @switch (currentStep) {
+        @case ('passkey') {
+          <button
+            mat-flat-button
+            disabledInteractive
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+            (click)="usePasskey()"
+          >
+            @if (busy()) {
+              <span i18n="@@accountDeletion.dialog.waiting">Waiting for your device…</span>
+            } @else {
+              <span i18n="@@accountDeletion.dialog.passkey.use">Confirm with passkey</span>
+            }
+          </button>
+        }
+        @case ('code') {
+          <button
+            mat-flat-button
+            disabledInteractive
+            type="submit"
+            form="delete-account-code-form"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+            i18n="@@accountDeletion.dialog.code.submit"
+          >
+            Continue
+          </button>
+        }
+        @case ('confirm') {
+          <button
+            mat-flat-button
+            disabledInteractive
+            type="submit"
+            form="delete-account-confirm-form"
+            class="[--mat-button-filled-container-color:var(--mat-sys-error)] [--mat-button-filled-label-text-color:var(--mat-sys-on-error)]"
+            [disabled]="!canDelete()"
+            [attr.aria-busy]="busy()"
+            i18n="@@accountDeletion.dialog.delete"
+          >
+            Delete account
+          </button>
+        }
+        @default never;
+      }
+    }
+  }
+</mat-dialog-actions>

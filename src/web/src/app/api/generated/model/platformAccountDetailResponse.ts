@@ -31,4 +31,9 @@ export interface PlatformAccountDetailResponse {
    * @pattern ^-?(?:0|[1-9]\d*)$
    */
   version: number | string;
+  /**
+   * The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the account has no photo.
+   * @nullable
+   */
+  photoVersion: string | null;
 }

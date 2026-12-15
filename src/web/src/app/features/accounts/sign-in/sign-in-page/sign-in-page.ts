@@ -7,6 +7,7 @@ import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { passkeyUnsupportedMessage } from '../../../../shared/passkeys/passkey-messages';
@@ -32,6 +33,7 @@ export class SignInPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly signIn = inject(SignIn);
+  private readonly signedInPreferences = inject(SignedInPreferences);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -72,7 +74,7 @@ export class SignInPage {
 
     switch (outcome) {
       case 'signedIn':
-        await this.router.navigateByUrl(resolveReturnUrl(this.returnUrl()));
+        await this.signedInPreferences.land(resolveReturnUrl(this.returnUrl()));
         return;
       case 'totpRequired':
         await this.router.navigate(['/sign-in/code'], { queryParams: this.returnUrlQuery() });
@@ -93,8 +95,14 @@ export class SignInPage {
       case 'attemptsExhausted':
         return $localize`:@@signIn.attemptsExhausted:Too many wrong codes. Sign in with your passkey again.`;
       case null:
-        return null;
+        return this.accountDeletedNotice();
     }
+  }
+
+  private accountDeletedNotice(): string | null {
+    return this.route.snapshot.queryParamMap.get('notice') === 'accountDeleted'
+      ? $localize`:@@signIn.accountDeleted:Your account was deleted. Everything linked to it was erased.`
+      : null;
   }
 
   private returnUrl(): string | null {

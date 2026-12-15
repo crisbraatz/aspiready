@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Appearance } from '../../../core/appearance/appearance';
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
 import { PasskeyError } from '../../../shared/passkeys/passkey-error';
 import { Passkeys } from '../../../shared/passkeys/passkeys';
@@ -419,9 +420,14 @@ describe('Recovery', () => {
     await openSessionStage(false);
 
     const outcome = service.complete();
-    await answer('/api/auth/recovery/completion', { recoveryKey: 'ABCD-EFGH' });
+    await answer('/api/auth/recovery/completion', {
+      recoveryKey: 'ABCD-EFGH',
+      language: 'es',
+      appearance: 'Dark',
+    });
 
     expect(await outcome).toBe('completed');
+    expect(TestBed.inject(Appearance).choice()).toBe('Dark');
     expect(service.recoveryKey()).toBe('ABCD-EFGH');
     expect(service.stage()).toBeNull();
   });

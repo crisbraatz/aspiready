@@ -16,10 +16,6 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
 import { Organizations } from '../../../organizations/organizations';
@@ -29,17 +25,11 @@ import { describeSession } from '../session-label';
 import { TotpDialogs } from '../totp-dialogs';
 
 @Component({
-  imports: [
-    AccountPanel,
-    FocusOnRender,
-    LanguageSelector,
-    MatButtonModule,
-    MatProgressBarModule,
-    RouterLink,
-  ],
+  imports: [FocusOnRender, MatButtonModule, MatProgressBarModule, RouterLink],
   selector: 'app-security-page',
   templateUrl: './security-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-col gap-6' },
 })
 export class SecurityPage implements OnInit {
   private readonly router = inject(Router);
@@ -51,8 +41,6 @@ export class SecurityPage implements OnInit {
   private readonly organizations = inject(Organizations);
 
   protected readonly security = inject(AccountSecurity);
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
 
   private readonly dateTime = new Intl.DateTimeFormat(this.locale, {
     dateStyle: 'medium',

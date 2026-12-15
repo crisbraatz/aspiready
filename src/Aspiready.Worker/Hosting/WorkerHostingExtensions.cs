@@ -1,3 +1,5 @@
+using Aspiready.Core.Features.Accounts.Deletion;
+using Aspiready.Core.Features.Accounts.Email;
 using Aspiready.Core.Features.Accounts.Notifications;
 using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
@@ -33,6 +35,8 @@ internal static class WorkerHostingExtensions
         _ = builder.AddAccountAdministrationNotificationDelivery();
         _ = builder.AddOrganizationStatusNotificationDelivery();
         _ = builder.AddRecoveryCodeDelivery();
+        _ = builder.AddEmailChangeDelivery();
+        _ = builder.AddAccountDeletionDelivery();
         _ = builder.AddBootstrap();
         _ = builder.AddSmtpEmail();
         _ = builder.AddPostgresAndRabbitMqReadiness();

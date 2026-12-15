@@ -1,5 +1,6 @@
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.Sessions;
+using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts.SignIn.VerifySignInCode;
 
 using Microsoft.AspNetCore.Antiforgery;
@@ -40,18 +41,20 @@ internal static class VerifySignInCodeEndpoint
     /// <param name="challengeCookie">The partial sign-in cookie.</param>
     /// <param name="antiforgery">Issues the antiforgery token for the new identity.</param>
     /// <param name="sessionOptions">The session lifetimes.</param>
+    /// <param name="localization">The localization settings of the installation.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <response code="204">The session was created and the cookie is set.</response>
+    /// <response code="200">The session was created and the cookie is set. The body holds the language and appearance of the account.</response>
     /// <response code="400">The code is wrong or already used (code <c>totp.codeInvalid</c> with <c>attemptsRemaining</c>), it is not six digits (code <c>totp.code.format</c>), there is no valid partial sign-in (code <c>signIn.challengeInvalid</c>) or the antiforgery token is missing (code <c>antiforgery.invalid</c>).</response>
     /// <response code="429">Too many attempts for this account or address (code <c>rateLimit.exceeded</c>). The <c>Retry-After</c> header holds the seconds to wait.</response>
     /// <response code="503">The request limiter is unavailable (code <c>rateLimit.unavailable</c>).</response>
-    internal static async Task<Results<NoContent, ProblemHttpResult>> Handle(
+    internal static async Task<Results<Ok<VerifySignInCodeResponse>, ProblemHttpResult>> Handle(
         VerifySignInCodeRequest request,
         IMessageBus bus,
         SignInChallengeCookie challengeCookie,
         IAntiforgery antiforgery,
         IOptions<SessionOptions> sessionOptions,
+        IOptions<LocalizationOptions> localization,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -60,6 +63,7 @@ internal static class VerifySignInCodeEndpoint
         ArgumentNullException.ThrowIfNull(challengeCookie);
         ArgumentNullException.ThrowIfNull(antiforgery);
         ArgumentNullException.ThrowIfNull(sessionOptions);
+        ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(httpContext);
 
         SignInChallengeState? state = challengeCookie.Read(httpContext.Request);
@@ -79,14 +83,14 @@ internal static class VerifySignInCodeEndpoint
 
         VerifySignInCodeResult result = await bus.InvokeAsync<VerifySignInCodeResult>(command, cancellationToken).ConfigureAwait(false);
 
-        return ToResponse(result, sessionOptions.Value, antiforgery, httpContext);
+        return ToResponse(result, sessionOptions.Value, localization.Value, antiforgery, httpContext);
     }
 
-    private static Results<NoContent, ProblemHttpResult> ToResponse(VerifySignInCodeResult result, SessionOptions sessionOptions, IAntiforgery antiforgery, HttpContext httpContext)
+    private static Results<Ok<VerifySignInCodeResponse>, ProblemHttpResult> ToResponse(VerifySignInCodeResult result, SessionOptions sessionOptions, LocalizationOptions localization, IAntiforgery antiforgery, HttpContext httpContext)
     {
         return result.Outcome switch
         {
-            VerifySignInCodeOutcome.SignedIn => CompleteSignIn(result, sessionOptions, antiforgery, httpContext),
+            VerifySignInCodeOutcome.SignedIn => CompleteSignIn(result, sessionOptions, localization, antiforgery, httpContext),
             VerifySignInCodeOutcome.CodeMalformed => ApiProblems.TotpCodeFormat(),
             VerifySignInCodeOutcome.CodeInvalid => RefuseCode(result.AttemptsRemaining, httpContext),
             VerifySignInCodeOutcome.ChallengeInvalid => RefuseChallenge(httpContext),
@@ -94,12 +98,12 @@ internal static class VerifySignInCodeEndpoint
         };
     }
 
-    private static NoContent CompleteSignIn(VerifySignInCodeResult result, SessionOptions sessionOptions, IAntiforgery antiforgery, HttpContext httpContext)
+    private static Ok<VerifySignInCodeResponse> CompleteSignIn(VerifySignInCodeResult result, SessionOptions sessionOptions, LocalizationOptions localization, IAntiforgery antiforgery, HttpContext httpContext)
     {
         SignInChallengeCookie.Delete(httpContext.Response);
         SessionSignIn.Complete(httpContext, antiforgery, sessionOptions, result.SessionToken!, result.SessionId!.Value, result.AccountId!.Value);
 
-        return TypedResults.NoContent();
+        return TypedResults.Ok(new VerifySignInCodeResponse(RequestLanguage.Resolve(localization, result.Language), result.Appearance!.Value.ToString()));
     }
 
     private static ProblemHttpResult RefuseCode(int attemptsRemaining, HttpContext httpContext)

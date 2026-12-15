@@ -3,13 +3,10 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { DeviceSessionResponse, MyOrganizationResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
 import { Organizations } from '../../../organizations/organizations';
 import { AccountSecurity, SecurityResult, SecurityState } from '../account-security';
@@ -43,7 +40,6 @@ describe('SecurityPage', () => {
   const enable = vi.fn<() => Promise<boolean>>();
   const disable = vi.fn<() => Promise<boolean>>();
   const regenerate = vi.fn<() => Promise<boolean>>();
-  const switchLanguage = vi.fn<(code: string) => void>();
 
   async function render(
     options: {
@@ -59,7 +55,6 @@ describe('SecurityPage', () => {
       sessions?: DeviceSessionResponse[];
       result?: SecurityResult;
       pending?: string;
-      mode?: string;
       organizationConfigured?: boolean;
       organizations?: readonly MyOrganizationResponse[] | null;
     } = {},
@@ -101,8 +96,6 @@ describe('SecurityPage', () => {
         },
         { provide: TotpDialogs, useValue: { enable, disable } },
         { provide: RecoveryKeyDialogs, useValue: { regenerate } },
-        { provide: LocalizationSettings, useValue: { mode: signal(options.mode ?? 'multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage } },
       ],
     });
     if (options.organizationConfigured === true) {
@@ -259,29 +252,28 @@ describe('SecurityPage', () => {
     expect(load).toHaveBeenCalled();
   });
 
-  it('shows the title, the account identity and the sections', async () => {
+  it('shows the account identity and the sections under the account area', async () => {
     const { element } = await render();
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe('Security');
+    expect(element.querySelector('h1')).toBeNull();
     expect(element.textContent).toContain('Ana Installer');
     expect(element.textContent).toContain('installer@example.test');
     expect(
       Array.from(element.querySelectorAll('h2')).map((heading) => heading.textContent.trim()),
     ).toEqual(['Two-step verification', 'Recovery key', 'Organizations', 'Devices']);
-    expect(element.querySelector('main')?.classList.contains('md:max-w-180')).toBe(true);
   });
 
   it('shows a progress bar while loading and no data', async () => {
     const { element } = await render({ state: 'loading' });
 
     expect(element.querySelector('mat-progress-bar')).not.toBeNull();
-    expect(element.querySelector('h2')).toBeNull();
+    expect(element.querySelector('h2')?.textContent.trim()).toBe('Loading your security settings…');
   });
 
   it('offers a retry when loading failed', async () => {
     const { loader, element } = await render({ state: 'error' });
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe(
+    expect(element.querySelector('h2')?.textContent.trim()).toBe(
       "We can't load your security settings",
     );
     load.mockClear();
@@ -338,7 +330,7 @@ describe('SecurityPage', () => {
 
       await (await button(loader, 'Turn on')).click();
 
-      expect(document.activeElement?.tagName).toBe('H1');
+      expect(document.activeElement).toBe(document.body);
     });
 
     it('does not refresh when the dialog was dismissed', async () => {
@@ -576,15 +568,6 @@ describe('SecurityPage', () => {
 
       expect(navigate).not.toHaveBeenCalled();
     });
-  });
-
-  it('switches language through the preference', async () => {
-    const { loader } = await render();
-
-    const select = await loader.getHarness(MatSelectHarness);
-    await select.clickOptions({ text: 'Español' });
-
-    expect(switchLanguage).toHaveBeenCalledWith('es');
   });
 
   describe('worst-case data', () => {

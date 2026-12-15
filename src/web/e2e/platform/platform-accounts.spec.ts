@@ -139,11 +139,15 @@ test.describe('platform accounts', () => {
     await expect(page.getByRole('heading', { name: organization.platformTitle })).toBeVisible();
 
     await page.getByRole('link', { name: platform.back, exact: true }).click();
-    await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
 
     await openAccountsFromSecurity(page, screens);
     await page.getByRole('link', { name: platform.back, exact: true }).click();
-    await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
   });
 
   test('keeps platform accounts away from a member who is not a platform administrator', async ({

@@ -14,12 +14,15 @@ const member: MemberRowData = {
   link: ['/platform', 'accounts', 'account-1'],
 };
 
+const withPhoto: MemberRowData = { ...member, photoVersion: 'abc' };
+
 @Component({
   imports: [MemberRow],
   template: `
     <app-member-row id="plain" [member]="member">
       <span class="chip">Active</span>
     </app-member-row>
+    <app-member-row id="with-photo" [member]="withPhoto" />
     <app-member-row id="with-meta" [member]="member">
       <span rowMeta class="meta">Created 3 Dec</span>
     </app-member-row>
@@ -27,6 +30,7 @@ const member: MemberRowData = {
 })
 class Host {
   readonly member = member;
+  readonly withPhoto = withPhoto;
 }
 
 function rowOf(root: HTMLElement, id: string): HTMLElement {
@@ -73,5 +77,15 @@ describe('MemberRow', () => {
 
     expect(column?.childNodes).toHaveLength(0);
     expect(column?.classList).toContain('empty:hidden');
+  });
+
+  it('shows the photo of the account when it has one and the initials otherwise', () => {
+    const root = render();
+
+    expect(rowOf(root, 'with-photo').querySelector('img')?.getAttribute('src')).toBe(
+      '/api/accounts/account-1/photo?v=abc',
+    );
+    expect(rowOf(root, 'plain').querySelector('img')).toBeNull();
+    expect(rowOf(root, 'plain').querySelector('app-avatar')?.textContent.trim()).toBe('AB');
   });
 });

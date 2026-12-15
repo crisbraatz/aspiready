@@ -12,11 +12,14 @@ import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { ChallengeOutcome, CodeOutcome, SignIn } from '../sign-in';
 import { SignInCodePage } from './sign-in-code-page';
 
 describe('SignInCodePage', () => {
   const switchLanguage = vi.fn<(code: string) => void>();
+  const save = vi.fn<(code: string) => void>();
+  const openInLanguage = vi.fn<(code: string, url: string) => void>();
   const loadChallenge = vi.fn<() => Promise<ChallengeOutcome>>();
   const verifyCode = vi.fn<(code: string) => Promise<CodeOutcome>>();
   const cancelChallenge = vi.fn<() => Promise<void>>();
@@ -63,7 +66,7 @@ describe('SignInCodePage', () => {
           },
         },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage } },
+        { provide: LanguagePreference, useValue: { switchLanguage, save, openInLanguage } },
       ],
     });
     const router = TestBed.inject(Router);
@@ -144,6 +147,17 @@ describe('SignInCodePage', () => {
 
     expect(verifyCode).toHaveBeenCalledWith('123456');
     expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+  });
+
+  it('loads the return URL in the account language when it differs from the running one', async () => {
+    verifyCode.mockResolvedValue('signedIn');
+    const { loader, navigateByUrl } = await render({ returnUrl: '/account/security?tab=1' });
+    TestBed.inject(SignedInPreferences).remember({ language: 'pt-BR', appearance: 'Light' });
+
+    await verify(loader, '123456');
+
+    expect(openInLanguage).toHaveBeenCalledExactlyOnceWith('pt-BR', '/account/security?tab=1');
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('lands on the validated return URL', async () => {

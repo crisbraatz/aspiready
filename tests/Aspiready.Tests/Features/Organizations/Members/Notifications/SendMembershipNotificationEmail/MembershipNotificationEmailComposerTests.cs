@@ -23,6 +23,9 @@ public sealed class MembershipNotificationEmailComposerTests
     [InlineData("en", MembershipNotificationKind.Blocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was blocked.")]
     [InlineData("en", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was restored.")]
     [InlineData("en", MembershipNotificationKind.Removed, MembershipRole.Member, "You were removed from Acme Learning on aspiready.")]
+    [InlineData("en", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "A member of Acme Learning on aspiready deleted their account and is no longer part of the organization.")]
+    [InlineData("pt-BR", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Um membro de Acme Learning no aspiready excluiu a conta e não faz mais parte da organização.")]
+    [InlineData("es", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Un miembro de Acme Learning en aspiready eliminó su cuenta y ya no forma parte de la organización.")]
     [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Seu papel em Acme Learning no aspiready agora é administrador(a).")]
     [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Seu papel em Acme Learning no aspiready agora é membro.")]
     [InlineData("pt-BR", MembershipNotificationKind.Blocked, MembershipRole.Member, "Seu acesso a Acme Learning no aspiready foi bloqueado.")]
@@ -90,5 +93,18 @@ public sealed class MembershipNotificationEmailComposerTests
         Assert.DoesNotContain("Administrator", content.TextBody, StringComparison.Ordinal);
         _ = Assert.Throws<ArgumentException>(() => Composer.Compose("person@example.test", "Ana Person", "en", " ", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt));
         _ = Assert.Throws<ArgumentException>(() => Composer.Compose(" ", "Ana Person", "en", "Acme", MembershipNotificationKind.Blocked, MembershipRole.Member, OccurredAt));
+    }
+
+    [Fact]
+    public void TheAdministratorNoticeOfADeletedAccountNamesNoPersonAndHasItsOwnSubject()
+    {
+        foreach (string language in SupportedLanguage.All)
+        {
+            EmailContent content = Composer.Compose("admin@example.test", "Ana Administrator", language, "Acme Learning", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, OccurredAt);
+
+            Assert.DoesNotContain("deleted@example.test", content.TextBody, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Acme Learning", content.TextBody, StringComparison.Ordinal);
+            Assert.DoesNotContain("Acme Learning", content.Subject, StringComparison.Ordinal);
+        }
     }
 }

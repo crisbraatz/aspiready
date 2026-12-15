@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Sessions;
+using Aspiready.Core.Features.Organizations;
 using Aspiready.Tests.Infrastructure;
 using Aspiready.Tests.Support;
 
@@ -114,5 +115,40 @@ public sealed class GetPlatformAccountTests : IAsyncLifetime
     private static async Task<JsonDocument> ReadAsync(HttpResponseMessage response)
     {
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false));
+    }
+
+    [Fact]
+    public async Task TheDetailCarriesThePhotoVersionOrNull()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAdministratorSeed.SignedInAsync(fixture, api, "photo-detail-admin@example.test").ConfigureAwait(true);
+        Guid withPhoto = await PlatformAccountSeed.AddAsync(fixture, api, "photo-with@example.test", "With Photo").ConfigureAwait(true);
+        Guid photo = await AccountPhotoSeed.SetAsync(fixture, withPhoto).ConfigureAwait(true);
+
+        using HttpResponseMessage first = await administrator.Session.GetAsync($"{Path}/{withPhoto}").ConfigureAwait(true);
+        using HttpResponseMessage second = await administrator.Session.GetAsync($"{Path}/{administrator.AccountId}").ConfigureAwait(true);
+        using JsonDocument firstBody = await ReadAsync(first).ConfigureAwait(true);
+        using JsonDocument secondBody = await ReadAsync(second).ConfigureAwait(true);
+
+        Assert.Equal(photo, firstBody.RootElement.GetProperty("photoVersion").GetGuid());
+        Assert.Equal(JsonValueKind.Null, secondBody.RootElement.GetProperty("photoVersion").ValueKind);
+    }
+
+    [Fact]
+    public async Task ATombstoneAnswersNotFoundLikeAnUnknownAccountForTheDetailAndItsOrganizations()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await PlatformAdministratorSeed.SignedInAsync(fixture, api, "tombstone-detail-admin@example.test").ConfigureAwait(true);
+        Guid tombstone = await EmailChangeFlow.AddTombstoneAsync(fixture).ConfigureAwait(true);
+        SeededOrganization organization = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        await OrganizationMembershipSeed.AddAsync(fixture, tombstone, organization.Organization.Id, MembershipRole.Member, MembershipStatus.Removed).ConfigureAwait(true);
+
+        using HttpResponseMessage detail = await administrator.Session.GetAsync($"{Path}/{tombstone}").ConfigureAwait(true);
+        using HttpResponseMessage organizations = await administrator.Session.GetAsync($"{Path}/{tombstone}/organizations").ConfigureAwait(true);
+
+        using JsonDocument detailProblem = await ProblemAssert.HoldsAsync(detail, HttpStatusCode.NotFound, "account.notFound").ConfigureAwait(true);
+        using JsonDocument organizationsProblem = await ProblemAssert.HoldsAsync(organizations, HttpStatusCode.NotFound, "account.notFound").ConfigureAwait(true);
     }
 }

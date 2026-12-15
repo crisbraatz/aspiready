@@ -21,4 +21,14 @@ public sealed class Account : IdentityUser<Guid>
     public DateTimeOffset? LastAccessAt { get; set; }
 
     public int AdministrationVersion { get; set; } = 1;
+
+    public AccountAppearance Appearance { get; set; } = AccountAppearance.System;
+
+    public Guid? PhotoObjectId { get; set; }
+
+    public string? PhotoContentType { get; set; }
+
+    public int ProfileVersion { get; set; } = 1;
+
+    public DateTimeOffset? DeletedAt { get; set; }
 }

@@ -1,4 +1,5 @@
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Email;
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Features.Accounts.Passkeys;
 using Aspiready.Core.Features.Accounts.Recovery;
@@ -47,6 +48,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<TotpCodeUse> TotpCodeUses { get; set; } = null!;
 
     public DbSet<AccountRecovery> AccountRecoveries { get; set; } = null!;
+
+    public DbSet<AccountEmailChange> AccountEmailChanges { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

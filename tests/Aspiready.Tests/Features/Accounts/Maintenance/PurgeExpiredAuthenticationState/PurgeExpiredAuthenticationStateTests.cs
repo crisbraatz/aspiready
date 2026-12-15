@@ -1,4 +1,6 @@
+using Aspiready.Core.Common.Time;
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Email;
 using Aspiready.Core.Features.Accounts.Grants;
 using Aspiready.Core.Features.Accounts.Maintenance.PurgeExpiredAuthenticationState;
 using Aspiready.Core.Features.Accounts.Passkeys;
@@ -171,6 +173,39 @@ public sealed class PurgeExpiredAuthenticationStateTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExpiredEmailChangesAreRemovedLiveOnesAndTheAccountAreKept()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        DateTimeOffset now = fixture.Time.GetStorableUtcNow();
+        Guid expiredAccount = await AddAccountAsync(fixture, "email-change-expired@example.test").ConfigureAwait(true);
+        Guid expiredNoticeAccount = await AddAccountAsync(fixture, "email-change-notice@example.test").ConfigureAwait(true);
+        Guid liveAccount = await AddAccountAsync(fixture, "email-change-live@example.test").ConfigureAwait(true);
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            platform.AccountEmailChanges.AddRange(
+                EmailChange(expiredAccount, EmailChangeState.CodePending, now, now - TimeSpan.FromMinutes(1)),
+                EmailChange(expiredNoticeAccount, EmailChangeState.Confirmed, now, now),
+                EmailChange(liveAccount, EmailChangeState.CodePending, now, now + TimeSpan.FromMinutes(1)));
+            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+
+        PurgeExpiredAuthenticationStateResult result = await PurgeAsync(fixture).ConfigureAwait(true);
+
+        Assert.Equal(2, result.EmailChanges);
+        PlatformDbContext verification = PlatformData.Open(fixture);
+        await using (verification.ConfigureAwait(true))
+        {
+            AccountEmailChange remaining = await verification.AccountEmailChanges.SingleAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(liveAccount, remaining.AccountId);
+            Assert.Equal(3, await verification.Users.CountAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+        }
+
+        Assert.Contains(fixture.Logs.Messages, message => message.Contains("2 e-mail changes", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task RunningTwiceIsIdempotent()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
@@ -182,7 +217,23 @@ public sealed class PurgeExpiredAuthenticationStateTests : IAsyncLifetime
         PurgeExpiredAuthenticationStateResult second = await PurgeAsync(fixture).ConfigureAwait(true);
 
         Assert.Equal(1, first.Sessions);
-        Assert.Equal(new PurgeExpiredAuthenticationStateResult(0, 0, 0, 0, 0, 0, 0), second);
+        Assert.Equal(new PurgeExpiredAuthenticationStateResult(0, 0, 0, 0, 0, 0, 0, 0), second);
+    }
+
+    private static AccountEmailChange EmailChange(Guid accountId, EmailChangeState state, DateTimeOffset createdAt, DateTimeOffset expiresAt)
+    {
+        return new AccountEmailChange
+        {
+            Id = Guid.CreateVersion7(),
+            AccountId = accountId,
+            NewEmail = "purge-new@example.test",
+            NormalizedNewEmail = "PURGE-NEW@EXAMPLE.TEST",
+            State = state,
+            CodeRequestedAt = createdAt,
+            Language = "en",
+            CreatedAt = createdAt,
+            ExpiresAt = expiresAt,
+        };
     }
 
     private static AccountRecovery Recovery(Guid id, Guid? accountId, RecoveryStage stage, DateTimeOffset createdAt, DateTimeOffset expiresAt)

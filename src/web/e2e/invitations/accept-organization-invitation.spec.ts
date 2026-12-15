@@ -69,7 +69,9 @@ test.describe('accept an organization invitation with a new account', () => {
     await expectNoAccessibilityViolations(person.page);
 
     await configureOrganization(person.page, organization, renamed);
-    await expect(person.page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(
+      person.page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
     await expect(person.page.getByText(organization.organizationConfigured)).toBeVisible();
     await expect(
       person.page.getByRole('link', { name: organization.securityPlatformLink, exact: true }),

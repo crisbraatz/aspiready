@@ -9,6 +9,8 @@ internal static class ApiProblems
 
     public const string AttemptsRemainingExtension = "attemptsRemaining";
 
+    public const string BlockersExtension = "blockers";
+
     public static ProblemHttpResult InvitationInvalid()
     {
         return Create(ProblemCodes.InvitationInvalid, StatusCodes.Status400BadRequest, "The invitation is not valid.");
@@ -184,6 +186,16 @@ internal static class ApiProblems
         return Create(ProblemCodes.OrganizationLogoUnsupported, StatusCodes.Status400BadRequest, "The logo must be a PNG, JPEG or WebP image.");
     }
 
+    public static ProblemHttpResult AccountPhotoTooLarge()
+    {
+        return Create(ProblemCodes.AccountPhotoTooLarge, StatusCodes.Status400BadRequest, "The photo is larger than 1 MB.");
+    }
+
+    public static ProblemHttpResult AccountPhotoUnsupported()
+    {
+        return Create(ProblemCodes.AccountPhotoUnsupported, StatusCodes.Status400BadRequest, "The photo must be a PNG, JPEG or WebP image.");
+    }
+
     public static ProblemHttpResult StorageUnavailable()
     {
         return Create(ProblemCodes.StorageUnavailable, StatusCodes.Status503ServiceUnavailable, "The file storage is unavailable.");
@@ -266,6 +278,42 @@ internal static class ApiProblems
         return Create(ProblemCodes.AccountVersionMismatch, StatusCodes.Status412PreconditionFailed, "The account changed since it was loaded.");
     }
 
+    public static ProblemHttpResult EmailChangeSameAddress()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["email"] = [ProblemCodes.EmailChangeSameAddress] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult AccountDeletionBlocked(IReadOnlyList<object> blockers)
+    {
+        ArgumentNullException.ThrowIfNull(blockers);
+
+        return Create(ProblemCodes.AccountDeletionBlocked, StatusCodes.Status409Conflict, "The account cannot be deleted yet.", blockers: blockers);
+    }
+
+    public static ProblemHttpResult AccountDeletionEmailMismatch()
+    {
+        Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["email"] = [ProblemCodes.AccountDeletionEmailMismatch] };
+
+        return Validation(errors);
+    }
+
+    public static ProblemHttpResult EmailChangeNotPending()
+    {
+        return Create(ProblemCodes.EmailChangeNotPending, StatusCodes.Status400BadRequest, "There is no e-mail change waiting for a code.");
+    }
+
+    public static ProblemHttpResult EmailChangeCodeInvalid()
+    {
+        return Create(ProblemCodes.EmailChangeCodeInvalid, StatusCodes.Status400BadRequest, "The code is not valid.");
+    }
+
+    public static ProblemHttpResult EmailChangeUnavailable()
+    {
+        return Create(ProblemCodes.EmailChangeUnavailable, StatusCodes.Status409Conflict, "The address is no longer available.");
+    }
+
     public static ProblemHttpResult PlatformSearchTooLong()
     {
         Dictionary<string, string[]> errors = new(StringComparer.Ordinal) { ["search"] = [ProblemCodes.PlatformSearchTooLong] };
@@ -312,7 +360,7 @@ internal static class ApiProblems
         return Create(code, StatusCodes.Status400BadRequest, "One or more fields are invalid.", errors);
     }
 
-    private static ProblemHttpResult Create(string code, int status, string title, IReadOnlyDictionary<string, string[]>? errors = null, int? attemptsRemaining = null)
+    private static ProblemHttpResult Create(string code, int status, string title, IReadOnlyDictionary<string, string[]>? errors = null, int? attemptsRemaining = null, IReadOnlyList<object>? blockers = null)
     {
         ProblemDetails details = errors is null
             ? new ProblemDetails()
@@ -325,6 +373,11 @@ internal static class ApiProblems
         if (attemptsRemaining is not null)
         {
             details.Extensions[AttemptsRemainingExtension] = attemptsRemaining.Value;
+        }
+
+        if (blockers is not null)
+        {
+            details.Extensions[BlockersExtension] = blockers;
         }
 
         return TypedResults.Problem(details);

@@ -78,6 +78,66 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.PlatformChanges.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void ProfileChangesDefaultsToThirtyPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(30, options.ProfileChanges.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.ProfileChanges.Window);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void PhotoUploadsDefaultsToTwentyPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(20, options.PhotoUploads.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.PhotoUploads.Window);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void EmailChangeRequestsDefaultsToFivePerHour()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(5, options.EmailChangeRequests.PermitLimit);
+        Assert.Equal(TimeSpan.FromHours(1), options.EmailChangeRequests.Window);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void EmailChangeEmailDefaultsToThreePerHour()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(3, options.EmailChangeEmail.PermitLimit);
+        Assert.Equal(TimeSpan.FromHours(1), options.EmailChangeEmail.Window);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void EmailChangeVerificationDefaultsToTenPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(10, options.EmailChangeVerification.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.EmailChangeVerification.Window);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void AccountDeletionDefaultsToFivePerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(5, options.AccountDeletion.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.AccountDeletion.Window);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
@@ -96,6 +156,12 @@ public sealed class RateLimitingOptionsTests
     [InlineData(RateLimitPolicies.MembershipChanges)]
     [InlineData(RateLimitPolicies.PlatformChanges)]
     [InlineData(RateLimitPolicies.OrganizationInvitationSending)]
+    [InlineData(RateLimitPolicies.ProfileChanges)]
+    [InlineData(RateLimitPolicies.PhotoUploads)]
+    [InlineData(RateLimitPolicies.EmailChangeRequests)]
+    [InlineData(RateLimitPolicies.EmailChangeEmail)]
+    [InlineData(RateLimitPolicies.EmailChangeVerification)]
+    [InlineData(RateLimitPolicies.AccountDeletion)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
         RateLimitingOptions options = new();
@@ -117,6 +183,12 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.MembershipChanges] = options.MembershipChanges,
             [RateLimitPolicies.PlatformChanges] = options.PlatformChanges,
             [RateLimitPolicies.OrganizationInvitationSending] = options.OrganizationInvitationSending,
+            [RateLimitPolicies.ProfileChanges] = options.ProfileChanges,
+            [RateLimitPolicies.PhotoUploads] = options.PhotoUploads,
+            [RateLimitPolicies.EmailChangeRequests] = options.EmailChangeRequests,
+            [RateLimitPolicies.EmailChangeEmail] = options.EmailChangeEmail,
+            [RateLimitPolicies.EmailChangeVerification] = options.EmailChangeVerification,
+            [RateLimitPolicies.AccountDeletion] = options.AccountDeletion,
         };
 
         Assert.Same(expected[policy], options.For(policy));

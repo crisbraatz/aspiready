@@ -122,7 +122,7 @@ export interface ServedLogo {
 
 export async function readServedLogo(page: Page, url: string): Promise<ServedLogo> {
   return page.evaluate(async (target) => {
-    const response = await fetch(target);
+    const response = await fetch(target, { cache: 'no-store' });
     const blob = await response.blob();
     const bitmap = response.ok ? await createImageBitmap(blob) : null;
 

@@ -74,7 +74,9 @@ test.describe('initial organization configuration', () => {
     await expectNoAccessibilityViolations(other.page);
 
     await page.goto(`/${appLocale}/account/security`);
-    await expect(page.getByRole('heading', { name: account.securityTitle })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: account.securityTitle, selected: true }),
+    ).toBeVisible();
     await expect(page.getByText(organization.organizationConfigured)).toHaveCount(0);
   });
 });

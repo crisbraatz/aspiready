@@ -60,7 +60,7 @@ public sealed class AuthenticationPrivacyTests : IAsyncLifetime
         using HttpResponseMessage wrong = await SignInFlow.PostCodeAsync(challenge, TotpSeed.WrongCode(key)).ConfigureAwait(true);
         string signInCode = Code(key, anchor, 1);
         using HttpResponseMessage signedIn = await SignInFlow.PostCodeAsync(challenge, signInCode).ConfigureAwait(true);
-        Assert.Equal(HttpStatusCode.NoContent, signedIn.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
         sensitive.AddRange([challengeCookie, signInCode, challenge.CookieValue(SignInFlow.SessionCookie)!, challenge.CookieValue(ApiSession.AntiforgeryCookie)!]);
 
         (Guid disableGrant, string options) = await GrantFlow.BeginSucceededAsync(session, SensitiveOperations.TotpDisable).ConfigureAwait(true);

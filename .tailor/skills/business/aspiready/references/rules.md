@@ -215,6 +215,25 @@
     explicit choice is persisted. In single mode the configured language is forced with no detection.
 24. Appearance offers System, Light and Dark; System follows the operating system live; an explicit choice
     is persisted.
+24a. Signed-in people keep language and appearance on the account (Preferences); the account's values win at
+     sign-in on any device. Outside the account the local choice (or the browser and system) applies.
+
+## Profile and account
+
+24b. A person renames themselves (same name rules as at creation) and uploads, replaces or removes their photo
+     (PNG, JPEG or WebP up to 1 MiB by leading bytes). A photo is visible to the person, active colleagues of a
+     shared Active organization, that organization's administrators for its blocked members and platform
+     administrators; everyone else gets the same `404`.
+24c. Changing the e-mail needs a fresh sensitive grant and a 6-digit code sent to the new address (15 minutes,
+     single use, 5 attempts). The answer never reveals whether the address has an account: a taken address gets
+     only an "already has an account" notice. The old address is told afterwards, with the support contacts and
+     no link. Sessions, credentials and memberships stay; ongoing recoveries end.
+24d. A person deletes their own account with a fresh grant and their typed e-mail, unless they are the only active
+     platform administrator or the only active Administrator of any organization (in any status). Deletion is
+     immediate and irreversible: credentials, sessions, grants, recoveries, e-mail changes and the photo are
+     erased, memberships become Removed, the account becomes an anonymous Deleted tombstone, the person gets a
+     confirmation and each affected organization's administrators are notified. A Deleted account can do nothing
+     and is never listed; its address can be invited again as a new account.
 
 ## Request protection and resilience
 

@@ -59,7 +59,7 @@ export async function createInstallerAccount(setup: InstallerSetup): Promise<str
     installerOrganizationName,
   );
   await expect(
-    setup.page.getByRole('heading', { name: setup.account.securityTitle }),
+    setup.page.getByRole('tab', { name: setup.account.securityTitle, selected: true }),
   ).toBeVisible();
 
   return recoveryKey;
@@ -67,7 +67,9 @@ export async function createInstallerAccount(setup: InstallerSetup): Promise<str
 
 export async function openSecurity(page: Page, screens: Screens): Promise<void> {
   await page.goto(`/${screens.appLocale}/account/security`);
-  await expect(page.getByRole('heading', { name: screens.account.securityTitle })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: screens.account.securityTitle, selected: true }),
+  ).toBeVisible();
 }
 
 export async function openSignIn(page: Page, screens: Screens): Promise<void> {
@@ -86,7 +88,9 @@ export async function signInWithPasskey(page: Page, screens: Screens): Promise<v
 
 export async function expectSecurityPage(page: Page, screens: Screens): Promise<void> {
   await expect(page).toHaveURL(new RegExp(`/${screens.appLocale}/account/security$`, 'u'));
-  await expect(page.getByRole('heading', { name: screens.account.securityTitle })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: screens.account.securityTitle, selected: true }),
+  ).toBeVisible();
 }
 
 export async function submitCode(page: Page, screens: Screens, code: string): Promise<void> {

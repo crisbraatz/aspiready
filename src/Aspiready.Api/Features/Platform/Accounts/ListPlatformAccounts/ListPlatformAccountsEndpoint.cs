@@ -31,11 +31,11 @@ internal static class ListPlatformAccountsEndpoint
     /// Lists the accounts of the installation.
     /// </summary>
     /// <remarks>
-    /// Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. A page beyond the last returns the last page.
+    /// Only platform administrators can list accounts, 20 per page ordered by name. The search matches the name or the e-mail address by a case-insensitive contains, and the status filter keeps all, active or blocked accounts. Deleted accounts never appear. A page beyond the last returns the last page.
     /// The response is never stored by caches.
     /// </remarks>
     /// <param name="search">The text to look for in the name or the e-mail address, up to 100 characters.</param>
-    /// <param name="status">Either <c>all</c> (the default), <c>active</c> or <c>blocked</c>.</param>
+    /// <param name="status">Either <c>all</c> (the default), <c>active</c>, or <c>blocked</c>.</param>
     /// <param name="page">The page number, starting at 1. Smaller values count as 1.</param>
     /// <param name="bus">The message bus.</param>
     /// <param name="httpContext">The current request.</param>
@@ -97,6 +97,6 @@ internal static class ListPlatformAccountsEndpoint
 
     private static PlatformAccountResponse ToResponse(PlatformAccountSummary summary)
     {
-        return new PlatformAccountResponse(summary.AccountId, summary.Name, summary.Email, AccountStatuses.ToText(summary.Status), summary.CreatedAt, summary.LastAccessAt);
+        return new PlatformAccountResponse(summary.AccountId, summary.Name, summary.Email, AccountStatuses.ToText(summary.Status), summary.CreatedAt, summary.LastAccessAt, summary.PhotoVersion);
     }
 }

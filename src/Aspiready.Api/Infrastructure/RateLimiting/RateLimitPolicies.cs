@@ -33,4 +33,16 @@ internal static class RateLimitPolicies
     public const string PlatformChanges = "platform-changes";
 
     public const string OrganizationInvitationSending = "organization-invitation-sending";
+
+    public const string ProfileChanges = "profile-changes";
+
+    public const string PhotoUploads = "photo-uploads";
+
+    public const string EmailChangeRequests = "email-change-requests";
+
+    public const string EmailChangeEmail = "email-change-email";
+
+    public const string EmailChangeVerification = "email-change-verification";
+
+    public const string AccountDeletion = "account-deletion";
 }

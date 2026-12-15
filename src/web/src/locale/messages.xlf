@@ -241,9 +241,57 @@
         <source>Finish the earlier steps before completing your recovery.</source>
       </segment>
     </unit>
-    <unit id="problem.organization.name.required">
+    <unit id="problem.emailChange.email.format">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:32</note>
+      </notes>
+      <segment>
+        <source>Enter a valid e-mail address.</source>
+      </segment>
+    </unit>
+    <unit id="problem.emailChange.sameAddress">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:33</note>
+      </notes>
+      <segment>
+        <source>That&apos;s already your e-mail address. Enter a different one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.emailChange.code.format">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:34</note>
+      </notes>
+      <segment>
+        <source>Enter the 6‑digit code we sent to your new address.</source>
+      </segment>
+    </unit>
+    <unit id="problem.emailChange.notPending">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:35</note>
+      </notes>
+      <segment>
+        <source>Your e-mail change expired. Start again.</source>
+      </segment>
+    </unit>
+    <unit id="problem.emailChange.codeInvalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:36</note>
+      </notes>
+      <segment>
+        <source>That code didn&apos;t work. Check it, or ask for a new one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.emailChange.unavailable">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:37</note>
+      </notes>
+      <segment>
+        <source>That address is no longer available. Start again with a different one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.name.required">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:38</note>
       </notes>
       <segment>
         <source>Enter the organization&apos;s name.</source>
@@ -251,7 +299,7 @@
     </unit>
     <unit id="problem.organization.name.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:33</note>
+        <note category="location">src/app/core/http/problem-messages.ts:39</note>
       </notes>
       <segment>
         <source>Use 100 characters or fewer.</source>
@@ -259,7 +307,7 @@
     </unit>
     <unit id="problem.organization.name.taken">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:34</note>
+        <note category="location">src/app/core/http/problem-messages.ts:40</note>
       </notes>
       <segment>
         <source>That name is already in use. Choose another one.</source>
@@ -267,7 +315,7 @@
     </unit>
     <unit id="problem.organization.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:35</note>
+        <note category="location">src/app/core/http/problem-messages.ts:41</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that organization.</source>
@@ -275,7 +323,7 @@
     </unit>
     <unit id="problem.organization.preparing">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:36</note>
+        <note category="location">src/app/core/http/problem-messages.ts:42</note>
       </notes>
       <segment>
         <source>This organization is still being prepared. Try again in a moment.</source>
@@ -283,7 +331,7 @@
     </unit>
     <unit id="problem.organization.alreadyConfigured">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:37</note>
+        <note category="location">src/app/core/http/problem-messages.ts:43</note>
       </notes>
       <segment>
         <source>This organization is already set up.</source>
@@ -291,7 +339,7 @@
     </unit>
     <unit id="problem.organization.multipleNotAllowed">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:38</note>
+        <note category="location">src/app/core/http/problem-messages.ts:44</note>
       </notes>
       <segment>
         <source>This installation runs a single organization.</source>
@@ -299,7 +347,7 @@
     </unit>
     <unit id="problem.organization.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:39</note>
+        <note category="location">src/app/core/http/problem-messages.ts:45</note>
       </notes>
       <segment>
         <source>Someone else changed this organization. We loaded the latest version. Review it and try again.</source>
@@ -307,7 +355,7 @@
     </unit>
     <unit id="problem.organization.logo.tooLarge">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:40</note>
+        <note category="location">src/app/core/http/problem-messages.ts:46</note>
       </notes>
       <segment>
         <source>That image is too large. Choose a smaller one.</source>
@@ -315,7 +363,7 @@
     </unit>
     <unit id="problem.organization.logo.unsupported">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:41</note>
+        <note category="location">src/app/core/http/problem-messages.ts:47</note>
       </notes>
       <segment>
         <source>That image format isn&apos;t supported. Use JPEG or PNG.</source>
@@ -323,7 +371,7 @@
     </unit>
     <unit id="problem.storage.unavailable">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:42</note>
+        <note category="location">src/app/core/http/problem-messages.ts:48</note>
       </notes>
       <segment>
         <source>Image storage is unavailable right now. Try again soon.</source>
@@ -331,7 +379,7 @@
     </unit>
     <unit id="problem.invitation.email.format">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:43</note>
+        <note category="location">src/app/core/http/problem-messages.ts:49</note>
       </notes>
       <segment>
         <source>Enter a valid e-mail address.</source>
@@ -339,7 +387,7 @@
     </unit>
     <unit id="problem.invitation.notPending">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:44</note>
+        <note category="location">src/app/core/http/problem-messages.ts:50</note>
       </notes>
       <segment>
         <source>This invitation can no longer be changed.</source>
@@ -347,7 +395,7 @@
     </unit>
     <unit id="problem.invitation.changed">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:45</note>
+        <note category="location">src/app/core/http/problem-messages.ts:51</note>
       </notes>
       <segment>
         <source>The invitation changed while we worked. Try again.</source>
@@ -355,7 +403,7 @@
     </unit>
     <unit id="problem.invitation.wrongAccount">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:46</note>
+        <note category="location">src/app/core/http/problem-messages.ts:52</note>
       </notes>
       <segment>
         <source>This invitation is for a different account.</source>
@@ -363,7 +411,7 @@
     </unit>
     <unit id="problem.membership.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:47</note>
+        <note category="location">src/app/core/http/problem-messages.ts:53</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that member.</source>
@@ -371,7 +419,7 @@
     </unit>
     <unit id="problem.membership.alreadyMember">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:48</note>
+        <note category="location">src/app/core/http/problem-messages.ts:54</note>
       </notes>
       <segment>
         <source>This person is already a member of the organization.</source>
@@ -379,7 +427,7 @@
     </unit>
     <unit id="problem.membership.self">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:49</note>
+        <note category="location">src/app/core/http/problem-messages.ts:55</note>
       </notes>
       <segment>
         <source>You can&apos;t change your own membership. Ask another administrator.</source>
@@ -387,7 +435,7 @@
     </unit>
     <unit id="problem.membership.lastAdministrator">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:50</note>
+        <note category="location">src/app/core/http/problem-messages.ts:56</note>
       </notes>
       <segment>
         <source>The organization needs at least one active administrator. Make someone else an administrator first.</source>
@@ -395,7 +443,7 @@
     </unit>
     <unit id="problem.membership.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:51</note>
+        <note category="location">src/app/core/http/problem-messages.ts:57</note>
       </notes>
       <segment>
         <source>Someone else changed this member. We loaded the latest version. Review it and try again.</source>
@@ -403,7 +451,7 @@
     </unit>
     <unit id="problem.invitation.alreadyPending">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:52</note>
+        <note category="location">src/app/core/http/problem-messages.ts:58</note>
       </notes>
       <segment>
         <source>This e-mail address already has a pending invitation.</source>
@@ -411,7 +459,7 @@
     </unit>
     <unit id="problem.invitation.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:53</note>
+        <note category="location">src/app/core/http/problem-messages.ts:59</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that invitation.</source>
@@ -419,7 +467,7 @@
     </unit>
     <unit id="problem.invitation.role.invalid">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:54</note>
+        <note category="location">src/app/core/http/problem-messages.ts:60</note>
       </notes>
       <segment>
         <source>Choose Administrator or Member.</source>
@@ -427,7 +475,7 @@
     </unit>
     <unit id="problem.session.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:55</note>
+        <note category="location">src/app/core/http/problem-messages.ts:61</note>
       </notes>
       <segment>
         <source>This session no longer exists.</source>
@@ -435,7 +483,7 @@
     </unit>
     <unit id="problem.account.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:56</note>
+        <note category="location">src/app/core/http/problem-messages.ts:62</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that account.</source>
@@ -443,7 +491,7 @@
     </unit>
     <unit id="problem.account.self">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:57</note>
+        <note category="location">src/app/core/http/problem-messages.ts:63</note>
       </notes>
       <segment>
         <source>You can&apos;t change your own account. Ask another platform administrator.</source>
@@ -451,23 +499,71 @@
     </unit>
     <unit id="problem.account.lastPlatformAdministrator">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:58</note>
+        <note category="location">src/app/core/http/problem-messages.ts:64</note>
       </notes>
       <segment>
         <source>The platform needs at least one active platform administrator. Make someone else a platform administrator first.</source>
       </segment>
     </unit>
+    <unit id="problem.account.photo.tooLarge">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:65</note>
+      </notes>
+      <segment>
+        <source>That image is too large. Choose a smaller one.</source>
+      </segment>
+    </unit>
+    <unit id="problem.account.photo.unsupported">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:66</note>
+      </notes>
+      <segment>
+        <source>That image format isn&apos;t supported. Use JPEG or PNG.</source>
+      </segment>
+    </unit>
+    <unit id="problem.account.language.unsupported">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:67</note>
+      </notes>
+      <segment>
+        <source>That language isn&apos;t available.</source>
+      </segment>
+    </unit>
+    <unit id="problem.account.appearance.unsupported">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:68</note>
+      </notes>
+      <segment>
+        <source>That appearance isn&apos;t available.</source>
+      </segment>
+    </unit>
     <unit id="problem.account.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:59</note>
+        <note category="location">src/app/core/http/problem-messages.ts:69</note>
       </notes>
       <segment>
         <source>Someone else changed this account. We loaded the latest version. Review it and try again.</source>
       </segment>
     </unit>
+    <unit id="problem.account.deletion.blocked">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:70</note>
+      </notes>
+      <segment>
+        <source>You can&apos;t delete your account yet. See what is holding it back.</source>
+      </segment>
+    </unit>
+    <unit id="problem.account.deletion.emailMismatch">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:71</note>
+      </notes>
+      <segment>
+        <source>That e-mail address doesn&apos;t match your account.</source>
+      </segment>
+    </unit>
     <unit id="problem.platform.search.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:60</note>
+        <note category="location">src/app/core/http/problem-messages.ts:72</note>
       </notes>
       <segment>
         <source>Use 100 characters or fewer.</source>
@@ -475,7 +571,7 @@
     </unit>
     <unit id="problem.organization.notActive">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:61</note>
+        <note category="location">src/app/core/http/problem-messages.ts:73</note>
       </notes>
       <segment>
         <source>Only active organizations can be suspended.</source>
@@ -483,7 +579,7 @@
     </unit>
     <unit id="problem.organization.notSuspended">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:62</note>
+        <note category="location">src/app/core/http/problem-messages.ts:74</note>
       </notes>
       <segment>
         <source>This organization isn&apos;t suspended.</source>
@@ -519,6 +615,697 @@
       </notes>
       <segment>
         <source>Español</source>
+      </segment>
+    </unit>
+    <unit id="account.title">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:5,7</note>
+      </notes>
+      <segment>
+        <source>Account</source>
+      </segment>
+    </unit>
+    <unit id="account.tabs.label">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Account sections</source>
+      </segment>
+    </unit>
+    <unit id="account.tabs.profile">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:20,23</note>
+      </notes>
+      <segment>
+        <source>Profile</source>
+      </segment>
+    </unit>
+    <unit id="account.tabs.preferences">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:29,33</note>
+      </notes>
+      <segment>
+        <source>Preferences</source>
+      </segment>
+    </unit>
+    <unit id="account.tabs.security">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:38,41</note>
+      </notes>
+      <segment>
+        <source>Security</source>
+      </segment>
+    </unit>
+    <unit id="account.profile.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/account.routes.ts:16</note>
+      </notes>
+      <segment>
+        <source>Profile – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="account.preferences.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/account.routes.ts:22</note>
+      </notes>
+      <segment>
+        <source>Preferences – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="security.pageTitle">
+      <notes>
+        <note category="location">src/app/features/accounts/account.routes.ts:28</note>
+      </notes>
+      <segment>
+        <source>Security – aspiready</source>
+      </segment>
+    </unit>
+    <unit id="account.preferences.title">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:1,2</note>
+      </notes>
+      <segment>
+        <source>Preferences</source>
+      </segment>
+    </unit>
+    <unit id="preferences.saving">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:4,7</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="preferences.language.title">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:26,28</note>
+      </notes>
+      <segment>
+        <source> Language </source>
+      </segment>
+    </unit>
+    <unit id="preferences.language.description">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:29,32</note>
+      </notes>
+      <segment>
+        <source> Pages and e-mails use this language. </source>
+      </segment>
+    </unit>
+    <unit id="preferences.language.hint">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:36,41</note>
+      </notes>
+      <segment>
+        <source> The page reloads in the language you choose. </source>
+      </segment>
+    </unit>
+    <unit id="preferences.appearance.title">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:49,52</note>
+      </notes>
+      <segment>
+        <source> Appearance </source>
+      </segment>
+    </unit>
+    <unit id="preferences.appearance.system">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:58,60</note>
+      </notes>
+      <segment>
+        <source>System</source>
+      </segment>
+    </unit>
+    <unit id="preferences.appearance.light">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:60,61</note>
+      </notes>
+      <segment>
+        <source>Light</source>
+      </segment>
+    </unit>
+    <unit id="preferences.appearance.dark">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:61,62</note>
+      </notes>
+      <segment>
+        <source>Dark</source>
+      </segment>
+    </unit>
+    <unit id="preferences.appearance.hint">
+      <notes>
+        <note category="location">src/app/features/accounts/preferences/preferences-page/preferences-page.html:64,67</note>
+      </notes>
+      <segment>
+        <source> System follows your device. </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:9,12</note>
+      </notes>
+      <segment>
+        <source> Use your passkey to start changing your e-mail address. </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.code.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:14,17</note>
+      </notes>
+      <segment>
+        <source> Enter the 6‑digit code from your authenticator app to start changing your e-mail address. </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.address.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:19,22</note>
+      </notes>
+      <segment>
+        <source> We&apos;ll send a 6‑digit code to the new address to confirm it&apos;s yours. </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:24,27</note>
+      </notes>
+      <segment>
+        <source> If this address can be used, we sent a 6‑digit code to it. It expires in 15 minutes. </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.code.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:45,47</note>
+      </notes>
+      <segment>
+        <source>Authenticator code</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.code.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:62,66</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.address.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:77,79</note>
+      </notes>
+      <segment>
+        <source>New e-mail address</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:100,102</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.resendIn">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:118,119</note>
+      </notes>
+      <segment>
+        <source>Send a new code in <ph id="0" equiv="INTERPOLATION" disp="{{ countdown() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.resend">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:131,134</note>
+      </notes>
+      <segment>
+        <source> Send a new code </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.resent">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:137,141</note>
+      </notes>
+      <segment>
+        <source>If this address can be used, a new code is on its way.</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:148,151</note>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:167,170</note>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:183,186</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:159,161</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.passkey.use">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:161,165</note>
+      </notes>
+      <segment>
+        <source>Confirm with passkey</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.code.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:178,181</note>
+      </notes>
+      <segment>
+        <source> Continue </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.address.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:194,197</note>
+      </notes>
+      <segment>
+        <source> Send code </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:199,202</note>
+      </notes>
+      <segment>
+        <source> Cancel change </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.html:210,213</note>
+      </notes>
+      <segment>
+        <source> Confirm </source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.passkey.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:103</note>
+      </notes>
+      <segment>
+        <source>Confirm it&apos;s you</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.address.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:105</note>
+      </notes>
+      <segment>
+        <source>New e-mail address</source>
+      </segment>
+    </unit>
+    <unit id="emailChange.dialog.verify.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:107</note>
+      </notes>
+      <segment>
+        <source>Check your new address</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.loading">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:12,14</note>
+      </notes>
+      <segment>
+        <source> Checking what this involves… </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.blocked.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:20,22</note>
+      </notes>
+      <segment>
+        <source> Someone else has to take over before you can delete your account: </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.consequence.personal">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:38,40</note>
+      </notes>
+      <segment>
+        <source> Your name, e-mail address and photo are erased. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.consequence.access">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:41,43</note>
+      </notes>
+      <segment>
+        <source> Your passkeys, authenticator and recovery key are deleted and every session ends. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.consequence.organizations">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:44,47</note>
+      </notes>
+      <segment>
+        <source> You leave all your organizations, and their administrators are told that a member deleted their account. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.consequence.final">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:48,52</note>
+      </notes>
+      <segment>
+        <source> This can&apos;t be undone. You can use this e-mail address again for a new account, but nothing here comes back. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.passkey.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:63,66</note>
+      </notes>
+      <segment>
+        <source> First, use your passkey to confirm it&apos;s you. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.code.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:74,76</note>
+      </notes>
+      <segment>
+        <source> Enter the 6‑digit code from your authenticator app. </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.code.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:77,79</note>
+      </notes>
+      <segment>
+        <source>Authenticator code</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.code.attempts">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:94,97</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 attempt left} other {<ph id="0" equiv="INTERPOLATION"/> attempts left}}</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.confirm.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:111,114</note>
+      </notes>
+      <segment>
+        <source>Type your e-mail to confirm</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.close">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:133,135</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:140,143</note>
+      </notes>
+      <segment>
+        <source> Close </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.retry">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:136,138</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.cancel">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:144,146</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.waiting">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:158,160</note>
+      </notes>
+      <segment>
+        <source>Waiting for your device…</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.passkey.use">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:160,163</note>
+      </notes>
+      <segment>
+        <source>Confirm with passkey</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.code.submit">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:174,177</note>
+      </notes>
+      <segment>
+        <source> Continue </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.delete">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.html:188,191</note>
+      </notes>
+      <segment>
+        <source> Delete account </source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.blocked.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:99</note>
+      </notes>
+      <segment>
+        <source>You can&apos;t delete your account yet</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.confirm.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:103</note>
+      </notes>
+      <segment>
+        <source>Confirm the deletion</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.dialog.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:104</note>
+      </notes>
+      <segment>
+        <source>Delete account</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.platform">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:212</note>
+      </notes>
+      <segment>
+        <source>You are the only platform administrator.</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.platform.link">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:213</note>
+      </notes>
+      <segment>
+        <source>Open platform accounts</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.organization.unnamed">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:226</note>
+      </notes>
+      <segment>
+        <source>You are the only administrator of an organization that isn&apos;t named yet.</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.organization">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:227</note>
+      </notes>
+      <segment>
+        <source>You are the only administrator of <ph id="0" equiv="organization" disp="name"/>.</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.organization.members">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:230</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="organization" disp="name"/> members</source>
+      </segment>
+    </unit>
+    <unit id="accountDeletion.blocker.organization.list">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:231</note>
+      </notes>
+      <segment>
+        <source>Open your organizations</source>
+      </segment>
+    </unit>
+    <unit id="profile.loading.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:12,14</note>
+      </notes>
+      <segment>
+        <source> Loading your profile… </source>
+      </segment>
+    </unit>
+    <unit id="profile.loading.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:17</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="profile.error.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:30,32</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your profile </source>
+      </segment>
+    </unit>
+    <unit id="profile.error.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:32,34</note>
+      </notes>
+      <segment>
+        <source>Try again.</source>
+      </segment>
+    </unit>
+    <unit id="profile.error.retry">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:40,42</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+      </segment>
+    </unit>
+    <unit id="profile.identity.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source> Identity </source>
+      </segment>
+    </unit>
+    <unit id="profile.saving">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:63,65</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="profile.name.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:91,93</note>
+      </notes>
+      <segment>
+        <source>Name</source>
+      </segment>
+    </unit>
+    <unit id="profile.name.hint">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:102,104</note>
+      </notes>
+      <segment>
+        <source>1–100 characters</source>
+      </segment>
+    </unit>
+    <unit id="profile.name.save">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:114,116</note>
+      </notes>
+      <segment>
+        <source> Save </source>
+      </segment>
+    </unit>
+    <unit id="profile.email.label">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:119,120</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+      </segment>
+    </unit>
+    <unit id="profile.email.change">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:129,131</note>
+      </notes>
+      <segment>
+        <source> Change e-mail </source>
+      </segment>
+    </unit>
+    <unit id="profile.danger.title">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:142,144</note>
+      </notes>
+      <segment>
+        <source> Delete account </source>
+      </segment>
+    </unit>
+    <unit id="profile.danger.body">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:145,148</note>
+      </notes>
+      <segment>
+        <source> Your name, e-mail address, photo and sign-in methods are erased. This can&apos;t be undone. </source>
+      </segment>
+    </unit>
+    <unit id="profile.danger.delete">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.html:154,156</note>
+      </notes>
+      <segment>
+        <source> Delete account </source>
+      </segment>
+    </unit>
+    <unit id="profile.changedElsewhere">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:38</note>
+      </notes>
+      <segment>
+        <source>Your profile changed in another tab or on another device. We loaded the latest version. Review it and try again.</source>
+      </segment>
+    </unit>
+    <unit id="profile.name.saved">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:70</note>
+      </notes>
+      <segment>
+        <source>Name saved.</source>
+      </segment>
+    </unit>
+    <unit id="profile.photo.saved">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:72</note>
+      </notes>
+      <segment>
+        <source>Photo saved.</source>
+      </segment>
+    </unit>
+    <unit id="profile.photo.removed">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:74</note>
+      </notes>
+      <segment>
+        <source>Photo removed.</source>
+      </segment>
+    </unit>
+    <unit id="profile.email.changed">
+      <notes>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:76</note>
+      </notes>
+      <segment>
+        <source>E-mail changed.</source>
       </segment>
     </unit>
     <unit id="recovery.done.title">
@@ -1302,7 +2089,7 @@
     </unit>
     <unit id="security.loading.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:10,12</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:12,14</note>
       </notes>
       <segment>
         <source> Loading your security settings… </source>
@@ -1310,7 +2097,7 @@
     </unit>
     <unit id="security.loading.label">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:15</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:17</note>
       </notes>
       <segment>
         <source>Loading</source>
@@ -1318,7 +2105,7 @@
     </unit>
     <unit id="security.error.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:24,26</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:26,28</note>
       </notes>
       <segment>
         <source> We can&apos;t load your security settings </source>
@@ -1326,7 +2113,7 @@
     </unit>
     <unit id="security.error.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:26,28</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:28,30</note>
       </notes>
       <segment>
         <source>Try again.</source>
@@ -1334,23 +2121,15 @@
     </unit>
     <unit id="security.error.retry">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:34,37</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:36,39</note>
       </notes>
       <segment>
         <source> Try again </source>
       </segment>
     </unit>
-    <unit id="security.title">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:44,46</note>
-      </notes>
-      <segment>
-        <source> Security </source>
-      </segment>
-    </unit>
     <unit id="security.signOut">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:59,61</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:54,56</note>
       </notes>
       <segment>
         <source> Sign out </source>
@@ -1358,7 +2137,7 @@
     </unit>
     <unit id="security.organizationConfigured">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:68,72</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:63,67</note>
       </notes>
       <segment>
         <source> Organization configured. </source>
@@ -1366,7 +2145,7 @@
     </unit>
     <unit id="security.totp.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:81,83</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:76,78</note>
       </notes>
       <segment>
         <source> Two-step verification </source>
@@ -1374,7 +2153,7 @@
     </unit>
     <unit id="security.totp.on">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:88,89</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:83,84</note>
       </notes>
       <segment>
         <source>On</source>
@@ -1382,7 +2161,7 @@
     </unit>
     <unit id="security.totp.off">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:93,95</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:88,90</note>
       </notes>
       <segment>
         <source>Off</source>
@@ -1390,7 +2169,7 @@
     </unit>
     <unit id="security.totp.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:98,100</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:93,95</note>
       </notes>
       <segment>
         <source> Ask for a code from an authenticator app after your passkey. </source>
@@ -1398,7 +2177,7 @@
     </unit>
     <unit id="security.totp.turnOff">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:109,111</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:104,106</note>
       </notes>
       <segment>
         <source> Turn off </source>
@@ -1406,7 +2185,7 @@
     </unit>
     <unit id="security.totp.turnOn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:119,120</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:114,115</note>
       </notes>
       <segment>
         <source> Turn on </source>
@@ -1414,7 +2193,7 @@
     </unit>
     <unit id="security.recoveryKey.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:134,136</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:129,131</note>
       </notes>
       <segment>
         <source> Recovery key </source>
@@ -1422,7 +2201,7 @@
     </unit>
     <unit id="security.recoveryKey.saved">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:140,143</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:135,138</note>
       </notes>
       <segment>
         <source>Saved</source>
@@ -1430,7 +2209,7 @@
     </unit>
     <unit id="security.recoveryKey.notConfirmed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:146,150</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:141,145</note>
       </notes>
       <segment>
         <source>Not confirmed</source>
@@ -1438,7 +2217,7 @@
     </unit>
     <unit id="security.recoveryKey.created">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:152,155</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:147,150</note>
       </notes>
       <segment>
         <source> Created <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;security.summary()?.recoveryKeyCreatedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ created }}"/></pc></source>
@@ -1446,7 +2225,7 @@
     </unit>
     <unit id="security.recoveryKey.reminder">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:161,164</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:156,159</note>
       </notes>
       <segment>
         <source> You haven&apos;t confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe. </source>
@@ -1454,7 +2233,7 @@
     </unit>
     <unit id="security.recoveryKey.generate">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:173,175</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:168,170</note>
       </notes>
       <segment>
         <source> Generate new key </source>
@@ -1462,7 +2241,7 @@
     </unit>
     <unit id="security.organizations.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:186,188</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:181,183</note>
       </notes>
       <segment>
         <source> Organizations </source>
@@ -1470,7 +2249,7 @@
     </unit>
     <unit id="security.organizations.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:189,191</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:184,186</note>
       </notes>
       <segment>
         <source> Open your organizations, their members and settings. </source>
@@ -1478,7 +2257,7 @@
     </unit>
     <unit id="security.organizations.members">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:194,197</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:189,192</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -1486,7 +2265,7 @@
     </unit>
     <unit id="security.organizations.open">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:198,201</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:193,196</note>
       </notes>
       <segment>
         <source> Open organizations </source>
@@ -1494,7 +2273,7 @@
     </unit>
     <unit id="security.platform.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:212,214</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:207,209</note>
       </notes>
       <segment>
         <source> Platform </source>
@@ -1502,7 +2281,7 @@
     </unit>
     <unit id="security.platform.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:215,217</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:210,212</note>
       </notes>
       <segment>
         <source> Manage the organizations and accounts of this installation. </source>
@@ -1510,7 +2289,7 @@
     </unit>
     <unit id="security.platform.organizations">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:223,226</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:218,221</note>
       </notes>
       <segment>
         <source> Organizations </source>
@@ -1518,7 +2297,7 @@
     </unit>
     <unit id="security.platform.accounts">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:230,232</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:225,227</note>
       </notes>
       <segment>
         <source> Accounts </source>
@@ -1526,7 +2305,7 @@
     </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:247,249</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:242,244</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -1534,7 +2313,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:257,259</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:252,254</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -1542,7 +2321,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:271,273</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:266,268</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -1550,7 +2329,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:276,278</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:271,273</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -1558,7 +2337,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:280,282</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:275,277</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -1566,7 +2345,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:289,291</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:284,286</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -1574,7 +2353,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:301,303</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:296,298</note>
       </notes>
       <segment>
         <source>End</source>
@@ -1582,7 +2361,7 @@
     </unit>
     <unit id="security.sessions.endLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:78</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:66</note>
       </notes>
       <segment>
         <source>End session: <ph id="0" equiv="label" disp="label"/></source>
@@ -1590,7 +2369,7 @@
     </unit>
     <unit id="security.result.sessionEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:101</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:89</note>
       </notes>
       <segment>
         <source>Session ended.</source>
@@ -1598,18 +2377,10 @@
     </unit>
     <unit id="security.result.otherSessionsEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:103</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:91</note>
       </notes>
       <segment>
         <source>Other sessions ended.</source>
-      </segment>
-    </unit>
-    <unit id="security.pageTitle">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security.routes.ts:9</note>
-      </notes>
-      <segment>
-        <source>Security – aspiready</source>
       </segment>
     </unit>
     <unit id="security.sessions.device">
@@ -1742,7 +2513,7 @@
     </unit>
     <unit id="signIn.cancelled">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:46</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:48</note>
       </notes>
       <segment>
         <source>Sign-in was cancelled. Nothing was changed. Try again when ready.</source>
@@ -1750,10 +2521,18 @@
     </unit>
     <unit id="signIn.attemptsExhausted">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:94</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:96</note>
       </notes>
       <segment>
         <source>Too many wrong codes. Sign in with your passkey again.</source>
+      </segment>
+    </unit>
+    <unit id="signIn.accountDeleted">
+      <notes>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:104</note>
+      </notes>
+      <segment>
+        <source>Your account was deleted. Everything linked to it was erased.</source>
       </segment>
     </unit>
     <unit id="signIn.pageTitle">
@@ -2850,7 +3629,7 @@
     </unit>
     <unit id="members.detail.roleChanged">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:84</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:90</note>
       </notes>
       <segment>
         <source>Role changed.</source>
@@ -2858,7 +3637,7 @@
     </unit>
     <unit id="members.detail.blocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:86</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:92</note>
       </notes>
       <segment>
         <source>Member blocked.</source>
@@ -2866,7 +3645,7 @@
     </unit>
     <unit id="members.detail.unblocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:88</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:94</note>
       </notes>
       <segment>
         <source>Member unblocked.</source>
@@ -3790,7 +4569,7 @@
     </unit>
     <unit id="platform.account.unblock">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:188,190</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:189,191</note>
       </notes>
       <segment>
         <source>Unblock account</source>
@@ -3798,7 +4577,7 @@
     </unit>
     <unit id="platform.account.block">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:190,192</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:191,193</note>
       </notes>
       <segment>
         <source>Block account</source>
@@ -3806,7 +4585,7 @@
     </unit>
     <unit id="platform.account.administrator.remove">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:204,206</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:205,207</note>
       </notes>
       <segment>
         <source>Remove platform administrator</source>
@@ -3814,7 +4593,7 @@
     </unit>
     <unit id="platform.account.administrator.make">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:208,211</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:209,212</note>
       </notes>
       <segment>
         <source>Make platform administrator</source>
@@ -3822,7 +4601,7 @@
     </unit>
     <unit id="platform.account.membership.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:81</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:73</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -3830,7 +4609,7 @@
     </unit>
     <unit id="platform.account.membership.active">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:82</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:75</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -3838,7 +4617,7 @@
     </unit>
     <unit id="platform.account.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:133</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:146</note>
       </notes>
       <segment>
         <source>Account blocked. Every session ended.</source>
@@ -3846,7 +4625,7 @@
     </unit>
     <unit id="platform.account.unblocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:135</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:148</note>
       </notes>
       <segment>
         <source>Account unblocked.</source>
@@ -3854,7 +4633,7 @@
     </unit>
     <unit id="platform.account.administratorGranted">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:137</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:150</note>
       </notes>
       <segment>
         <source>Platform administrator added.</source>
@@ -3862,7 +4641,7 @@
     </unit>
     <unit id="platform.account.administratorRevoked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:139</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:152</note>
       </notes>
       <segment>
         <source>Platform administrator removed.</source>
@@ -4573,7 +5352,7 @@
     </unit>
     <unit id="platform.organization.reactivate">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:237,239</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:238,240</note>
       </notes>
       <segment>
         <source>Reactivate organization</source>
@@ -4581,7 +5360,7 @@
     </unit>
     <unit id="platform.organization.suspend">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:240,242</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:241,243</note>
       </notes>
       <segment>
         <source>Suspend organization</source>
@@ -4919,7 +5698,7 @@
     </unit>
     <unit id="platform.state.loadingLabel">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:7</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:8</note>
       </notes>
       <segment>
         <source>Loading</source>
@@ -4927,7 +5706,7 @@
     </unit>
     <unit id="platform.state.forbidden.title">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:16,18</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:17,19</note>
       </notes>
       <segment>
         <source> You can&apos;t open this page </source>
@@ -4935,7 +5714,7 @@
     </unit>
     <unit id="platform.state.goToSecurity">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:25,29</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:26,30</note>
       </notes>
       <segment>
         <source> Go to Security </source>
@@ -4943,7 +5722,7 @@
     </unit>
     <unit id="platform.state.gone.body">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:32,34</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:33,35</note>
       </notes>
       <segment>
         <source> It may not exist. </source>
@@ -4951,7 +5730,7 @@
     </unit>
     <unit id="platform.state.error.body">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:44,47</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:45,48</note>
       </notes>
       <segment>
         <source> Try again. </source>
@@ -4959,7 +5738,7 @@
     </unit>
     <unit id="platform.state.error.retry">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:53,57</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:54,57</note>
       </notes>
       <segment>
         <source> Try again </source>
@@ -5111,7 +5890,7 @@
     </unit>
     <unit id="common.brand.logoAlt">
       <notes>
-        <note category="location">src/app/shared/account-panel/account-panel.html:8,12</note>
+        <note category="location">src/app/shared/brand-logo/brand-logo.html:1,2</note>
       </notes>
       <segment>
         <source>aspiready</source>
@@ -5235,6 +6014,86 @@
       </notes>
       <segment>
         <source>This browser can&apos;t use passkeys. Use a current browser or device.</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.previewLabel">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:6,7</note>
+      </notes>
+      <segment>
+        <source>Photo preview</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.change">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:21,23</note>
+      </notes>
+      <segment>
+        <source>Change photo</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.choose">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:23,26</note>
+      </notes>
+      <segment>
+        <source>Choose photo</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.remove">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:35,38</note>
+      </notes>
+      <segment>
+        <source>Remove</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.hint">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:40,44</note>
+      </notes>
+      <segment>
+        <source> PNG, JPEG or WebP, we resize it for you </source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.processing">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:55,58</note>
+      </notes>
+      <segment>
+        <source>Preparing your image…</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.progressLabel">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:62,63</note>
+      </notes>
+      <segment>
+        <source>Preparing your image</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.ready">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.ts:76</note>
+      </notes>
+      <segment>
+        <source>Photo ready</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.removed">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.ts:78</note>
+      </notes>
+      <segment>
+        <source>Photo removed</source>
+      </segment>
+    </unit>
+    <unit id="photo.picker.undecodable">
+      <notes>
+        <note category="location">src/app/shared/photo-picker/photo-picker.ts:85</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t open that image. Choose a JPEG or PNG file.</source>
       </segment>
     </unit>
     <unit id="common.rateLimit.notice">

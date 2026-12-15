@@ -12,6 +12,10 @@ public static class SensitiveOperations
 
     public const string PlatformAdministratorRevoke = "platformAdministrator.revoke";
 
+    public const string EmailChange = "email.change";
+
+    public const string AccountDelete = "account.delete";
+
     public static bool IsPlatformAdministratorChange(string? action)
     {
         return action is PlatformAdministratorGrant or PlatformAdministratorRevoke;
@@ -19,6 +23,6 @@ public static class SensitiveOperations
 
     public static bool IsKnown(string? action)
     {
-        return action is TotpEnable or TotpDisable or RecoveryKeyRegenerate or PlatformAdministratorGrant or PlatformAdministratorRevoke;
+        return action is TotpEnable or TotpDisable or RecoveryKeyRegenerate or PlatformAdministratorGrant or PlatformAdministratorRevoke or EmailChange or AccountDelete;
     }
 }

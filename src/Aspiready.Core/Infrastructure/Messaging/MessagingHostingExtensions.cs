@@ -1,6 +1,10 @@
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Accounts;
+using Aspiready.Core.Features.Accounts.Deletion.SendAccountDeletedEmail;
+using Aspiready.Core.Features.Accounts.Email.SendEmailChangeCode;
+using Aspiready.Core.Features.Accounts.Email.SendEmailChangedNotice;
 using Aspiready.Core.Features.Accounts.Notifications.SendSecurityNotificationEmail;
+using Aspiready.Core.Features.Accounts.Profile.Photo.DeletePhotoObject;
 using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 using Aspiready.Core.Features.Organizations.Logo.DeleteLogoObject;
@@ -54,6 +58,10 @@ public static class MessagingHostingExtensions
 
     public const string RecoveryCodeEmailQueue = "recovery-code-email";
 
+    public const string EmailChangeEmailQueue = "email-change-email";
+
+    public const string AccountDeletionEmailQueue = "account-deletion-email";
+
     public const string OrganizationProvisioningQueue = "organization-provisioning";
 
     public const string ObjectStorageCleanupQueue = "object-storage-cleanup";
@@ -87,6 +95,7 @@ public static class MessagingHostingExtensions
         {
             options.CodeGeneration.TypeLoadMode = TypeLoadMode.Dynamic;
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<UserManager<Account>>();
+            _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserEmailStore<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserPasskeyStore<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserAuthenticationTokenStore<Account>>();
             _ = options.CodeGeneration.AlwaysUseServiceLocationFor<IUserAuthenticatorKeyStore<Account>>();
@@ -130,6 +139,8 @@ public static class MessagingHostingExtensions
             _ = options.ListenToRabbitQueue(AccountAdministrationNotificationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(OrganizationStatusNotificationEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(RecoveryCodeEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(EmailChangeEmailQueue).UseDurableInbox();
+            _ = options.ListenToRabbitQueue(AccountDeletionEmailQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(OrganizationProvisioningQueue).UseDurableInbox();
             _ = options.ListenToRabbitQueue(ObjectStorageCleanupQueue).UseDurableInbox();
         });
@@ -145,7 +156,11 @@ public static class MessagingHostingExtensions
         _ = options.PublishMessage<SendAccountAdministrationNotificationEmailCommand>().ToRabbitQueue(AccountAdministrationNotificationEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<SendOrganizationStatusNotificationEmailCommand>().ToRabbitQueue(OrganizationStatusNotificationEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<SendRecoveryCodeEmailCommand>().ToRabbitQueue(RecoveryCodeEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendEmailChangeCodeCommand>().ToRabbitQueue(EmailChangeEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendEmailChangedNoticeCommand>().ToRabbitQueue(EmailChangeEmailQueue).UseDurableOutbox();
+        _ = options.PublishMessage<SendAccountDeletedEmailCommand>().ToRabbitQueue(AccountDeletionEmailQueue).UseDurableOutbox();
         _ = options.PublishMessage<ProvisionOrganizationDatabaseCommand>().ToRabbitQueue(OrganizationProvisioningQueue).UseDurableOutbox();
+        _ = options.PublishMessage<DeletePhotoObjectCommand>().ToRabbitQueue(ObjectStorageCleanupQueue).UseDurableOutbox();
         _ = options.PublishMessage<DeleteLogoObjectCommand>().ToRabbitQueue(ObjectStorageCleanupQueue).UseDurableOutbox();
 
         _ = options.OnException<PermanentEmailDeliveryException>().MoveToErrorQueue();

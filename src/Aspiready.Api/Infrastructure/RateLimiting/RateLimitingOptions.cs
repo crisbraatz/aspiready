@@ -36,6 +36,18 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions OrganizationInvitationSending { get; set; } = new() { PermitLimit = 50, Window = TimeSpan.FromHours(1) };
 
+    public RateLimitPolicyOptions ProfileChanges { get; set; } = new() { PermitLimit = 30 };
+
+    public RateLimitPolicyOptions PhotoUploads { get; set; } = new() { PermitLimit = 20 };
+
+    public RateLimitPolicyOptions EmailChangeRequests { get; set; } = new() { PermitLimit = 5, Window = TimeSpan.FromHours(1) };
+
+    public RateLimitPolicyOptions EmailChangeEmail { get; set; } = new() { PermitLimit = 3, Window = TimeSpan.FromHours(1) };
+
+    public RateLimitPolicyOptions EmailChangeVerification { get; set; } = new() { PermitLimit = 10 };
+
+    public RateLimitPolicyOptions AccountDeletion { get; set; } = new() { PermitLimit = 5 };
+
     public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
 
     public RateLimitPolicyOptions For(string policy)
@@ -58,6 +70,12 @@ internal sealed class RateLimitingOptions
             RateLimitPolicies.MembershipChanges => MembershipChanges,
             RateLimitPolicies.PlatformChanges => PlatformChanges,
             RateLimitPolicies.OrganizationInvitationSending => OrganizationInvitationSending,
+            RateLimitPolicies.ProfileChanges => ProfileChanges,
+            RateLimitPolicies.PhotoUploads => PhotoUploads,
+            RateLimitPolicies.EmailChangeRequests => EmailChangeRequests,
+            RateLimitPolicies.EmailChangeEmail => EmailChangeEmail,
+            RateLimitPolicies.EmailChangeVerification => EmailChangeVerification,
+            RateLimitPolicies.AccountDeletion => AccountDeletion,
             _ => throw new ArgumentOutOfRangeException(nameof(policy), "Unknown rate limit policy."),
         };
     }

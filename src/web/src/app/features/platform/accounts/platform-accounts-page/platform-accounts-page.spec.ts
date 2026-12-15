@@ -21,6 +21,7 @@ function account(overrides: Partial<PlatformAccountResponse>): PlatformAccountRe
     status: 'active',
     createdAt: '2026-12-03T10:00:00Z',
     lastAccessAt: '2026-12-09T09:12:00Z',
+    photoVersion: null,
     ...overrides,
   };
 }
@@ -126,6 +127,14 @@ describe('PlatformAccountsPage', () => {
     expect(second.querySelector('app-chip')?.textContent).toBe('Blocked');
     expect(second.textContent).toContain('Never');
     expect(second.querySelectorAll('time')).toHaveLength(1);
+  });
+
+  it('shows the photo of an account in its row', async () => {
+    const { element } = await render(loaded([account({ photoVersion: 'abc' })]));
+
+    expect(element.querySelector('app-member-row app-avatar img')?.getAttribute('src')).toBe(
+      '/api/accounts/a/photo?v=abc',
+    );
   });
 
   it('shows the pager only with more than one page and asks for the next page in the URL', async () => {

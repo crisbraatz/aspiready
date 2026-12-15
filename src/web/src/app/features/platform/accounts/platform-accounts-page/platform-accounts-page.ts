@@ -62,6 +62,7 @@ function toRow(account: PlatformAccountResponse): AccountRow {
     blocked: account.status === 'blocked',
     createdAt: account.createdAt,
     lastAccessAt: account.lastAccessAt,
+    photoVersion: account.photoVersion,
   };
 }
 

@@ -98,6 +98,24 @@ internal static class ProblemCodes
 
     public const string AccountVersionMismatch = "account.versionMismatch";
 
+    public const string AccountPhotoTooLarge = "account.photo.tooLarge";
+
+    public const string AccountPhotoUnsupported = "account.photo.unsupported";
+
+    public const string EmailChangeEmailFormat = "emailChange.email.format";
+
+    public const string EmailChangeSameAddress = "emailChange.sameAddress";
+
+    public const string EmailChangeNotPending = "emailChange.notPending";
+
+    public const string EmailChangeCodeInvalid = "emailChange.codeInvalid";
+
+    public const string EmailChangeUnavailable = "emailChange.unavailable";
+
+    public const string AccountDeletionBlocked = "account.deletion.blocked";
+
+    public const string AccountDeletionEmailMismatch = "account.deletion.emailMismatch";
+
     public const string PlatformSearchTooLong = "platform.search.tooLong";
 
     public const string OrganizationNotActive = "organization.notActive";

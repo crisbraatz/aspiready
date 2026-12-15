@@ -1,4 +1,5 @@
 using Aspiready.Core.Common.Paging;
+using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform.Organizations;
 using Aspiready.Core.Infrastructure.Persistence;
@@ -19,7 +20,13 @@ public static class ListPlatformAccountOrganizationsHandler
             return ListPlatformAccountOrganizationsResult.Forbidden;
         }
 
-        if (!await platform.Users.AnyAsync(account => account.Id == query.TargetAccountId, cancellationToken).ConfigureAwait(false))
+        AccountStatus? status = await platform.Users
+            .Where(account => account.Id == query.TargetAccountId)
+            .Select(account => (AccountStatus?)account.Status)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (status is null or AccountStatus.Deleted)
         {
             return ListPlatformAccountOrganizationsResult.NotFound;
         }

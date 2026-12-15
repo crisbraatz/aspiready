@@ -160,4 +160,22 @@ public sealed class ListMembersTests : IAsyncLifetime
         Assert.Equal(0, body.RootElement.GetProperty("items").GetArrayLength());
         Assert.Equal(1, body.RootElement.GetProperty("total").GetInt32());
     }
+
+    [Fact]
+    public async Task EachMemberCarriesThePhotoVersionOrNull()
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", status: OrganizationStatus.Active).ConfigureAwait(true);
+        using SeededAccount viewer = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "photo-viewer@example.test", seeded.Organization.Id, MembershipRole.Member, name: "Zoe Viewer").ConfigureAwait(true);
+        Guid ana = await OrganizationMembershipSeed.AddMemberAsync(fixture, api, "photo-ana@example.test", "Ana Barros", seeded.Organization.Id).ConfigureAwait(true);
+        Guid photo = await AccountPhotoSeed.SetAsync(fixture, ana).ConfigureAwait(true);
+
+        using HttpResponseMessage response = await viewer.Session.GetAsync($"/api/organizations/{seeded.Organization.Id}/members").ConfigureAwait(true);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(true));
+
+        JsonElement[] items = [.. body.RootElement.GetProperty("items").EnumerateArray()];
+        Assert.Equal(photo, items[0].GetProperty("photoVersion").GetGuid());
+        Assert.Equal(JsonValueKind.Null, items[1].GetProperty("photoVersion").ValueKind);
+    }
 }

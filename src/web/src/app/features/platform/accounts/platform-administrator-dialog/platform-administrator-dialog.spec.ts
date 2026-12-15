@@ -37,6 +37,7 @@ describe('PlatformAdministratorDialog', () => {
     activeSessionCount: '1',
     isSelf: false,
     version: '7',
+    photoVersion: null,
   };
   const changed: AdministratorChangeOutcome = {
     kind: 'changed',

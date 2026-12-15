@@ -10,6 +10,7 @@ import type {
   SignInResponse,
   SignInWithPasskeyRequest,
   VerifySignInCodeRequest,
+  VerifySignInCodeResponse,
 } from '../model';
 
 import type { HttpHeaders, HttpResponse as AngularHttpResponse } from '@angular/common/http';
@@ -205,19 +206,19 @@ export class AuthenticationService {
    * A code that is not six digits is rejected with `totp.code.format` and is not counted.
    * @summary Completes a sign-in with the TOTP code.
    */
-  verifySignInCode<TData = void>(
+  verifySignInCode<TData = VerifySignInCodeResponse>(
     verifySignInCodeRequest: VerifySignInCodeRequest,
     options?: HttpClientBodyOptions,
   ): Observable<TData>;
-  verifySignInCode<TData = void>(
+  verifySignInCode<TData = VerifySignInCodeResponse>(
     verifySignInCodeRequest: VerifySignInCodeRequest,
     options?: HttpClientEventOptions,
   ): Observable<HttpEvent<TData>>;
-  verifySignInCode<TData = void>(
+  verifySignInCode<TData = VerifySignInCodeResponse>(
     verifySignInCodeRequest: VerifySignInCodeRequest,
     options?: HttpClientResponseOptions,
   ): Observable<AngularHttpResponse<TData>>;
-  verifySignInCode<TData = void>(
+  verifySignInCode<TData = VerifySignInCodeResponse>(
     verifySignInCodeRequest: VerifySignInCodeRequest,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
@@ -278,5 +279,5 @@ export type CreateSignInOptionsClientResult = NonNullable<unknown>;
 export type SignInWithPasskeyClientResult = NonNullable<SignInResponse>;
 export type GetSignInChallengeClientResult = NonNullable<SignInChallengeResponse>;
 export type CancelSignInChallengeClientResult = NonNullable<void>;
-export type VerifySignInCodeClientResult = NonNullable<void>;
+export type VerifySignInCodeClientResult = NonNullable<VerifySignInCodeResponse>;
 export type SignOutClientResult = NonNullable<void>;

@@ -1,14 +1,16 @@
-<app-account-panel width="wide">
+<section
+  class="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 text-on-surface md:p-6"
+>
   @let state = security.state();
   @switch (state) {
     @case ('loading') {
-      <h1
+      <h2
         appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
         i18n="@@security.loading.title"
       >
         Loading your security settings…
-      </h1>
+      </h2>
       <mat-progress-bar
         mode="indeterminate"
         aria-label="Loading"
@@ -16,13 +18,13 @@
       />
     }
     @case ('error') {
-      <h1
+      <h2
         appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
         i18n="@@security.error.title"
       >
         We can't load your security settings
-      </h1>
+      </h2>
       <p class="text-base/[25px] text-muted" i18n="@@security.error.body">Try again.</p>
       <button
         mat-flat-button
@@ -36,13 +38,6 @@
     }
     @case ('ready') {
       <header class="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-[1fr_auto]">
-        <h1
-          appFocusOnRender
-          class="text-2xl/8 font-bold tracking-[-0.015em] md:col-start-1"
-          i18n="@@security.title"
-        >
-          Security
-        </h1>
         <div class="flex min-w-0 flex-col md:col-start-1">
           <p class="m-0 text-base/[25px] break-words">{{ security.summary()?.name }}</p>
           <p class="m-0 text-sm/5 break-all text-muted">{{ security.summary()?.email }}</p>
@@ -308,9 +303,4 @@
     }
     @default never;
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</section>
