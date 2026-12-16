@@ -10,6 +10,8 @@ using Aspiready.Tests.Infrastructure.Storage;
 using Aspiready.Tests.Support;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -25,6 +27,10 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
     private const string OrganizationDatabasesSql = "SELECT count(*) FROM pg_database WHERE datname LIKE 'org\\_%'";
 
     private const string MigrationHistorySql = "SELECT count(*) FROM public.\"__EFMigrationsHistory\"";
+
+    private const string InitialOrganizationMigration = "20261201193246_Initial";
+
+    private const string NotesTablesSql = "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('Notes', 'OrganizationActivities')";
 
     private const string OrganizationOutboxTableSql = "SELECT count(*) FROM information_schema.tables WHERE table_name IN ('wolverine_outgoing_envelopes', 'wolverine_incoming_envelopes')";
 
@@ -81,7 +87,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
 
             NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = location.DatabaseName };
 
-            Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+            Assert.Equal(OrganizationData.MigrationCount(), await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
         }
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the installer invitation e-mail is delivered").ConfigureAwait(true);
@@ -306,6 +312,45 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExistingOrganizationDatabasesReceiveTheNotesMigration()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+
+        Guid organizationId = Guid.CreateVersion7();
+        string databaseName = OrganizationDatabaseName.For(organizationId);
+        OrganizationConnectionFactory connections = worker.Services.GetRequiredService<OrganizationConnectionFactory>();
+        await PostgresDatabaseCreator.EnsureExistsAsync(connections.Maintenance, databaseName, cancellationToken).ConfigureAwait(true);
+        NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = databaseName };
+
+        OrganizationDbContext organization = OrganizationData.Open(organizationConnection.ConnectionString);
+        await using (organization.ConfigureAwait(true))
+        {
+            await organization.GetService<IMigrator>().MigrateAsync(InitialOrganizationMigration, cancellationToken).ConfigureAwait(true);
+        }
+
+        await AddOrganizationAsync(fixture, organizationId, databaseName, cancellationToken).ConfigureAwait(true);
+
+        Assert.Equal(0, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, NotesTablesSql, cancellationToken).ConfigureAwait(true));
+
+        BootstrapResult result = await BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }, organizations: new OrganizationOptions { AllowMultiple = true })
+            .RunAsync(cancellationToken).ConfigureAwait(true);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(2, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, NotesTablesSql, cancellationToken).ConfigureAwait(true));
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            DatabaseLocation location = await platform.DatabaseLocations.SingleAsync(candidate => candidate.OrganizationId == organizationId, cancellationToken).ConfigureAwait(true);
+
+            Assert.Equal(OrganizationSchema.CurrentVersion, location.SchemaVersion);
+            Assert.Null(location.LastFailure);
+        }
+    }
+
+    [Fact]
     public async Task ANeverProvisionedOrganizationIsQueuedAgainInsteadOfMigratedInline()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -350,7 +395,7 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
 
         NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = names[0] };
 
-        Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+        Assert.Equal(OrganizationData.MigrationCount(), await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
         Assert.Equal(1, await Sql.ScalarAsync<long>(fixture.ServerConnectionString, $"SELECT count(*) FROM pg_database WHERE datname = '{names[0]}'", cancellationToken).ConfigureAwait(true));
     }
 

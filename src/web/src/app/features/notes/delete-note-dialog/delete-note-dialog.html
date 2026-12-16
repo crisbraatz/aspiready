@@ -1,0 +1,43 @@
+<h2 mat-dialog-title tabindex="-1" class="outline-none" i18n="@@notes.delete.title">
+  Delete this note?
+</h2>
+<mat-dialog-content>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2 text-base/[25px] text-muted">
+      <p class="m-0 break-words" i18n="@@notes.delete.body">
+        “{{ data.title }}” will be deleted permanently.
+      </p>
+      <p class="m-0" i18n="@@notes.delete.history">
+        Its history keeps only who deleted it and when.
+      </p>
+      @if (data.authorIsTold) {
+        <p class="m-0" i18n="@@notes.delete.authorTold">
+          The author will be told by e-mail that an administrator deleted it.
+        </p>
+      }
+    </div>
+    <app-dialog-feedback
+      busyText="Deleting…"
+      i18n-busyText="@@notes.delete.busy"
+      [busy]="busy()"
+      [failure]="failure()"
+      [rateLimitSeconds]="rateLimitSeconds()"
+      (rateLimitElapsed)="clearRateLimit()"
+    />
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" i18n="@@notes.delete.cancel" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    disabledInteractive
+    type="button"
+    class="[--mat-button-filled-container-color:var(--mat-sys-error)] [--mat-button-filled-label-text-color:var(--mat-sys-on-error)]"
+    [disabled]="busy() || rateLimitSeconds() !== null"
+    [attr.aria-busy]="busy()"
+    i18n="@@notes.delete.confirm"
+    (click)="remove()"
+  >
+    Delete
+  </button>
+</mat-dialog-actions>

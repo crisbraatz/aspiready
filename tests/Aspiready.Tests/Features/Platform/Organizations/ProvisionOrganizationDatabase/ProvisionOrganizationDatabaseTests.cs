@@ -69,7 +69,7 @@ public sealed class ProvisionOrganizationDatabaseTests : IAsyncLifetime
 
             NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = location.DatabaseName };
 
-            Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+            Assert.Equal(OrganizationData.MigrationCount(), await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
         }
 
         Assert.Equal(Responsible, fixture.Emails.Delivered[0].RecipientAddress);
@@ -125,7 +125,7 @@ public sealed class ProvisionOrganizationDatabaseTests : IAsyncLifetime
 
         NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = OrganizationDatabaseName.For(seeded.Organization.Id) };
 
-        Assert.Equal(1, await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
+        Assert.Equal(OrganizationData.MigrationCount(), await Sql.ScalarAsync<long>(organizationConnection.ConnectionString, MigrationHistorySql, cancellationToken).ConfigureAwait(true));
     }
 
     [Fact]

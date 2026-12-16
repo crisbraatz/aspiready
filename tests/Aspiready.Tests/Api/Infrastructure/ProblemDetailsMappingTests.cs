@@ -75,6 +75,9 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("PlatformSearchTooLong", 400, "platform.search.tooLong")]
     [InlineData("OrganizationNotActive", 409, "organization.notActive")]
     [InlineData("OrganizationNotSuspended", 409, "organization.notSuspended")]
+    [InlineData("NoteNotFound", 404, "note.notFound")]
+    [InlineData("NoteVersionMismatch", 412, "note.versionMismatch")]
+    [InlineData("OrganizationUnavailable", 503, "organization.unavailable")]
     public async Task EveryProblemCarriesItsStatusAndStableCode(string factory, int status, string code)
     {
         ProblemHttpResult problem = (ProblemHttpResult)typeof(ApiProblems).GetMethod(factory)!.Invoke(obj: null, parameters: null)!;
@@ -167,6 +170,8 @@ public sealed class ProblemDetailsMappingTests
     [InlineData("POST", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003/resend", 409, "invitation.changed")]
     [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003", 409, "invitation.changed")]
     [InlineData("DELETE", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/invitations/0198c1a0-0000-7000-8000-000000000003", 409, "invitation.changed")]
+    [InlineData("PUT", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/notes/0198c1a0-0000-7000-8000-000000000004", 412, "note.versionMismatch")]
+    [InlineData("DELETE", "/api/organizations/0198c1a0-0000-7000-8000-000000000001/notes/0198c1a0-0000-7000-8000-000000000004", 412, "note.versionMismatch")]
     public async Task OrganizationConcurrencyConflictsAreMappedToTheirOwnProblem(string method, string path, int status, string code)
     {
         DefaultHttpContext context = ContextFor(path, out MemoryStream stream, method);

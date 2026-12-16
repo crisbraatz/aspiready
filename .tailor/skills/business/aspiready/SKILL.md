@@ -1,6 +1,6 @@
 ---
 name: aspiready-business
-description: Business knowledge of aspiready, a public multi-tenant SaaS foundation template. Use when planning, implementing or reviewing any feature that touches accounts, profiles, e-mail change, account deletion, organizations, memberships, roles, invitations, authentication, sessions, recovery, localization, appearance, navigation, the landing and shells or platform administration, and whenever a domain term needs a precise meaning.
+description: Business knowledge of aspiready, a public multi-tenant SaaS foundation template. Use when planning, implementing or reviewing any feature that touches accounts, profiles, e-mail change, account deletion, organizations, memberships, roles, invitations, authentication, sessions, recovery, localization, appearance, navigation, the landing and shells, organization data and the notes example or platform administration, and whenever a domain term needs a precise meaning.
 ---
 
 # aspiready business

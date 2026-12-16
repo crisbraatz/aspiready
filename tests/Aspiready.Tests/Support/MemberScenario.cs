@@ -29,12 +29,12 @@ internal sealed class MemberScenario : IDisposable
 
     public string InvitationsPath => $"/api/organizations/{OrganizationId}/invitations";
 
-    public static async Task<MemberScenario> CreateAsync(IntegrationFixture fixture, ApiFactory? api = null, OrganizationStatus status = OrganizationStatus.Active)
+    public static async Task<MemberScenario> CreateAsync(IntegrationFixture fixture, ApiFactory? api = null, OrganizationStatus status = OrganizationStatus.Active, bool provisioned = false)
     {
         ArgumentNullException.ThrowIfNull(fixture);
 
         ApiFactory factory = api ?? await fixture.GetApiAsync().ConfigureAwait(false);
-        SeededOrganization organization = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", status: status).ConfigureAwait(false);
+        SeededOrganization organization = await OrganizationSeed.SeedAsync(fixture, "Acme", "owner@example.test", provisioned: provisioned, status: status).ConfigureAwait(false);
         SeededAccount administrator = await OrganizationMembershipSeed.SignedInAsync(fixture, factory, "administrator@example.test", organization.Organization.Id, name: "Ana Administrator").ConfigureAwait(false);
 
         return new MemberScenario(fixture, factory, organization, administrator);

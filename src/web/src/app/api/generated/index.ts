@@ -4,6 +4,7 @@ export * from './authentication/authentication.service';
 export * from './grants/grants.service';
 export * from './invitations/invitations.service';
 export * from './localization/localization.service';
+export * from './notes/notes.service';
 export * from './organizations/organizations.service';
 export * from './platform/platform.service';
 export * from './recovery/recovery.service';

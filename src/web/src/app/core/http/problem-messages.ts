@@ -71,6 +71,15 @@ export const problemMessages = {
   'account.deletion.emailMismatch': $localize`:@@problem.account.deletion.emailMismatch:That e-mail address doesn't match your account.`,
   'platform.search.tooLong': $localize`:@@problem.platform.search.tooLong:Use 100 characters or fewer.`,
   'organization.notActive': $localize`:@@problem.organization.notActive:Only active organizations can be suspended.`,
+  'organization.unavailable': $localize`:@@problem.organization.unavailable:The organization's data is temporarily unavailable. Try again soon.`,
+  'note.notFound': $localize`:@@problem.note.notFound:We couldn't find that note.`,
+  'note.versionMismatch': $localize`:@@problem.note.versionMismatch:This note changed since you opened it. We loaded the latest version; your changes were not saved.`,
+  'note.title.required': $localize`:@@problem.note.title.required:Enter a title.`,
+  'note.title.tooLong': $localize`:@@problem.note.title.tooLong:Use 120 characters or fewer.`,
+  'note.title.invalid': $localize`:@@problem.note.title.invalid:Remove the control or hidden characters from the title.`,
+  'note.body.tooLong': $localize`:@@problem.note.body.tooLong:Use 4000 characters or fewer.`,
+  'note.body.invalid': $localize`:@@problem.note.body.invalid:Remove the control or hidden characters from the text.`,
+  'note.search.tooLong': $localize`:@@problem.note.search.tooLong:Use 120 characters or fewer.`,
   'organization.notSuspended': $localize`:@@problem.organization.notSuspended:This organization isn't suspended.`,
 } as const;
 

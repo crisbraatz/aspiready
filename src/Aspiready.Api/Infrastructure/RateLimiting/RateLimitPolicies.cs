@@ -45,4 +45,6 @@ internal static class RateLimitPolicies
     public const string EmailChangeVerification = "email-change-verification";
 
     public const string AccountDeletion = "account-deletion";
+
+    public const string NoteChanges = "note-changes";
 }

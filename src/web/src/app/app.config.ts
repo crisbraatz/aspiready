@@ -7,6 +7,7 @@ import { authenticationRedirectInterceptor } from './core/auth/authentication-re
 import { problemDetailsInterceptor } from './core/http/problem-details-interceptor';
 import { xsrfConfiguration } from './core/http/xsrf-configuration';
 import { provideNavigation } from './core/navigation/provide-navigation';
+import { notesNavigation } from './features/notes/notes.navigation';
 import { organizationNavigation } from './features/organizations/organizations.navigation';
 import { platformNavigation } from './features/platform/platform.navigation';
 
@@ -14,7 +15,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideNavigation(...organizationNavigation, ...platformNavigation),
+    provideNavigation(...organizationNavigation, ...notesNavigation, ...platformNavigation),
     provideHttpClient(
       withXsrfConfiguration(xsrfConfiguration),
       withInterceptors([problemDetailsInterceptor, authenticationRedirectInterceptor]),

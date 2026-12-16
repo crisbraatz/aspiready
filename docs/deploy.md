@@ -259,6 +259,22 @@ sends them an e-mail in their language.
   date) so an administrator can invite them again.
 - Every active member of an active organization sees the names and e-mail addresses of the other active members.
 
+### Organization notes
+
+Notes are an example feature that lives in each organization's own database (see the README, "Build on the template").
+Every member of an active organization reads and writes notes; an administrator can also delete notes of other people.
+
+- Limits: a title has 1 to 120 characters and a body up to 4000. Lists show 20 notes per page and a note's history
+  shows its 20 latest changes. These limits are fixed in code. Changes are limited per account (see the table in
+  the "Rate limiting" section, "Note changes").
+- A database whose latest migration failed answers `503 organization.unavailable` on notes routes only; other
+  organizations are not affected. Check `docker compose logs bootstrap` and run it again after fixing the cause.
+- When an administrator deletes a note written by someone else, the worker sends the author one e-mail through the
+  queue `note-notification-email`, in the author's language. The e-mail names the organization and the time and never
+  contains the note title or body. Nothing is sent when the author deletes their own note or the account is deleted.
+- Titles, bodies and search terms are never written to logs, traces or the activity history, which keeps only
+  identifiers.
+
 ### Object storage
 
 Organization logos live in RustFS, an S3-compatible store, in one private bucket (`STORAGE_BUCKET`, created by
@@ -304,6 +320,7 @@ window by default. Organization creation and invitation management count per sig
 | E-mail change verification | `POST /api/account/email-change/confirmation`, counted per account | 10 | `RateLimiting__EmailChangeVerification__PermitLimit`, `RateLimiting__EmailChangeVerification__Window` |
 | Account deletion | `DELETE /api/account`, counted per account | 5 | `RateLimiting__AccountDeletion__PermitLimit`, `RateLimiting__AccountDeletion__Window` |
 | Organization logo upload | `PUT /api/organizations/{id}/logo`, counted per account | 20 | `RateLimiting__LogoUploads__PermitLimit`, `RateLimiting__LogoUploads__Window` |
+| Note changes | Create, edit and delete a note (`POST /api/organizations/{id}/notes`, `PUT` and `DELETE .../notes/{noteId}`), counted per account; reading and searching notes is not limited | 60 | `RateLimiting__NoteChanges__PermitLimit`, `RateLimiting__NoteChanges__Window` |
 
 Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
 503 and does not let the request through; the readiness endpoint still reports `Degraded` with HTTP 200 so the

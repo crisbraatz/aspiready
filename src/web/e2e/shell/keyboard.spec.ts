@@ -122,7 +122,7 @@ test.describe('keyboard operation', () => {
       await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
       await expectSkipLinkMovesFocusToMain(page, shell.skipToContent);
 
-      const names = await tabNamesAfterSkipLink(page, shell.skipToContent, isMobile ? 4 : 9);
+      const names = await tabNamesAfterSkipLink(page, shell.skipToContent, isMobile ? 4 : 10);
 
       if (isMobile) {
         expect(names[0]).toBe(shell.openNavigation);
@@ -131,6 +131,7 @@ test.describe('keyboard operation', () => {
           expect.arrayContaining([
             shell.overview,
             shell.members,
+            shell.notes,
             shell.settings,
             shell.sidebarToggle,
             shell.accountMenu,

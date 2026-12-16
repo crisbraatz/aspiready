@@ -122,6 +122,12 @@ internal static class ProblemCodes
 
     public const string OrganizationNotSuspended = "organization.notSuspended";
 
+    public const string OrganizationUnavailable = "organization.unavailable";
+
+    public const string NoteNotFound = "note.notFound";
+
+    public const string NoteVersionMismatch = "note.versionMismatch";
+
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
     public const string RateLimitUnavailable = "rateLimit.unavailable";

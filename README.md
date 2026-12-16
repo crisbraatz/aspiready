@@ -234,7 +234,9 @@ Playwright runs one worker: the specs share one installation, and the happy-path
 Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.1 and Valkey 9.2.1 with Testcontainers and share them
 across the whole test run. Before each test, Respawn empties the platform database (keeping
 `__EFMigrationsHistory`), Wolverine resets its resources and Valkey is flushed. Traits are `Unit` and `Integration`;
-run one kind with `dotnet test --filter-trait "Category=Integration"`.
+run one kind with `dotnet test --filter-trait "Category=Integration"`. Each organization has its own database and its own
+connection pool, so the test PostgreSQL runs with `max_connections=1000`: tests that create many organizations would
+exhaust the default of 100.
 
 With Docker (CI and Docker Desktop) nothing needs configuring. With Podman, point Testcontainers at the machine
 socket and tell its resource reaper where the socket lives inside the machine:
@@ -268,7 +270,7 @@ provideNavigation(...organizationNavigation, ...platformNavigation, ...invoiceNa
 | `label` | Already translated: `$localize` with an explicit `@@id`, then add the id to `src/web/src/locale/messages.pt-BR.xlf` and `messages.es.xlf`. |
 | `icon` | An `IconName` from `shared/icon/icon.ts`. A new icon is one more Material Symbols path in that map. |
 | `path` | Path relative to the area base; `''` is the area home. The route must exist in `organizations.routes.ts` or `platform.routes.ts`. |
-| `order` | Ascending sort. Use multiples of 10 to leave room; the foundation uses 10 (Overview), 20 (Members) and 90 (Settings) in the app area, 10 and 20 in the admin area. Ties keep registration order. |
+| `order` | Ascending sort. Use multiples of 10 to leave room; the foundation uses 10 (Overview), 20 (Members) and 90 (Settings) in the app area, plus 30 (Notes, the example below, which you remove with it), and 10 and 20 in the admin area. Ties keep registration order. |
 | `visible` | Optional rule `(context: NavigationContext) => boolean`; absent means always visible. |
 | `matches` | Optional extra path prefixes that keep the item active under other prefixes. Pages nested under `path` are already part of the item, so use it only for a different prefix, for example a Members item that stays active on `invitations/...`. |
 | `global` | Optional. Marks an item that links to the application root (`/organizations`) instead of an organization, such as the Organizations list shown while no organization is in context. |
@@ -308,6 +310,93 @@ organization routes, render the page inside `app-shell-page`, and keep `main` ou
 Bundle budget: item files are imported by `app.config.ts`, so they ship in the initial bundle (the production
 budget warns at 500 kB and fails at 1 MB). Keep them to data and tiny rules: import no components, services or
 page code, and keep the pages behind `loadComponent` or `loadChildren`.
+
+### Organization notes (example)
+
+The notes page is a small example business feature. It exists only to show how a feature that belongs to one
+organization is built on this template, and you remove it before building the real product (steps below). One path
+through it proves the foundation:
+
+- The API answers only members of an active organization. `OrganizationWorkspace` checks the membership in the
+  platform database first and answers `404` to everyone else without opening the organization database.
+- The note is written to the organization's own database, together with a row in its `OrganizationActivities`
+  history (ids only), in one transaction.
+- Deleting someone else's note queues an e-mail in that same transaction (the organization outbox). The worker
+  delivers it.
+- The notes tables come from one migration lineage, `OrganizationDbContext`, that `bootstrap` applies to every
+  organization database, including the ones that already exist.
+
+To write an organization feature of your own:
+
+1. Put the entity and its `IEntityTypeConfiguration` under `src/Aspiready.Core/Features/<Feature>` and mark the
+   configuration with `[OrganizationDatabase]`. Without the attribute it lands in the platform model. Add a
+   `DbSet` to `OrganizationDbContext`.
+2. Create the migration for the organization context. The tool manifest in the repository provides `dotnet ef`:
+
+   ```bash
+   dotnet ef migrations add <Name> --context OrganizationDbContext \
+     --project src/Aspiready.Core --startup-project src/Aspiready.Api \
+     --output-dir Infrastructure/Persistence/OrganizationDatabase/Migrations
+   ```
+
+   `bootstrap` runs on every start and applies it to every organization database. An organization whose migration
+   failed answers `503 organization.unavailable` on its own routes until `bootstrap` succeeds; the others keep
+   working.
+3. Have the endpoint call `OrganizationWorkspace.InvokeAsync` with the account id, the organization id and a
+   command that takes the `OrganizationMember` the workspace builds. The handler receives `OrganizationDbContext`
+   for the organization database. Write the change and its `OrganizationActivity` row through that context, and
+   look up names and photos with `OrganizationPeople`. Never take a second `DbContext` in the handler.
+4. A handler that only reads the platform database and does not write to the organization database (for example,
+   the worker handler that sends the e-mail) is marked `[NonTransactional]`, so its inbox row still ends as handled.
+
+The reasons are in `.tailor/decisions/0027-organization-data-access-and-business-activity.md`. Every organization adds
+connection pools: plan PostgreSQL `max_connections` for organizations times the pool size (5 per organization and
+process, see `OrganizationConnectionFactory`).
+
+### Remove the notes example
+
+Do this before you build the real product, in this order:
+
+1. Delete the folders and files of the feature:
+   - `src/Aspiready.Core/Features/Notes` (handlers, e-mail templates and `NoteNotificationHostingExtensions`)
+   - `src/Aspiready.Api/Features/Notes`
+   - `src/web/src/app/features/notes`
+   - `tests/Aspiready.Tests/Features/Notes`, `tests/Aspiready.Tests/Support/NoteScenario.cs` and
+     `tests/Aspiready.Tests/Api/Infrastructure/RateLimiting/NoteRateLimitTests.cs`
+   - `src/web/e2e/notes`, `src/web/e2e/support/note-flow.ts`, `src/web/e2e/support/note-strings.ts` and
+     `src/web/e2e/visual/notes-screens.spec.ts`
+2. Remove the registrations that pointed to it:
+   - `OrganizationDbContext`: the `Notes` DbSet.
+   - Api: the `noteReading` and `noteChanges` route groups in `Program.cs` (with the `using`s), the
+     `NoteChanges` policy (`RateLimitPolicies`, `RateLimitingOptions`, `RateLimitingHostingExtensions`), the `note.*`
+     codes in `ProblemCodes` and `ApiProblems`.
+   - Messaging: `NoteNotificationEmailQueue`, its listener and the `SendNoteDeletedEmailCommand` publish rule in
+     `MessagingHostingExtensions`, and the queue in `tests/Aspiready.Tests/Infrastructure/IntegrationFixture.cs`
+     (and `RabbitMqQueueTests`).
+   - Worker: `AddNoteNotificationDelivery()` in `WorkerHostingExtensions`.
+   - Web: the `notesNavigation` line in `src/web/src/app/app.config.ts`, the `:organizationId/notes` route in
+     `organizations.routes.ts` and the `stickyNote` icon in `shared/icon/icon.ts` if nothing else uses it.
+   - Tests that name notes outside the folders above: `OrganizationModelTests`, `OrganizationNotesMigrationTests`
+     and `BootstrapRunnerTests.ExistingOrganizationDatabasesReceiveTheNotesMigration` (rewrite them for the tables
+     that remain).
+   - Docs: the "Organization notes" section and the "Note changes" row in `docs/deploy.md`.
+3. Add a new migration that drops the table. Never delete `20261216150902_OrganizationNotes` or edit it: it is
+   already applied in every organization database, and the history of each database must stay consistent.
+
+   ```bash
+   dotnet ef migrations add RemoveNotes --context OrganizationDbContext \
+     --project src/Aspiready.Core --startup-project src/Aspiready.Api \
+     --output-dir Infrastructure/Persistence/OrganizationDatabase/Migrations
+   ```
+
+   Check that it drops `Notes` and nothing else, then run `bootstrap`: it applies the drop to every organization
+   database. Keep `OrganizationActivities`, `OrganizationWorkspace`, `OrganizationPeople`, the Api files in
+   `src/Aspiready.Api/Features/Organizations/People` and `Workspace`, and the web `shared/organization-person` component: they are the foundation of your own features. Delete the old
+   `NoteCreated`, `NoteEdited` and `NoteDeleted` activity rows in the same migration if you do not want to keep them.
+4. From `src/web`, run `npm run api:generate`, then remove the `notes.*` units and `shell.nav.notes` from
+   `src/web/src/locale/messages.xlf`, `messages.pt-BR.xlf` and `messages.es.xlf` (`npx ng extract-i18n` regenerates the
+   source file). Run `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`, and `npm test`,
+   `npm run lint` and `npm run build` in `src/web`.
 
 ## Deploy
 

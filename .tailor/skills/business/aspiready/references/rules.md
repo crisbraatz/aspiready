@@ -247,6 +247,18 @@
 24g. Menu items are shown by role (Settings to organization Administrators, Platform administration to platform
      administrators) for presentation only; the server authorizes every request.
 
+## Organization data and the notes example
+
+24h. Product data lives in the organization's own database; every organization has the same schema and features.
+     A request reaches it only after the server confirms an active membership in an active organization; a failed or
+     stale organization database answers `organization.unavailable` for that organization alone.
+24i. Business activity (who did what to which record, ids only) is kept in the organization database, separate from
+     the platform security audit.
+24j. Notes are an example to remove before building the real product: active members read and create; only the
+     active author edits (`If-Match`); the author or an Administrator deletes for good after confirmation, and an
+     Administrator deleting someone else's note e-mails the author without the content. Authors who are no longer
+     active members show as "Former member"; deleted accounts as "Deleted account".
+
 ## Request protection and resilience
 
 25. General API rate limits plus stricter policies for authentication, recovery, verification, invitation

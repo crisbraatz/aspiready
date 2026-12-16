@@ -659,9 +659,90 @@
         <target>Solo se pueden suspender las organizaciones activas.</target>
       </segment>
     </unit>
-    <unit id="problem.organization.notSuspended">
+    <unit id="problem.organization.unavailable">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:74</note>
+      </notes>
+      <segment>
+        <source>The organization&apos;s data is temporarily unavailable. Try again soon.</source>
+        <target>Los datos de la organización no están disponibles temporalmente. Inténtalo de nuevo en breve.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.notFound">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:75</note>
+      </notes>
+      <segment>
+        <source>We couldn&apos;t find that note.</source>
+        <target>No encontramos esa nota.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.versionMismatch">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:76</note>
+      </notes>
+      <segment>
+        <source>This note changed since you opened it. We loaded the latest version; your changes were not saved.</source>
+        <target>Esta nota cambió desde que la abriste. Cargamos la versión más reciente; tus cambios no se guardaron.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.title.required">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:77</note>
+      </notes>
+      <segment>
+        <source>Enter a title.</source>
+        <target>Escribe un título.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.title.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:78</note>
+      </notes>
+      <segment>
+        <source>Use 120 characters or fewer.</source>
+        <target>Usa 120 caracteres o menos.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.title.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:79</note>
+      </notes>
+      <segment>
+        <source>Remove the control or hidden characters from the title.</source>
+        <target>Quita los caracteres de control u ocultos del título.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.body.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:80</note>
+      </notes>
+      <segment>
+        <source>Use 4000 characters or fewer.</source>
+        <target>Usa 4000 caracteres o menos.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.body.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:81</note>
+      </notes>
+      <segment>
+        <source>Remove the control or hidden characters from the text.</source>
+        <target>Quita los caracteres de control u ocultos del texto.</target>
+      </segment>
+    </unit>
+    <unit id="problem.note.search.tooLong">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:82</note>
+      </notes>
+      <segment>
+        <source>Use 120 characters or fewer.</source>
+        <target>Usa 120 caracteres o menos.</target>
+      </segment>
+    </unit>
+    <unit id="problem.organization.notSuspended">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:83</note>
       </notes>
       <segment>
         <source>This organization isn&apos;t suspended.</source>
@@ -3625,7 +3706,7 @@
     </unit>
     <unit id="landing.menu.label">
       <notes>
-        <note category="location">src/app/features/landing/landing-page/landing-page.ts:40</note>
+        <note category="location">src/app/features/landing/landing-page/landing-page.ts:43</note>
       </notes>
       <segment>
         <source>Menu</source>
@@ -3639,6 +3720,727 @@
       <segment>
         <source>aspiready – the SaaS foundation</source>
         <target>aspiready – la base para tu SaaS</target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.title">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:2,5</note>
+      </notes>
+      <segment>
+        <source> Delete this note?
+</source>
+        <target> ¿Eliminar esta nota?
+</target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.body">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:8,10</note>
+      </notes>
+      <segment>
+        <source> “<ph id="0" equiv="INTERPOLATION" disp="{{ data.title }}"/>” will be deleted permanently. </source>
+        <target> «<ph id="0" equiv="INTERPOLATION" disp="{{ data.title }}"/>» se eliminará de forma permanente. </target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.history">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:11,13</note>
+      </notes>
+      <segment>
+        <source> Its history keeps only who deleted it and when. </source>
+        <target> Su historial conserva solo quién la eliminó y cuándo. </target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.authorTold">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:15,18</note>
+      </notes>
+      <segment>
+        <source> The author will be told by e-mail that an administrator deleted it. </source>
+        <target> El autor recibirá un correo avisándole de que un administrador la eliminó. </target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.busy">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:20,21</note>
+      </notes>
+      <segment>
+        <source>Deleting…</source>
+        <target>Eliminando…</target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.cancel">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:30,32</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+        <target>Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="notes.delete.confirm">
+      <notes>
+        <note category="location">src/app/features/notes/delete-note-dialog/delete-note-dialog.html:41,43</note>
+      </notes>
+      <segment>
+        <source> Delete </source>
+        <target> Eliminar </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.back">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:9,11</note>
+      </notes>
+      <segment>
+        <source>Notes</source>
+        <target>Notas</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.edit">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:25,28</note>
+      </notes>
+      <segment>
+        <source> Edit </source>
+        <target> Editar </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.loading">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:35,37</note>
+      </notes>
+      <segment>
+        <source> Loading the note… </source>
+        <target> Cargando la nota… </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:40</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Cargando</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.gone.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:49,51</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t find this note </source>
+        <target> No encontramos esta nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.gone.body">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:52,55</note>
+      </notes>
+      <segment>
+        <source> It may have been deleted, or it may not belong to this organization. </source>
+        <target> Puede que se haya eliminado o que no pertenezca a esta organización. </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.gone.back">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:60,63</note>
+      </notes>
+      <segment>
+        <source> Back to notes </source>
+        <target> Volver a las notas </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.unavailable.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:69,71</note>
+      </notes>
+      <segment>
+        <source> Notes are temporarily unavailable </source>
+        <target> Las notas no están disponibles temporalmente </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.unavailable.body">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:72,75</note>
+      </notes>
+      <segment>
+        <source> The data of your organization can&apos;t be reached right now. Try again in a moment. </source>
+        <target> No se pueden consultar los datos de tu organización ahora. Inténtalo de nuevo en un momento. </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.unavailable.retry">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:81,84</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.error.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:90,92</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load this note </source>
+        <target> No pudimos cargar esta nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.error.body">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:93,96</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target> Inténtalo de nuevo. </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.error.retry">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:102,105</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.createdAt">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:122,125</note>
+      </notes>
+      <segment>
+        <source>Created <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;current.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                      current.createdAt | dateTime
+                    }}"/></pc></source>
+        <target>Creada el <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;current.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                      current.createdAt | dateTime
+                    }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.updatedAt">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:128,131</note>
+      </notes>
+      <segment>
+        <source>Updated <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;current.editedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                      current.editedAt | dateTime
+                    }}"/></pc></source>
+        <target>Actualizada el <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;current.editedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
+                      current.editedAt | dateTime
+                    }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.actions">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:138,139</note>
+      </notes>
+      <segment>
+        <source>Note actions</source>
+        <target>Acciones de la nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.noText">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:149,150</note>
+      </notes>
+      <segment>
+        <source> This note has no text. </source>
+        <target> Esta nota no tiene texto. </target>
+      </segment>
+    </unit>
+    <unit id="notes.history.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:168,170</note>
+      </notes>
+      <segment>
+        <source> History </source>
+        <target> Historial </target>
+      </segment>
+    </unit>
+    <unit id="notes.history.truncated">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:183,185</note>
+      </notes>
+      <segment>
+        <source> Showing the latest <ph id="0" equiv="INTERPOLATION" disp="{{ shownChanges() }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ totalChanges() }}"/> changes </source>
+        <target> Mostrando los últimos <ph id="0" equiv="INTERPOLATION" disp="{{ shownChanges() }}"/> de <ph id="1" equiv="INTERPOLATION_1" disp="{{ totalChanges() }}"/> cambios </target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.delete">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.html:195,198</note>
+      </notes>
+      <segment>
+        <source>Delete</source>
+        <target>Eliminar</target>
+      </segment>
+    </unit>
+    <unit id="notes.history.created">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.ts:35</note>
+      </notes>
+      <segment>
+        <source>created the note</source>
+        <target>creó la nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.history.edited">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.ts:36</note>
+      </notes>
+      <segment>
+        <source>edited the note</source>
+        <target>editó la nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.created">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.ts:80</note>
+      </notes>
+      <segment>
+        <source>Note created.</source>
+        <target>Nota creada.</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.saved">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail-page/note-detail-page.ts:82</note>
+      </notes>
+      <segment>
+        <source>Note saved.</source>
+        <target>Nota guardada.</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.backToNote">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:13,15</note>
+      </notes>
+      <segment>
+        <source>Note</source>
+        <target>Nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.backToNotes">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:17,20</note>
+      </notes>
+      <segment>
+        <source>Notes</source>
+        <target>Notas</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.editTitle">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:23,25</note>
+      </notes>
+      <segment>
+        <source>Edit note</source>
+        <target>Editar nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.newTitle">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:25,27</note>
+      </notes>
+      <segment>
+        <source>New note</source>
+        <target>Nueva nota</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.loading">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:38,40</note>
+      </notes>
+      <segment>
+        <source> Loading the note… </source>
+        <target> Cargando la nota… </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:43</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Cargando</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.unavailable.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:52,54</note>
+      </notes>
+      <segment>
+        <source> Notes are temporarily unavailable </source>
+        <target> Las notas no están disponibles temporalmente </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.unavailable.body">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:55,58</note>
+      </notes>
+      <segment>
+        <source> The data of your organization can&apos;t be reached right now. Try again in a moment. </source>
+        <target> No se pueden consultar los datos de tu organización ahora. Inténtalo de nuevo en un momento. </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.unavailable.retry">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:64,67</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.error.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:73,75</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load this note </source>
+        <target> No pudimos cargar esta nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.error.body">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:76,79</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target> Inténtalo de nuevo. </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.error.retry">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:85,88</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.saving">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:91,94</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+        <target>Guardando…</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.title.label">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:96,98</note>
+      </notes>
+      <segment>
+        <source>Title</source>
+        <target>Título</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.body.label">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:113,115</note>
+      </notes>
+      <segment>
+        <source>Text</source>
+        <target>Texto</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.draft.summary">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:144,146</note>
+      </notes>
+      <segment>
+        <source> Your unsaved text </source>
+        <target> Tu texto sin guardar </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.draft.copy">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:156,157</note>
+      </notes>
+      <segment>
+        <source> Copy </source>
+        <target> Copiar </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.draft.copied">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:160,162</note>
+      </notes>
+      <segment>
+        <source>Copied.</source>
+        <target>Copiado.</target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.cancel">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:143,145</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target> Cancelar </target>
+      </segment>
+    </unit>
+    <unit id="notes.editor.save">
+      <notes>
+        <note category="location">src/app/features/notes/note-editor-page/note-editor-page.html:154,156</note>
+      </notes>
+      <segment>
+        <source> Save note </source>
+        <target> Guardar nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.title">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:16,18</note>
+      </notes>
+      <segment>
+        <source> Notes </source>
+        <target> Notas </target>
+      </segment>
+    </unit>
+    <unit id="notes.unnamed">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:23,25</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+        <target>Aún sin nombre</target>
+      </segment>
+    </unit>
+    <unit id="notes.new">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:36,38</note>
+      </notes>
+      <segment>
+        <source> New note </source>
+        <target> Nueva nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:49</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Cargando</target>
+      </segment>
+    </unit>
+    <unit id="notes.unavailable.title">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:57,59</note>
+      </notes>
+      <segment>
+        <source> Notes are temporarily unavailable </source>
+        <target> Las notas no están disponibles temporalmente </target>
+      </segment>
+    </unit>
+    <unit id="notes.unavailable.body">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:60,63</note>
+      </notes>
+      <segment>
+        <source> The data of your organization can&apos;t be reached right now. Try again in a moment. </source>
+        <target> No se pueden consultar los datos de tu organización ahora. Inténtalo de nuevo en un momento. </target>
+      </segment>
+    </unit>
+    <unit id="notes.unavailable.retry">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:69,72</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.error.title">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:74,76</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load the notes </source>
+        <target> No pudimos cargar las notas </target>
+      </segment>
+    </unit>
+    <unit id="notes.error.body">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:77,79</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target> Inténtalo de nuevo. </target>
+      </segment>
+    </unit>
+    <unit id="notes.error.retry">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:86,89</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
+    <unit id="notes.empty.title">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:92,94</note>
+      </notes>
+      <segment>
+        <source> No notes yet </source>
+        <target> Aún no hay notas </target>
+      </segment>
+    </unit>
+    <unit id="notes.empty.intro">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:96,98</note>
+      </notes>
+      <segment>
+        <source> Notes let every member of your organization write short texts for the team. </source>
+        <target> Las notas permiten que todos los miembros de tu organización escriban textos breves para el equipo. </target>
+      </segment>
+    </unit>
+    <unit id="notes.empty.history">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:99,101</note>
+      </notes>
+      <segment>
+        <source> Each change is kept in the history of the note. </source>
+        <target> Cada cambio queda guardado en el historial de la nota. </target>
+      </segment>
+    </unit>
+    <unit id="notes.empty.action">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:108,110</note>
+      </notes>
+      <segment>
+        <source> Write the first note </source>
+        <target> Escribir la primera nota </target>
+      </segment>
+    </unit>
+    <unit id="notes.empty.example">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:113,116</note>
+      </notes>
+      <segment>
+        <source>This is an example feature. Remove it before building your product; the README explains how.</source>
+        <target>Esta es una función de ejemplo. Quítala antes de construir tu producto; el README explica cómo.</target>
+      </segment>
+    </unit>
+    <unit id="notes.search.placeholder">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:119,120</note>
+      </notes>
+      <segment>
+        <source>Search by title</source>
+        <target>Buscar por título</target>
+      </segment>
+    </unit>
+    <unit id="notes.noResults">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:136,137</note>
+      </notes>
+      <segment>
+        <source> No notes match your search. </source>
+        <target> Ninguna nota coincide con tu búsqueda. </target>
+      </segment>
+    </unit>
+    <unit id="notes.found">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:140,143</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 note found} other {<ph id="0" equiv="INTERPOLATION"/> notes found}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 nota encontrada} other {<ph id="0" equiv="INTERPOLATION"/> notas encontradas}}</target>
+      </segment>
+    </unit>
+    <unit id="notes.clearSearch">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:154,156</note>
+      </notes>
+      <segment>
+        <source> Clear search </source>
+        <target> Borrar búsqueda </target>
+      </segment>
+    </unit>
+    <unit id="notes.row.updated">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:177,178</note>
+      </notes>
+      <segment>
+        <source>Updated <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;note.editedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ note.editedAt | dateTime }}"/></pc></source>
+        <target>Actualizada el <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;note.editedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ note.editedAt | dateTime }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="notes.pagesLabel">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.html:185,186</note>
+      </notes>
+      <segment>
+        <source>Notes pages</source>
+        <target>Páginas de notas</target>
+      </segment>
+    </unit>
+    <unit id="notes.message.deleted">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.ts:91</note>
+      </notes>
+      <segment>
+        <source>Note deleted.</source>
+        <target>Nota eliminada.</target>
+      </segment>
+    </unit>
+    <unit id="notes.message.gone">
+      <notes>
+        <note category="location">src/app/features/notes/notes-page/notes-page.ts:93</note>
+      </notes>
+      <segment>
+        <source>That note no longer exists.</source>
+        <target>Esa nota ya no existe.</target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.notes">
+      <notes>
+        <note category="location">src/app/features/notes/notes.navigation.ts:7</note>
+      </notes>
+      <segment>
+        <source>Notes</source>
+        <target>Notas</target>
+      </segment>
+    </unit>
+    <unit id="notes.pageTitle">
+      <notes>
+        <note category="location">src/app/features/notes/notes.routes.ts:12</note>
+      </notes>
+      <segment>
+        <source>Notes – aspiready</source>
+        <target>Notas – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="notes.new.pageTitle">
+      <notes>
+        <note category="location">src/app/features/notes/notes.routes.ts:18</note>
+      </notes>
+      <segment>
+        <source>New note – aspiready</source>
+        <target>Nueva nota – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="notes.detail.pageTitle">
+      <notes>
+        <note category="location">src/app/features/notes/notes.routes.ts:26</note>
+      </notes>
+      <segment>
+        <source>Note – aspiready</source>
+        <target>Nota – aspiready</target>
+      </segment>
+    </unit>
+    <unit id="notes.edit.pageTitle">
+      <notes>
+        <note category="location">src/app/features/notes/notes.routes.ts:33</note>
+      </notes>
+      <segment>
+        <source>Edit note – aspiready</source>
+        <target>Editar nota – aspiready</target>
       </segment>
     </unit>
     <unit id="organization.configure.loading">
@@ -7090,6 +7892,24 @@
       <segment>
         <source>Member</source>
         <target>Miembro</target>
+      </segment>
+    </unit>
+    <unit id="organizationPerson.deleted">
+      <notes>
+        <note category="location">src/app/shared/organization-person/organization-person.ts:32</note>
+      </notes>
+      <segment>
+        <source>Deleted account</source>
+        <target>Cuenta eliminada</target>
+      </segment>
+    </unit>
+    <unit id="organizationPerson.former">
+      <notes>
+        <note category="location">src/app/shared/organization-person/organization-person.ts:33</note>
+      </notes>
+      <segment>
+        <source>Former member</source>
+        <target>Exmiembro</target>
       </segment>
     </unit>
     <unit id="common.pager.previous">

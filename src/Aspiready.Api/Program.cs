@@ -52,6 +52,11 @@ using Aspiready.Api.Features.Invitations.MemberInvitations.ChangeMemberInvitatio
 using Aspiready.Api.Features.Invitations.MemberInvitations.InviteMember;
 using Aspiready.Api.Features.Invitations.MemberInvitations.ListPendingMemberInvitations;
 using Aspiready.Api.Features.Invitations.MemberInvitations.ResendMemberInvitation;
+using Aspiready.Api.Features.Notes.Reading.GetNote;
+using Aspiready.Api.Features.Notes.Reading.ListNotes;
+using Aspiready.Api.Features.Notes.Writing.CreateNote;
+using Aspiready.Api.Features.Notes.Writing.DeleteNote;
+using Aspiready.Api.Features.Notes.Writing.EditNote;
 using Aspiready.Api.Features.Organizations.Configuration.ConfigureOrganization;
 using Aspiready.Api.Features.Organizations.Details.GetOrganization;
 using Aspiready.Api.Features.Organizations.Listing.ListMyOrganizations;
@@ -85,6 +90,7 @@ using Aspiready.Api.Features.Platform.Support.GetSupportContacts;
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.RateLimiting;
 using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Features.Organizations.Workspace;
 using Aspiready.Core.Features.Platform.Support;
 using Aspiready.Core.Infrastructure.Hosting;
 using Aspiready.Core.Infrastructure.Messaging;
@@ -105,6 +111,7 @@ builder.AddMessaging();
 builder.AddApiIdentity();
 builder.AddSupportOptions();
 builder.AddOrganizationOptions();
+builder.AddOrganizationWorkspace();
 builder.AddValkeyRateLimiting();
 builder.AddPostgresAndRabbitMqReadiness();
 builder.AddApiProblemDetails();
@@ -290,6 +297,24 @@ _ = membershipChanges.MapChangeMemberRole();
 _ = membershipChanges.MapBlockMember();
 _ = membershipChanges.MapUnblockMember();
 _ = membershipChanges.MapRemoveMember();
+
+RouteGroupBuilder noteReading = app.MapGroup("/api/organizations")
+    .WithTags("Notes")
+    .RequireAuthorization()
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = noteReading.MapListNotes();
+_ = noteReading.MapGetNote();
+
+RouteGroupBuilder noteChanges = app.MapGroup("/api/organizations")
+    .WithTags("Notes")
+    .RequireAuthorization()
+    .RequireRateLimit(RateLimitPolicies.NoteChanges, RateLimitPartitions.Account)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = noteChanges.MapCreateNote();
+_ = noteChanges.MapEditNote();
+_ = noteChanges.MapDeleteNote();
 
 RouteGroupBuilder memberInvitations = app.MapGroup("/api/organizations")
     .WithTags("Organizations")

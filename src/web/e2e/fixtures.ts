@@ -4,6 +4,7 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 import { test as installationTest } from './support/installation';
 import { type MemberStrings, memberStrings } from './support/member-strings';
 import { test as mailboxTest } from './support/mailbox';
+import { type NoteStrings, noteStrings } from './support/note-strings';
 import { type OrganizationStrings, organizationStrings } from './support/organization-strings';
 import { type PlatformStrings, platformStrings } from './support/platform-strings';
 import {
@@ -38,6 +39,7 @@ const localeTest = base.extend<
     recovery: RecoveryStrings;
     organization: OrganizationStrings;
     members: MemberStrings;
+    notes: NoteStrings;
     platform: PlatformStrings;
   }
 >({
@@ -56,6 +58,9 @@ const localeTest = base.extend<
   },
   members: async ({ appLocale }, use) => {
     await use(memberStrings[appLocale]);
+  },
+  notes: async ({ appLocale }, use) => {
+    await use(noteStrings[appLocale]);
   },
   platform: async ({ appLocale }, use) => {
     await use(platformStrings[appLocale]);

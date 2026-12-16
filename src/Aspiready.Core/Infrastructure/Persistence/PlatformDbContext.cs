@@ -57,6 +57,6 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
 
         base.OnModelCreating(builder);
 
-        _ = builder.ApplyConfigurationsFromAssembly(typeof(PlatformDbContext).Assembly, type => type.Namespace?.StartsWith("Aspiready.Core.Features", StringComparison.Ordinal) == true || type == typeof(DatabaseLocationConfiguration));
+        _ = builder.ApplyConfigurationsFromAssembly(typeof(PlatformDbContext).Assembly, type => (type.Namespace?.StartsWith("Aspiready.Core.Features", StringComparison.Ordinal) == true || type == typeof(DatabaseLocationConfiguration)) && !OrganizationDbContext.IsOrganizationDatabaseConfiguration(type));
     }
 }

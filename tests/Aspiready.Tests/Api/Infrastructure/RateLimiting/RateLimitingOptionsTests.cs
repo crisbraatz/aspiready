@@ -138,6 +138,16 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.AccountDeletion.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void NoteChangesDefaultsToSixtyPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(60, options.NoteChanges.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.NoteChanges.Window);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
@@ -162,6 +172,7 @@ public sealed class RateLimitingOptionsTests
     [InlineData(RateLimitPolicies.EmailChangeEmail)]
     [InlineData(RateLimitPolicies.EmailChangeVerification)]
     [InlineData(RateLimitPolicies.AccountDeletion)]
+    [InlineData(RateLimitPolicies.NoteChanges)]
     public void EveryPolicyResolvesItsOwnSettings(string policy)
     {
         RateLimitingOptions options = new();
@@ -189,6 +200,7 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.EmailChangeEmail] = options.EmailChangeEmail,
             [RateLimitPolicies.EmailChangeVerification] = options.EmailChangeVerification,
             [RateLimitPolicies.AccountDeletion] = options.AccountDeletion,
+            [RateLimitPolicies.NoteChanges] = options.NoteChanges,
         };
 
         Assert.Same(expected[policy], options.For(policy));

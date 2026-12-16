@@ -21,6 +21,7 @@ export interface ShellStrings {
   readonly overview: string;
   readonly organizations: string;
   readonly members: string;
+  readonly notes: string;
   readonly settings: string;
   readonly platformOrganizations: string;
   readonly platformAccounts: string;
@@ -56,6 +57,7 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     overview: 'Overview',
     organizations: 'Organizations',
     members: 'Members',
+    notes: 'Notes',
     settings: 'Settings',
     platformOrganizations: 'Organizations',
     platformAccounts: 'Accounts',
@@ -89,6 +91,7 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     overview: 'Visão geral',
     organizations: 'Organizações',
     members: 'Membros',
+    notes: 'Notas',
     settings: 'Configurações',
     platformOrganizations: 'Organizações',
     platformAccounts: 'Contas',
@@ -122,6 +125,7 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     overview: 'Resumen',
     organizations: 'Organizaciones',
     members: 'Miembros',
+    notes: 'Notas',
     settings: 'Ajustes',
     platformOrganizations: 'Organizaciones',
     platformAccounts: 'Cuentas',

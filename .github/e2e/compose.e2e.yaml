@@ -58,6 +58,7 @@ services:
       RateLimiting__EmailChangeEmail__PermitLimit: "1000"
       RateLimiting__EmailChangeVerification__PermitLimit: "1000"
       RateLimiting__AccountDeletion__PermitLimit: "1000"
+      RateLimiting__NoteChanges__PermitLimit: "1000"
       Organizations__AllowMultiple: "true"
       Passkeys__ServerDomain: "localhost"
       Support__Email: "support@aspiready.test"

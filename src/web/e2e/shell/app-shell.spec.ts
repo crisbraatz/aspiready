@@ -75,7 +75,12 @@ test.describe('app shell', () => {
       ).toBeVisible();
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.locator('app-account-panel')).toHaveCount(0);
-      await expectSidebarLinks(page, appLocale, [shell.overview, shell.members, shell.settings]);
+      await expectSidebarLinks(page, appLocale, [
+        shell.overview,
+        shell.members,
+        shell.notes,
+        shell.settings,
+      ]);
       await expect(sidebarLink(page, appLocale, shell.overview)).toHaveAttribute(
         'aria-current',
         'page',
@@ -134,7 +139,7 @@ test.describe('app shell', () => {
       expect(await page.evaluate((key) => localStorage.getItem(key), sidebarStorageKey)).toBe(
         'collapsed',
       );
-      await expect(sidebarNavigation(page, appLocale).getByRole('link')).toHaveCount(3);
+      await expect(sidebarNavigation(page, appLocale).getByRole('link')).toHaveCount(4);
       await expect(sidebarLink(page, appLocale, shell.overview)).toBeVisible();
       await expect(sidebarLink(page, appLocale, shell.settings)).toBeVisible();
       await expect(sidebarLink(page, appLocale, shell.members)).toBeVisible();
@@ -335,7 +340,7 @@ test.describe('app shell', () => {
       await expect(page.getByRole('tablist', { name: profile.tabsLabel })).toBeVisible();
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.locator('app-account-panel')).toHaveCount(0);
-      await expect(sidebarNavigation(page, appLocale).getByRole('link')).toHaveCount(3);
+      await expect(sidebarNavigation(page, appLocale).getByRole('link')).toHaveCount(4);
       await expectNoLanguageSelector(page);
 
       await page.getByLabel(profile.nameLabel).fill('Ana Souza');
@@ -365,7 +370,7 @@ test.describe('app shell', () => {
       await expect(page).toHaveURL(new RegExp(`/${appLocale}/sign-in`, 'u'));
     });
 
-    test('a member sees Overview and Members but no Settings, and no platform entry', async ({
+    test('a member sees Overview, Members and Notes but no Settings, and no platform entry', async ({
       page,
       context,
       mailbox,
@@ -391,12 +396,12 @@ test.describe('app shell', () => {
       });
       const person = device.page;
 
-      await expectSidebarLinks(person, appLocale, [shell.overview, shell.members]);
+      await expectSidebarLinks(person, appLocale, [shell.overview, shell.members, shell.notes]);
       await expectPlatformAdministrationItem(person, appLocale, false);
       await expectNoLanguageSelector(person);
 
       await person.goto(`/${appLocale}/account/profile`);
-      await expectSidebarLinks(person, appLocale, [shell.overview, shell.members]);
+      await expectSidebarLinks(person, appLocale, [shell.overview, shell.members, shell.notes]);
     });
   });
 

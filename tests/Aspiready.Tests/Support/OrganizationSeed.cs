@@ -27,11 +27,20 @@ internal static class OrganizationSeed
             Status = status,
             CreatedAt = now,
         };
+        string schemaVersion = string.Empty;
+
+        if (provisioned)
+        {
+            IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(false);
+
+            schemaVersion = (await worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>().ProvisionAsync(organization.Id, cancellationToken).ConfigureAwait(false)).SchemaVersion;
+        }
+
         DatabaseLocation location = new()
         {
             OrganizationId = organization.Id,
             DatabaseName = OrganizationDatabaseName.For(organization.Id),
-            SchemaVersion = provisioned ? "seeded" : string.Empty,
+            SchemaVersion = schemaVersion,
             LastMigratedAt = provisioned ? now : null,
         };
         string? token = withToken ? InvitationToken.Generate() : null;
@@ -50,13 +59,6 @@ internal static class OrganizationSeed
             SentAt = token is null ? null : now,
             ExpiresAt = now + (validity ?? TimeSpan.FromHours(24)),
         };
-
-        if (provisioned)
-        {
-            IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(false);
-
-            _ = await worker.Services.GetRequiredService<OrganizationDatabaseProvisioner>().ProvisionAsync(organization.Id, cancellationToken).ConfigureAwait(false);
-        }
 
         PlatformDbContext platform = PlatformData.Open(fixture);
         await using (platform.ConfigureAwait(false))

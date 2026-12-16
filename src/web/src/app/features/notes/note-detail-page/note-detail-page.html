@@ -1,0 +1,196 @@
+@let currentState = state();
+<app-shell-page width="table" [card]="currentState !== 'ready'">
+  <div shellPageTitle class="flex min-w-0 flex-col gap-2">
+    <a
+      class="inline-flex w-fit items-center gap-1 rounded-control text-sm/5 font-medium text-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      [routerLink]="listLink"
+    >
+      <app-icon name="arrowBack" />
+      <span i18n="@@notes.detail.back">Notes</span>
+    </a>
+    @if (currentState === 'ready' ? note() : null; as current) {
+      <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+        {{ current.title }}
+      </h1>
+    }
+  </div>
+  @if (currentState === 'ready' && note()?.canEdit) {
+    <a
+      shellPageAction
+      mat-flat-button
+      class="w-full md:w-auto"
+      i18n="@@notes.detail.edit"
+      [routerLink]="editLink"
+    >
+      Edit
+    </a>
+  }
+  <div role="status" class="empty:hidden">
+    @if (currentState === 'ready' ? messageText() : null; as text) {
+      <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+    }
+  </div>
+  @switch (currentState) {
+    @case ('loading') {
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@notes.detail.loading"
+      >
+        Loading the note…
+      </h1>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@notes.detail.loadingLabel"
+      />
+    }
+    @case ('noteGone') {
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@notes.detail.gone.title"
+      >
+        We can't find this note
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.detail.gone.body">
+        It may have been deleted, or it may not belong to this organization.
+      </p>
+      <a
+        mat-flat-button
+        class="w-full md:w-auto md:self-start"
+        i18n="@@notes.detail.gone.back"
+        [routerLink]="listLink"
+      >
+        Back to notes
+      </a>
+    }
+    @case ('unavailable') {
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@notes.detail.unavailable.title"
+      >
+        Notes are temporarily unavailable
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.detail.unavailable.body">
+        The data of your organization can't be reached right now. Try again in a moment.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@notes.detail.unavailable.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('error') {
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@notes.detail.error.title"
+      >
+        We can't load this note
+      </h1>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.detail.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@notes.detail.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      @if (note(); as current) {
+        <div class="grid grid-cols-1 items-start gap-4 md:gap-6 lg:grid-cols-12">
+          <article
+            class="flex min-w-0 flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 text-on-surface md:p-6 lg:col-span-8"
+          >
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 flex-col gap-1">
+                <app-organization-person [person]="current.author" />
+                <p class="m-0 flex flex-col gap-0.5 text-xs/[17px] text-muted sm:flex-row sm:gap-4">
+                  <span i18n="@@notes.detail.createdAt"
+                    >Created
+                    <time [attr.datetime]="current.createdAt">{{
+                      current.createdAt | dateTime
+                    }}</time></span
+                  >
+                  <span i18n="@@notes.detail.updatedAt"
+                    >Updated
+                    <time [attr.datetime]="current.editedAt">{{
+                      current.editedAt | dateTime
+                    }}</time></span
+                  >
+                </p>
+              </div>
+              @if (current.canDelete) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Note actions"
+                  i18n-aria-label="@@notes.detail.actions"
+                  [matMenuTriggerFor]="noteMenu"
+                >
+                  <app-icon name="moreVert" />
+                </button>
+              }
+            </header>
+            <hr class="m-0 border-0 border-t border-outline-variant" />
+            @if (current.body === '') {
+              <p class="m-0 text-sm/[21px] text-muted" i18n="@@notes.detail.noText">
+                This note has no text.
+              </p>
+            } @else {
+              <p
+                class="m-0 max-w-[72ch] text-sm/[21px] [overflow-wrap:anywhere] whitespace-pre-wrap"
+                [textContent]="current.body"
+              ></p>
+            }
+          </article>
+          <section
+            class="flex min-w-0 flex-col gap-4 rounded-card border border-outline-variant bg-surface-container p-5 text-on-surface md:p-6 lg:col-span-4"
+            aria-labelledby="note-history-title"
+          >
+            <h2
+              id="note-history-title"
+              class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+              i18n="@@notes.history.title"
+            >
+              History
+            </h2>
+            <ol class="m-0 flex list-none flex-col gap-4 p-0">
+              @for (entry of history(); track $index) {
+                <li class="flex flex-col gap-1">
+                  <app-organization-person [person]="entry.actor" />
+                  <span class="text-sm/5">{{ entry.text }}</span>
+                  <time class="text-xs/[17px] text-muted" [attr.datetime]="entry.occurredAt">{{
+                    entry.occurredAt | dateTime
+                  }}</time>
+                </li>
+              }
+            </ol>
+            @if (totalChanges() > shownChanges()) {
+              <p class="m-0 text-xs/[17px] text-muted" i18n="@@notes.history.truncated">
+                Showing the latest {{ shownChanges() }} of {{ totalChanges() }} changes
+              </p>
+            }
+          </section>
+        </div>
+      }
+    }
+    @default never;
+  }
+</app-shell-page>
+<mat-menu #noteMenu="matMenu">
+  <button mat-menu-item type="button" (click)="deleteNote()">
+    <span i18n="@@notes.detail.delete">Delete</span>
+  </button>
+</mat-menu>

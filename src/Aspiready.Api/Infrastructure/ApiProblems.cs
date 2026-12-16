@@ -331,6 +331,21 @@ internal static class ApiProblems
         return Create(ProblemCodes.OrganizationNotSuspended, StatusCodes.Status409Conflict, "Only a suspended organization can be reactivated.");
     }
 
+    public static ProblemHttpResult OrganizationUnavailable()
+    {
+        return Create(ProblemCodes.OrganizationUnavailable, StatusCodes.Status503ServiceUnavailable, "The organization data is temporarily unavailable.");
+    }
+
+    public static ProblemHttpResult NoteNotFound()
+    {
+        return Create(ProblemCodes.NoteNotFound, StatusCodes.Status404NotFound, "The note was not found.");
+    }
+
+    public static ProblemHttpResult NoteVersionMismatch()
+    {
+        return Create(ProblemCodes.NoteVersionMismatch, StatusCodes.Status412PreconditionFailed, "The note changed since it was loaded.");
+    }
+
     public static ProblemHttpResult RateLimitExceeded()
     {
         return Create(ProblemCodes.RateLimitExceeded, StatusCodes.Status429TooManyRequests, "Too many requests.");

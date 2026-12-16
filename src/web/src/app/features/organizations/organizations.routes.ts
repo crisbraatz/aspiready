@@ -45,5 +45,9 @@ export const organizationsRoutes: Routes = [
     loadComponent: () =>
       import('./members/member-detail-page/member-detail-page').then((m) => m.MemberDetailPage),
   },
+  {
+    path: ':organizationId/notes',
+    loadChildren: () => import('../notes/notes.routes').then((m) => m.notesRoutes),
+  },
   { path: '**', redirectTo: '' },
 ];

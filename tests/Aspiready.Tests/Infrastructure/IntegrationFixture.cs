@@ -33,6 +33,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         MessagingHostingExtensions.InvitationEmailQueue,
         MessagingHostingExtensions.SecurityNotificationEmailQueue,
         MessagingHostingExtensions.MembershipNotificationEmailQueue,
+        MessagingHostingExtensions.NoteNotificationEmailQueue,
         MessagingHostingExtensions.RecoveryCodeEmailQueue,
         MessagingHostingExtensions.EmailChangeEmailQueue,
         MessagingHostingExtensions.AccountDeletionEmailQueue,
@@ -50,6 +51,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("docker.io/library/postgres:19.0")
         .WithDatabase("platform")
+        .WithCommand("-c", "max_connections=1000")
         .Build();
 
     private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("docker.io/library/rabbitmq:4.4.1-management").Build();

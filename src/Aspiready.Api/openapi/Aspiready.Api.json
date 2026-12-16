@@ -4680,6 +4680,491 @@
         }
       }
     },
+    "/api/organizations/{organizationId}/notes": {
+      "get": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Lists the notes of an organization.",
+        "description": "Every active member of an active organization can list its notes, 20 per page, the most recently edited first. The search matches the title by a case-insensitive contains. A page beyond the last returns the last page. This is an example feature of the template.\nThe response is never stored by caches.",
+        "operationId": "ListNotes",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "The text to look for in the title, up to 120 characters.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number, starting at 1. Smaller values count as 1.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The search is longer than 120 characters (code `note.search.tooLong`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The organization database is not ready (code `organization.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Creates a note in an organization.",
+        "description": "Any active member of an active organization can create notes. The note is stored in the organization's own database together with its history entry, and the account becomes its author. This is an example feature of the template.",
+        "operationId": "CreateNote",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The note was created. The `Location` header holds its address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is not valid (codes `note.title.required`, `note.title.tooLong`, `note.title.invalid`, `note.body.tooLong`, `note.body.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The organization database is not ready (code `organization.unavailable`) or the request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizations/{organizationId}/notes/{noteId}": {
+      "get": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Gets a note with its history.",
+        "description": "Every active member of an active organization can read its notes. The response carries the row `version` to send in the `If-Match` header when editing, whether the caller can edit or delete the note, and the 20 most recent history entries. This is an example feature of the template.\nThe response is never stored by caches.",
+        "operationId": "GetNote",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "noteId",
+            "in": "path",
+            "description": "The identifier of the note.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the note does not exist in the organization (code `note.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The organization database is not ready (code `organization.unavailable`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Edits a note.",
+        "description": "Only the author of the note can edit it. The request carries the note `version` read from the note in the `If-Match` header; a missing or stale version is refused. A change that leaves the title and the text as they are returns the note without a new history entry. This is an example feature of the template.",
+        "operationId": "EditNote",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "noteId",
+            "in": "path",
+            "description": "The identifier of the note.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The note was edited, or nothing changed. The body holds the note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is not valid (codes `note.title.required`, `note.title.tooLong`, `note.title.invalid`, `note.body.tooLong`, `note.body.invalid`) or the antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not the author of the note (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the note does not exist in the organization (code `note.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The version is missing or stale, or the note changed while the request ran (code `note.versionMismatch`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The organization database is not ready (code `organization.unavailable`) or the request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Deletes a note.",
+        "description": "The author of the note and the administrators of the organization can delete it. The note is removed for good and its history entry for the deletion keeps only identifiers. This is an example feature of the template.",
+        "operationId": "DeleteNote",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "The identifier of the organization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "noteId",
+            "in": "path",
+            "description": "The identifier of the note.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The antiforgery token is missing (code `antiforgery.invalid`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no signed-in account (code `authentication.required`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is neither the author of the note nor an administrator (code `authorization.forbidden`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization does not exist, is not active or the account is not an active member (code `organization.notFound`), or the note does not exist in the organization (code `note.notFound`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes (code `rateLimit.exceeded`). The `Retry-After` header holds the seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The organization database is not ready (code `organization.unavailable`) or the request limiter is unavailable (code `rateLimit.unavailable`). Nothing changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/organizations/{organizationId}/invitations/{invitationId}/resend": {
       "post": {
         "tags": [
@@ -6745,6 +7230,30 @@
         },
         "description": "Confirms the enrollment with a code from the authenticator app."
       },
+      "CreateNoteRequest": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The title; whitespace around it is trimmed, 1 to 120 characters, without control characters."
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The plain text, up to 4000 characters; line breaks and tabs are allowed. May be empty."
+          }
+        },
+        "description": "The content of a new note."
+      },
       "CreateOrganizationRequest": {
         "required": [
           "name",
@@ -6924,6 +7433,30 @@
           }
         },
         "description": "Turns TOTP off."
+      },
+      "EditNoteRequest": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The title; whitespace around it is trimmed, 1 to 120 characters, without control characters."
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The plain text, up to 4000 characters; line breaks and tabs are allowed. May be empty."
+          }
+        },
+        "description": "The new content of a note."
       },
       "EmailChangeRequestResponse": {
         "required": [
@@ -7324,6 +7857,229 @@
           }
         },
         "description": "The organizations the signed-in account belongs to."
+      },
+      "NoteHistoryEntryResponse": {
+        "required": [
+          "action",
+          "actor",
+          "occurredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What happened, either `created` or `edited`."
+          },
+          "actor": {
+            "description": "Who made the change.",
+            "$ref": "#/components/schemas/OrganizationPersonResponse"
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "When the change happened.",
+            "format": "date-time"
+          }
+        },
+        "description": "One change in the history of a note."
+      },
+      "NoteResponse": {
+        "required": [
+          "noteId",
+          "title",
+          "body",
+          "author",
+          "createdAt",
+          "editedAt",
+          "version",
+          "canEdit",
+          "canDelete",
+          "history",
+          "historyTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The identifier of the note.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title, 1 to 120 characters."
+          },
+          "body": {
+            "type": "string",
+            "description": "The plain text, up to 4000 characters. Line breaks are kept; it is never interpreted as markup."
+          },
+          "author": {
+            "description": "The member who wrote the note.",
+            "$ref": "#/components/schemas/OrganizationPersonResponse"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the note was created.",
+            "format": "date-time"
+          },
+          "editedAt": {
+            "type": "string",
+            "description": "When the note was last edited; equal to `createdAt` until the first edit.",
+            "format": "date-time"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The row version of the note; send it in the `If-Match` header when editing.",
+            "format": "uint32"
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "Whether the signed-in account can edit the note (only its author)."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether the signed-in account can delete the note (its author or an administrator)."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteHistoryEntryResponse"
+            },
+            "description": "The 20 most recent changes, newest first."
+          },
+          "historyTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many changes the note has in total.",
+            "format": "int32"
+          }
+        },
+        "description": "A note with its history."
+      },
+      "NotesResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteSummaryResponse"
+            },
+            "description": "The notes of the page."
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The page number, starting at 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of notes per page.",
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The number of notes that match.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of notes, the most recently edited first."
+      },
+      "NoteSummaryResponse": {
+        "required": [
+          "noteId",
+          "title",
+          "excerpt",
+          "author",
+          "editedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "description": "The identifier of the note.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title."
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The first 160 characters of the text with whitespace collapsed, ending with an ellipsis when it was cut."
+          },
+          "author": {
+            "description": "The member who wrote the note.",
+            "$ref": "#/components/schemas/OrganizationPersonResponse"
+          },
+          "editedAt": {
+            "type": "string",
+            "description": "When the note was last edited.",
+            "format": "date-time"
+          }
+        },
+        "description": "A note as the list shows it."
+      },
+      "OrganizationPersonResponse": {
+        "required": [
+          "state",
+          "accountId",
+          "name",
+          "photoVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "Either `active` (a current member), `former` (removed, blocked or never a member of the organization) or `deleted` (the account was deleted)."
+          },
+          "accountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identifier of the account. Null unless the person is active.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the person. Null unless the person is active."
+          },
+          "photoVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the photo for `GET /api/accounts/{accountId}/photo?v=`. Null when the person is not active or has no photo.",
+            "format": "uuid"
+          }
+        },
+        "description": "A person as an organization feature labels them."
       },
       "OrganizationResponse": {
         "required": [
@@ -8739,6 +9495,9 @@
     },
     {
       "name": "Organizations"
+    },
+    {
+      "name": "Notes"
     },
     {
       "name": "Platform"

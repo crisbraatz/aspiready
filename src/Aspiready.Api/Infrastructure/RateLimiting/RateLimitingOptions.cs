@@ -48,6 +48,8 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions AccountDeletion { get; set; } = new() { PermitLimit = 5 };
 
+    public RateLimitPolicyOptions NoteChanges { get; set; } = new() { PermitLimit = 60 };
+
     public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
 
     public RateLimitPolicyOptions For(string policy)
@@ -76,6 +78,7 @@ internal sealed class RateLimitingOptions
             RateLimitPolicies.EmailChangeEmail => EmailChangeEmail,
             RateLimitPolicies.EmailChangeVerification => EmailChangeVerification,
             RateLimitPolicies.AccountDeletion => AccountDeletion,
+            RateLimitPolicies.NoteChanges => NoteChanges,
             _ => throw new ArgumentOutOfRangeException(nameof(policy), "Unknown rate limit policy."),
         };
     }

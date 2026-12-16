@@ -1,0 +1,196 @@
+<app-shell-page width="table">
+  <div shellPageTitle class="flex min-w-0 items-center gap-3">
+    @if (organization(); as current) {
+      <app-organization-logo
+        [organizationId]="organizationId"
+        [version]="current.logoVersion"
+        [name]="current.name"
+      />
+    }
+    <div class="flex min-w-0 flex-col">
+      <h1
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@notes.title"
+      >
+        Notes
+      </h1>
+      @if (organization(); as current) {
+        <p class="m-0 text-sm/5 break-words text-muted">
+          @if (current.name; as organizationName) {
+            {{ organizationName }}
+          } @else {
+            <ng-container i18n="@@notes.unnamed">Not named yet</ng-container>
+          }
+        </p>
+      }
+    </div>
+  </div>
+  @if (state() !== 'unavailable' && state() !== 'error') {
+    <a
+      shellPageAction
+      mat-flat-button
+      class="w-full md:w-auto"
+      i18n="@@notes.new"
+      [routerLink]="newNoteLink"
+    >
+      New note
+    </a>
+  }
+  <div role="status" class="empty:hidden">
+    @if (messageText(); as text) {
+      <p class="m-0 text-sm/5 text-success">{{ text }}</p>
+    }
+  </div>
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@notes.loadingLabel"
+      />
+    }
+    @case ('unavailable') {
+      <h2
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        i18n="@@notes.unavailable.title"
+      >
+        Notes are temporarily unavailable
+      </h2>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.unavailable.body">
+        The data of your organization can't be reached right now. Try again in a moment.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@notes.unavailable.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('error') {
+      <h2 class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]" i18n="@@notes.error.title">
+        We can't load the notes
+      </h2>
+      <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.error.body">
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@notes.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      @if (empty()) {
+        <h2 class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]" i18n="@@notes.empty.title">
+          No notes yet
+        </h2>
+        <div class="flex max-w-[72ch] flex-col gap-1">
+          <p class="m-0 text-sm/[21px] text-pretty text-muted" i18n="@@notes.empty.intro">
+            Notes let every member of your organization write short texts for the team.
+          </p>
+          <p class="m-0 text-sm/[21px] text-pretty text-muted" i18n="@@notes.empty.history">
+            Each change is kept in the history of the note.
+          </p>
+        </div>
+        <a
+          mat-flat-button
+          class="w-full md:w-auto md:self-start"
+          i18n="@@notes.empty.action"
+          [routerLink]="newNoteLink"
+        >
+          Write the first note
+        </a>
+        <p class="m-0 flex max-w-[72ch] items-start gap-2 text-xs/[17px] text-muted">
+          <app-icon name="info" class="shrink-0" />
+          <span i18n="@@notes.empty.example"
+            >This is an example feature. Remove it before building your product; the README explains
+            how.</span
+          >
+        </p>
+      } @else {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full md:max-w-96">
+          <mat-label i18n="@@notes.search.placeholder">Search by title</mat-label>
+          <app-icon matPrefix name="search" class="ml-3 text-muted" />
+          <input
+            #search
+            matInput
+            type="search"
+            autocomplete="off"
+            [attr.maxlength]="searchMaximumLength"
+            [value]="searchText()"
+            (input)="searchFor(search.value)"
+          />
+        </mat-form-field>
+        <div role="status" [class.sr-only]="items().length > 0">
+          @if (items().length === 0) {
+            <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@notes.noResults">
+              No notes match your search.
+            </p>
+          } @else {
+            @let count = total();
+            <span i18n="@@notes.found">{count, plural,
+              =1 {1 note found}
+              other {{{ count }} notes found}
+            }</span>
+          }
+        </div>
+        @if (items().length === 0) {
+          <button
+            mat-button
+            type="button"
+            class="-ml-3 self-start"
+            i18n="@@notes.clearSearch"
+            (click)="clearSearch()"
+          >
+            Clear search
+          </button>
+        } @else {
+          <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
+            @for (note of items(); track note.noteId) {
+              <li>
+                <a
+                  class="-mx-3 flex flex-col gap-1 rounded-control px-3 py-3 text-on-surface no-underline transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/4 focus-visible:bg-primary/4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                  [routerLink]="noteLink(note)"
+                >
+                  <span class="text-base/6 font-semibold break-words">{{ note.title }}</span>
+                  @if (note.excerpt !== '') {
+                    <span class="line-clamp-2 text-sm/[21px] break-words text-muted">{{
+                      note.excerpt
+                    }}</span>
+                  }
+                  <span
+                    class="mt-1 flex flex-col gap-1 text-xs/[17px] text-muted sm:flex-row sm:items-center sm:gap-4"
+                  >
+                    <app-organization-person [person]="note.author" />
+                    <span i18n="@@notes.row.updated"
+                      >Updated
+                      <time [attr.datetime]="note.editedAt">{{ note.editedAt | dateTime }}</time>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+          <app-pager
+            label="Notes pages"
+            i18n-label="@@notes.pagesLabel"
+            [page]="page()"
+            [total]="total()"
+            [pageSize]="pageSize"
+            (pageRequested)="goTo($event)"
+          />
+        }
+      }
+    }
+    @default never;
+  }
+</app-shell-page>

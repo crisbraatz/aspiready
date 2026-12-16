@@ -41,6 +41,7 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: OrganizationConfiguration.NormalizedNameIndexName } } => ApiProblems.OrganizationNameTaken(),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: InvitationConfiguration.PendingMemberIndexName } } when IsOrganizationRequest(httpContext) => ApiProblems.InvitationAlreadyPending(),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: UserNameIndexName } } when IsEmailChangeConfirmation(httpContext) => ApiProblems.EmailChangeUnavailable(),
+            DbUpdateConcurrencyException when IsNoteRequest(httpContext) => ApiProblems.NoteVersionMismatch(),
             DbUpdateConcurrencyException when IsMemberRequest(httpContext) => ApiProblems.MembershipVersionMismatch(),
             DbUpdateConcurrencyException when IsMemberInvitationRequest(httpContext) => ApiProblems.InvitationChanged(),
             DbUpdateConcurrencyException when IsOrganizationConfiguration(httpContext) => ApiProblems.OrganizationAlreadyConfigured(),
@@ -85,6 +86,15 @@ internal sealed class ProblemDetailsExceptionHandler : IExceptionHandler
 
         return segments.Length >= OrganizationSubresourceSegment + 1
             && segments[OrganizationSubresourceSegment].Equals("members", StringComparison.OrdinalIgnoreCase)
+            && IsOrganizationRequest(httpContext);
+    }
+
+    private static bool IsNoteRequest(HttpContext httpContext)
+    {
+        string[] segments = httpContext.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        return segments.Length >= OrganizationSubresourceSegment + 1
+            && segments[OrganizationSubresourceSegment].Equals("notes", StringComparison.OrdinalIgnoreCase)
             && IsOrganizationRequest(httpContext);
     }
 

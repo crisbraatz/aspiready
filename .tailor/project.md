@@ -120,6 +120,11 @@ feature that first uses them adds them at this version.
 - **Storable time**: timestamps compared after a database round trip come from `GetStorableUtcNow`
   (truncated to PostgreSQL's microseconds). Account credential changes lock the account row with
   `AccountRowLock` and use store-level calls, never two `UserManager` updates in one unit of work.
+- **Organization data**: organization features open their database only through `OrganizationWorkspace` (membership
+  gate, `503 organization.unavailable` on a failed or stale schema) and commit with `InvokeForTenantAsync`; their
+  entities carry `[OrganizationDatabase]`; business activity (ids only) lives in `OrganizationActivities`, apart from
+  the platform security audit; Worker handlers that only read the platform database are `[NonTransactional]`
+  (ADR 0027). Every organization has the same schema; there are no per-organization features.
 - **Handlers decide first, mutate last**: a Wolverine handler that returns a failure after changing
   tracked entities still commits them, so validation and every decision happen before the first mutation.
 - **Exemplar**: [.tailor/exemplar.md](exemplar.md), mandatory reference for every task.
@@ -147,6 +152,7 @@ feature that first uses them adds them at this version.
 | Platform administration: accounts, platform administrators and organization suspension | [features/platform-administration.md](features/platform-administration.md) | 2026-12-09 |
 | Profile and account: name, photo, preferences, e-mail change and account deletion | [features/profile-and-account.md](features/profile-and-account.md) | 2026-12-14 |
 | Landing and the app, admin and account shells | [features/landing-and-shells.md](features/landing-and-shells.md) | 2026-12-16 |
+| Organization notes (example business feature, remove before building the product) | [features/organization-notes.md](features/organization-notes.md) | 2026-12-16 |
 
 ## Pending
 
@@ -161,8 +167,8 @@ None (`warningsBaseline` is null).
 
 ## Next steps
 
-1. Organization-scoped commit: no real handler has yet committed into an organization database through
-   `InvokeForTenantAsync`. The first organization-scoped feature proves it with an integration test.
+1. Size PostgreSQL connections for production: each organization database has its own pool (up to 5), so total
+   connections grow with organizations × pool size (ADR 0027); tests run PostgreSQL with `max_connections=1000`.
 2. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
 3. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
    secrets, because the key ring lives in the same database (ADR 0022).
@@ -200,7 +206,9 @@ None (`warningsBaseline` is null).
     disabled) can starve it and make whole-project runs look hung. `BootstrapRunnerTests.ConcurrentRuns…` fails in
     filtered runs (also on the previous commit) and passes in the full run; `TotpEnrollmentTests` once answered 500
     instead of 403 under load. Broad filtered runs can exhaust local ephemeral ports (`Can't assign requested
-    address`).
+    address`). `ConcurrentRuns…` is a real race, not only a filtered-run artifact: two concurrent bootstraps can both
+    resend the installer invitation (`SentAt` still null) and deliver two e-mails; it failed in the 2026-12-16 full
+    run and fails alone at the previous commit. Make the invitation send idempotent.
 21. Flaky e2e under load, each passed on rerun: `shell/keyboard.spec.ts` (one race fixed) and an axe contrast
     failure on error text in `initial-organization`; find the causes if they recur.
 22. A pending invitation to an address without an account can be claimed through an e-mail change by whoever
@@ -224,3 +232,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-09 · tailor-add-feature · platform administration: accounts, platform administrators and organization suspension
 - 2026-12-14 · tailor-add-feature · profile and account: name, photo, preferences, e-mail change and account deletion (with a .NET 10.0.16 security patch)
 - 2026-12-16 · tailor-add-feature · landing and the app, admin and account shells (navigation registry, ADR 0026)
+- 2026-12-16 · tailor-add-feature · organization notes: example business feature proving the organization database, outbox and activity (ADR 0027)
