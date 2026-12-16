@@ -3,11 +3,12 @@ import { promisify } from 'node:util';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { type Screens, openSecurity, signInWithPasskey } from './account-flow';
+import { type Screens, signInWithPasskey } from './account-flow';
 import { createPasskey, localizedInvitationUrl, submitName } from './invitation-flow';
 import { type Mailbox } from './mailbox';
 import { type MemberStrings } from './member-strings';
 import { type OrganizationStrings } from './organization-strings';
+import { expectOrganizationOverview, openMembersFromSidebar } from './shell-flow';
 import { type AppLocale, type InvitationStrings } from './strings';
 import { type Device, type VirtualAuthenticator } from './virtual-authenticator';
 
@@ -43,7 +44,7 @@ export function roleText(members: MemberStrings, role: MemberRole): string {
 }
 
 export function organizationIdFrom(page: Page): string {
-  const match = /\/organizations\/([0-9a-f-]{36})\//u.exec(page.url());
+  const match = /\/organizations\/([0-9a-f-]{36})(?:[/?#]|$)/u.exec(page.url());
 
   if (match === null) {
     throw new Error(`No organization id in ${page.url()}.`);
@@ -61,8 +62,8 @@ export async function expectMembersPage(page: Page, members: MemberStrings): Pro
 }
 
 export async function openMembers(page: Page, screens: MemberScreens): Promise<string> {
-  await openSecurity(page, screens);
-  await page.getByRole('link', { name: screens.members.securityMembersLink, exact: true }).click();
+  await page.goto(`/${screens.appLocale}/organizations`);
+  await openMembersFromSidebar(page, screens.appLocale);
   await expectMembersPage(page, screens.members);
 
   return organizationIdFrom(page);
@@ -202,7 +203,7 @@ export async function acceptAsNewMember(
   await expect(page.getByRole('heading', { name: copy.recoveryKeyTitle })).toBeVisible();
   await page.getByRole('checkbox', { name: copy.recoveryKeySaved }).check();
   await page.getByRole('button', { name: copy.recoveryKeyContinue }).click();
-  await expectMembersPage(page, members);
+  await expectOrganizationOverview(page, appLocale, organizationName);
 }
 
 export async function joinAsExistingAccount(
@@ -211,7 +212,7 @@ export async function joinAsExistingAccount(
   screens: MemberScreens,
   organizationName: string,
 ): Promise<void> {
-  const { appLocale, account, organization, members } = screens;
+  const { appLocale, account, organization } = screens;
 
   await page.goto(localizedInvitationUrl(link, appLocale));
   await page.getByRole('link', { name: organization.signIn }).click();
@@ -221,7 +222,7 @@ export async function joinAsExistingAccount(
     page.getByRole('heading', { name: organization.joinTitle(organizationName) }),
   ).toBeVisible();
   await page.getByRole('button', { name: organization.joinSubmit }).click();
-  await expectMembersPage(page, members);
+  await expectOrganizationOverview(page, appLocale, organizationName);
 }
 
 export async function inviteAndAcceptNewMember(onboarding: Onboarding): Promise<Device> {
@@ -234,6 +235,8 @@ export async function inviteAndAcceptNewMember(onboarding: Onboarding): Promise<
   const device = await virtualAuthenticator.openNewPersonDevice();
 
   await acceptAsNewMember(device.page, invitation.link, screens, organizationName, newcomer, role);
+  await openMembersFromSidebar(device.page, screens.appLocale);
+  await expectMembersPage(device.page, screens.members);
 
   return device;
 }

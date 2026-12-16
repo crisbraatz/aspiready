@@ -114,7 +114,7 @@ describe('RecoveryKeyPage', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('continues to the Members page after a member invitation', async () => {
+  it('continues to the organization overview after a member invitation', async () => {
     const acknowledge = vi.fn(() => Promise.resolve(true));
     const { loader, navigate } = await render(
       recoveryKey,
@@ -127,11 +127,7 @@ describe('RecoveryKeyPage', () => {
 
     await (await continueButton(loader)).click();
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith([
-      '/organizations',
-      organizationIdentifier,
-      'members',
-    ]);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', organizationIdentifier]);
   });
 
   it('acknowledges the key and continues to the configuration of the organization', async () => {

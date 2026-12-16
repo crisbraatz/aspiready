@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { InvitationAcceptance } from '../invitation-acceptance';
 import { InvitationState } from '../invitation-state/invitation-state';
 
 @Component({
-  imports: [AccountPanel, InvitationState, LanguageSelector],
+  imports: [AccountPanel, InvitationState, SignedOutControls],
   selector: 'app-invitation-entry-page',
   templateUrl: './invitation-entry-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

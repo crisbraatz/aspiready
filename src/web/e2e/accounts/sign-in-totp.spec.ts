@@ -2,7 +2,8 @@ import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
 import {
   createAccountWithTotp,
-  expectSecurityPage,
+  expectSignedInLanding,
+  openSecurity,
   signInWithPasskey,
   signOut,
   submitCode,
@@ -40,7 +41,8 @@ test.describe('sign in with a passkey and a code', () => {
 
     await submitCode(page, screens, device.nextCode());
 
-    await expectSecurityPage(page, screens);
+    await expectSignedInLanding(page, screens);
+    await openSecurity(page, screens);
     await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
   });
 
@@ -89,7 +91,9 @@ test.describe('sign in with a passkey and a code', () => {
       await submitCode(page, screens, device.wrongCode());
 
       await expect(page.getByRole('heading', { name: account.signInTitle })).toBeVisible();
-      await expect(page.getByRole('status')).toHaveText(account.attemptsExhausted);
+      await expect(
+        page.getByRole('status').filter({ hasText: account.attemptsExhausted }),
+      ).toBeVisible();
       await expectNoAccessibilityViolations(page);
     });
 
@@ -118,7 +122,7 @@ test.describe('sign in with a passkey and a code', () => {
 
       await submitCode(page, screens, device.nextCode());
 
-      await expectSecurityPage(page, screens);
+      await expectSignedInLanding(page, screens);
     });
   });
 });

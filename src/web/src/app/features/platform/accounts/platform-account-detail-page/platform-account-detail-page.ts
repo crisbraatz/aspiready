@@ -18,10 +18,6 @@ import {
   PlatformAccountOrganizationResponse,
 } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { accountPhotoUrl } from '../../../../shared/account-photo/account-photo-url';
 import { Avatar } from '../../../../shared/avatar/avatar';
 import { Chip, ChipTone } from '../../../../shared/chip/chip';
@@ -29,10 +25,11 @@ import { DateTimePipe } from '../../../../shared/date-time/date-time-pipe';
 import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { Icon } from '../../../../shared/icon/icon';
+import { roleLabel } from '../../../../shared/member-role/member-role';
 import { emailParts } from '../../../../shared/member-row/member-row-data';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
 import { Pager } from '../../../../shared/pager/pager';
-import { roleLabel } from '../../../organizations/members/member-role';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import {
   platformStatusLabel,
   platformStatusOf,
@@ -43,13 +40,12 @@ import {
   PlatformDetailFailureState,
   PlatformDetailLoad,
 } from '../../platform-detail-load';
-import { PlatformHeader } from '../../platform-header/platform-header';
-import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import { PlatformPage, platformPageSize } from '../../platform-page';
+import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import { AccountDialogData, AccountDialogResult } from '../account-dialog';
 import { BlockAccountDialog } from '../block-account-dialog/block-account-dialog';
-import { PlatformAdministratorDialog } from '../platform-administrator-dialog/platform-administrator-dialog';
 import { PlatformAccounts } from '../platform-accounts';
+import { PlatformAdministratorDialog } from '../platform-administrator-dialog/platform-administrator-dialog';
 
 type DetailState = 'loading' | 'ready' | PlatformDetailFailureState;
 
@@ -95,20 +91,18 @@ function toRow(organization: PlatformAccountOrganizationResponse): AccountOrgani
 
 @Component({
   imports: [
-    AccountPanel,
     Avatar,
     Chip,
     DatePipe,
     DateTimePipe,
     FocusOnRender,
     Icon,
-    LanguageSelector,
     MatButtonModule,
     OrganizationLogo,
     Pager,
-    PlatformHeader,
     PlatformPageState,
     RouterLink,
+    ShellPage,
   ],
   selector: 'app-platform-account-detail-page',
   templateUrl: './platform-account-detail-page.html',
@@ -119,8 +113,6 @@ export class PlatformAccountDetailPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly accounts = inject(PlatformAccounts);
 
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
   protected readonly accountId = this.route.snapshot.paramMap.get('accountId') ?? '';
   protected readonly pageSize = platformPageSize;
 

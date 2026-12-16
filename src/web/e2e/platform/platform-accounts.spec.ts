@@ -1,15 +1,21 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { createInstallerAccount, installerName, openSecurity } from '../support/account-flow';
+import { createInstallerAccount, installerName } from '../support/account-flow';
 import { inviteAndAcceptNewMember, memberRow, openMembers, peter } from '../support/member-flow';
 import { installerOrganizationName } from '../support/organization-flow';
 import {
   chooseStatusFilter,
   expectAccountsPage,
   openAccountDetail,
-  openAccountsFromSecurity,
-  platformNavigation,
+  openAccountsFromMenu,
+  openPlatformFromAccountMenu,
 } from '../support/platform-flow';
+import {
+  expectOrganizationOverview,
+  openAccountMenu,
+  shellOf,
+  sidebarNavigation,
+} from '../support/shell-flow';
 
 test.describe('platform accounts', () => {
   test.skip(
@@ -46,11 +52,7 @@ test.describe('platform accounts', () => {
       newcomer: peter,
     });
 
-    await openSecurity(page, screens);
-    await expect(
-      page.getByRole('heading', { name: platform.securityTitle, level: 2 }),
-    ).toBeVisible();
-    await openAccountsFromSecurity(page, screens);
+    await openAccountsFromMenu(page, screens);
     await expect(memberRow(page, installerName)).toContainText(platform.active);
     await expect(memberRow(page, peter.name)).toContainText(platform.active);
     await expect(memberRow(page, peter.name)).toContainText(peter.email);
@@ -120,34 +122,26 @@ test.describe('platform accounts', () => {
     const screens = { appLocale, copy, account, members, organization, platform };
 
     await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-    await openSecurity(page, screens);
-    await page.getByRole('link', { name: platform.securityOrganizationsLink, exact: true }).click();
+    const shell = shellOf(appLocale);
+    const navigation = sidebarNavigation(page, appLocale);
+
+    await openPlatformFromAccountMenu(page, screens);
     await expect(page.getByRole('heading', { name: organization.platformTitle })).toBeVisible();
     await expect(page.getByText(platform.badge, { exact: true })).toBeVisible();
 
-    await platformNavigation(page, platform)
-      .getByRole('link', { name: platform.navigationAccounts, exact: true })
-      .click();
+    await navigation.getByRole('link', { name: shell.platformAccounts, exact: true }).click();
     await expectAccountsPage(page, platform);
-    await expect(platformNavigation(page, platform).locator('a[aria-current="page"]')).toHaveText(
-      platform.navigationAccounts,
-    );
+    await expect(navigation.locator('a[aria-current="page"]')).toHaveText(shell.platformAccounts);
 
-    await platformNavigation(page, platform)
-      .getByRole('link', { name: platform.navigationOrganizations, exact: true })
-      .click();
+    await navigation.getByRole('link', { name: shell.platformOrganizations, exact: true }).click();
     await expect(page.getByRole('heading', { name: organization.platformTitle })).toBeVisible();
 
-    await page.getByRole('link', { name: platform.back, exact: true }).click();
-    await expect(
-      page.getByRole('tab', { name: account.securityTitle, selected: true }),
-    ).toBeVisible();
+    await page.getByRole('link', { name: shell.backToApp, exact: true }).click();
+    await expectOrganizationOverview(page, appLocale, installerOrganizationName);
 
-    await openAccountsFromSecurity(page, screens);
-    await page.getByRole('link', { name: platform.back, exact: true }).click();
-    await expect(
-      page.getByRole('tab', { name: account.securityTitle, selected: true }),
-    ).toBeVisible();
+    await openAccountsFromMenu(page, screens);
+    await page.getByRole('link', { name: shell.backToApp, exact: true }).click();
+    await expectOrganizationOverview(page, appLocale, installerOrganizationName);
   });
 
   test('keeps platform accounts away from a member who is not a platform administrator', async ({
@@ -176,13 +170,11 @@ test.describe('platform accounts', () => {
     });
     const person = device.page;
 
-    await openSecurity(person, screens);
+    await openAccountMenu(person, appLocale);
     await expect(
-      person.getByRole('heading', { name: platform.securityTitle, level: 2 }),
+      person.getByRole('menuitem', { name: shellOf(appLocale).platformAdministration }),
     ).toHaveCount(0);
-    await expect(
-      person.getByRole('link', { name: platform.securityAccountsLink, exact: true }),
-    ).toHaveCount(0);
+    await person.keyboard.press('Escape');
 
     await person.goto(`/${appLocale}/platform/accounts`);
     await expect(person.getByRole('heading', { name: platform.forbiddenTitle })).toBeVisible();

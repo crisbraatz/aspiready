@@ -13,11 +13,11 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
+import { SignOut } from '../../../../core/auth/sign-out';
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
-import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
 import { Organizations } from '../../../organizations/organizations';
 import { AccountSecurity } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
@@ -32,12 +32,11 @@ import { TotpDialogs } from '../totp-dialogs';
   host: { class: 'flex flex-col gap-6' },
 })
 export class SecurityPage implements OnInit {
-  private readonly router = inject(Router);
+  private readonly signOutSession = inject(SignOut);
   private readonly dialogs = inject(TotpDialogs);
   private readonly recoveryKeyDialogs = inject(RecoveryKeyDialogs);
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
-  private readonly setupNotice = inject(OrganizationSetupNotice);
   private readonly organizations = inject(Organizations);
 
   protected readonly security = inject(AccountSecurity);
@@ -77,9 +76,10 @@ export class SecurityPage implements OnInit {
       ? null
       : this.date.format(new Date(createdAt));
   });
-  protected readonly organizationConfigured = signal(this.setupNotice.take());
   protected readonly membersLink = signal<readonly string[] | null>(null);
-  protected readonly busy = computed(() => this.security.pending() !== null);
+  protected readonly busy = computed(
+    () => this.security.pending() !== null || this.signOutSession.pending(),
+  );
 
   protected readonly resultMessage = computed(() => {
     const result = this.security.result();
@@ -146,8 +146,14 @@ export class SecurityPage implements OnInit {
   }
 
   protected async signOut(): Promise<void> {
-    if (!this.busy() && (await this.security.signOut())) {
-      await this.router.navigate(['/sign-in']);
+    if (this.busy()) {
+      return;
+    }
+
+    const outcome = await this.signOutSession.run();
+
+    if (outcome.kind === 'failed') {
+      this.security.reportFailure(outcome.problemCode);
     }
   }
 

@@ -16,10 +16,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { OrganizationResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { LogoPicker } from '../../../../shared/logo-picker/logo-picker';
@@ -29,6 +25,7 @@ import {
   defaultRetrySeconds,
   RateLimitNotice,
 } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { LogoOutcome, Organizations } from '../../organizations';
 
@@ -38,10 +35,8 @@ type SettingsMessage = 'nameSaved' | 'logoSaved' | 'logoRemoved';
 
 @Component({
   imports: [
-    AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     LogoPicker,
     MatButtonModule,
     MatFormFieldModule,
@@ -50,6 +45,7 @@ type SettingsMessage = 'nameSaved' | 'logoSaved' | 'logoRemoved';
     OrganizationLogo,
     RateLimitNotice,
     RouterLink,
+    ShellPage,
   ],
   selector: 'app-organization-settings-page',
   templateUrl: './organization-settings-page.html',
@@ -60,9 +56,6 @@ export class OrganizationSettingsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly organizations = inject(Organizations);
   private readonly notice = inject(OrganizationAccessNotice);
-
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
 
   private readonly nameInput = viewChild(MatInput);
   private readonly logoPicker = viewChild(LogoPicker);

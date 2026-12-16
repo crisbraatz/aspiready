@@ -16,6 +16,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { ProfileResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
+import { CurrentAccount } from '../../../../core/session/current-account';
 import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
@@ -55,6 +56,7 @@ const changedElsewhere = $localize`:@@profile.changedElsewhere:Your profile chan
 })
 export class ProfilePage implements OnInit {
   private readonly profiles = inject(Profile);
+  private readonly currentAccount = inject(CurrentAccount);
   private readonly dialog = inject(MatDialog);
   private readonly nameInput = viewChild(MatInput);
   private readonly photoPicker = viewChild(PhotoPicker);
@@ -126,6 +128,7 @@ export class ProfilePage implements OnInit {
     }
 
     await this.refresh(false);
+    void this.currentAccount.reload();
     this.saved.set('emailChanged');
   }
 
@@ -168,6 +171,7 @@ export class ProfilePage implements OnInit {
     switch (outcome.kind) {
       case 'changed':
         await this.refresh(true);
+        void this.currentAccount.reload();
         this.saved.set('nameSaved');
         break;
       case 'nameRejected':
@@ -210,6 +214,7 @@ export class ProfilePage implements OnInit {
     switch (outcome.kind) {
       case 'saved':
         await this.refresh(false);
+        void this.currentAccount.reload();
         this.saved.set(savedMessage);
         break;
       case 'versionMismatch':

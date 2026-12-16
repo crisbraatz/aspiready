@@ -235,6 +235,18 @@
      confirmation and each affected organization's administrators are notified. A Deleted account can do nothing
      and is never listed; its address can be invited again as a new account.
 
+## Navigation
+
+24e. The public landing offers only Sign in; accounts are created by invitation. The language selector appears only
+     on signed-out pages; signed-in people change language in Account → Preferences.
+24f. After sign-in (and on `/` when signed in) people go to a safe internal return address; else an administered
+     organization needing configuration; else the last organization used in this browser if still active; else
+     their only active organization; else My organizations. Platform administrators without an organization go to
+     Platform → Organizations. People with no active organization (all removed, blocked or suspended) still sign
+     in and see the no-organization state (rule 8).
+24g. Menu items are shown by role (Settings to organization Administrators, Platform administration to platform
+     administrators) for presentation only; the server authorizes every request.
+
 ## Request protection and resilience
 
 25. General API rate limits plus stricter policies for authentication, recovery, verification, invitation

@@ -5,6 +5,7 @@ import { expectNoAccessibilityViolations } from '../support/accessibility';
 import {
   createInstallerAccount,
   expectSecurityPage,
+  expectSignedInLanding,
   openSecurity,
   openSignIn,
   signInWithPasskey,
@@ -41,7 +42,7 @@ test.describe('sessions across two devices', () => {
     const other = await virtualAuthenticator.openSecondDevice();
     await openSignIn(other.page, screens);
     await signInWithPasskey(other.page, screens);
-    await expectSecurityPage(other.page, screens);
+    await expectSignedInLanding(other.page, screens);
 
     await openSecurity(page, screens);
     await expect(deviceRows(page, account)).toHaveCount(2);
@@ -55,11 +56,11 @@ test.describe('sessions across two devices', () => {
     await expect(deviceRows(page, account)).toHaveCount(1);
     await expect(page.getByRole('button', { name: account.endOthers })).toBeDisabled();
 
-    await other.page.getByRole('button', { name: account.turnOn }).click();
+    await other.page.reload();
     await expect(other.page).toHaveURL(/\/sign-in\?returnUrl=/u);
     await expect(other.page.getByRole('heading', { name: account.signInTitle })).toBeVisible();
     await signInWithPasskey(other.page, screens);
-    await expectSecurityPage(other.page, screens);
+    await expectSignedInLanding(other.page, screens);
   });
 
   test('ends every other session and keeps the current one', async ({
@@ -78,13 +79,13 @@ test.describe('sessions across two devices', () => {
 
     await openSignIn(second.page, screens);
     await signInWithPasskey(second.page, screens);
-    await expectSecurityPage(second.page, screens);
+    await expectSignedInLanding(second.page, screens);
 
     const third = await virtualAuthenticator.openSecondDevice({ from: second });
 
     await openSignIn(third.page, screens);
     await signInWithPasskey(third.page, screens);
-    await expectSecurityPage(third.page, screens);
+    await expectSignedInLanding(third.page, screens);
 
     await openSecurity(page, screens);
     await expect(deviceRows(page, account)).toHaveCount(3);

@@ -332,7 +332,7 @@ describe('RecoveryProofPage', () => {
   it('announces that a new code can be sent only when the countdown ends', async () => {
     const { element } = await render({ resendInSeconds: 3 });
     const statuses = (): string[] =>
-      Array.from(element.querySelectorAll('[role="status"]')).map((status) =>
+      Array.from(element.querySelectorAll('section [role="status"]')).map((status) =>
         status.textContent.trim(),
       );
 

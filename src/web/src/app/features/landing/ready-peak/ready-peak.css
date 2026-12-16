@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  aspect-ratio: 640 / 600;
+  container-type: inline-size;
+}
+
+.peak-lines line,
+.peak-lines path,
+.peak-lines circle {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.peak-lines .peak-check {
+  stroke-width: 34;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  vector-effect: none;
+}
+
+:host(.drawing) .peak-check {
+  animation: peak-draw var(--duration-signature) var(--ease-enter) 200ms both;
+}
+
+@keyframes peak-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.drawing) .peak-check {
+    animation: none;
+  }
+}
+
+.mockup {
+  --unit: calc(100cqw / 640);
+  --placeholder-color: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+  --accent-tint: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+
+  position: absolute;
+  top: 63.333%;
+  left: 18.75%;
+  display: flex;
+  width: 62.5%;
+  height: 36.667%;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-bottom: 0;
+  border-radius: calc(var(--unit) * 20) calc(var(--unit) * 20) 0 0;
+}
+
+.mockup-sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(var(--unit) * 10);
+  width: calc(var(--unit) * 84);
+  padding: calc(var(--unit) * 14) calc(var(--unit) * 12);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.mockup-brand {
+  width: calc(var(--unit) * 22);
+  height: calc(var(--unit) * 22);
+  margin-bottom: calc(var(--unit) * 6);
+  background: var(--mat-sys-primary);
+  border-radius: calc(var(--unit) * 6);
+}
+
+.mockup-item {
+  height: calc(var(--unit) * 14);
+  background: var(--placeholder-color);
+  border-radius: calc(var(--unit) * 5);
+}
+
+.mockup-item-active {
+  background: var(--accent-tint);
+}
+
+.mockup-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mockup-top-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--unit) * 40);
+  padding: 0 calc(var(--unit) * 14);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.mockup-pill {
+  width: calc(var(--unit) * 80);
+  height: calc(var(--unit) * 14);
+  background: var(--placeholder-color);
+  border-radius: calc(var(--unit) * 7);
+}
+
+.mockup-avatar {
+  width: calc(var(--unit) * 20);
+  height: calc(var(--unit) * 20);
+  background: var(--accent-tint);
+  border-radius: 50%;
+}
+
+.mockup-content {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--unit) * 14);
+  padding: calc(var(--unit) * 16) calc(var(--unit) * 14);
+}
+
+.mockup-title {
+  width: calc(var(--unit) * 110);
+  height: calc(var(--unit) * 14);
+  background: var(--placeholder-color);
+  border-radius: calc(var(--unit) * 5);
+}
+
+.mockup-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--unit) * 12);
+}
+
+.mockup-card {
+  height: calc(var(--unit) * 80);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: calc(var(--unit) * 12);
+}

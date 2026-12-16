@@ -1,8 +1,7 @@
-<main
-  class="mx-auto flex min-h-dvh w-full max-w-118 flex-col gap-6 px-4 pt-8 pb-8 md:max-w-180 md:px-6"
->
-  <app-brand-logo />
-  <h1 class="m-0 text-2xl/8 font-bold tracking-[-0.015em]" i18n="@@account.title">Account</h1>
+<app-shell-page width="wide" [card]="false">
+  <h1 shellPageTitle class="m-0 text-2xl/8 font-bold tracking-[-0.015em]" i18n="@@account.title">
+    Account
+  </h1>
   <nav
     mat-tab-nav-bar
     aria-label="Account sections"
@@ -41,4 +40,4 @@
   <mat-tab-nav-panel #panel>
     <router-outlet />
   </mat-tab-nav-panel>
-</main>
+</app-shell-page>

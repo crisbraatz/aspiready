@@ -20,6 +20,7 @@ import {
   installerOrganizationName,
   openOrganizationInvitation,
 } from '../support/organization-flow';
+import { expectOrganizationOverview, openMembersFromSidebar } from '../support/shell-flow';
 
 function expectPlainNotification(mail: MailMessage): void {
   expect(mail.text).toContain(installerOrganizationName);
@@ -132,6 +133,8 @@ test.describe('manage members', () => {
       organization.joinTitle(installerOrganizationName),
     );
     await person.getByRole('button', { name: organization.joinSubmit }).click();
+    await expectOrganizationOverview(person, appLocale, installerOrganizationName);
+    await openMembersFromSidebar(person, appLocale);
     await expectMembersPage(person, members);
     await expect(memberRow(person, peter.name)).toContainText(members.you);
 

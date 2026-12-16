@@ -1,6 +1,11 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { expectSecurityPage, openSignIn, signInWithPasskey } from '../support/account-flow';
+import {
+  expectSecurityPage,
+  expectSignedInLanding,
+  openSignIn,
+  signInWithPasskey,
+} from '../support/account-flow';
 import { sessionCookieName } from '../support/invitation-flow';
 import {
   createRecoverableAccount,
@@ -48,7 +53,7 @@ test.describe('account recovery without two-step verification', () => {
 
     await openSignIn(signedInDevice.page, screens);
     await signInWithPasskey(signedInDevice.page, screens);
-    await expectSecurityPage(signedInDevice.page, screens);
+    await expectSignedInLanding(signedInDevice.page, screens);
     const oldDevice = await virtualAuthenticator.openSecondDevice({ from: signedInDevice });
 
     await leaveAccount(page, screens);
@@ -136,7 +141,7 @@ test.describe('account recovery without two-step verification', () => {
 
     await leaveAccount(page, screens);
     await signInWithPasskey(page, screens);
-    await expectSecurityPage(page, screens);
+    await expectSignedInLanding(page, screens);
   });
 
   test.describe('once per locale', () => {

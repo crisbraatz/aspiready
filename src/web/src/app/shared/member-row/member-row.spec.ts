@@ -86,6 +86,10 @@ describe('MemberRow', () => {
       '/api/accounts/account-1/photo?v=abc',
     );
     expect(rowOf(root, 'plain').querySelector('img')).toBeNull();
-    expect(rowOf(root, 'plain').querySelector('app-avatar')?.textContent.trim()).toBe('AB');
+    expect(
+      rowOf(root, 'plain')
+        .querySelector('app-avatar [data-initials]')
+        ?.getAttribute('data-initials'),
+    ).toBe('AB');
   });
 });

@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -9,14 +8,12 @@ import {
   PlatformAccountDetailResponse,
   PlatformAccountOrganizationResponse,
 } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountDialogResult } from '../account-dialog';
-import { BlockAccountDialog } from '../block-account-dialog/block-account-dialog';
-import { PlatformAdministratorDialog } from '../platform-administrator-dialog/platform-administrator-dialog';
 import { PlatformDetailLoad } from '../../platform-detail-load';
 import { PlatformPage } from '../../platform-page';
+import { AccountDialogResult } from '../account-dialog';
+import { BlockAccountDialog } from '../block-account-dialog/block-account-dialog';
 import { PlatformAccounts } from '../platform-accounts';
+import { PlatformAdministratorDialog } from '../platform-administrator-dialog/platform-administrator-dialog';
 import { PlatformAccountDetailPage } from './platform-account-detail-page';
 
 const detail: PlatformAccountDetailResponse = {
@@ -97,12 +94,13 @@ describe('PlatformAccountDetailPage', () => {
           useValue: { detail: loadAccount, organizations: loadOrganizations },
         },
         { provide: MatDialog, useValue: { open } },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const fixture = TestBed.createComponent(PlatformAccountDetailPage);
     await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect((fixture.nativeElement as HTMLElement).querySelector('mat-progress-bar')).toBeNull();
+    });
 
     return {
       fixture,
@@ -131,7 +129,9 @@ describe('PlatformAccountDetailPage', () => {
     const { element } = await render([loadedAccount()]);
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Ana Beatriz');
-    expect(element.querySelector('app-avatar')?.textContent.trim()).toBe('AB');
+    expect(element.querySelector('app-avatar [data-initials]')?.getAttribute('data-initials')).toBe(
+      'AB',
+    );
     expect(element.textContent).toContain('ana@example.test');
     expect(Array.from(facts(element).keys())).toEqual([
       'Status',
@@ -453,7 +453,7 @@ describe('PlatformAccountDetailPage', () => {
     const { element } = await render([{ kind: 'forbidden' }], [{ kind: 'forbidden' }]);
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't open this page");
-    expect(element.querySelector('a[href="/account/security"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/organizations"]')).not.toBeNull();
   });
 
   it('says when the account cannot be found and links back to the list', async () => {
@@ -485,18 +485,14 @@ describe('PlatformAccountDetailPage', () => {
 
     expect(element.querySelectorAll('dl app-chip')).toHaveLength(1);
     expect(
-      Array.from(element.querySelectorAll('app-platform-header app-chip')).map(
-        (chip) => chip.textContent,
-      ),
+      Array.from(element.querySelectorAll('h1 ~ div app-chip')).map((chip) => chip.textContent),
     ).toEqual(['Platform administrator']);
   });
 
   it('keeps the way back to the list above the title, apart from the actions', async () => {
     const { element } = await render([loadedAccount()]);
 
-    expect(
-      element.querySelector('app-platform-header a[platformBack][href="/platform/accounts"]'),
-    ).not.toBeNull();
+    expect(element.querySelector('a[href="/platform/accounts"]')).not.toBeNull();
     expect(element.querySelector('[aria-labelledby="account-access-title"] a')).toBeNull();
   });
 

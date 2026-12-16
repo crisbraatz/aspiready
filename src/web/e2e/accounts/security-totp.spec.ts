@@ -5,6 +5,7 @@ import {
   createInstallerAccount,
   disableTotp,
   expectSecurityPage,
+  expectSignedInLanding,
   openSecurity,
   signInWithPasskey,
   signOut,
@@ -121,7 +122,7 @@ test.describe('two-step verification on the Security page', () => {
 
     await signOut(page, screens);
     await signInWithPasskey(page, screens);
-    await expectSecurityPage(page, screens);
+    await expectSignedInLanding(page, screens);
   });
 
   test('refuses a wrong code when turning off and keeps two-step verification on', async ({

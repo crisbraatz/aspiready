@@ -1,11 +1,9 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
 import { acceptInstallerInvitation } from '../support/account-flow';
-import { chooseLanguage } from '../support/invitation-flow';
-import { chooseLogoFile } from '../support/organization-flow';
 import { organizationStrings } from '../support/organization-strings';
-import { solidPng } from '../support/images';
-import { type AppLocale, strings } from '../support/strings';
+import { expectNoLanguageSelector } from '../support/shell-flow';
+import { type AppLocale } from '../support/strings';
 
 const nextLocale: Readonly<Record<AppLocale, AppLocale>> = {
   en: 'pt-BR',
@@ -13,7 +11,7 @@ const nextLocale: Readonly<Record<AppLocale, AppLocale>> = {
   es: 'en',
 };
 
-test.describe('language selector on the configuration step', () => {
+test.describe('configuration step in another language', () => {
   test.skip(
     ({ isMobile, colorScheme }) => isMobile || colorScheme !== 'light',
     'The language flow is checked once per locale.',
@@ -23,7 +21,7 @@ test.describe('language selector on the configuration step', () => {
     expect(freshInstallation).toBeUndefined();
   });
 
-  test('keeps the step and the typed name and asks for the logo again', async ({
+  test('offers no language selector and renders the same step in the other language', async ({
     page,
     context,
     mailbox,
@@ -45,19 +43,17 @@ test.describe('language selector on the configuration step', () => {
     const target = nextLocale[appLocale];
     const targetStrings = organizationStrings[target];
 
-    await page.getByLabel(organization.configureNameLabel, { exact: true }).fill('Typed Name');
-    await chooseLogoFile(page, solidPng(100, 50));
-    await expect(page.getByRole('button', { name: organization.logoChange })).toBeVisible();
+    await expectNoLanguageSelector(page);
+    await expect(page.getByLabel(organization.configureNameLabel, { exact: true })).toBeVisible();
 
-    await chooseLanguage(page, copy, strings[target].languageName);
+    await page.goto(page.url().replace(`/${appLocale}/`, `/${target}/`));
 
     await expect(page).toHaveURL(new RegExp(`/${target}/organizations/[0-9a-f-]+/configure`, 'u'));
     await expect(page.getByRole('heading', { name: targetStrings.configureTitle })).toBeVisible();
     await expect(page.getByText(targetStrings.stepCaption)).toBeVisible();
-    await expect(page.getByLabel(targetStrings.configureNameLabel, { exact: true })).toHaveValue(
-      'Typed Name',
-    );
+    await expect(page.getByLabel(targetStrings.configureNameLabel, { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: targetStrings.logoChoose })).toBeVisible();
+    await expectNoLanguageSelector(page);
     await expectNoAccessibilityViolations(page);
   });
 });

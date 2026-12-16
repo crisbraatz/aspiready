@@ -10,6 +10,7 @@ import {
 import { type Mailbox } from './mailbox';
 import { configureOrganization, installerOrganizationName } from './organization-flow';
 import { organizationStrings } from './organization-strings';
+import { chooseFromAccountMenu, expectOrganizationOverview, shellOf } from './shell-flow';
 import { type AccountStrings, type AppLocale, type InvitationStrings } from './strings';
 import { TotpDevice } from './totp';
 import { type VirtualAuthenticator } from './virtual-authenticator';
@@ -58,9 +59,7 @@ export async function createInstallerAccount(setup: InstallerSetup): Promise<str
     organizationStrings[setup.appLocale],
     installerOrganizationName,
   );
-  await expect(
-    setup.page.getByRole('tab', { name: setup.account.securityTitle, selected: true }),
-  ).toBeVisible();
+  await expectOrganizationOverview(setup.page, setup.appLocale, installerOrganizationName);
 
   return recoveryKey;
 }
@@ -78,12 +77,20 @@ export async function openSignIn(page: Page, screens: Screens): Promise<void> {
 }
 
 export async function signOut(page: Page, screens: Screens): Promise<void> {
-  await page.getByRole('button', { name: screens.account.signOut, exact: true }).click();
+  await chooseFromAccountMenu(page, screens.appLocale, shellOf(screens.appLocale).signOut);
   await expect(page.getByRole('heading', { name: screens.account.signInTitle })).toBeVisible();
 }
 
 export async function signInWithPasskey(page: Page, screens: Screens): Promise<void> {
   await page.getByRole('button', { name: screens.account.signInSubmit }).click();
+}
+
+export async function expectSignedInLanding(
+  page: Page,
+  screens: Screens,
+  organizationName = installerOrganizationName,
+): Promise<void> {
+  await expectOrganizationOverview(page, screens.appLocale, organizationName);
 }
 
 export async function expectSecurityPage(page: Page, screens: Screens): Promise<void> {

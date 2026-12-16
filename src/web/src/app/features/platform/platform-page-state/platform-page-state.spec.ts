@@ -27,13 +27,16 @@ describe('PlatformPageState', () => {
     ['account', 'manage the accounts'],
     ['organizations', 'manage the organizations'],
     ['organization', 'manage the organizations'],
-  ] as const)('explains the forbidden state of %s with a way back to Security', (subject, text) => {
-    const { element } = render('forbidden', subject);
+  ] as const)(
+    'explains the forbidden state of %s with a way back to your organizations',
+    (subject, text) => {
+      const { element } = render('forbidden', subject);
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't open this page");
-    expect(element.querySelector('p')?.textContent).toContain(text);
-    expect(element.querySelector('a')?.getAttribute('href')).toBe('/account/security');
-  });
+      expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't open this page");
+      expect(element.querySelector('p')?.textContent).toContain(text);
+      expect(element.querySelector('a')?.getAttribute('href')).toBe('/organizations');
+    },
+  );
 
   it.each([
     ['account', "We can't find this account", '/platform/accounts', 'Back to accounts'],

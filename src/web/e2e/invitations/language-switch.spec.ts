@@ -11,8 +11,9 @@ import {
   openInvitation,
   submitName,
 } from '../support/invitation-flow';
+import { installerOrganizationName } from '../support/organization-flow';
+import { expectOrganizationOverview } from '../support/shell-flow';
 import { accountStrings, appLocales, strings } from '../support/strings';
-
 test.describe('language switch', () => {
   test.skip(
     ({ isMobile, colorScheme }) => isMobile || colorScheme !== 'light',
@@ -103,9 +104,6 @@ test.describe('language switch', () => {
       device.nextCode(),
     );
 
-    await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
-    await expect(
-      page.getByRole('tab', { name: account.securityTitle, selected: true }),
-    ).toBeVisible();
+    await expectOrganizationOverview(page, appLocale, installerOrganizationName);
   });
 });

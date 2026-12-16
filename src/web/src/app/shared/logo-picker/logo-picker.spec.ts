@@ -4,8 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ImageFunnelError } from '../image-funnel/image-funnel-error';
 import { ImageFunnel } from '../image-funnel/image-funnel';
+import { ImageFunnelError } from '../image-funnel/image-funnel-error';
 import { ProcessedImage } from '../image-funnel/process-image';
 import { LogoPicker } from './logo-picker';
 
@@ -131,7 +131,7 @@ describe('LogoPicker', () => {
     const { element } = await render({ organizationName: 'Acme Ltd' });
 
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent).toContain('AL');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('AL');
   });
 
   it('shows one alert asking for JPEG or PNG when the file cannot be decoded', async () => {

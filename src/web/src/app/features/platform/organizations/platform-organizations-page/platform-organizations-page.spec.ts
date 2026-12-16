@@ -1,18 +1,15 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlatformOrganizationResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { CancelInvitationDialog } from '../cancel-invitation-dialog/cancel-invitation-dialog';
 import { ChangeResponsibleDialog } from '../change-responsible-dialog/change-responsible-dialog';
 import { CreateOrganizationDialog } from '../create-organization-dialog/create-organization-dialog';
@@ -55,17 +52,31 @@ describe('PlatformOrganizationsPage', () => {
   const resend = vi.fn<(id: string) => Promise<InvitationOutcome>>();
   const copy = vi.fn<(text: string) => boolean>();
 
+  beforeEach(() => {
+    list.mockReset();
+    resend.mockReset();
+    copy.mockReset();
+  });
+
   afterEach(() => {
+    TestBed.resetTestingModule();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  async function render(first: PlatformLoad): Promise<{
+  async function render(
+    first: PlatformLoad,
+    options: { readonly fakeTimers?: boolean } = {},
+  ): Promise<{
     loader: HarnessLoader;
     element: HTMLElement;
     fixture: ComponentFixture<PlatformOrganizationsPage>;
     open: ReturnType<typeof vi.fn>;
   }> {
+    if (options.fakeTimers === true) {
+      vi.useFakeTimers();
+    }
+
     list.mockResolvedValue(first);
     copy.mockReturnValue(true);
     TestBed.configureTestingModule({
@@ -73,14 +84,17 @@ describe('PlatformOrganizationsPage', () => {
         provideRouter([]),
         { provide: PlatformOrganizations, useValue: { list, resend } },
         { provide: Clipboard, useValue: { copy } },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open') as unknown as ReturnType<typeof vi.fn>;
     open.mockReturnValue({ afterClosed: () => of(false) });
     const fixture = TestBed.createComponent(PlatformOrganizationsPage);
-    await fixture.whenStable();
+
+    if (options.fakeTimers === true) {
+      await vi.advanceTimersByTimeAsync(0);
+    } else {
+      await fixture.whenStable();
+    }
 
     return {
       loader: TestbedHarnessEnvironment.loader(fixture),
@@ -94,22 +108,12 @@ describe('PlatformOrganizationsPage', () => {
     return Array.from(element.querySelectorAll<HTMLElement>('[role="row"]')).slice(1);
   }
 
-  it('marks the page as platform administration', async () => {
+  it('titles the page Organizations', async () => {
     const { element } = await render(loaded([organization({})]));
 
-    expect(element.textContent).toContain('Platform admin');
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Organizations');
-    expect(element.querySelector('.bg-secondary.h-0\\.5')).not.toBeNull();
-  });
-
-  it('shows the shared platform navigation with Organizations as the current page', async () => {
-    const { element } = await render(loaded([organization({})]));
-    const current = element.querySelector('app-platform-header nav a[aria-current="page"]');
-
-    expect(current?.textContent.trim()).toBe('Organizations');
-    expect(
-      element.querySelector('app-platform-header nav a[href="/platform/accounts"]'),
-    ).not.toBeNull();
+    expect(element.querySelector('main')).toBeNull();
+    expect(element.querySelector('app-language-selector')).toBeNull();
   });
 
   it('links each organization name to its detail', async () => {
@@ -164,8 +168,7 @@ describe('PlatformOrganizationsPage', () => {
   });
 
   it('refreshes every five seconds while a row is preparing', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await render(loaded([organization({ status: 'preparing' })]));
+    await render(loaded([organization({ status: 'preparing' })]), { fakeTimers: true });
     list.mockClear();
 
     await vi.advanceTimersByTimeAsync(5000);
@@ -174,8 +177,7 @@ describe('PlatformOrganizationsPage', () => {
   });
 
   it('does not refresh when nothing is preparing', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await render(loaded([organization({})]));
+    await render(loaded([organization({})]), { fakeTimers: true });
     list.mockClear();
 
     await vi.advanceTimersByTimeAsync(15000);
@@ -184,9 +186,8 @@ describe('PlatformOrganizationsPage', () => {
   });
 
   it('does not refresh while the page is hidden', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-    await render(loaded([organization({ status: 'preparing' })]));
+    await render(loaded([organization({ status: 'preparing' })]), { fakeTimers: true });
     list.mockClear();
 
     await vi.advanceTimersByTimeAsync(15000);
@@ -409,13 +410,13 @@ describe('PlatformOrganizationsPage', () => {
   it('shows a message to accounts that are not platform administrators', async () => {
     const { element } = await render({ kind: 'forbidden' });
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't open this page");
+    expect(element.querySelector('h2')?.textContent.trim()).toBe("You can't open this page");
   });
 
   it('offers a retry when the list cannot be loaded', async () => {
     const { loader, element } = await render({ kind: 'failed' });
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("We can't load the organizations");
+    expect(element.querySelector('h2')?.textContent.trim()).toBe("We can't load the organizations");
     list.mockResolvedValue(loaded([organization({})]));
     await (await loader.getHarness(MatButtonHarness.with({ text: 'Try again' }))).click();
 

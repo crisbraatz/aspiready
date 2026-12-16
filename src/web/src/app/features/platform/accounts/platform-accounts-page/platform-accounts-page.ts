@@ -16,10 +16,6 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 import { PlatformAccountResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { Chip } from '../../../../shared/chip/chip';
 import { DateTimePipe } from '../../../../shared/date-time/date-time-pipe';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
@@ -27,9 +23,9 @@ import { Icon } from '../../../../shared/icon/icon';
 import { MemberRow } from '../../../../shared/member-row/member-row';
 import { emailParts, MemberRowData } from '../../../../shared/member-row/member-row-data';
 import { Pager } from '../../../../shared/pager/pager';
-import { PlatformHeader } from '../../platform-header/platform-header';
-import { PlatformPageState } from '../../platform-page-state/platform-page-state';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import { platformPageSize } from '../../platform-page';
+import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import { AccountStatusFilter, PlatformAccounts, searchMaximumLength } from '../platform-accounts';
 
 type PageState = 'loading' | 'ready' | 'forbidden' | 'error';
@@ -68,21 +64,19 @@ function toRow(account: PlatformAccountResponse): AccountRow {
 
 @Component({
   imports: [
-    AccountPanel,
     Chip,
     DatePipe,
     DateTimePipe,
     FocusOnRender,
     Icon,
-    LanguageSelector,
     MatButtonModule,
     MatButtonToggleModule,
     MatFormFieldModule,
     MatInputModule,
     MemberRow,
     Pager,
-    PlatformHeader,
     PlatformPageState,
+    ShellPage,
   ],
   selector: 'app-platform-accounts-page',
   templateUrl: './platform-accounts-page.html',
@@ -93,8 +87,6 @@ export class PlatformAccountsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly accounts = inject(PlatformAccounts);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
 
   private debounce: ReturnType<typeof setTimeout> | null = null;
   private latestRequest = 0;

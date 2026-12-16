@@ -13,7 +13,6 @@
     [attr.role]="label() === '' ? null : 'img'"
     [attr.aria-label]="label() === '' ? null : label()"
     [attr.aria-hidden]="label() === '' ? 'true' : null"
-  >
-    <span aria-hidden="true">{{ initials() }}</span>
-  </span>
+    [attr.data-initials]="initials()"
+  ></span>
 }

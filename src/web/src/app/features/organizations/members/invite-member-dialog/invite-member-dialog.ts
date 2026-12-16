@@ -8,11 +8,11 @@ import { MatRadioModule } from '@angular/material/radio';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { DialogFeedback } from '../../../../shared/dialog-feedback/dialog-feedback';
+import { MemberRole } from '../../../../shared/member-role/member-role';
 import { defaultRetrySeconds } from '../../../../shared/rate-limit-notice/rate-limit-notice';
 import { responsibleEmailForm } from '../../../platform/organizations/responsible-email';
-import { MemberRole } from '../member-role';
-import { InvitationDialogResult } from '../membership-dialog';
 import { Members } from '../members';
+import { InvitationDialogResult } from '../membership-dialog';
 
 export interface InviteMemberDialogData {
   readonly organizationId: string;

@@ -1,8 +1,7 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { createInstallerAccount, installerName, openSecurity } from '../support/account-flow';
+import { createInstallerAccount, installerName } from '../support/account-flow';
 import {
-  expectMembersPage,
   fetchAnswer,
   inviteAndAcceptNewMember,
   memberRow,
@@ -12,6 +11,7 @@ import {
   removeMember,
 } from '../support/member-flow';
 import { installerOrganizationName } from '../support/organization-flow';
+import { shellOf, sidebarLink } from '../support/shell-flow';
 
 test.describe('what a member and an outsider can see', () => {
   test.skip(
@@ -49,6 +49,8 @@ test.describe('what a member and an outsider can see', () => {
     const person = device.page;
     const base = `/api/organizations/${organizationId}`;
 
+    await expect(sidebarLink(person, appLocale, shellOf(appLocale).members)).toBeVisible();
+    await expect(sidebarLink(person, appLocale, shellOf(appLocale).settings)).toHaveCount(0);
     await expect(person.getByRole('heading', { name: members.activeTitle })).toBeVisible();
     await expect(person.getByRole('heading', { name: members.pendingTitle })).toHaveCount(0);
     await expect(person.getByRole('heading', { name: members.blockedTitle })).toHaveCount(0);
@@ -72,12 +74,9 @@ test.describe('what a member and an outsider can see', () => {
       code: 'authorization.forbidden',
     });
 
-    await openSecurity(person, screens);
-    await person.getByRole('link', { name: members.securityMembersLink, exact: true }).click();
-    await expectMembersPage(person, members);
     await person.goto(`/${appLocale}/organizations`);
     await expect(person).toHaveURL(
-      new RegExp(`/${appLocale}/organizations/${organizationId}/members$`, 'u'),
+      new RegExp(`/${appLocale}/organizations/${organizationId}$`, 'u'),
     );
 
     await page.reload();

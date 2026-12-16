@@ -31,14 +31,14 @@ describe('OrganizationLogo', () => {
     expect(element.querySelector('img')?.getAttribute('src')).toBe(
       '/api/organizations/0193/logo?v=v1',
     );
-    expect(element.textContent.trim()).toBe('');
+    expect(element.querySelector('[data-initials]')).toBeNull();
   });
 
   it('shows the initials without a logo', async () => {
     const { element } = await render({ organizationId: '0193', version: null, name: 'Acme Ltd' });
 
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent.trim()).toBe('AL');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('AL');
   });
 
   it('falls back to the initials when the image fails to load', async () => {
@@ -52,7 +52,7 @@ describe('OrganizationLogo', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent.trim()).toBe('AL');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('AL');
   });
 
   it('tries the image again when the version changes', async () => {

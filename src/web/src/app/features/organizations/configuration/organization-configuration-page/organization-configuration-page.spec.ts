@@ -1,6 +1,5 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatButtonHarness } from '@angular/material/button/testing';
@@ -10,9 +9,6 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { MyOrganizationResponse, OrganizationResponse } from '../../../../api/generated/model';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { LogoPicker } from '../../../../shared/logo-picker/logo-picker';
 import { OrganizationSetupNotice } from '../../organization-setup-notice';
@@ -22,7 +18,6 @@ import {
   OrganizationLoad,
   Organizations,
 } from '../../organizations';
-import { PendingOrganizationName } from '../../pending-organization-name';
 import { OrganizationConfigurationPage } from './organization-configuration-page';
 
 const id = '0193-a';
@@ -42,7 +37,6 @@ const logo: ProcessedImage = {
 };
 
 describe('OrganizationConfigurationPage', () => {
-  const switchLanguage = vi.fn<(code: string) => void>();
   let load: Mock<(id: string) => Promise<OrganizationLoad>>;
   let configure: Mock<(id: string, name: string) => Promise<ConfigureOutcome>>;
   let uploadLogo: Mock<(id: string, blob: Blob, version: number | string) => Promise<LogoOutcome>>;
@@ -77,8 +71,6 @@ describe('OrganizationConfigurationPage', () => {
           provide: Organizations,
           useValue: { load, configure, uploadLogo, findNeedingConfiguration },
         },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -127,28 +119,10 @@ describe('OrganizationConfigurationPage', () => {
     expect(await (await loader.getHarness(MatInputHarness)).getValue()).toBe('Initial org');
   });
 
-  it('prefers the name typed before a language switch', async () => {
-    TestBed.configureTestingModule({});
-    const storage = new Map<string, string>([[`aspiready.organization.name.${id}`, 'Typed name']]);
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => storage.get(key) ?? null);
-    const { loader } = await render();
+  it('has no language selector, because the person is already signed in', async () => {
+    const { element } = await render();
 
-    expect(await (await loader.getHarness(MatInputHarness)).getValue()).toBe('Typed name');
-    vi.restoreAllMocks();
-  });
-
-  it('keeps the typed name in session storage when the language changes', async () => {
-    const { fixture, loader } = await render();
-    await (await loader.getHarness(MatInputHarness)).setValue('Acme');
-    const write = vi.spyOn(TestBed.inject(PendingOrganizationName), 'write');
-
-    fixture.debugElement
-      .query(By.directive(LanguageSelector))
-      .injector.get(LanguageSelector)
-      .languageChange.emit('es');
-
-    expect(write).toHaveBeenCalledExactlyOnceWith(id, 'Acme');
-    expect(switchLanguage).toHaveBeenCalledWith('es');
+    expect(element.querySelector('app-language-selector')).toBeNull();
   });
 
   it('asks for a name only after a save was attempted', async () => {
@@ -164,14 +138,14 @@ describe('OrganizationConfigurationPage', () => {
     expect(configure).not.toHaveBeenCalled();
   });
 
-  it('configures with the cleaned name and ends on Security with the notice', async () => {
+  it('configures with the cleaned name and ends on the overview with the notice', async () => {
     const { loader, navigate } = await render();
     await (await loader.getHarness(MatInputHarness)).setValue('  Acme   Ltd ');
 
     await save(loader);
 
     expect(configure).toHaveBeenCalledExactlyOnceWith(id, 'Acme Ltd');
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/account', 'security']);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', id]);
     expect(TestBed.inject(OrganizationSetupNotice).take()).toBe(true);
   });
 
@@ -249,7 +223,7 @@ describe('OrganizationConfigurationPage', () => {
 
     expect(uploadLogo).toHaveBeenCalledOnce();
     expect(configure).toHaveBeenCalledOnce();
-    expect(navigate).toHaveBeenCalledWith(['/account', 'security']);
+    expect(navigate).toHaveBeenCalledWith(['/organizations', id]);
   });
 
   it('shows the rate-limit notice when too many uploads were made', async () => {

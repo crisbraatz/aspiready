@@ -19,6 +19,7 @@ import {
   installerOrganizationName,
   openOrganizationInvitation,
 } from '../support/organization-flow';
+import { expectOrganizationOverview, openMembersFromSidebar } from '../support/shell-flow';
 
 test.describe('invite and accept a member', () => {
   test.skip(
@@ -30,7 +31,7 @@ test.describe('invite and accept a member', () => {
     expect(freshInstallation).toBeUndefined();
   });
 
-  test('a new person accepts with a new account and lands on Members', async ({
+  test('a new person accepts with a new account and lands on the organization overview', async ({
     page,
     context,
     mailbox,
@@ -62,9 +63,8 @@ test.describe('invite and accept a member', () => {
       peter,
     );
 
-    await expect(device.page).toHaveURL(
-      new RegExp(`/${appLocale}/organizations/[0-9a-f-]+/members$`, 'u'),
-    );
+    await expectOrganizationOverview(device.page, appLocale, installerOrganizationName);
+    await openMembersFromSidebar(device.page, appLocale);
     await expect(memberRow(device.page, peter.name)).toContainText(members.you);
     await expect(memberRow(device.page, installerName)).toBeVisible();
     await expectNoAccessibilityViolations(device.page);
@@ -115,9 +115,8 @@ test.describe('invite and accept a member', () => {
     await device.context.clearCookies();
     await joinAsExistingAccount(device.page, secondLink, screens, installerOrganizationName);
 
-    await expect(device.page).toHaveURL(
-      new RegExp(`/${appLocale}/organizations/[0-9a-f-]+/members$`, 'u'),
-    );
+    await expectOrganizationOverview(device.page, appLocale, installerOrganizationName);
+    await openMembersFromSidebar(device.page, appLocale);
     await expect(
       device.page.getByRole('button', { name: members.invite, exact: true }),
     ).toBeVisible();

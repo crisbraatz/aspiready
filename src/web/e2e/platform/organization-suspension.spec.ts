@@ -24,6 +24,7 @@ import {
   reactivateOrganization,
   suspendOrganization,
 } from '../support/platform-flow';
+import { openSettings } from '../support/shell-flow';
 
 test.describe('organization suspension', () => {
   test.skip(
@@ -50,7 +51,7 @@ test.describe('organization suspension', () => {
     const screens = { appLocale, copy, account, members, organization, platform };
 
     await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-    await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+    await openSettings(page, appLocale);
     await chooseLogoFile(page, markPng(160, 160));
     await expect(page.getByText(organization.settingsLogoSaved)).toBeVisible();
     const logoUrl = await shownLogoUrl(page);

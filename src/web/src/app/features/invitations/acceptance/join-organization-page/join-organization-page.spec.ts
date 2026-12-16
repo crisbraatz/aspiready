@@ -81,7 +81,7 @@ describe('JoinOrganizationPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/organizations', organizationId, 'configure']);
   });
 
-  it('lets a member invitation join and opens the Members page', async () => {
+  it('lets a member invitation join and opens the organization overview', async () => {
     const { element, fixture, navigate } = await render(
       { kind: 'signedIn', email: 'ana@example.com' },
       { kind: 'joined', organizationId },
@@ -95,7 +95,7 @@ describe('JoinOrganizationPage', () => {
     button(element, 'Join organization').click();
     await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith(['/organizations', organizationId, 'members']);
+    expect(navigate).toHaveBeenCalledWith(['/organizations', organizationId]);
   });
 
   it('names the role for a signed out visitor with a member invitation', async () => {

@@ -11,6 +11,7 @@ import {
   inviteAndAcceptNewMember,
   inviteMember,
   manageInvitation,
+  expectMembersPage,
   memberRow,
   openMemberDetail,
   openMembers,
@@ -26,6 +27,8 @@ import {
   openOrganizationInvitation,
 } from '../support/organization-flow';
 import { captureAllSizes, prepareScreensFolder } from '../support/screens';
+import { expectOrganizationOverview } from '../support/shell-flow';
+import { openSettings } from '../support/shell-flow';
 
 const rosa: Newcomer = { email: 'rosa@initech.example.test', name: 'Rosa Diaz' };
 const zoeEmail = 'zoe.expired@initech.example.test';
@@ -191,6 +194,8 @@ test.describe('@visual members screens', () => {
     await captureAllSizes(page, prefix, 'list-admin-members');
 
     await memberDevice.page.reload();
+    await expectMembersPage(memberDevice.page, members);
+    await expect(memberRow(memberDevice.page, installerName)).toBeVisible();
     await captureAllSizes(memberDevice.page, prefix, 'list-member');
     await openMemberDetail(memberDevice.page, installerName);
     await captureAllSizes(memberDevice.page, prefix, 'detail-member-view');
@@ -411,11 +416,13 @@ test.describe('@visual members screens', () => {
     await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
     await openSecurity(page, screens);
     await expect(
-      page.getByRole('link', { name: members.securityMembersLink, exact: true }),
+      page
+        .getByRole('tabpanel')
+        .getByRole('link', { name: members.securityMembersLink, exact: true }),
     ).toBeVisible();
     await captureAllSizes(page, prefix, 'security-members-link');
 
-    await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+    await openSettings(page, appLocale);
     await expect(page.getByRole('heading', { name: organization.settingsTitle })).toBeVisible();
     await captureAllSizes(page, prefix, 'settings-members-link');
     const organizationId = organizationIdFrom(page);
@@ -423,7 +430,9 @@ test.describe('@visual members screens', () => {
     await mockOrganizations(page);
     await openSecurity(page, screens);
     await expect(
-      page.getByRole('link', { name: members.securityMembersLink, exact: true }),
+      page
+        .getByRole('tabpanel')
+        .getByRole('link', { name: members.securityMembersLink, exact: true }),
     ).toBeVisible();
     await captureAllSizes(page, prefix, 'security-members-link-several');
     await page.goto(`/${appLocale}/organizations`);
@@ -450,7 +459,7 @@ test.describe('@visual members screens', () => {
     await captureAllSizes(person, prefix, 'accept-recovery-key');
     await person.getByRole('checkbox', { name: copy.recoveryKeySaved }).check();
     await person.getByRole('button', { name: copy.recoveryKeyContinue }).click();
-    await expect(person.getByRole('heading', { name: members.pageTitle, level: 1 })).toBeVisible();
+    await expectOrganizationOverview(person, appLocale, installerOrganizationName);
     await captureAllSizes(person, prefix, 'accept-landing');
 
     await page.reload();
@@ -489,7 +498,7 @@ test.describe('@visual members screens', () => {
     await person.unrouteAll({ behavior: 'ignoreErrors' });
 
     await person.getByRole('button', { name: organization.joinSubmit }).click();
-    await expect(person.getByRole('heading', { name: members.pageTitle, level: 1 })).toBeVisible();
+    await expectOrganizationOverview(person, appLocale, installerOrganizationName);
     await captureAllSizes(person, prefix, 'join-landing');
   });
 });

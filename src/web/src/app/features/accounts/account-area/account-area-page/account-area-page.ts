@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { BrandLogo } from '../../../../shared/brand-logo/brand-logo';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 
 @Component({
-  imports: [BrandLogo, MatTabsModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [MatTabsModule, RouterLink, RouterLinkActive, RouterOutlet, ShellPage],
   selector: 'app-account-area-page',
   templateUrl: './account-area-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block min-h-dvh' },
+  host: { class: 'block' },
 })
 export class AccountAreaPage {}

@@ -1,7 +1,7 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { expectNoAccessibilityViolations } from './accessibility';
 
@@ -12,7 +12,11 @@ const sizes = [
   { name: '1440', width: 1440, height: 900 },
 ] as const;
 
-const screensFolder = resolve(process.cwd(), '../../.tailor/session/screens/e2e');
+const sessionFolder = resolve(process.cwd(), '../../.tailor/session');
+const screensFolder = resolve(sessionFolder, 'screens-all');
+const approvalFolder = resolve(sessionFolder, 'screens');
+const approvalProject = 'en-light-desktop';
+const approvalSize = { width: 1440, height: 900 } as const;
 
 const primaryActionClass = 'mdc-button--unelevated';
 const maximumTabStops = 12;
@@ -24,6 +28,7 @@ export interface CaptureOptions {
 
 export function prepareScreensFolder(): void {
   mkdirSync(screensFolder, { recursive: true });
+  mkdirSync(approvalFolder, { recursive: true });
 }
 
 async function capture(
@@ -86,4 +91,37 @@ export async function captureAllSizes(
   if (options.focus !== false) {
     await captureKeyboardFocus(page, prefix, state, options);
   }
+}
+
+export async function captureAtSize(
+  page: Page,
+  prefix: string,
+  state: string,
+  size: { readonly width: number; readonly height: number },
+  options: CaptureOptions = {},
+): Promise<void> {
+  const file = `${prefix}-${state}-${String(size.width)}x${String(size.height)}.png`;
+
+  await page.setViewportSize(size);
+  await expectNoAccessibilityViolations(page);
+  await capture(page, file, { ...options, dialog: true });
+
+  const png = readFileSync(resolve(screensFolder, file));
+
+  expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(size);
+}
+
+export async function captureForApproval(page: Page, state: string): Promise<void> {
+  if (test.info().project.name !== approvalProject) {
+    return;
+  }
+
+  await page.setViewportSize(approvalSize);
+  await page.mouse.move(0, 0);
+  await page.screenshot({
+    path: resolve(approvalFolder, `${state}.png`),
+    fullPage: false,
+    animations: 'disabled',
+    caret: 'hide',
+  });
 }

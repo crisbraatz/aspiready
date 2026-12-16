@@ -142,6 +142,21 @@ describe('PreferencesPage', () => {
     expect(changeAppearance).toHaveBeenCalledExactlyOnceWith('Dark');
   });
 
+  it('reflects an appearance change made from the top bar toggle', async () => {
+    const { loader } = await render();
+    const group = await loader.getHarness(MatButtonToggleGroupHarness);
+
+    choice.set('Dark');
+
+    const toggles = await group.getToggles();
+
+    expect(await Promise.all(toggles.map((toggle) => toggle.isChecked()))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  });
+
   it('exposes the toggles as native buttons so the keyboard works', async () => {
     const { element } = await render();
 

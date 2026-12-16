@@ -2,10 +2,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../../../api/generated/account/account.service';
-import { AuthenticationService } from '../../../api/generated/authentication/authentication.service';
 import { AccountSecurityResponse, DeviceSessionResponse } from '../../../api/generated/model';
-import { ProblemDetailsError } from '../../../core/http/problem-details-error';
 import { problemCodeOf } from '../../../core/http/problem-code-of';
+import { ProblemDetailsError } from '../../../core/http/problem-details-error';
 import { ProblemCode } from '../../../core/http/problem-messages';
 
 export type SecurityState = 'loading' | 'ready' | 'error';
@@ -18,7 +17,6 @@ export type SecurityResult =
 @Injectable({ providedIn: 'root' })
 export class AccountSecurity {
   private readonly accounts = inject(AccountService);
-  private readonly authentication = inject(AuthenticationService);
 
   private readonly stateSignal = signal<SecurityState>('loading');
   private readonly summarySignal = signal<AccountSecurityResponse | null>(null);
@@ -84,19 +82,8 @@ export class AccountSecurity {
     this.pendingSignal.set(null);
   }
 
-  async signOut(): Promise<boolean> {
-    this.pendingSignal.set('sign-out');
-
-    try {
-      await firstValueFrom(this.authentication.signOut());
-
-      return true;
-    } catch (error) {
-      this.resultSignal.set({ kind: 'failed', problemCode: problemCodeOf(error) });
-      this.pendingSignal.set(null);
-
-      return false;
-    }
+  reportFailure(problemCode: ProblemCode): void {
+    this.resultSignal.set({ kind: 'failed', problemCode });
   }
 
   private async fetch(): Promise<void> {

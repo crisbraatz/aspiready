@@ -4,7 +4,7 @@
     [retryAfterSeconds]="acceptance.retryAfterSeconds()"
     (retry)="openInvitation()"
   />
-  <app-language-selector
+  <app-signed-out-controls
     panelFooter
     [mode]="localization.mode()"
     (languageChange)="preference.switchLanguage($event)"

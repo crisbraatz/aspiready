@@ -59,6 +59,18 @@ describe('AccountPanel', () => {
     expect(main?.textContent).toContain('Footer');
   });
 
+  it('centers the footer under the card', async () => {
+    await TestBed.configureTestingModule({ imports: [PanelHost] }).compileComponents();
+    const fixture = TestBed.createComponent(PanelHost);
+    await fixture.whenStable();
+
+    const footer = (fixture.nativeElement as HTMLElement).querySelector(
+      '[panelFooter]',
+    )?.parentElement;
+
+    expect(footer?.classList.contains('justify-center')).toBe(true);
+  });
+
   it('renders the logo with its accessible name', async () => {
     await TestBed.configureTestingModule({ imports: [PanelHost] }).compileComponents();
     const fixture = TestBed.createComponent(PanelHost);

@@ -1,4 +1,44 @@
-<app-account-panel width="table">
+<app-shell-page width="table">
+  <div shellPageTitle class="flex min-w-0 items-center gap-3">
+    @if (organization(); as current) {
+      <app-organization-logo
+        [organizationId]="organizationId"
+        [version]="current.logoVersion"
+        [name]="current.name"
+      />
+    }
+    <div class="flex min-w-0 flex-col">
+      <h1
+        #heading
+        appFocusOnRender
+        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+        i18n="@@members.title"
+      >
+        Members
+      </h1>
+      @if (organization(); as current) {
+        <p class="m-0 text-sm/5 break-words text-muted">
+          @if (current.name; as organizationName) {
+            {{ organizationName }}
+          } @else {
+            <ng-container i18n="@@members.unnamed">Not named yet</ng-container>
+          }
+        </p>
+      }
+    </div>
+  </div>
+  @if (administrator()) {
+    <button
+      shellPageAction
+      mat-flat-button
+      type="button"
+      class="w-full md:w-auto"
+      i18n="@@members.invite"
+      (click)="invite()"
+    >
+      Invite member
+    </button>
+  }
   <div role="status" class="empty:hidden">
     @if (messageText(); as text) {
       <p class="m-0 text-sm/5 text-success">{{ text }}</p>
@@ -12,13 +52,6 @@
   @let currentState = state();
   @switch (currentState) {
     @case ('loading') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@members.loading"
-      >
-        Loading members…
-      </h1>
       <mat-progress-bar
         mode="indeterminate"
         aria-label="Loading"
@@ -26,13 +59,9 @@
       />
     }
     @case ('error') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@members.error.title"
-      >
+      <h2 class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]" i18n="@@members.error.title">
         We can't load the members
-      </h1>
+      </h2>
       <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@members.error.body">
         Try again.
       </p>
@@ -47,63 +76,6 @@
       </button>
     }
     @case ('ready') {
-      <header class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_auto]">
-        <div class="flex min-w-0 items-center gap-3 md:col-start-1">
-          <app-organization-logo
-            [organizationId]="organizationId"
-            [version]="organization()?.logoVersion ?? null"
-            [name]="organization()?.name ?? null"
-          />
-          <div class="flex min-w-0 flex-col">
-            <h1
-              #heading
-              appFocusOnRender
-              class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
-              i18n="@@members.title"
-            >
-              Members
-            </h1>
-            <p class="m-0 text-sm/5 break-words text-muted">
-              @if (organization()?.name; as organizationName) {
-                {{ organizationName }}
-              } @else {
-                <ng-container i18n="@@members.unnamed">Not named yet</ng-container>
-              }
-            </p>
-          </div>
-        </div>
-        <div class="flex flex-col gap-2 md:col-start-2 md:row-start-1 md:flex-row md:items-center">
-          @if (administrator()) {
-            <a
-              mat-stroked-button
-              class="w-full md:w-auto"
-              i18n="@@members.settings"
-              [routerLink]="['/organizations', organizationId, 'settings']"
-            >
-              Settings
-            </a>
-          }
-          <a
-            mat-stroked-button
-            routerLink="/account/security"
-            class="w-full md:w-auto"
-            i18n="@@members.back"
-          >
-            Back to Security
-          </a>
-          @if (administrator()) {
-            <button
-              mat-flat-button
-              type="button"
-              class="w-full md:w-auto"
-              i18n="@@members.invite"
-              (click)="invite()"
-            >
-              Invite member
-            </button>
-          }
-        </div>
-      </header>
       @if (rateLimitSeconds() !== null) {
         <app-rate-limit-notice [seconds]="rateLimitSeconds()" (elapsed)="clearRateLimit()" />
       } @else if (failure(); as text) {
@@ -259,12 +231,7 @@
     }
     @default never;
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>
 <mat-menu #invitationMenu="matMenu">
   <ng-template matMenuContent let-row="row">
     <button mat-menu-item type="button" (click)="resend(row.target)">

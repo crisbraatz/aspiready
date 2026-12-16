@@ -1,35 +1,32 @@
-<app-account-panel width="wide">
+<app-shell-page width="wide">
   @let currentState = state();
   @if (currentState === 'ready') {
     @if (organization(); as current) {
-      <app-platform-header section="organizations">
-        <a
-          platformBack
-          routerLink="/platform/organizations"
-          class="self-start text-sm/5 font-medium text-primary"
-          i18n="@@platform.organization.back"
-        >
-          Back to organizations
-        </a>
-        <div class="flex min-w-0 items-center gap-4">
-          <app-organization-logo
-            size="large"
-            [organizationId]="current.organizationId"
-            [version]="current.logoVersion"
-            [name]="current.name"
-          />
-          <div class="flex min-w-0 flex-col items-start gap-1">
-            <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
-              @if (current.name; as name) {
-                {{ name }}
-              } @else {
-                <span class="text-muted" i18n="@@platform.organization.unnamed">Not named yet</span>
-              }
-            </h1>
-            <app-chip [tone]="statusTone()">{{ statusText() }}</app-chip>
-          </div>
+      <a
+        routerLink="/platform/organizations"
+        class="self-start text-sm/5 font-medium text-primary"
+        i18n="@@platform.organization.back"
+      >
+        Back to organizations
+      </a>
+      <div class="flex min-w-0 items-center gap-4">
+        <app-organization-logo
+          size="large"
+          [organizationId]="current.organizationId"
+          [version]="current.logoVersion"
+          [name]="current.name"
+        />
+        <div class="flex min-w-0 flex-col items-start gap-1">
+          <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+            @if (current.name; as name) {
+              {{ name }}
+            } @else {
+              <span class="text-muted" i18n="@@platform.organization.unnamed">Not named yet</span>
+            }
+          </h1>
+          <app-chip [tone]="statusTone()">{{ statusText() }}</app-chip>
         </div>
-      </app-platform-header>
+      </div>
       <div role="status" class="empty:hidden">
         @if (messageText(); as text) {
           <p class="m-0 text-sm/5 text-success">{{ text }}</p>
@@ -246,9 +243,4 @@
   } @else {
     <app-platform-page-state [state]="currentState" subject="organization" (retry)="load()" />
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>

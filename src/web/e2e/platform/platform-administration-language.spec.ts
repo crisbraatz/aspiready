@@ -1,7 +1,6 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
 import { createInstallerAccount } from '../support/account-flow';
-import { chooseLanguage } from '../support/invitation-flow';
 import {
   acceptAsNewMember,
   inviteMember,
@@ -9,16 +8,17 @@ import {
   openMembers,
   peter,
 } from '../support/member-flow';
+import { memberStrings } from '../support/member-strings';
 import { installerOrganizationName } from '../support/organization-flow';
+import { organizationStrings } from '../support/organization-strings';
 import {
   blockAccount,
   chooseStatusFilter,
   expectAccountsPage,
   openAccountDetail,
 } from '../support/platform-flow';
-import { memberStrings } from '../support/member-strings';
-import { organizationStrings } from '../support/organization-strings';
 import { platformStrings } from '../support/platform-strings';
+import { expectNoLanguageSelector } from '../support/shell-flow';
 import { type AppLocale, accountStrings, strings } from '../support/strings';
 
 const nextLocale: Readonly<Record<AppLocale, AppLocale>> = {
@@ -81,8 +81,9 @@ test.describe('language on the platform administration pages', () => {
     await expect(
       page.getByRole('radio', { name: platform.filterActive, exact: true }),
     ).toBeChecked();
+    await expectNoLanguageSelector(page);
 
-    await chooseLanguage(page, copy, strings[target].languageName);
+    await page.goto(`/${target}/platform/accounts?search=gibb&status=active`);
     await expect(page).toHaveURL(
       new RegExp(`/${target}/platform/accounts\\?search=gibb&status=active$`, 'u'),
     );
@@ -98,10 +99,13 @@ test.describe('language on the platform administration pages', () => {
 
     await chooseStatusFilter(page, targetPlatform.filterAll);
     await openAccountDetail(page, peter.name);
-    await chooseLanguage(page, strings[target], strings[appLocale].languageName);
+    const detailPath = new URL(page.url()).pathname.replace(`/${target}/`, `/${appLocale}/`);
+
+    await page.goto(detailPath);
     await expect(page).toHaveURL(new RegExp(`/${appLocale}/platform/accounts/[0-9a-f-]{36}$`, 'u'));
     await expect(page.getByRole('heading', { name: peter.name, level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: platform.accessTitle })).toBeVisible();
+    await expectNoLanguageSelector(page);
 
     await blockAccount(page, platform, peter.name);
     const notification = await mailbox.messageTo(peter.email, targetPlatform.blockedSubject);

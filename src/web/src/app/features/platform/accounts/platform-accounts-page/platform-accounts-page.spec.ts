@@ -1,6 +1,5 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatButtonToggleGroupHarness } from '@angular/material/button-toggle/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -8,8 +7,6 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PlatformAccountResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountStatusFilter, PlatformAccounts, PlatformAccountsLoad } from '../platform-accounts';
 import { PlatformAccountsPage } from './platform-accounts-page';
 
@@ -56,8 +53,6 @@ describe('PlatformAccountsPage', () => {
       providers: [
         provideRouter([{ path: 'platform/accounts', component: PlatformAccountsPage }]),
         { provide: PlatformAccounts, useValue: { list } },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -96,9 +91,8 @@ describe('PlatformAccountsPage', () => {
 
     expect(list).toHaveBeenCalledExactlyOnceWith('', 'all', 1);
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Accounts');
-    expect(
-      element.querySelector('app-platform-header nav a[aria-current="page"]')?.textContent,
-    ).toBe('Accounts');
+    expect(element.querySelector('main')).toBeNull();
+    expect(element.querySelector('app-language-selector')).toBeNull();
   });
 
   it('shows avatar, name, e-mail, status, created date and last access of each account', async () => {
@@ -117,7 +111,9 @@ describe('PlatformAccountsPage', () => {
 
     const [first, second] = Array.from(element.querySelectorAll('app-member-row'));
 
-    expect(first.querySelector('app-avatar')?.textContent.trim()).toBe('AB');
+    expect(first.querySelector('app-avatar [data-initials]')?.getAttribute('data-initials')).toBe(
+      'AB',
+    );
     expect(first.textContent).toContain('Ana Beatriz');
     expect(first.textContent).toContain('ana@example.test');
     expect(first.querySelector('app-chip')?.textContent).toBe('Active');
@@ -251,7 +247,7 @@ describe('PlatformAccountsPage', () => {
     const { element } = await render({ kind: 'forbidden' });
 
     expect(element.textContent).toContain("You can't open this page");
-    expect(element.querySelector('a[href="/account/security"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/organizations"]')).not.toBeNull();
     expect(element.querySelector('app-member-row')).toBeNull();
   });
 

@@ -1,5 +1,4 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -11,11 +10,9 @@ import {
   PlatformOrganizationInvitationResponse,
   PlatformOrganizationMemberResponse,
 } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { OrganizationSuspensionDialogResult } from '../organization-dialog';
 import { PlatformDetailLoad } from '../../platform-detail-load';
 import { PlatformPage } from '../../platform-page';
+import { OrganizationSuspensionDialogResult } from '../organization-dialog';
 import { PlatformOrganizations } from '../platform-organizations';
 import { PlatformOrganizationDetailPage } from './platform-organization-detail-page';
 
@@ -126,12 +123,13 @@ describe('PlatformOrganizationDetailPage', () => {
         },
         { provide: Clipboard, useValue: { copy } },
         { provide: MatDialog, useValue: { open } },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const fixture = TestBed.createComponent(PlatformOrganizationDetailPage);
     await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect((fixture.nativeElement as HTMLElement).querySelector('mat-progress-bar')).toBeNull();
+    });
 
     return {
       fixture,
@@ -168,8 +166,10 @@ describe('PlatformOrganizationDetailPage', () => {
     const { element } = await render();
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Acme Ltd');
-    expect(element.querySelector('app-organization-logo')?.textContent.trim()).toBe('AL');
-    expect(element.querySelector('app-platform-header app-chip')?.textContent).toBe('Active');
+    expect(
+      element.querySelector('app-organization-logo [data-initials]')?.getAttribute('data-initials'),
+    ).toBe('AL');
+    expect(element.querySelector('app-chip')?.textContent).toBe('Active');
     expect(Array.from(facts(element).keys())).toEqual(['Created', 'Database', 'Responsible']);
     expect(element.querySelector('dl time')?.getAttribute('datetime')).toBe('2026-12-01T10:00:00Z');
     expect(element.querySelector('.font-mono')?.textContent).toBe(
@@ -190,7 +190,7 @@ describe('PlatformOrganizationDetailPage', () => {
   ])('shows the %s status', async (status, text) => {
     const { element } = await render({ detail: [loadedDetail({ status })] });
 
-    expect(element.querySelector('app-platform-header app-chip')?.textContent).toBe(text);
+    expect(element.querySelector('app-chip')?.textContent).toBe(text);
   });
 
   it('copies the database name and announces it', async () => {
@@ -383,10 +383,9 @@ describe('PlatformOrganizationDetailPage', () => {
   it('puts the way back to the organizations above the title', async () => {
     const { element } = await render();
 
-    expect(
-      element.querySelector('app-platform-header a[platformBack][href="/platform/organizations"]')
-        ?.textContent,
-    ).toContain('Back to organizations');
+    expect(element.querySelector('a[href="/platform/organizations"]')?.textContent).toContain(
+      'Back to organizations',
+    );
   });
 
   it('shows the forbidden state with a way back to Security', async () => {
@@ -397,7 +396,7 @@ describe('PlatformOrganizationDetailPage', () => {
     });
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't open this page");
-    expect(element.querySelector('a[href="/account/security"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/organizations"]')).not.toBeNull();
   });
 
   it('says when the organization cannot be found and links back to the list', async () => {
@@ -484,7 +483,7 @@ describe('PlatformOrganizationDetailPage', () => {
       await fixture.whenStable();
 
       expect(open).toHaveBeenCalledTimes(1);
-      expect(element.querySelector('app-platform-header app-chip')?.textContent).toBe('Suspended');
+      expect(element.querySelector('app-chip')?.textContent).toBe('Suspended');
       expect(element.querySelector('[role="status"]')?.textContent).toContain(
         'Organization suspended.',
       );
@@ -553,7 +552,7 @@ describe('PlatformOrganizationDetailPage', () => {
       statusButton(element).click();
       await fixture.whenStable();
 
-      expect(element.querySelector('app-platform-header app-chip')?.textContent).toBe('Active');
+      expect(element.querySelector('app-chip')?.textContent).toBe('Active');
     });
   });
 });

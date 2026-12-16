@@ -229,3 +229,7 @@ Logo objects live in RustFS under `orgs/{organizationId:N}/logo/{objectId:N}`.
   duplicating it, and `.tailor/exemplar.md` was updated.
 - Suspend / Reactivate and the platform organization detail arrived in platform-administration; a settings `404` now
   leaves to My organizations with the access notice.
+
+## Later changes
+
+- 2026-12-16, [landing and shells](landing-and-shells.md): platform pages are reached from the avatar menu (Platform administration) and the admin shell instead of Account → Security; after configuring an organization people land on its overview.

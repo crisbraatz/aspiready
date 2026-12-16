@@ -1,0 +1,22 @@
+<header
+  class="flex h-16 items-center gap-3 border-b border-outline-variant bg-surface-container px-4 md:px-6"
+>
+  @if (showMenuButton()) {
+    <button
+      type="button"
+      class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-control text-on-surface transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/8 motion-reduce:transition-none"
+      i18n-aria-label="@@shell.topBar.openNavigation"
+      aria-label="Open navigation"
+      [attr.aria-expanded]="menuExpanded()"
+      (click)="menuRequested.emit()"
+    >
+      <app-icon name="menu" />
+    </button>
+  }
+  <div class="flex min-w-0 flex-1 items-center gap-3">
+    <ng-content select="[topBarStart]" />
+  </div>
+  <div class="flex shrink-0 items-center gap-2">
+    <ng-content select="[topBarEnd]" />
+  </div>
+</header>

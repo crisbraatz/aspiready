@@ -14,15 +14,16 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { resolveReturnUrl, toReturnUrl } from '../../../../core/auth/return-url';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { toReturnUrl } from '../../../../core/auth/return-url';
 import { ProblemCode, problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { SignedInDestination } from '../../../../core/navigation/signed-in-destination';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { normalizeSixDigitCode, totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { CodeOutcome, SignIn } from '../sign-in';
 
@@ -33,12 +34,12 @@ type CodeStep = 'loading' | 'ready' | 'submitting' | 'rateLimited' | 'unavailabl
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
     RateLimitNotice,
+    SignedOutControls,
   ],
   selector: 'app-sign-in-code-page',
   templateUrl: './sign-in-code-page.html',
@@ -49,6 +50,7 @@ export class SignInCodePage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly signIn = inject(SignIn);
   private readonly signedInPreferences = inject(SignedInPreferences);
+  private readonly destination = inject(SignedInDestination);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -115,7 +117,7 @@ export class SignInCodePage implements OnInit {
   private async finish(outcome: CodeOutcome): Promise<void> {
     switch (outcome) {
       case 'signedIn':
-        await this.signedInPreferences.land(resolveReturnUrl(this.returnUrl()));
+        await this.signedInPreferences.land(await this.destination.resolve(this.returnUrl()));
         return;
       case 'exhausted':
       case 'invalid':

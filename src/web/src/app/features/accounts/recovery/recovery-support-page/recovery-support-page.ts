@@ -5,10 +5,10 @@ import { RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { SupportContacts } from '../../../../shared/support-contacts/support-contacts';
 import {
   SupportContactsLoader,
@@ -22,10 +22,10 @@ type SupportStep = 'loading' | SupportOutcome;
   imports: [
     AccountPanel,
     FocusOnRender,
-    LanguageSelector,
     MatButtonModule,
     MatProgressBarModule,
     RouterLink,
+    SignedOutControls,
     SupportContacts,
   ],
   selector: 'app-recovery-support-page',

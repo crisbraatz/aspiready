@@ -1,10 +1,8 @@
-import { HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { MyOrganizationResponse, OrganizationResponse } from '../../api/generated/model';
 import { OrganizationsService } from '../../api/generated/organizations/organizations.service';
-import { skipAuthenticationRedirect } from '../../core/auth/authentication-redirect-interceptor';
 import {
   FailedOutcome,
   failureOutcomeOf,
@@ -12,6 +10,7 @@ import {
 } from '../../core/http/failure-outcome';
 import { problemOf } from '../../core/http/problem-code-of';
 import { ProblemCode } from '../../core/http/problem-messages';
+import { MyOrganizations } from '../../core/session/my-organizations';
 import { organizationNameProblemOf } from '../../shared/organization-name/organization-name';
 
 export type OrganizationLoad =
@@ -38,19 +37,10 @@ const ifMatchHeader = 'If-Match';
 @Injectable({ providedIn: 'root' })
 export class Organizations {
   private readonly api = inject(OrganizationsService);
+  private readonly myOrganizations = inject(MyOrganizations);
 
-  async list(): Promise<readonly MyOrganizationResponse[] | null> {
-    try {
-      const response = await firstValueFrom(
-        this.api.listMyOrganizations({
-          context: new HttpContext().set(skipAuthenticationRedirect, true),
-        }),
-      );
-
-      return response.items;
-    } catch {
-      return null;
-    }
+  list(): Promise<readonly MyOrganizationResponse[] | null> {
+    return this.myOrganizations.reload();
   }
 
   async findNeedingConfiguration(): Promise<MyOrganizationResponse | null> {

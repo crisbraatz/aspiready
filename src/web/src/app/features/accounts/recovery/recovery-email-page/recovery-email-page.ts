@@ -14,11 +14,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { Recovery, RecoveryNotice, StartOutcome } from '../recovery';
 
 type EmailStep = 'ready' | 'submitting' | Exclude<StartOutcome, 'sent' | 'format'>;
@@ -31,12 +31,12 @@ const maximumEmailLength = 256;
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     RateLimitNotice,
     RouterLink,
+    SignedOutControls,
   ],
   selector: 'app-recovery-email-page',
   templateUrl: './recovery-email-page.html',

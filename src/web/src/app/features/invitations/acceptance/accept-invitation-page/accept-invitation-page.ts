@@ -15,12 +15,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ProblemCode, problemMessage } from '../../../../core/http/problem-messages';
 import { LanguageCode } from '../../../../core/language/language-code';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
+import { roleLabel } from '../../../../shared/member-role/member-role';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
-import { roleLabel } from '../../../organizations/members/member-role';
 import { InvitationAcceptance } from '../invitation-acceptance';
 
 const maximumNameLength = 100;
@@ -30,10 +30,10 @@ const maximumNameLength = 100;
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    SignedOutControls,
     StepProgress,
   ],
   selector: 'app-accept-invitation-page',

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 
+import { Icon } from '../icon/icon';
 import { initialsOf } from '../initials/initials';
 import { organizationLogoUrl } from './organization-logo-url';
 
@@ -17,6 +18,7 @@ const sizes: Readonly<Record<OrganizationLogoSize, LogoDimensions>> = {
 };
 
 @Component({
+  imports: [Icon],
   selector: 'app-organization-logo',
   templateUrl: './organization-logo.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +52,7 @@ export class OrganizationLogo {
   protected readonly shownUrl = computed(() =>
     this.imageUrl() === this.failedUrl() ? null : this.imageUrl(),
   );
+  protected readonly named = computed(() => (this.name()?.trim() ?? '') !== '');
   protected readonly initials = computed(() => initialsOf(this.name()));
   protected readonly pixels = computed(() => sizes[this.size()].pixels);
   protected readonly imageClasses = computed(
@@ -58,7 +61,7 @@ export class OrganizationLogo {
   );
   protected readonly tileClasses = computed(
     () =>
-      `inline-flex items-center justify-center rounded-control bg-secondary font-semibold text-on-secondary ${sizes[this.size()].box}`,
+      `inline-flex items-center justify-center rounded-control bg-secondary font-semibold text-on-secondary ${this.named() ? 'after:content-[attr(data-initials)]' : ''} ${sizes[this.size()].box}`,
   );
 
   protected markFailed(): void {

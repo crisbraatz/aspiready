@@ -1,8 +1,13 @@
 import { expect, test } from '../fixtures';
 import { acceptInstallerInvitation } from '../support/account-flow';
 import { heicImage, noisePng, solidPng } from '../support/images';
-import { chooseLogoFile, setStorageRunning } from '../support/organization-flow';
+import {
+  chooseLogoFile,
+  installerOrganizationName,
+  setStorageRunning,
+} from '../support/organization-flow';
 import { captureAllSizes, prepareScreensFolder } from '../support/screens';
+import { expectOrganizationOverview, openSettings } from '../support/shell-flow';
 
 const unknownOrganization = '00000000-0000-0000-0000-000000000000';
 
@@ -65,13 +70,11 @@ test('@visual organization screens in every state', async ({
   }
 
   await submit.click();
-  await expect(
-    page.getByRole('tab', { name: account.securityTitle, selected: true }),
-  ).toBeVisible();
+  await expectOrganizationOverview(page, appLocale, installerOrganizationName);
   await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
   await captureAllSizes(page, prefix, 'security-configured');
 
-  await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+  await openSettings(page, appLocale);
   await expect(page.getByRole('heading', { name: organization.settingsTitle })).toBeVisible();
   await captureAllSizes(page, prefix, 'settings-with-logo');
 

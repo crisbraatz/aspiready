@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from '../support/accessibility';
 import { openSignIn, signInWithPasskey } from '../support/account-flow';
 import { createPasskey, openInvitation, submitName } from '../support/invitation-flow';
 import { configureOrganization, installerOrganizationName } from '../support/organization-flow';
+import { expectOrganizationOverview } from '../support/shell-flow';
 
 const installerName = 'Ana Installer';
 
@@ -69,7 +70,7 @@ test.describe('initial organization configuration', () => {
     await expect(other.page.getByText(organization.stepCaption)).toHaveCount(0);
 
     await configureOrganization(other.page, organization, `  ${installerOrganizationName}   `);
-    await expect(other.page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
+    await expectOrganizationOverview(other.page, appLocale, installerOrganizationName);
     await expect(other.page.getByText(organization.organizationConfigured)).toBeVisible();
     await expectNoAccessibilityViolations(other.page);
 

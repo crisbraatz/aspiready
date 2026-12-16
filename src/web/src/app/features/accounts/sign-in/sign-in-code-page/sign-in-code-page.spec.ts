@@ -9,12 +9,15 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { SignedInDestination } from '../../../../core/navigation/signed-in-destination';
 import { ChallengeOutcome, CodeOutcome, SignIn } from '../sign-in';
 import { SignInCodePage } from './sign-in-code-page';
+
+const destination = '/organizations/0193-a';
 
 describe('SignInCodePage', () => {
   const switchLanguage = vi.fn<(code: string) => void>();
@@ -67,6 +70,12 @@ describe('SignInCodePage', () => {
         },
         { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage, save, openInLanguage } },
+        {
+          provide: SignedInDestination,
+          useValue: {
+            resolve: (returnUrl: string | null) => Promise.resolve(returnUrl ?? destination),
+          },
+        },
       ],
     });
     const router = TestBed.inject(Router);
@@ -139,14 +148,14 @@ describe('SignInCodePage', () => {
     );
   });
 
-  it('signs in with the code and lands on Account → Security', async () => {
+  it('signs in with the code and lands on the signed-in destination', async () => {
     verifyCode.mockResolvedValue('signedIn');
     const { loader, navigateByUrl } = await render();
 
     await verify(loader, '123456');
 
     expect(verifyCode).toHaveBeenCalledWith('123456');
-    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
   it('loads the return URL in the account language when it differs from the running one', async () => {
@@ -175,7 +184,7 @@ describe('SignInCodePage', () => {
 
     await verify(loader, '123456');
 
-    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
   it('removes spaces before sending the code', async () => {

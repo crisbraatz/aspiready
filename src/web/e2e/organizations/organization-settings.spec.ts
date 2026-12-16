@@ -6,6 +6,7 @@ import {
   expectNeedsConfiguration,
   openPlatformOrganizations,
 } from '../support/organization-flow';
+import { openSettings } from '../support/shell-flow';
 
 const otherOrganization = 'Beta Labs';
 
@@ -42,8 +43,8 @@ test.describe('organization settings', () => {
     await createOrganization(page, organization, otherOrganization, 'owner@beta.example.test');
     await expectNeedsConfiguration(page, organization, otherOrganization);
 
-    await page.goto(`/${appLocale}/account/security`);
-    await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+    await page.goto(`/${appLocale}/organizations`);
+    await openSettings(page, appLocale);
     await expect(page).toHaveURL(
       new RegExp(`/${appLocale}/organizations/[0-9a-f-]+/settings$`, 'u'),
     );

@@ -1,15 +1,14 @@
-<app-account-panel width="table">
+<app-shell-page width="table">
+  <h1
+    shellPageTitle
+    appFocusOnRender
+    class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+    i18n="@@platform.accounts.title"
+  >
+    Accounts
+  </h1>
   @let currentState = state();
   @if (currentState === 'ready') {
-    <app-platform-header section="accounts">
-      <h1
-        appFocusOnRender
-        class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@platform.accounts.title"
-      >
-        Accounts
-      </h1>
-    </app-platform-header>
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full md:max-w-96">
         <mat-label i18n="@@platform.accounts.search.placeholder">Name or e-mail</mat-label>
@@ -116,11 +115,11 @@
       />
     }
   } @else {
-    <app-platform-page-state [state]="currentState" subject="accounts" (retry)="load()" />
+    <app-platform-page-state
+      [state]="currentState"
+      subject="accounts"
+      [titled]="false"
+      (retry)="load()"
+    />
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>

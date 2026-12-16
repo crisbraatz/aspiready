@@ -1,0 +1,7 @@
+<app-shell-frame area="app">
+  <app-organization-switcher topBarStart />
+  <ng-container ngProjectAs="[topBarEnd]">
+    <app-appearance-toggle [saveOnAccount]="true" />
+    <app-account-menu />
+  </ng-container>
+</app-shell-frame>

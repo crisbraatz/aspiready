@@ -3,11 +3,11 @@ import { HttpContext } from '@angular/common/http';
 import { computed, inject, Injectable, LOCALE_ID, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthenticationService } from '../../../api/generated/authentication/authentication.service';
 import { AccountService } from '../../../api/generated/account/account.service';
+import { AuthenticationService } from '../../../api/generated/authentication/authentication.service';
 import { InvitationsService } from '../../../api/generated/invitations/invitations.service';
 import { AcceptInvitationResponse, InvitationSummaryResponse } from '../../../api/generated/model';
-import { skipAuthenticationRedirect } from '../../../core/auth/authentication-redirect-interceptor';
+import { skipAuthenticationRedirect } from '../../../core/auth/skip-authentication-redirect';
 import { AntiforgeryToken } from '../../../core/http/antiforgery-token';
 import { problemCodeOf, problemOf } from '../../../core/http/problem-code-of';
 import { ProblemDetailsError } from '../../../core/http/problem-details-error';

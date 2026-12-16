@@ -13,12 +13,13 @@ export const organizationsRoutes: Routes = [
       import('./organizations-page/organizations-page').then((m) => m.OrganizationsPage),
   },
   {
-    path: ':organizationId/configure',
-    title: $localize`:@@organization.pageTitle.configure:Set up your organization – aspiready`,
-    canActivate: [signedInGuard],
+    path: ':organizationId',
+    pathMatch: 'full',
+    title: $localize`:@@organization.pageTitle.overview:Overview – aspiready`,
+    canActivate: [signedInGuard, organizationSetupGuard],
     loadComponent: () =>
-      import('./configuration/organization-configuration-page/organization-configuration-page').then(
-        (m) => m.OrganizationConfigurationPage,
+      import('./overview/organization-overview-page/organization-overview-page').then(
+        (m) => m.OrganizationOverviewPage,
       ),
   },
   {

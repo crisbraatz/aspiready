@@ -161,3 +161,7 @@ string and e-mail exists in en, pt-BR and es.
   signed-in Members and Platform pages (Next steps).
 - Shared helpers extracted instead of copied: `name-form` (account and organization names), `ImageContent`
   (bounded body read for photo and logo), `Whitespace.Collapse`, `SecurityNoticeComposer`.
+
+## Later changes
+
+- 2026-12-16, [landing and shells](landing-and-shells.md): the account tabs now render inside the app shell, and the signed-in destination follows the landing-and-shells rule instead of Account → Profile.

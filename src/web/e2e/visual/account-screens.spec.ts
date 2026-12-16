@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures';
 import {
   createInstallerAccount,
+  expectSignedInLanding,
   openSecurity,
   openSignIn,
   signInWithPasskey,
@@ -41,14 +42,13 @@ test('@visual account screens in every state', async ({
   const inDialog = { dialog: true };
 
   await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
+  await openSecurity(page, screens);
   await captureAllSizes(page, prefix, 'security-first-visit');
 
   const other = await virtualAuthenticator.openSecondDevice();
   await openSignIn(other.page, screens);
   await signInWithPasskey(other.page, screens);
-  await expect(
-    other.page.getByRole('tab', { name: account.securityTitle, selected: true }),
-  ).toBeVisible();
+  await expectSignedInLanding(other.page, screens);
   await virtualAuthenticator.takeOverCounters(other);
 
   await openSecurity(page, screens);

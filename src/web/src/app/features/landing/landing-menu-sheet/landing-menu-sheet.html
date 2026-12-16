@@ -1,0 +1,33 @@
+<div class="flex flex-col gap-5 pt-2 pb-4">
+  <div class="flex items-center justify-between">
+    <h2 class="m-0 text-lg/6.5 font-semibold tracking-[-0.01em]" i18n="@@landing.menu.title">
+      Menu
+    </h2>
+    <button
+      type="button"
+      class="inline-flex size-10 cursor-pointer items-center justify-center rounded-control text-on-surface transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/8 motion-reduce:transition-none"
+      i18n-aria-label="@@landing.menu.close"
+      aria-label="Close menu"
+      (click)="close()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  <a
+    mat-flat-button
+    class="w-full [--mat-button-filled-container-height:52px] [--mat-button-filled-label-text-size:16px]"
+    routerLink="/sign-in"
+    (click)="close()"
+  >
+    <span i18n="@@landing.menu.signIn">Sign in</span>
+  </a>
+  <app-language-selector
+    variant="row"
+    [mode]="localization.mode()"
+    (languageChange)="preference.switchLanguage($event)"
+  />
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-base/6" i18n="@@landing.menu.appearance">Appearance</span>
+    <app-appearance-toggle />
+  </div>
+</div>

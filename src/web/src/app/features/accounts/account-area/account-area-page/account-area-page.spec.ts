@@ -63,6 +63,15 @@ describe('AccountAreaPage', () => {
     expect(element.querySelector('nav')?.getAttribute('aria-label')).toBe('Account sections');
   });
 
+  it('leaves the landmark and the brand to the shell', async () => {
+    const { element } = await open('/account/profile');
+
+    expect(element.querySelector('main')).toBeNull();
+    expect(element.querySelector('app-brand-logo')).toBeNull();
+    expect(element.querySelectorAll('h1')).toHaveLength(1);
+    expect(element.querySelector('app-language-selector')).toBeNull();
+  });
+
   it.each([
     ['/account/profile', 'Profile', 'Profile content'],
     ['/account/preferences', 'Preferences', 'Preferences content'],

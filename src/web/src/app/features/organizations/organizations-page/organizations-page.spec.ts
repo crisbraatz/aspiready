@@ -1,11 +1,9 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { MyOrganizationResponse } from '../../../api/generated/model';
-import { LanguagePreference } from '../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../core/language/localization-settings';
+import { CurrentAccount } from '../../../core/session/current-account';
 import { OrganizationAccessNotice } from '../organization-access-notice';
 import { Organizations } from '../organizations';
 import { OrganizationsPage } from './organizations-page';
@@ -27,6 +25,7 @@ describe('OrganizationsPage', () => {
   async function render(
     items: readonly MyOrganizationResponse[] | null,
     lostAccess = false,
+    platformAdministrator = false,
   ): Promise<{
     element: HTMLElement;
     navigate: MockInstance<Router['navigate']>;
@@ -44,8 +43,10 @@ describe('OrganizationsPage', () => {
         provideRouter([]),
         { provide: Organizations, useValue: { list } },
         { provide: OrganizationAccessNotice, useValue: notice },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
+        {
+          provide: CurrentAccount,
+          useValue: { isPlatformAdministrator: () => platformAdministrator },
+        },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -144,10 +145,10 @@ describe('OrganizationsPage', () => {
     expect(element.querySelector('li')?.textContent).toContain('Preparing');
   });
 
-  it('goes straight to Settings with a single organization', async () => {
+  it('goes straight to the overview with a single active organization', async () => {
     const { navigate } = await render([organization({})]);
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', 'a', 'settings'], {
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', 'a'], {
       replaceUrl: true,
     });
   });
@@ -162,10 +163,10 @@ describe('OrganizationsPage', () => {
     });
   });
 
-  it('goes straight to Members when the only organization is one the person belongs to as a member', async () => {
+  it('goes straight to the overview when the only organization is one the person belongs to as a member', async () => {
     const { navigate } = await render([organization({ role: 'member' })]);
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', 'a', 'members'], {
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/organizations', 'a'], {
       replaceUrl: true,
     });
   });
@@ -188,16 +189,30 @@ describe('OrganizationsPage', () => {
     );
   });
 
-  it('says so when there is none', async () => {
+  it('shows the no-organization state with how to join', async () => {
     const { element } = await render([]);
 
-    expect(element.textContent).toContain("You aren't a member of any organization yet.");
+    expect(element.querySelector('h1')?.textContent.trim()).toBe('Organizations');
+    expect(element.querySelector('h2')?.textContent.trim()).toBe(
+      "You're not part of any organization yet",
+    );
+    expect(element.textContent).toContain('An administrator of an organization can invite you.');
+    expect(element.querySelector('a[href="/platform/organizations"]')).toBeNull();
+  });
+
+  it('offers platform administrators a way to platform administration when there is none', async () => {
+    const { element } = await render([], false, true);
+
+    expect(element.querySelector('a[href="/platform/organizations"]')?.textContent.trim()).toBe(
+      'Go to platform administration',
+    );
   });
 
   it('offers to try again when the list cannot be loaded', async () => {
     const { element, list } = await render(null);
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe(
+    expect(element.querySelector('h1')?.textContent.trim()).toBe('Organizations');
+    expect(element.querySelector('h2')?.textContent.trim()).toBe(
       "We can't load your organizations",
     );
     list.mockResolvedValue(two);
@@ -207,10 +222,12 @@ describe('OrganizationsPage', () => {
     });
   });
 
-  it('links back to Security', async () => {
+  it('has no landmark, language selector or Security link of its own', async () => {
     const { element } = await render(two);
 
-    expect(element.querySelector('header a')?.getAttribute('href')).toBe('/account/security');
+    expect(element.querySelector('main')).toBeNull();
+    expect(element.querySelector('app-language-selector')).toBeNull();
+    expect(element.querySelector('a[href="/account/security"]')).toBeNull();
   });
 
   it('keeps the status pills on one line', async () => {

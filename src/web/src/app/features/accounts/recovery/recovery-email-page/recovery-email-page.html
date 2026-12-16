@@ -57,7 +57,7 @@
   <a panelActions mat-button routerLink="/sign-in" class="w-full" i18n="@@recovery.email.back">
     Back to sign in
   </a>
-  <app-language-selector
+  <app-signed-out-controls
     panelFooter
     [mode]="localization.mode()"
     (languageChange)="preference.switchLanguage($event)"

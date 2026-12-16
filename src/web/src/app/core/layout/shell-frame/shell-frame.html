@@ -1,0 +1,46 @@
+<app-skip-link />
+<mat-sidenav-container class="h-dvh">
+  <mat-sidenav
+    mode="over"
+    i18n-aria-label="@@shell.drawer.label"
+    aria-label="Navigation"
+    [opened]="drawerOpened()"
+    (closedStart)="drawerOpened.set(false)"
+  >
+    @if (!desktop()) {
+      <app-sidebar [area]="area()" [closable]="true" (closeRequested)="drawerOpened.set(false)" />
+    }
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <div class="flex h-full">
+      @if (desktop()) {
+        <aside [class]="asideWidthClasses()">
+          <app-sidebar
+            [area]="area()"
+            [collapsed]="collapsed()"
+            [collapsible]="true"
+            (collapseToggled)="toggleCollapsed()"
+          />
+        </aside>
+      }
+      <div class="flex min-w-0 flex-1 flex-col">
+        <app-top-bar
+          [showMenuButton]="!desktop()"
+          [menuExpanded]="drawerOpened()"
+          (menuRequested)="drawerOpened.set(true)"
+        >
+          <ng-container ngProjectAs="[topBarStart]">
+            <ng-content select="[topBarStart]" />
+          </ng-container>
+          <ng-container ngProjectAs="[topBarEnd]">
+            <ng-content select="[topBarEnd]" />
+          </ng-container>
+        </app-top-bar>
+        <ng-content select="[belowTopBar]" />
+        <main id="main-content" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto outline-none">
+          <router-outlet />
+        </main>
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

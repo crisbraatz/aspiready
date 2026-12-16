@@ -17,6 +17,7 @@ import {
   setStorageRunning,
   shownLogoUrl,
 } from '../support/organization-flow';
+import { expectOrganizationOverview, openSettings } from '../support/shell-flow';
 
 const maximumBytes = 1_048_576;
 const maximumSide = 4096;
@@ -71,15 +72,13 @@ test.describe('organization logo', () => {
       ).toBeVisible();
       await expectNoAccessibilityViolations(page);
       await page.getByRole('button', { name: organization.configureSkipLogo }).click();
-      await expect(
-        page.getByRole('tab', { name: account.securityTitle, selected: true }),
-      ).toBeVisible();
+      await expectOrganizationOverview(page, appLocale, 'Umbrella');
       await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
     } finally {
       await setStorageRunning(true);
     }
 
-    await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+    await openSettings(page, appLocale);
     await expect(page.getByRole('heading', { name: organization.settingsTitle })).toBeVisible();
     await expect(page.locator('app-organization-logo img')).toHaveCount(0);
   });
@@ -104,7 +103,7 @@ test.describe('organization logo', () => {
       const screens = { appLocale, copy, account };
 
       await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-      await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+      await openSettings(page, appLocale);
       await expect(page.getByRole('heading', { name: organization.settingsTitle })).toBeVisible();
 
       const shown = { previous: '' };
@@ -178,9 +177,10 @@ test.describe('organization logo', () => {
       await page.reload();
       await expect(page.getByRole('heading', { name: organization.settingsTitle })).toBeVisible();
       await expect(page.locator('app-organization-logo img')).toHaveCount(0);
-      await expect(
-        page.locator('app-organization-logo span[aria-hidden="true"]').first(),
-      ).toHaveText('AH');
+      await expect(page.locator('app-organization-logo [data-initials]').first()).toHaveAttribute(
+        'data-initials',
+        'AH',
+      );
       await expectNoAccessibilityViolations(page);
     });
   });

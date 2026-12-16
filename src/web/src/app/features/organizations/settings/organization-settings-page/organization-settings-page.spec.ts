@@ -1,6 +1,5 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatFormFieldHarness } from '@angular/material/form-field/testing';
@@ -10,8 +9,6 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { OrganizationResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { LogoPicker } from '../../../../shared/logo-picker/logo-picker';
 import { OrganizationAccessNotice } from '../../organization-access-notice';
@@ -62,8 +59,6 @@ describe('OrganizationSettingsPage', () => {
           useValue: { snapshot: { paramMap: convertToParamMap({ organizationId: id }) } },
         },
         { provide: Organizations, useValue: { load, rename, uploadLogo, removeLogo } },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -96,19 +91,11 @@ describe('OrganizationSettingsPage', () => {
     const { element } = await render();
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe('Settings');
-    expect(element.querySelector('header')?.textContent).toContain('Acme Ltd');
+    expect(element.querySelector('[shellPageTitle]')?.textContent).toContain('Acme Ltd');
     expect(
       Array.from(element.querySelectorAll('h2')).map((heading) => heading.textContent.trim()),
     ).toEqual(['Name', 'Logo']);
-    expect(
-      Array.from(element.querySelectorAll('header a')).map((link) => [
-        link.textContent.trim(),
-        link.getAttribute('href'),
-      ]),
-    ).toEqual([
-      ['Members', '/organizations/0193-a/members'],
-      ['Back to Security', '/account/security'],
-    ]);
+    expect(element.querySelector('app-shell-page a')).toBeNull();
   });
 
   it('prefills the name', async () => {
@@ -262,7 +249,8 @@ describe('OrganizationSettingsPage', () => {
     load.mockResolvedValue({ kind: 'forbidden' });
     const { element, navigate, notice } = await render();
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("You can't change these settings");
+    expect(element.querySelector('h2')?.textContent.trim()).toBe("You can't change these settings");
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/organizations');
     expect(navigate).not.toHaveBeenCalled();
     expect(notice.take('lostAccess')).toBe(false);
   });
@@ -281,7 +269,7 @@ describe('OrganizationSettingsPage', () => {
   it('offers to try again when loading fails', async () => {
     load.mockResolvedValueOnce({ kind: 'failed' });
     const { fixture, element, loader } = await render();
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("We can't load your settings");
+    expect(element.querySelector('h2')?.textContent.trim()).toBe("We can't load your settings");
 
     await (await loader.getHarness(MatButtonHarness.with({ text: 'Try again' }))).click();
     await fixture.whenStable();

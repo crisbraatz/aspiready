@@ -1,10 +1,71 @@
 @if (visible()) {
-  <mat-form-field class="w-full max-w-60" appearance="outline" subscriptSizing="dynamic">
-    <mat-label i18n="@@common.language.label">Language</mat-label>
-    <mat-select [value]="current()" (selectionChange)="selectLanguage($event.value)">
+  @if (variant() === 'menu') {
+    <button
+      mat-button
+      type="button"
+      [matMenuTriggerFor]="languageMenu"
+      [attr.aria-label]="menuLabel()"
+    >
+      <span class="inline-flex items-center gap-1">
+        <span [attr.lang]="current()">{{ currentName() }}</span>
+        <app-icon name="unfoldMore" />
+      </span>
+    </button>
+    <mat-menu #languageMenu="matMenu">
       @for (option of options; track option.code) {
-        <mat-option [value]="option.code" [attr.lang]="option.code">{{ option.name }}</mat-option>
+        <button
+          mat-menu-item
+          type="button"
+          role="menuitemradio"
+          [attr.lang]="option.code"
+          [attr.aria-checked]="option.code === current()"
+          (click)="selectLanguage(option.code)"
+        >
+          <span class="flex items-center gap-3">
+            <span
+              class="inline-flex size-6 shrink-0 items-center justify-center"
+              aria-hidden="true"
+            >
+              @if (option.code === current()) {
+                <app-icon name="check" />
+              }
+            </span>
+            <span>{{ option.name }}</span>
+          </span>
+        </button>
       }
-    </mat-select>
-  </mat-form-field>
+    </mat-menu>
+  } @else if (variant() === 'row') {
+    <div class="flex items-center justify-between gap-3">
+      <span id="language-row-label" class="text-base/6" i18n="@@common.language.label"
+        >Language</span
+      >
+      <mat-form-field
+        class="w-48 [--mat-form-field-container-height:52px] [--mat-form-field-container-vertical-padding:14px]"
+        appearance="outline"
+        subscriptSizing="dynamic"
+      >
+        <mat-select
+          aria-labelledby="language-row-label"
+          [value]="current()"
+          (selectionChange)="selectLanguage($event.value)"
+        >
+          @for (option of options; track option.code) {
+            <mat-option [value]="option.code" [attr.lang]="option.code">{{
+              option.name
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  } @else {
+    <mat-form-field class="w-full max-w-60" appearance="outline" subscriptSizing="dynamic">
+      <mat-label i18n="@@common.language.label">Language</mat-label>
+      <mat-select [value]="current()" (selectionChange)="selectLanguage($event.value)">
+        @for (option of options; track option.code) {
+          <mat-option [value]="option.code" [attr.lang]="option.code">{{ option.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
 }

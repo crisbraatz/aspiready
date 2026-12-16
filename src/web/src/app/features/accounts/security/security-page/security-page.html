@@ -54,15 +54,6 @@
           Sign out
         </button>
       </header>
-      @if (organizationConfigured()) {
-        <p
-          role="status"
-          class="m-0 rounded-control border border-success p-3 text-sm/5 text-success"
-          i18n="@@security.organizationConfigured"
-        >
-          Organization configured.
-        </p>
-      }
       <section
         class="flex flex-col gap-3 border-t border-outline-variant pt-6"
         aria-labelledby="security-totp-title"
@@ -194,39 +185,6 @@
           </a>
         </div>
       </section>
-      @if (security.summary()?.isPlatformAdministrator) {
-        <section
-          class="flex flex-col gap-3 border-t border-outline-variant pt-6"
-          aria-labelledby="security-platform-title"
-        >
-          <h2
-            id="security-platform-title"
-            class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
-            i18n="@@security.platform.title"
-          >
-            Platform
-          </h2>
-          <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@security.platform.body">
-            Manage the organizations and accounts of this installation.
-          </p>
-          <div class="flex flex-col gap-2 md:flex-row md:justify-end">
-            <a
-              mat-stroked-button
-              routerLink="/platform/organizations"
-              i18n="@@security.platform.organizations"
-            >
-              Organizations
-            </a>
-            <a
-              mat-stroked-button
-              routerLink="/platform/accounts"
-              i18n="@@security.platform.accounts"
-            >
-              Accounts
-            </a>
-          </div>
-        </section>
-      }
       <section
         class="flex flex-col gap-3 border-t border-outline-variant pt-6"
         aria-labelledby="security-devices-title"

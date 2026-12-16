@@ -1,0 +1,15 @@
+.landing-grid {
+  background-image:
+    linear-gradient(to right, var(--mat-sys-outline-variant) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mat-sys-outline-variant) 1px, transparent 1px);
+  background-position: right bottom;
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 90% at 75% 100%, black, transparent);
+  opacity: 0.7;
+}
+
+.hero-action {
+  --mat-button-filled-container-height: 52px;
+  --mat-button-filled-label-text-size: 16px;
+  --mat-button-filled-horizontal-padding: 32px;
+}

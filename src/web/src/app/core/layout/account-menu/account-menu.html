@@ -1,0 +1,53 @@
+<button
+  type="button"
+  class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity duration-(--duration-fast) ease-standard hover:opacity-80 motion-reduce:transition-none"
+  i18n-aria-label="@@shell.accountMenu.label"
+  aria-label="Account menu"
+  aria-describedby="account-menu-identity"
+  [matMenuTriggerFor]="menu"
+>
+  <app-avatar size="small" [name]="account.name()" [photoUrl]="photoUrl()" />
+</button>
+<span id="account-menu-identity" class="sr-only">{{ identity() }}</span>
+<mat-menu #menu="matMenu" xPosition="before">
+  <div aria-hidden="true" class="flex min-w-0 flex-col px-4 pt-2 pb-3">
+    <span class="max-w-64 truncate text-sm/5 font-semibold" [attr.title]="account.name()">{{
+      account.name()
+    }}</span>
+    <span class="max-w-64 truncate text-xs/[17px] text-muted" [attr.title]="account.email()">{{
+      account.email()
+    }}</span>
+  </div>
+  <a mat-menu-item routerLink="/account/profile">
+    <span class="flex items-center gap-3">
+      <app-icon name="person" />
+      <span i18n="@@shell.accountMenu.profile">Profile</span>
+    </span>
+  </a>
+  <a mat-menu-item routerLink="/account/preferences">
+    <span class="flex items-center gap-3">
+      <app-icon name="tune" />
+      <span i18n="@@shell.accountMenu.preferences">Preferences</span>
+    </span>
+  </a>
+  <a mat-menu-item routerLink="/account/security">
+    <span class="flex items-center gap-3">
+      <app-icon name="shield" />
+      <span i18n="@@shell.accountMenu.security">Security</span>
+    </span>
+  </a>
+  @if (account.isPlatformAdministrator()) {
+    <a mat-menu-item routerLink="/platform/organizations">
+      <span class="flex items-center gap-3">
+        <app-icon name="adminPanelSettings" />
+        <span i18n="@@shell.accountMenu.platform">Platform administration</span>
+      </span>
+    </a>
+  }
+  <button mat-menu-item type="button" [disabled]="signingOut()" (click)="signOut()">
+    <span class="flex items-center gap-3">
+      <app-icon name="logout" />
+      <span i18n="@@shell.accountMenu.signOut">Sign out</span>
+    </span>
+  </button>
+</mat-menu>

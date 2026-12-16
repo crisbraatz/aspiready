@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
@@ -6,13 +5,11 @@ import { Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MemberDetailResponse } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { BlockMemberDialog } from '../block-member-dialog/block-member-dialog';
 import { ChangeRoleDialog } from '../change-role-dialog/change-role-dialog';
-import { MembershipDialogResult } from '../membership-dialog';
 import { MemberLoad, Members } from '../members';
-import { OrganizationAccessNotice } from '../../organization-access-notice';
+import { MembershipDialogResult } from '../membership-dialog';
 import { RemoveMemberDialog } from '../remove-member-dialog/remove-member-dialog';
 import { MemberDetailPage } from './member-detail-page';
 
@@ -57,8 +54,6 @@ describe('MemberDetailPage', () => {
         { provide: Members, useValue: { detail: load } },
         { provide: MatDialog, useValue: { open } },
         { provide: OrganizationAccessNotice, useValue: notice },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

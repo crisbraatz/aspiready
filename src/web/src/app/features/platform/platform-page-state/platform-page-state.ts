@@ -68,6 +68,7 @@ const texts: Readonly<Record<PlatformSubject, SubjectTexts>> = {
 export class PlatformPageState {
   readonly state = input.required<PlatformPageStateKind>();
   readonly subject = input.required<PlatformSubject>();
+  readonly titled = input(true);
   readonly retry = output();
 
   protected readonly text = computed(() => texts[this.subject()]);

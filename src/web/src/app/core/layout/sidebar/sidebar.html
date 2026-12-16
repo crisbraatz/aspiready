@@ -1,0 +1,65 @@
+<div
+  class="flex h-16 shrink-0 items-center border-b border-outline-variant px-5"
+  [class.justify-center]="collapsed()"
+  [class.justify-between]="!collapsed()"
+>
+  @if (collapsed()) {
+    <app-brand-mark />
+  } @else {
+    <app-brand-logo />
+  }
+  @if (closable()) {
+    <button
+      type="button"
+      class="inline-flex size-10 cursor-pointer items-center justify-center rounded-control text-muted transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/8 hover:text-on-surface motion-reduce:transition-none"
+      i18n-aria-label="@@shell.sidebar.close"
+      aria-label="Close navigation"
+      (click)="closeRequested.emit()"
+    >
+      <app-icon name="close" />
+    </button>
+  }
+</div>
+<nav
+  class="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
+  i18n-aria-label="@@shell.sidebar.label"
+  aria-label="Main navigation"
+>
+  @for (entry of entries(); track entry.item.id) {
+    @let label = entry.item.label;
+    <a
+      [class]="entry.active ? activeItemClasses : idleItemClasses"
+      [routerLink]="entry.commands"
+      [attr.aria-current]="entry.active ? 'page' : null"
+      [attr.aria-label]="collapsed() ? label : null"
+      [matTooltip]="label"
+      matTooltipPosition="right"
+      [matTooltipDisabled]="!collapsed()"
+    >
+      <app-icon [name]="entry.item.icon" />
+      @if (!collapsed()) {
+        <span>{{ label }}</span>
+      }
+    </a>
+  }
+</nav>
+@if (collapsible()) {
+  <div class="shrink-0 border-t border-outline-variant p-3">
+    <button
+      type="button"
+      class="flex h-10 w-full cursor-pointer items-center gap-3 rounded-control px-3.5 text-sm/5 font-medium whitespace-nowrap text-muted transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/5 hover:text-on-surface motion-reduce:transition-none"
+      i18n-aria-label="@@shell.sidebar.toggle"
+      aria-label="Sidebar"
+      [attr.aria-expanded]="!collapsed()"
+      [matTooltip]="expandLabel"
+      matTooltipPosition="right"
+      [matTooltipDisabled]="!collapsed()"
+      (click)="collapseToggled.emit()"
+    >
+      <app-icon [name]="collapsed() ? 'leftPanelOpen' : 'leftPanelClose'" />
+      @if (!collapsed()) {
+        <span i18n="@@shell.sidebar.toggle">Sidebar</span>
+      }
+    </button>
+  </div>
+}

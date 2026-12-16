@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { createInstallerAccount, openSecurity } from '../support/account-flow';
+import { createInstallerAccount } from '../support/account-flow';
 import { localizedInvitationUrl } from '../support/invitation-flow';
 import {
   createOrganization,
@@ -12,6 +12,7 @@ import {
   postJson,
   submitCreateOrganization,
 } from '../support/organization-flow';
+import { chooseFromAccountMenu, shellOf } from '../support/shell-flow';
 
 const organizationName = 'Globex Corporation';
 const firstEmail = 'owner@globex.example.test';
@@ -40,8 +41,7 @@ test.describe('platform organizations', () => {
     const screens = { appLocale, copy, account };
 
     await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-    await openSecurity(page, screens);
-    await page.getByRole('link', { name: organization.securityPlatformLink, exact: true }).click();
+    await chooseFromAccountMenu(page, appLocale, shellOf(appLocale).platformAdministration);
     await expect(page.getByRole('heading', { name: organization.platformTitle })).toBeVisible();
     await expect(platformRow(page, installerOrganizationName)).toContainText(
       organization.statusActive,

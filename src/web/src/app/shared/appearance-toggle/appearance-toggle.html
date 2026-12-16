@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="inline-flex size-10 cursor-pointer items-center justify-center rounded-control text-on-surface transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/8 motion-reduce:transition-none"
+  [attr.aria-label]="label()"
+  (click)="cycle()"
+>
+  <app-icon [name]="icon()" />
+</button>
+<span role="status" class="sr-only">{{ label() }}</span>

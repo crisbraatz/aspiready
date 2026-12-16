@@ -1,5 +1,4 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuHarness } from '@angular/material/menu/testing';
@@ -12,8 +11,7 @@ import {
   MyOrganizationResponse,
   PendingMemberInvitationResponse,
 } from '../../../../api/generated/model';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { Organizations } from '../../organizations';
 import { CancelMemberInvitationDialog } from '../cancel-member-invitation-dialog/cancel-member-invitation-dialog';
 import { ChangeInvitationEmailDialog } from '../change-invitation-email-dialog/change-invitation-email-dialog';
@@ -25,7 +23,6 @@ import {
   MemberInvitationOutcome,
   PendingInvitationsPage,
 } from '../members';
-import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { MembersPage } from './members-page';
 
 const organization: MyOrganizationResponse = {
@@ -125,13 +122,17 @@ describe('MembersPage', () => {
         { provide: Members, useValue: { listMembers, listPending, listBlocked, resend } },
         { provide: MatDialog, useValue: { open } },
         { provide: OrganizationAccessNotice, useValue: notice },
-        { provide: LocalizationSettings, useValue: { mode: signal('multi') } },
-        { provide: LanguagePreference, useValue: { switchLanguage: vi.fn() } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(MembersPage);
     await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(
+        navigate.mock.calls.length > 0 ||
+          (fixture.nativeElement as HTMLElement).querySelector('mat-progress-bar') === null,
+      ).toBe(true);
+    });
 
     return {
       fixture,
@@ -197,13 +198,13 @@ describe('MembersPage', () => {
     expect(listBlocked).not.toHaveBeenCalled();
   });
 
-  it('shows an administrator the invite action, Settings, pending invitations and blocked members', async () => {
+  it('shows an administrator the invite action, pending invitations and blocked members', async () => {
     const { element } = await render(administratorList);
     const pending = element.querySelector('[aria-labelledby="members-pending-title"]');
     const blocked = element.querySelector('[aria-labelledby="members-blocked-title"]');
 
     expect(element.textContent).toContain('Invite member');
-    expect(element.querySelector('a[href="/organizations/org-1/settings"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/organizations/org-1/settings"]')).toBeNull();
     expect(pending?.textContent).toContain('joao@example.com');
     expect(pending?.textContent).toContain('Expired');
     expect(pending?.textContent).toContain('Sending…');
@@ -278,7 +279,8 @@ describe('MembersPage', () => {
         expect(notice.take('lostAccess')).toBe(true);
       } else {
         expect(navigate).not.toHaveBeenCalled();
-        expect(element.querySelector('h1')?.textContent.trim()).toBe("We can't load the members");
+        expect(element.querySelector('h1')?.textContent.trim()).toBe('Members');
+        expect(element.querySelector('h2')?.textContent.trim()).toBe("We can't load the members");
       }
     },
   );
@@ -292,7 +294,7 @@ describe('MembersPage', () => {
   it('shows an error when the organizations cannot be loaded', async () => {
     const { element } = await render({ organizations: null });
 
-    expect(element.querySelector('h1')?.textContent.trim()).toBe("We can't load the members");
+    expect(element.querySelector('h2')?.textContent.trim()).toBe("We can't load the members");
   });
 
   it('announces a removal that brought the person here', async () => {

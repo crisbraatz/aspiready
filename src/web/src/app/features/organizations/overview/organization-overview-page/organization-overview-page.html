@@ -1,0 +1,60 @@
+<app-shell-page>
+  <div shellPageTitle class="flex min-w-0 items-center gap-3">
+    @if (organization(); as current) {
+      <app-organization-logo
+        [organizationId]="current.organizationId"
+        [version]="current.logoVersion"
+        [name]="current.name"
+      />
+    }
+    <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+      {{ title() }}
+    </h1>
+  </div>
+  @let currentState = state();
+  @switch (currentState) {
+    @case ('loading') {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading"
+        i18n-aria-label="@@organization.overview.loadingLabel"
+      />
+    }
+    @case ('error') {
+      <p
+        class="m-0 text-base/[25px] text-pretty text-muted"
+        i18n="@@organization.overview.error.body"
+      >
+        Try again.
+      </p>
+      <button
+        mat-flat-button
+        type="button"
+        class="w-full md:w-auto md:self-start"
+        i18n="@@organization.overview.error.retry"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    }
+    @case ('ready') {
+      @if (configured) {
+        <p
+          role="status"
+          class="m-0 rounded-control border border-success p-3 text-sm/5 text-success"
+          i18n="@@organization.overview.configured"
+        >
+          Organization configured.
+        </p>
+      }
+      <h2
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+        i18n="@@organization.overview.empty.title"
+      >
+        Nothing here yet
+      </h2>
+      <p class="m-0 text-base/[25px] text-pretty text-muted">{{ body() }}</p>
+    }
+    @default never;
+  }
+</app-shell-page>

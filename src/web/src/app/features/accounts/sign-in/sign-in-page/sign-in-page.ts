@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { resolveReturnUrl, toReturnUrl } from '../../../../core/auth/return-url';
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { toReturnUrl } from '../../../../core/auth/return-url';
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { SignedInDestination } from '../../../../core/navigation/signed-in-destination';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { passkeyUnsupportedMessage } from '../../../../shared/passkeys/passkey-messages';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { SignIn, SignInFailure } from '../sign-in';
 
 type SignInStep = 'idle' | 'waiting' | SignInFailure;
@@ -20,10 +21,10 @@ type SignInStep = 'idle' | 'waiting' | SignInFailure;
   imports: [
     AccountPanel,
     FocusOnRender,
-    LanguageSelector,
     MatButtonModule,
     RateLimitNotice,
     RouterLink,
+    SignedOutControls,
   ],
   selector: 'app-sign-in-page',
   templateUrl: './sign-in-page.html',
@@ -34,6 +35,7 @@ export class SignInPage {
   private readonly route = inject(ActivatedRoute);
   private readonly signIn = inject(SignIn);
   private readonly signedInPreferences = inject(SignedInPreferences);
+  private readonly destination = inject(SignedInDestination);
 
   protected readonly localization = inject(LocalizationSettings);
   protected readonly preference = inject(LanguagePreference);
@@ -74,7 +76,7 @@ export class SignInPage {
 
     switch (outcome) {
       case 'signedIn':
-        await this.signedInPreferences.land(resolveReturnUrl(this.returnUrl()));
+        await this.signedInPreferences.land(await this.destination.resolve(this.returnUrl()));
         return;
       case 'totpRequired':
         await this.router.navigate(['/sign-in/code'], { queryParams: this.returnUrlQuery() });

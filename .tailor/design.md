@@ -118,13 +118,25 @@ Sentence case everywhere; no all-caps labels.
 
 `prefers-reduced-motion: reduce` removes every non-essential transition; the check is shown drawn.
 
+### Theme overrides
+
+- Sidenav (the drawer and the shell container): square container, 264 px wide, Surface background, no
+  divider, Overlay shadow, Canvas content background and the same scrim as dialogs; width and drawer
+  transitions use the slow duration with the standard easing and are removed under reduced motion.
+- Bottom sheet (landing menu): 24 px top radius, Surface background, Overlay shadow, same scrim as dialogs.
+- Dialogs: 24 px radius, Surface background, Overlay shadow.
+
 ## Layout principles
 
 - Left-aligned everywhere except the account sign-in panel, which is centered.
 - Breakpoints 390, 768, 1024, 1440. Content max width 1440 px.
-- Landing: exactly one viewport (`100dvh`), no scroll at any breakpoint, no footer, no sections below.
-- App and admin: sidebar 264 px, collapsible to 76 px (icons only) at ≥ 1024 px; under 1024 px it becomes a
-  drawer over the content. Top bar 64 px on the Surface with a bottom Line.
+- Landing: exactly one viewport (`100dvh`), no footer, no sections below; it never scrolls at 390, 768, 1024 and 1440 px,
+  and scrolls vertically (never sideways) only when the content cannot fit (zoom, landscape phone).
+- App and admin: sidebar 264 px, collapsible to 76 px (icons only, each item keeps its name and a tooltip)
+  at ≥ 1024 px; under 1024 px it becomes a modal drawer over the content. Top bar 64 px on the Surface with
+  a bottom Line. The collapse choice is remembered per browser.
+- Language is chosen on the landing and on signed-out pages. Signed-in top bars carry no language selector;
+  language changes only in Account → Preferences.
 - Pages: title row (page title left, one primary page action right), then a 12-column grid of cards.
   KPI rows may give the first card two columns; cards are not all the same size by default.
 - Each card has at most one actions menu, top right. Tables live inside cards, without zebra stripes.
@@ -135,7 +147,7 @@ Sentence case everywhere; no all-caps labels.
 
 ```
 +------------------------------------------------------------------------------------+
-| [A aspiready]                                   Language v   (scheme)   Sign in  [Create account] |  64
+| [A aspiready]                                          English v   (scheme)   Sign in |  64
 |                                                                                    |
 |   . . . . . . . . . . . . faint construction grid (Line, 48 px) . . . . . . . . . . |
 |                                                        /\                          |
@@ -145,26 +157,44 @@ Sentence case everywhere; no all-caps labels.
 |   Lede, 18 px, up to 52 characters                 /  ----  \  lines; the check    |
 |   per line                                        / | app  | \ strokes in once     |
 |                                                  /  | shell|  \                    |
-|   [Create account]   Sign in                    /   | mock |   \                   |
-|                                                +----+------+----+                  |
+|   [ Sign in ]                                   /   | mock |   \                   |
+|   Accounts are created by invitation.          +----+------+----+                  |
 +------------------------------------------------------------------------------------+
 ```
 
-Under 768 px: logo and a menu button (sheet with sign in, create account, language, scheme); headline,
-lede and a full-width primary button stacked; the peak and mockup shrink behind the lower third and are
-cropped, never pushing the page into scroll.
+Sign in is the only primary action: accounts are created by invitation, so the landing has no Create
+account. The language control (a compact text button with a menu, shown only when the installation offers
+more than one language) and the appearance toggle sit in the top bar from 768 px. Signed-in visitors who
+open the landing are sent to their destination.
+
+Under 768 px (390 shown): logo and a menu button; headline, lede and a full-width Sign in stacked; the peak
+and mockup shrink behind the lower third and are cropped, never pushing the page into scroll. The menu
+button opens a bottom sheet.
+
+```
++--------------------------------------+     +--------------------------------------+
+| [A aspiready]                  [=]   |     |  (dimmed landing)                    |
+|                                      |     +--------------------------------------+
+| Headline                             |     | Menu                          [x]    |
+| Lede                                 |     | [            Sign in            ]    |
+| [             Sign in            ]   |     | Language            English v        |
+| Accounts are created by invitation.  |     | Appearance          (scheme)         |
+|          peak + mockup, cropped      |     +--------------------------------------+
++--------------------------------------+       24 px top radius, Overlay shadow,
+                                                focus trapped, Escape or Close dismisses
+```
 
 ### App shell (signed in, organization workspace)
 
 ```
 +------------+-----------------------------------------------------------------+
-| [A] aspiready | [=]  Organization v                  Language v (scheme) (avatar v) |  64
+| [A aspiready]| [=]  [logo] Organization v                    (scheme) (avatar v) |  64
 |------------+-----------------------------------------------------------------|
 | nav item   |  Page title                                     [Primary action] |
 | nav item   |                                                                  |
 | nav item   |  +---------------------------+ +-------------+ +-------------+  |
-| nav group v|  | card (16 px, 1 px Line)   | | card        | | card        |  |
-|   item     |  +---------------------------+ +-------------+ +-------------+  |
+|            |  | card (16 px, 1 px Line)   | | card        | | card        |  |
+|            |  +---------------------------+ +-------------+ +-------------+  |
 |            |  +------------------------------------------------------------+ |
 |            |  | card with table                                     [...]  | |
 |------------|  +------------------------------------------------------------+ |
@@ -172,21 +202,72 @@ cropped, never pushing the page into scroll.
 +------------+-----------------------------------------------------------------+
 ```
 
-The organization switcher is the per-tab organization context. Navigation items come from features.
+The top bar has no language selector. The avatar menu shows name and e-mail, Profile, Preferences, Security,
+Platform administration (platform administrators only) and Sign out. The appearance toggle cycles System,
+Light, Dark and saves the choice on the account. The organization switcher is the organization context; it
+keeps the current section when the target organization has it and otherwise opens its Overview.
+
+Navigation items come from features: each feature registers its items with `provideNavigation(...)` and the
+sidebar renders them filtered by role (ADR 0026); the shells never list pages themselves.
+
+Frame slots. `app-shell-frame` owns the whole viewport (`100dvh`): skip link first, sidenav container,
+sidebar, top bar and one `<main id="main-content" tabindex="-1">` holding the router outlet. The app and
+admin shells fill the top bar through `topBarStart` (switcher, or badge and Back to app), `topBarEnd`
+(appearance toggle, avatar menu) and `belowTopBar` (the admin Plum line). Pages render inside the shell
+page frame, a title row (page title left, optional primary action right) over the content. Pages never
+render their own `main`, logo or language selector: there is exactly one `main` per page.
+
+Organization overview (`/organizations/:organizationId`, the destination after sign-in):
+
+```
++--------------+---------------------------------------------------------------------------+
+| [A aspiready]| [logo] Acme Corp v                                     (scheme)  (avatar v) |  64
+|--------------+---------------------------------------------------------------------------|
+| > Overview   |  [logo] Acme Corp                                                         |
+|   Members    |                                                                           |
+|   Settings   |  +---------------------------------------------------------------------+  |
+|              |  | Nothing here yet                                                    |  |
+|              |  | This is the home of Acme Corp. Features built on aspiready add      |  |
+|--------------|  | their pages here and in the sidebar.                                |  |
+| [<] Collapse |  +---------------------------------------------------------------------+  |
++--------------+---------------------------------------------------------------------------+
+```
+
+The active item is Violet text on a Violet 8% tint, 40 px rows. The overview is one honest empty-state card
+that explains the page to adopters; it never fakes KPIs. Under 1024 px the sidebar is a 264 px drawer opened
+from the menu button in the top bar.
+
+No-organization page (`/organizations` when the account has none; platform administrators get a secondary
+link to platform administration):
+
+```
++--------------+---------------------------------------------------------------------------+
+| [A aspiready]| Choose an organization v                               (scheme)  (avatar v) |
+|--------------+---------------------------------------------------------------------------|
+|              |  Organizations                                                            |
+|  (no items)  |  +---------------------------------------------------------------------+  |
+|              |  | You're not part of any organization yet                             |  |
+|              |  | An administrator of an organization can invite you. Open the link   |  |
+|              |  | in the invitation e-mail to join.                                   |  |
+|              |  | Go to platform administration   (platform administrators only)      |  |
+|              |  +---------------------------------------------------------------------+  |
++--------------+---------------------------------------------------------------------------+
+```
 
 ### Admin shell (platform administration)
 
 ```
 +------------+-----------------------------------------------------------------+
-| [A] aspiready | [=]  (Platform admin)   Back to app      Language v (scheme) (avatar v) |
+| [A aspiready]| (Platform admin)  <- Back to app                (scheme) (avatar v) |
 |============+=================================================================|  2 px Plum line
-| admin nav  |  Page title                                     [Primary action] |
-| ...        |  cards and tables as in the app shell                            |
+| Organizations|  Page title                                   [Primary action] |
+| Accounts   |  cards and tables as in the app shell                            |
 +------------+-----------------------------------------------------------------+
 ```
 
 Same frame as the app; it is told apart by the Plum "Platform admin" badge, a 2 px Plum line under the
-top bar and the absence of the organization switcher.
+top bar and the absence of the organization switcher. "Back to app" returns to the last used
+organization's overview (otherwise My organizations); under 768 px it is an icon with an accessible name.
 
 ### Account area
 
@@ -203,12 +284,17 @@ Signed out (sign in, passkey, TOTP, recovery):
 |              | [ Primary action           ] |              |
 |              | Secondary link               |              |
 |              +------------------------------+              |
-|               Language v      (scheme)                     |
+|              Language v   (scheme)   (centered together)   |
 +------------------------------------------------------------+
 ```
 
-Signed in (profile, security, sessions): inside the app shell; page title "Account", a horizontal tab bar
-for the account sections, cards below.
+The language selector (when the installation offers more than one language) and the appearance toggle sit
+together, centered under the card. Organization configuration, which is signed in, keeps the centered panel
+without them.
+
+Signed in (profile, preferences, security): inside the app shell; page title "Account", a horizontal tab bar
+for the account sections, cards below, left aligned within the content width. The sidebar shows the last used
+organization's items when it is still accessible.
 
 ## Signature
 

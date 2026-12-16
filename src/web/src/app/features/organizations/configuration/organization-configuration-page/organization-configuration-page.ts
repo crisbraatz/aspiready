@@ -16,10 +16,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { OrganizationResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguageCode } from '../../../../core/language/language-code';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
@@ -32,7 +28,6 @@ import {
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { OrganizationSetupNotice } from '../../organization-setup-notice';
 import { Organizations } from '../../organizations';
-import { PendingOrganizationName } from '../../pending-organization-name';
 
 type ConfigurationState = 'loading' | 'ready' | 'notFound' | 'error';
 
@@ -41,7 +36,6 @@ type ConfigurationState = 'loading' | 'ready' | 'notFound' | 'error';
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     LogoPicker,
     MatButtonModule,
     MatFormFieldModule,
@@ -60,10 +54,6 @@ export class OrganizationConfigurationPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly organizations = inject(Organizations);
   private readonly setupNotice = inject(OrganizationSetupNotice);
-  private readonly pendingName = inject(PendingOrganizationName);
-  private readonly preference = inject(LanguagePreference);
-
-  protected readonly localization = inject(LocalizationSettings);
 
   private readonly nameInput = viewChild(MatInput);
   private readonly logoPicker = viewChild(LogoPicker);
@@ -129,11 +119,6 @@ export class OrganizationConfigurationPage implements OnInit {
     this.clearLogoFailure();
   }
 
-  protected switchLanguage(code: LanguageCode): void {
-    this.pendingName.write(this.organizationId, this.name.model().name);
-    this.preference.switchLanguage(code);
-  }
-
   protected clearRateLimit(): void {
     this.rateLimitSeconds.set(null);
   }
@@ -152,7 +137,7 @@ export class OrganizationConfigurationPage implements OnInit {
     }
 
     this.organization.set(organization);
-    this.name.reset(this.pendingName.read(this.organizationId) ?? organization.name ?? '');
+    this.name.reset(organization.name ?? '');
     this.state.set('ready');
   }
 
@@ -205,7 +190,6 @@ export class OrganizationConfigurationPage implements OnInit {
 
     switch (outcome.kind) {
       case 'configured':
-        this.pendingName.clear(this.organizationId);
         await this.continueAfterConfiguration();
         return;
       case 'alreadyConfigured':
@@ -236,7 +220,7 @@ export class OrganizationConfigurationPage implements OnInit {
     }
 
     this.setupNotice.announce();
-    await this.router.navigate(['/account', 'security']);
+    await this.router.navigate(['/organizations', this.organizationId]);
   }
 
   private async refreshVersion(): Promise<void> {

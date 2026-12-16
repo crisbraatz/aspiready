@@ -103,6 +103,24 @@ html {
       outlined-container-shape: 16px,
     )
   );
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+      container-width: 264px,
+      container-background-color: var(--mat-sys-surface-container),
+      container-divider-color: transparent,
+      container-elevation-shadow: 0 24px 64px -16px
+        light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.65)),
+      content-background-color: var(--mat-sys-surface),
+      scrim-color: light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.6)),
+    )
+  );
+  @include mat.bottom-sheet-overrides(
+    (
+      container-shape: 24px,
+      container-background-color: var(--mat-sys-surface-container),
+    )
+  );
   @include mat.dialog-overrides(
     (
       container-shape: 24px,
@@ -129,6 +147,12 @@ body {
   background: light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.6));
 }
 
+.mat-bottom-sheet-container {
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  box-shadow: 0 24px 64px -16px light-dark(rgb(36 13 67 / 0.32), rgb(0 0 0 / 0.65));
+}
+
 .mat-mdc-dialog-container {
   .mat-mdc-dialog-inner-container,
   .mat-mdc-dialog-surface {
@@ -143,5 +167,30 @@ body {
     .mat-mdc-dialog-surface {
       transition-timing-function: var(--ease-exit);
     }
+  }
+}
+
+app-shell-frame .mat-drawer-transition {
+  mat-sidenav,
+  mat-sidenav-content,
+  .mat-drawer-backdrop {
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    mat-sidenav,
+    mat-sidenav-content,
+    .mat-drawer-backdrop {
+      transition: none;
+    }
+  }
+}
+
+.mat-mdc-menu-panel.organization-switcher-menu {
+  max-height: min(60dvh, 480px);
+
+  .mat-mdc-menu-item-text {
+    min-width: 0;
   }
 }

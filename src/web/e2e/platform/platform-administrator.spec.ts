@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { createInstallerAccount, openSecurity } from '../support/account-flow';
+import { createInstallerAccount } from '../support/account-flow';
 import { inviteAndAcceptNewMember, openMembers, peter } from '../support/member-flow';
 import { installerOrganizationName } from '../support/organization-flow';
 import {
@@ -13,6 +13,12 @@ import {
   replayGrantRequest,
   revokeAdministrator,
 } from '../support/platform-flow';
+import {
+  chooseFromAccountMenu,
+  expectPlatformAdministrationItem,
+  shellOf,
+  sidebarLink,
+} from '../support/shell-flow';
 
 test.describe('platform administrator role', () => {
   test.skip(
@@ -50,10 +56,7 @@ test.describe('platform administrator role', () => {
     });
     const person = device.page;
 
-    await openSecurity(person, screens);
-    await expect(
-      person.getByRole('heading', { name: platform.securityTitle, level: 2 }),
-    ).toHaveCount(0);
+    await expectPlatformAdministrationItem(person, appLocale, false);
 
     await gotoAccounts(page, screens);
     await openAccountDetail(page, peter.name);
@@ -73,10 +76,9 @@ test.describe('platform administrator role', () => {
     expect(granted.text).not.toMatch(/token=|\/invitation/u);
 
     await person.reload();
-    await expect(
-      person.getByRole('heading', { name: platform.securityTitle, level: 2 }),
-    ).toBeVisible();
-    await person.getByRole('link', { name: platform.securityAccountsLink, exact: true }).click();
+    await expectPlatformAdministrationItem(person, appLocale, true);
+    await chooseFromAccountMenu(person, appLocale, shellOf(appLocale).platformAdministration);
+    await sidebarLink(person, appLocale, shellOf(appLocale).platformAccounts).click();
     await expect(
       person.getByRole('heading', { name: platform.accountsTitle, level: 1 }),
     ).toBeVisible();
@@ -100,9 +102,7 @@ test.describe('platform administrator role', () => {
     await expect(person.getByRole('heading', { name: platform.forbiddenTitle })).toBeVisible();
     await expectNoAccessibilityViolations(person);
 
-    await openSecurity(person, screens);
-    await expect(
-      person.getByRole('heading', { name: platform.securityTitle, level: 2 }),
-    ).toHaveCount(0);
+    await person.goto(`/${appLocale}/account/security`);
+    await expectPlatformAdministrationItem(person, appLocale, false);
   });
 });

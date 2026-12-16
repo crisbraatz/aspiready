@@ -39,7 +39,7 @@
   <a panelActions mat-button routerLink="/recovery" class="w-full" i18n="@@signIn.lostAccess">
     Lost access?
   </a>
-  <app-language-selector
+  <app-signed-out-controls
     panelFooter
     [mode]="localization.mode()"
     (languageChange)="preference.switchLanguage($event)"

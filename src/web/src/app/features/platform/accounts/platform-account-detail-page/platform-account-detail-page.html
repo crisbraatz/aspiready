@@ -1,37 +1,34 @@
-<app-account-panel width="wide">
+<app-shell-page width="wide">
   @let currentState = state();
   @if (currentState === 'ready') {
     @if (account(); as current) {
-      <app-platform-header section="accounts">
-        <a
-          platformBack
-          routerLink="/platform/accounts"
-          class="self-start text-sm/5 font-medium text-primary"
-          i18n="@@platform.account.back"
-        >
-          Back to accounts
-        </a>
-        <div class="flex min-w-0 items-center gap-4">
-          <app-avatar size="large" [name]="current.name" [photoUrl]="photoUrl()" />
-          <div class="flex min-w-0 flex-col gap-1">
-            <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
-              {{ current.name }}
-            </h1>
-            <p class="m-0 min-w-0 text-base/6 break-words text-muted">
-              @for (part of emailParts(); track $index) {
-                <span>{{ part }}</span><wbr />
-              }
-            </p>
-            @if (current.isPlatformAdministrator) {
-              <div class="flex flex-wrap items-center gap-2">
-                <app-chip tone="secondary" i18n="@@platform.account.administratorChip"
-                  >Platform administrator</app-chip
-                >
-              </div>
+      <a
+        routerLink="/platform/accounts"
+        class="self-start text-sm/5 font-medium text-primary"
+        i18n="@@platform.account.back"
+      >
+        Back to accounts
+      </a>
+      <div class="flex min-w-0 items-center gap-4">
+        <app-avatar size="large" [name]="current.name" [photoUrl]="photoUrl()" />
+        <div class="flex min-w-0 flex-col gap-1">
+          <h1 appFocusOnRender class="m-0 text-2xl/8 font-bold tracking-[-0.015em] break-words">
+            {{ current.name }}
+          </h1>
+          <p class="m-0 min-w-0 text-base/6 break-words text-muted">
+            @for (part of emailParts(); track $index) {
+              <span>{{ part }}</span><wbr />
             }
-          </div>
+          </p>
+          @if (current.isPlatformAdministrator) {
+            <div class="flex flex-wrap items-center gap-2">
+              <app-chip tone="secondary" i18n="@@platform.account.administratorChip"
+                >Platform administrator</app-chip
+              >
+            </div>
+          }
         </div>
-      </app-platform-header>
+      </div>
       <div role="status" class="empty:hidden">
         @if (messageText(); as text) {
           <p class="m-0 text-sm/5 text-success">{{ text }}</p>
@@ -216,9 +213,4 @@
   } @else {
     <app-platform-page-state [state]="currentState" subject="account" (retry)="load()" />
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>

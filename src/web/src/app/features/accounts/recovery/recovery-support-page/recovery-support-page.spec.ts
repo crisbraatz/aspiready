@@ -90,7 +90,7 @@ describe('RecoverySupportPage', () => {
   it('shows no notice when the person opens the screen from the proof step', async () => {
     const { element } = await render();
 
-    expect(element.querySelector('[role="status"]')).toBeNull();
+    expect(element.querySelector('section [role="status"]')).toBeNull();
   });
 
   it('offers a link back to the sign-in', async () => {

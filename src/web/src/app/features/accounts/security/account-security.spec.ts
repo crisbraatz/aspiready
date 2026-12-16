@@ -150,23 +150,9 @@ describe('AccountSecurity', () => {
     expect(service.result()).toEqual({ kind: 'failed', problemCode: 'antiforgery.invalid' });
   });
 
-  it('signs out', async () => {
-    const signingOut = service.signOut();
-    controller
-      .expectOne('/api/auth/sign-out')
-      .flush(null, { status: 204, statusText: 'No Content' });
+  it('reports a failure raised by another service', () => {
+    service.reportFailure('problem.generic');
 
-    expect(await signingOut).toBe(true);
-  });
-
-  it('keeps the page when signing out fails', async () => {
-    const signingOut = service.signOut();
-    controller
-      .expectOne('/api/auth/sign-out')
-      .flush({ code: 'problem.generic' }, { status: 500, statusText: 'Error' });
-
-    expect(await signingOut).toBe(false);
     expect(service.result()).toEqual({ kind: 'failed', problemCode: 'problem.generic' });
-    expect(service.pending()).toBeNull();
   });
 });

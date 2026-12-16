@@ -1,4 +1,4 @@
-<app-account-panel width="wide">
+<app-shell-page width="wide">
   @let currentState = state();
   @switch (currentState) {
     @case ('loading') {
@@ -173,9 +173,4 @@
     }
     @default never;
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>

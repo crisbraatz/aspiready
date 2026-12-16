@@ -14,21 +14,18 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { MemberDetailResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { accountPhotoUrl } from '../../../../shared/account-photo/account-photo-url';
 import { Avatar } from '../../../../shared/avatar/avatar';
 import { Chip } from '../../../../shared/chip/chip';
+import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
+import { isAdministrator, roleLabel } from '../../../../shared/member-role/member-role';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { BlockMemberDialog } from '../block-member-dialog/block-member-dialog';
 import { ChangeRoleDialog } from '../change-role-dialog/change-role-dialog';
-import { isAdministrator, roleLabel } from '../member-role';
-import { MemberDialogData, MembershipDialogResult } from '../membership-dialog';
-import { openDialog } from '../../../../shared/dialog/open-dialog';
-import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { Members } from '../members';
+import { MemberDialogData, MembershipDialogResult } from '../membership-dialog';
 import { RemoveMemberDialog } from '../remove-member-dialog/remove-member-dialog';
 
 type DetailState = 'loading' | 'ready' | 'memberGone' | 'error';
@@ -37,14 +34,13 @@ type DetailMessage = 'roleChanged' | 'blocked' | 'unblocked';
 
 @Component({
   imports: [
-    AccountPanel,
     Avatar,
     Chip,
     FocusOnRender,
-    LanguageSelector,
     MatButtonModule,
     MatProgressBarModule,
     RouterLink,
+    ShellPage,
   ],
   selector: 'app-member-detail-page',
   templateUrl: './member-detail-page.html',
@@ -58,8 +54,6 @@ export class MemberDetailPage implements OnInit {
   private readonly notice = inject(OrganizationAccessNotice);
   private readonly date = new Intl.DateTimeFormat(inject(LOCALE_ID), { dateStyle: 'medium' });
 
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
   protected readonly organizationId = this.route.snapshot.paramMap.get('organizationId') ?? '';
   protected readonly accountId = this.route.snapshot.paramMap.get('accountId') ?? '';
   protected readonly membersLink = ['/organizations', this.organizationId, 'members'];

@@ -13,7 +13,10 @@
     [attr.role]="label() === '' ? null : 'img'"
     [attr.aria-label]="label() === '' ? null : label()"
     [attr.aria-hidden]="label() === '' ? 'true' : null"
+    [attr.data-initials]="initials()"
   >
-    <span aria-hidden="true">{{ initials() }}</span>
+    @if (!named()) {
+      <app-icon name="apartment" />
+    }
   </span>
 }

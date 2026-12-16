@@ -109,7 +109,8 @@ feature that first uses them adds them at this version.
   `IHostApplicationBuilder` extensions in `Core/Infrastructure`, shared by Api and Worker (ADR 0002).
 - **Frontend**: `src/app/features/<area>/<capability>/`, `core/`, `shared/` and `api/generated/` (Orval,
   never hand-edited); lazy routes per area; signals and feature services, no state library; Signal Forms
-  (ADR 0016).
+  (ADR 0016). Sidebar items come from a navigation registry filled by `provideNavigation(...)` in each feature
+  (ADR 0026, README "Add navigation items").
 - **Comment policy**: zero comments in code in every project and in the frontend. The only exception is XML
   documentation on Api Minimal API handlers and request/response contracts, which feeds OpenAPI and Scalar
   (ADR 0020).
@@ -145,6 +146,7 @@ feature that first uses them adds them at this version.
 | Members and roles: member invitations, roles, block and remove | [features/members-and-roles.md](features/members-and-roles.md) | 2026-12-09 |
 | Platform administration: accounts, platform administrators and organization suspension | [features/platform-administration.md](features/platform-administration.md) | 2026-12-09 |
 | Profile and account: name, photo, preferences, e-mail change and account deletion | [features/profile-and-account.md](features/profile-and-account.md) | 2026-12-14 |
+| Landing and the app, admin and account shells | [features/landing-and-shells.md](features/landing-and-shells.md) | 2026-12-16 |
 
 ## Pending
 
@@ -166,10 +168,8 @@ None (`warningsBaseline` is null).
    secrets, because the key ring lives in the same database (ADR 0022).
 4. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
    only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
-5. The language selector sits left-aligned under the card while the `.tailor/design.md` wireframe centers
-   it; align both when the shells are built. Account → Profile is the provisional signed-in destination
-   until the app shell exists. Signed-in Members and Platform pages still show the selector, which changes
-   only the local locale (the account language wins at the next sign-in); hide it for signed-in people.
+5. The bottom sheet on the landing (under 768 px) uses Material's default enter and exit timing, not the motion
+   tokens.
 6. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
    registry mirror or authenticated pulls if they appear.
 7. Mailpit is local only and its UI is protected by basic auth (`aspiready` plus a persisted generated
@@ -201,7 +201,8 @@ None (`warningsBaseline` is null).
     filtered runs (also on the previous commit) and passes in the full run; `TotpEnrollmentTests` once answered 500
     instead of 403 under load. Broad filtered runs can exhaust local ephemeral ports (`Can't assign requested
     address`).
-21. Replace the provisional Security entry to the platform pages with the admin shell navigation.
+21. Flaky e2e under load, each passed on rerun: `shell/keyboard.spec.ts` (one race fixed) and an axe contrast
+    failure on error text in `initial-organization`; find the causes if they recur.
 22. A pending invitation to an address without an account can be claimed through an e-mail change by whoever
     controls that mailbox; the invitation then fails as invalid. Decide whether e-mail change should refuse
     addresses with pending invitations.
@@ -210,9 +211,7 @@ None (`warningsBaseline` is null).
     E2E_MAILPIT_PORT=18025` (the local Aspire stack holds 443), with `E2E_BASE_URL=https://localhost:8443` and
     `E2E_MAILPIT_URL=http://localhost:18025` for Playwright.
 
-Foundation capabilities to deliver, in this order, each through `tailor-add-feature`:
-
-1. Landing and the app, admin and account shells, built from `.tailor/design.md` with screen approval.
+The foundation capabilities are delivered; the next features are product features built on the shells.
 
 ## History
 
@@ -224,3 +223,4 @@ Foundation capabilities to deliver, in this order, each through `tailor-add-feat
 - 2026-12-09 · tailor-add-feature · members and roles: member invitations, roles, block and remove
 - 2026-12-09 · tailor-add-feature · platform administration: accounts, platform administrators and organization suspension
 - 2026-12-14 · tailor-add-feature · profile and account: name, photo, preferences, e-mail change and account deletion (with a .NET 10.0.16 security patch)
+- 2026-12-16 · tailor-add-feature · landing and the app, admin and account shells (navigation registry, ADR 0026)

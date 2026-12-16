@@ -18,34 +18,30 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { MyOrganizationResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { Chip } from '../../../../shared/chip/chip';
+import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
+import { isAdministrator, roleLabel } from '../../../../shared/member-role/member-role';
+import { MemberRow } from '../../../../shared/member-row/member-row';
+import { emailParts } from '../../../../shared/member-row/member-row-data';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
 import { Pager } from '../../../../shared/pager/pager';
 import {
   defaultRetrySeconds,
   RateLimitNotice,
 } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
+import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { Organizations } from '../../organizations';
 import { CancelMemberInvitationDialog } from '../cancel-member-invitation-dialog/cancel-member-invitation-dialog';
 import { ChangeInvitationEmailDialog } from '../change-invitation-email-dialog/change-invitation-email-dialog';
 import { InvitationTarget } from '../invitation-target';
 import { InviteMemberDialog } from '../invite-member-dialog/invite-member-dialog';
-import { MemberRow } from '../../../../shared/member-row/member-row';
-import { emailParts } from '../../../../shared/member-row/member-row-data';
 import { toMemberRow } from '../member-row-data';
-import { isAdministrator, roleLabel } from '../member-role';
-import { InvitationDialogResult } from '../membership-dialog';
-import { openDialog } from '../../../../shared/dialog/open-dialog';
-import { OrganizationAccessNotice } from '../../organization-access-notice';
 import {
   MemberLoad,
   Members,
@@ -53,6 +49,7 @@ import {
   MembersList,
   PendingInvitationsPage,
 } from '../members';
+import { InvitationDialogResult } from '../membership-dialog';
 
 type PageState = 'loading' | 'ready' | 'error';
 
@@ -64,10 +61,8 @@ function isLostAccess(result: InvitationDialogResult | undefined): boolean {
 
 @Component({
   imports: [
-    AccountPanel,
     Chip,
     FocusOnRender,
-    LanguageSelector,
     MemberRow,
     MatButtonModule,
     MatMenuModule,
@@ -75,7 +70,7 @@ function isLostAccess(result: InvitationDialogResult | undefined): boolean {
     OrganizationLogo,
     Pager,
     RateLimitNotice,
-    RouterLink,
+    ShellPage,
   ],
   selector: 'app-members-page',
   templateUrl: './members-page.html',
@@ -91,8 +86,6 @@ export class MembersPage implements OnInit {
   private readonly members = inject(Members);
   private readonly notice = inject(OrganizationAccessNotice);
   private readonly locale = inject(LOCALE_ID);
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
 
   private readonly dateTime = new Intl.DateTimeFormat(this.locale, {
     dateStyle: 'medium',

@@ -236,3 +236,7 @@ All routes require authorization and antiforgery, answer `Cache-Control: no-stor
   the status filter and column; `dialogConfig` moved to `shared/dialog/` so `shared/` imports nothing from `features/`;
   `DateTimePipe` returns an empty string for an invalid date.
 - **Screens** were approved by the user on the pt-BR light 1440 captures.
+
+## Later changes
+
+- 2026-12-16, [landing and shells](landing-and-shells.md): the Security Platform section and `platform-header` were replaced by the admin shell (`/platform`, sidebar Organizations and Accounts, Back to app) and the avatar menu entry; AC14's links now live there.

@@ -9,9 +9,10 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { ProfileResponse } from '../../../../api/generated/model';
+import { CurrentAccount } from '../../../../core/session/current-account';
+import { ImageFunnel } from '../../../../shared/image-funnel/image-funnel';
 import { ChangeEmailDialog } from '../change-email-dialog/change-email-dialog';
 import { DeleteAccountDialog } from '../delete-account-dialog/delete-account-dialog';
-import { ImageFunnel } from '../../../../shared/image-funnel/image-funnel';
 import { ChangeNameOutcome, PhotoOutcome, Profile, ProfileLoad } from '../profile';
 import { ProfilePage } from './profile-page';
 
@@ -30,6 +31,7 @@ describe('ProfilePage', () => {
   let changeName: Mock<(name: string, version: number | string) => Promise<ChangeNameOutcome>>;
   let uploadPhoto: Mock<(photo: Blob, version: number | string) => Promise<PhotoOutcome>>;
   let removePhoto: Mock<(version: number | string) => Promise<PhotoOutcome>>;
+  let reloadAccount: Mock<() => Promise<void>>;
   let openEmailDialog: Mock<(component: unknown) => { afterClosed: () => unknown }>;
   const processed = {
     blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }),
@@ -44,12 +46,14 @@ describe('ProfilePage', () => {
     uploadPhoto = vi.fn(() => Promise.resolve({ kind: 'saved' }));
     removePhoto = vi.fn(() => Promise.resolve({ kind: 'saved' }));
     openEmailDialog = vi.fn(() => ({ afterClosed: () => of(true) }));
+    reloadAccount = vi.fn(() => Promise.resolve());
   });
 
   async function render(): Promise<{ element: HTMLElement; loader: HarnessLoader }> {
     TestBed.configureTestingModule({
       providers: [
         { provide: Profile, useValue: { load, changeName, uploadPhoto, removePhoto } },
+        { provide: CurrentAccount, useValue: { reload: reloadAccount } },
         { provide: MatDialog, useValue: { open: openEmailDialog } },
         { provide: ImageFunnel, useValue: { process: vi.fn(() => Promise.resolve(processed)) } },
       ],
@@ -95,7 +99,9 @@ describe('ProfilePage', () => {
     expect(element.querySelector('h2')?.textContent.trim()).toBe('Identity');
     expect(await (await loader.getHarness(MatInputHarness)).getValue()).toBe('Ana Souza');
     expect(element.querySelector('dd')?.textContent.trim()).toBe('ana@example.test');
-    expect(element.querySelector('app-avatar')?.textContent.trim()).toBe('AS');
+    expect(element.querySelector('app-avatar [data-initials]')?.getAttribute('data-initials')).toBe(
+      'AS',
+    );
   });
 
   it('opens the e-mail change dialog from the Change e-mail button', async () => {
@@ -118,7 +124,6 @@ describe('ProfilePage', () => {
     expect(sections).toHaveLength(2);
     expect(danger?.querySelector('h2')?.textContent.trim()).toBe('Delete account');
     expect(danger?.querySelector('h2')?.classList).toContain('text-error');
-    expect(danger?.className).toContain('mt-6');
     expect(danger?.textContent).toContain("This can't be undone.");
     expect(danger?.querySelector('button')?.className).toContain('--mat-sys-error');
     expect(sections[0].className).not.toContain('error');
@@ -149,6 +154,7 @@ describe('ProfilePage', () => {
       expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe('E-mail changed.');
     });
     expect(load).toHaveBeenCalledTimes(2);
+    expect(reloadAccount).toHaveBeenCalledOnce();
     expect(element.querySelector('dd')?.textContent.trim()).toBe('new@example.test');
   });
 
@@ -159,6 +165,7 @@ describe('ProfilePage', () => {
     await (await loader.getHarness(MatButtonHarness.with({ text: 'Change e-mail' }))).click();
 
     expect(load).toHaveBeenCalledOnce();
+    expect(reloadAccount).not.toHaveBeenCalled();
     expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe('');
   });
 
@@ -173,6 +180,7 @@ describe('ProfilePage', () => {
 
     expect(changeName).toHaveBeenCalledExactlyOnceWith('Ana Maria', 3);
     expect(load).toHaveBeenCalledTimes(2);
+    expect(reloadAccount).toHaveBeenCalledOnce();
     expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe('Name saved.');
     expect(await (await loader.getHarness(MatInputHarness)).getValue()).toBe('Ana Maria');
   });
@@ -295,7 +303,11 @@ describe('ProfilePage', () => {
     const withoutPhoto = await render();
 
     expect(withoutPhoto.element.querySelector('app-photo-picker img')).toBeNull();
-    expect(withoutPhoto.element.querySelector('app-avatar')?.textContent.trim()).toBe('AS');
+    expect(
+      withoutPhoto.element
+        .querySelector('app-avatar [data-initials]')
+        ?.getAttribute('data-initials'),
+    ).toBe('AS');
 
     TestBed.resetTestingModule();
     load.mockResolvedValue({ kind: 'loaded', profile: { ...profile, photoVersion: 'abc' } });
@@ -320,6 +332,7 @@ describe('ProfilePage', () => {
 
     expect(uploadPhoto).toHaveBeenCalledExactlyOnceWith(processed.blob, 3);
     expect(load).toHaveBeenCalledTimes(2);
+    expect(reloadAccount).toHaveBeenCalledOnce();
     expect(element.querySelector('app-photo-picker img')?.getAttribute('src')).toBe(
       '/api/accounts/0193/photo?v=new',
     );
@@ -333,6 +346,7 @@ describe('ProfilePage', () => {
     await (await loader.getHarness(MatButtonHarness.with({ text: 'Remove' }))).click();
 
     expect(removePhoto).toHaveBeenCalledExactlyOnceWith(3);
+    expect(reloadAccount).toHaveBeenCalledOnce();
     expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe('Photo removed.');
     expect(element.querySelector('app-photo-picker img')).toBeNull();
   });

@@ -239,3 +239,7 @@ organization and member from the session.
 - **Security link**: one active organization opens its Members page, several open `/organizations`, none hides it.
   es `organizations.settingsLabel` was corrected to "Ajustes de".
 - **Screens** were approved by the user on the pt-BR light 1440 captures.
+
+## Later changes
+
+- 2026-12-16, [landing and shells](landing-and-shells.md): accepting a member invitation lands on the organization overview instead of Members.

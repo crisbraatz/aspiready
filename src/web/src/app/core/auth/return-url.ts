@@ -1,5 +1,3 @@
-export const defaultReturnUrl = '/account/security';
-
 export function toReturnUrl(value: unknown): string | null {
   if (typeof value !== 'string' || !value.startsWith('/')) {
     return null;
@@ -10,10 +8,6 @@ export function toReturnUrl(value: unknown): string | null {
   }
 
   return value;
-}
-
-export function resolveReturnUrl(value: unknown): string {
-  return toReturnUrl(value) ?? defaultReturnUrl;
 }
 
 function hasControlCharacter(value: string): boolean {

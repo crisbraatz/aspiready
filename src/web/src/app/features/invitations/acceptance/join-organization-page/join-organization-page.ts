@@ -12,11 +12,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
-import { roleLabel } from '../../../organizations/members/member-role';
+import { roleLabel } from '../../../../shared/member-role/member-role';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { InvitationAcceptance } from '../invitation-acceptance';
 
 type JoinState = 'checking' | 'signedOut' | 'ready' | 'wrongAccount' | 'error';
@@ -29,10 +29,10 @@ function normalizedEmail(email: string): string {
   imports: [
     AccountPanel,
     FocusOnRender,
-    LanguageSelector,
     MatButtonModule,
     MatProgressBarModule,
     RouterLink,
+    SignedOutControls,
   ],
   selector: 'app-join-organization-page',
   templateUrl: './join-organization-page.html',
@@ -81,11 +81,11 @@ export class JoinOrganizationPage implements OnInit {
 
     switch (outcome.kind) {
       case 'joined':
-        await this.router.navigate([
-          '/organizations',
-          outcome.organizationId,
-          member ? 'members' : 'configure',
-        ]);
+        await this.router.navigate(
+          member
+            ? ['/organizations', outcome.organizationId]
+            : ['/organizations', outcome.organizationId, 'configure'],
+        );
         break;
       case 'wrongAccount':
         this.state.set('wrongAccount');

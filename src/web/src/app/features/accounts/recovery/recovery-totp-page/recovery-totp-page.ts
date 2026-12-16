@@ -19,12 +19,12 @@ import { Router } from '@angular/router';
 
 import { ProblemCode, problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { focusHeadingAfterRender } from '../../../../shared/focus-on-render/focus-heading-after-render';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { TotpEnrollmentDetails } from '../../../../shared/totp-enrollment/totp-enrollment-details';
@@ -40,12 +40,12 @@ type TotpStep = 'loading' | 'ready' | 'submitting' | 'finishing' | 'incomplete' 
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
     RateLimitNotice,
+    SignedOutControls,
     StepProgress,
     TotpEnrollmentDetails,
   ],

@@ -7,7 +7,7 @@ import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { DeviceSessionResponse, MyOrganizationResponse } from '../../../../api/generated/model';
-import { OrganizationSetupNotice } from '../../../organizations/organization-setup-notice';
+import { SignOut, SignOutOutcome } from '../../../../core/auth/sign-out';
 import { Organizations } from '../../../organizations/organizations';
 import { AccountSecurity, SecurityResult, SecurityState } from '../account-security';
 import { RecoveryKeyDialogs } from '../recovery-key-dialogs';
@@ -36,7 +36,8 @@ describe('SecurityPage', () => {
   const refresh = vi.fn<() => Promise<void>>();
   const endSession = vi.fn<(id: string) => Promise<void>>();
   const endOtherSessions = vi.fn<() => Promise<void>>();
-  const signOut = vi.fn<() => Promise<boolean>>();
+  const signOut = vi.fn<() => Promise<SignOutOutcome>>();
+  const reportFailure = vi.fn<(problemCode: string) => void>();
   const enable = vi.fn<() => Promise<boolean>>();
   const disable = vi.fn<() => Promise<boolean>>();
   const regenerate = vi.fn<() => Promise<boolean>>();
@@ -55,7 +56,6 @@ describe('SecurityPage', () => {
       sessions?: DeviceSessionResponse[];
       result?: SecurityResult;
       pending?: string;
-      organizationConfigured?: boolean;
       organizations?: readonly MyOrganizationResponse[] | null;
     } = {},
   ): Promise<{
@@ -87,9 +87,10 @@ describe('SecurityPage', () => {
             refresh,
             endSession,
             endOtherSessions,
-            signOut,
+            reportFailure,
           },
         },
+        { provide: SignOut, useValue: { run: signOut, pending: signal(false) } },
         {
           provide: Organizations,
           useValue: { list: () => Promise.resolve(options.organizations ?? []) },
@@ -98,10 +99,6 @@ describe('SecurityPage', () => {
         { provide: RecoveryKeyDialogs, useValue: { regenerate } },
       ],
     });
-    if (options.organizationConfigured === true) {
-      TestBed.inject(OrganizationSetupNotice).announce();
-    }
-
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(SecurityPage);
     await fixture.whenStable();
@@ -116,21 +113,6 @@ describe('SecurityPage', () => {
   async function button(loader: HarnessLoader, text: string | RegExp): Promise<MatButtonHarness> {
     return loader.getHarness(MatButtonHarness.with({ text }));
   }
-
-  it('announces once that the organization was configured', async () => {
-    const { element } = await render({ organizationConfigured: true });
-
-    expect(element.querySelector('[role="status"]')?.textContent.trim()).toBe(
-      'Organization configured.',
-    );
-    expect(TestBed.inject(OrganizationSetupNotice).take()).toBe(false);
-  });
-
-  it('shows no organization notice by default', async () => {
-    const { element } = await render();
-
-    expect(element.textContent).not.toContain('Organization configured.');
-  });
 
   const sole: MyOrganizationResponse = {
     organizationId: 'org-1',
@@ -196,49 +178,13 @@ describe('SecurityPage', () => {
     expect(link?.getAttribute('href')).toBe('/organizations');
   });
 
-  it('shows platform administrators a Platform section linking organizations and accounts', async () => {
+  it('has no Platform section, even for platform administrators', async () => {
     const { element } = await render({
       summary: {
         name: 'Ana',
         email: 'ana@example.test',
         totpEnabled: false,
         isPlatformAdministrator: true,
-      },
-    });
-
-    const section = element.querySelector('section[aria-labelledby="security-platform-title"]');
-    const links = Array.from(section?.querySelectorAll('a') ?? []).map((anchor) => [
-      anchor.textContent.trim(),
-      anchor.getAttribute('href'),
-    ]);
-
-    expect(section?.querySelector('h2')?.textContent.trim()).toBe('Platform');
-    expect(links).toEqual([
-      ['Organizations', '/platform/organizations'],
-      ['Accounts', '/platform/accounts'],
-    ]);
-  });
-
-  it('no longer lists the platform organizations among the organization links', async () => {
-    const { element } = await render({
-      summary: {
-        name: 'Ana',
-        email: 'ana@example.test',
-        totpEnabled: false,
-        isPlatformAdministrator: true,
-      },
-    });
-
-    expect(element.textContent).not.toContain('Platform organizations');
-  });
-
-  it('hides the Platform section from other accounts', async () => {
-    const { element } = await render({
-      summary: {
-        name: 'Ana',
-        email: 'ana@example.test',
-        totpEnabled: false,
-        isPlatformAdministrator: false,
       },
     });
 
@@ -551,22 +497,23 @@ describe('SecurityPage', () => {
   });
 
   describe('sign out', () => {
-    it('opens the sign-in page after signing out', async () => {
-      signOut.mockResolvedValue(true);
-      const { loader, navigate } = await render();
+    it('signs out through the shared sign-out', async () => {
+      signOut.mockResolvedValue({ kind: 'signedOut' });
+      const { loader } = await render();
 
       await (await button(loader, 'Sign out')).click();
 
-      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/sign-in']);
+      expect(signOut).toHaveBeenCalledOnce();
+      expect(reportFailure).not.toHaveBeenCalled();
     });
 
-    it('stays on the page when signing out failed', async () => {
-      signOut.mockResolvedValue(false);
-      const { loader, navigate } = await render();
+    it('shows the failure when signing out failed', async () => {
+      signOut.mockResolvedValue({ kind: 'failed', problemCode: 'problem.generic' });
+      const { loader } = await render();
 
       await (await button(loader, 'Sign out')).click();
 
-      expect(navigate).not.toHaveBeenCalled();
+      expect(reportFailure).toHaveBeenCalledExactlyOnceWith('problem.generic');
     });
   });
 

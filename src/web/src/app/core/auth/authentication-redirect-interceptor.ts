@@ -1,17 +1,11 @@
-import {
-  HttpContextToken,
-  HttpErrorResponse,
-  HttpInterceptorFn,
-  HttpRequest,
-} from '@angular/common/http';
-import { inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
+import { SessionReset } from '../session/session-reset';
 import { toReturnUrl } from './return-url';
-
-export const skipAuthenticationRedirect = new HttpContextToken<boolean>(() => false);
+import { skipAuthenticationRedirect } from './skip-authentication-redirect';
 
 const protectedPaths = [
   '/api/account',
@@ -22,24 +16,39 @@ const protectedPaths = [
 
 export const authenticationRedirectInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
-  const dialog = inject(MatDialog);
+  const injector = inject(Injector);
+  const sessionReset = inject(SessionReset);
 
   return next(request).pipe(
     catchError((error: unknown) => {
       if (isAuthenticationRequired(request, error) && !router.url.startsWith('/sign-in')) {
-        const returnUrl = toReturnUrl(router.url);
-
-        dialog.closeAll();
-
-        void router.navigate(['/sign-in'], {
-          queryParams: returnUrl === null ? {} : { returnUrl },
-        });
+        void redirectToSignIn(router, injector, sessionReset);
       }
 
       return throwError(() => error);
     }),
   );
 };
+
+async function redirectToSignIn(
+  router: Router,
+  injector: Injector,
+  sessionReset: SessionReset,
+): Promise<void> {
+  const returnUrl = toReturnUrl(router.url);
+
+  sessionReset.clear();
+  await closeDialogsLazily(injector).catch(() => undefined);
+  await router.navigate(['/sign-in'], {
+    queryParams: returnUrl === null ? {} : { returnUrl },
+  });
+}
+
+async function closeDialogsLazily(injector: Injector): Promise<void> {
+  const { MatDialog } = await import('@angular/material/dialog');
+
+  injector.get(MatDialog).closeAll();
+}
 
 function isAuthenticationRequired(request: HttpRequest<unknown>, error: unknown): boolean {
   if (request.context.get(skipAuthenticationRedirect)) {

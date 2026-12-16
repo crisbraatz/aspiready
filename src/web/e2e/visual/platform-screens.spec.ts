@@ -2,6 +2,7 @@ import { type Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures';
 import { createInstallerAccount, openSecurity, signInWithPasskey } from '../support/account-flow';
+import { markPng } from '../support/images';
 import {
   acceptAsNewPerson,
   chooseLogoFile,
@@ -12,8 +13,8 @@ import {
   openOrganizationInvitation,
   openPlatformOrganizations,
 } from '../support/organization-flow';
-import { markPng } from '../support/images';
 import { captureAllSizes, prepareScreensFolder } from '../support/screens';
+import { openSettings } from '../support/shell-flow';
 
 const rateLimitSeconds = 600;
 const listPattern = '**/api/platform/organizations?*';
@@ -67,7 +68,7 @@ test('@visual platform and join screens in every state', async ({
   const installerInvitation = await mailbox.latestInvitationLink();
 
   await createInstallerAccount({ page, context, mailbox, virtualAuthenticator, ...screens });
-  await page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+  await openSettings(page, appLocale);
   await chooseLogoFile(page, markPng(160, 160));
   await expect(page.getByText(organization.settingsLogoSaved)).toBeVisible();
 

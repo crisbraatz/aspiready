@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="es">
   <file id="ngi18n" original="ng.template">
+    <unit id="shell.accountMenu.dismiss">
+      <notes>
+        <note category="location">src/app/core/account-preferences/account-appearance.ts:60</note>
+        <note category="location">src/app/core/layout/account-menu/account-menu.ts:42</note>
+      </notes>
+      <segment>
+        <source>Dismiss</source>
+        <target>Descartar</target>
+      </segment>
+    </unit>
     <unit id="problem.generic">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:2</note>
@@ -660,16 +670,26 @@
     </unit>
     <unit id="common.language.label">
       <notes>
-        <note category="location">src/app/core/language/language-selector.html:3,4</note>
+        <note category="location">src/app/core/language/language-selector.html:41,43</note>
+        <note category="location">src/app/core/language/language-selector.html:63,64</note>
       </notes>
       <segment>
         <source>Language</source>
         <target>Idioma</target>
       </segment>
     </unit>
+    <unit id="common.language.menuLabel">
+      <notes>
+        <note category="location">src/app/core/language/language-selector.ts:48</note>
+      </notes>
+      <segment>
+        <source>Language: <ph id="0" equiv="name" disp="name"/></source>
+        <target>Idioma: <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
     <unit id="common.language.en">
       <notes>
-        <note category="location">src/app/core/language/language-selector.ts:54</note>
+        <note category="location">src/app/core/language/language-selector.ts:67</note>
       </notes>
       <segment>
         <source>English</source>
@@ -678,7 +698,7 @@
     </unit>
     <unit id="common.language.ptBR">
       <notes>
-        <note category="location">src/app/core/language/language-selector.ts:56</note>
+        <note category="location">src/app/core/language/language-selector.ts:69</note>
       </notes>
       <segment>
         <source>Português (Brasil)</source>
@@ -687,25 +707,209 @@
     </unit>
     <unit id="common.language.es">
       <notes>
-        <note category="location">src/app/core/language/language-selector.ts:58</note>
+        <note category="location">src/app/core/language/language-selector.ts:71</note>
       </notes>
       <segment>
         <source>Español</source>
         <target>Español</target>
       </segment>
     </unit>
-    <unit id="account.title">
+    <unit id="shell.accountMenu.label">
       <notes>
-        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:5,7</note>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:5,6</note>
       </notes>
       <segment>
-        <source>Account</source>
+        <source>Account menu</source>
+        <target>Menú de la cuenta</target>
+      </segment>
+    </unit>
+    <unit id="shell.accountMenu.profile">
+      <notes>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:24,27</note>
+      </notes>
+      <segment>
+        <source>Profile</source>
+        <target>Perfil</target>
+      </segment>
+    </unit>
+    <unit id="shell.accountMenu.preferences">
+      <notes>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:30,33</note>
+      </notes>
+      <segment>
+        <source>Preferences</source>
+        <target>Preferencias</target>
+      </segment>
+    </unit>
+    <unit id="shell.accountMenu.security">
+      <notes>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:36,39</note>
+      </notes>
+      <segment>
+        <source>Security</source>
+        <target>Seguridad</target>
+      </segment>
+    </unit>
+    <unit id="shell.accountMenu.platform">
+      <notes>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:43,47</note>
+      </notes>
+      <segment>
+        <source>Platform administration</source>
+        <target>Administración de la plataforma</target>
+      </segment>
+    </unit>
+    <unit id="shell.accountMenu.signOut">
+      <notes>
+        <note category="location">src/app/core/layout/account-menu/account-menu.html:50,53</note>
+      </notes>
+      <segment>
+        <source>Sign out</source>
+        <target>Cerrar sesión</target>
+      </segment>
+    </unit>
+    <unit id="shell.admin.badge">
+      <notes>
+        <note category="location">src/app/core/layout/admin-shell/admin-shell.html:6,7</note>
+      </notes>
+      <segment>
+        <source>Platform admin</source>
+        <target>Administración de la plataforma</target>
+      </segment>
+    </unit>
+    <unit id="shell.admin.badgeShort">
+      <notes>
+        <note category="location">src/app/core/layout/admin-shell/admin-shell.html:7,10</note>
+      </notes>
+      <segment>
+        <source>Admin</source>
+        <target>Admin</target>
+      </segment>
+    </unit>
+    <unit id="shell.admin.back">
+      <notes>
+        <note category="location">src/app/core/layout/admin-shell/admin-shell.html:14,17</note>
+      </notes>
+      <segment>
+        <source>Back to app</source>
+        <target>Volver a la app</target>
+      </segment>
+    </unit>
+    <unit id="shell.switcher.choose">
+      <notes>
+        <note category="location">src/app/core/layout/organization-switcher/organization-switcher.html:17,19</note>
+        <note category="location">src/app/core/layout/organization-switcher/organization-switcher.ts:37</note>
+      </notes>
+      <segment>
+        <source>Choose an organization</source>
+        <target>Elige una organización</target>
+      </segment>
+    </unit>
+    <unit id="shell.switcher.all">
+      <notes>
+        <note category="location">src/app/core/layout/organization-switcher/organization-switcher.html:52,55</note>
+      </notes>
+      <segment>
+        <source>All organizations</source>
+        <target>Todas las organizaciones</target>
+      </segment>
+    </unit>
+    <unit id="shell.switcher.current">
+      <notes>
+        <note category="location">src/app/core/layout/organization-switcher/organization-switcher.ts:38</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/>, switch organization</source>
+        <target><ph id="0" equiv="name" disp="name"/>, cambiar de organización</target>
+      </segment>
+    </unit>
+    <unit id="shell.switcher.unnamed">
+      <notes>
+        <note category="location">src/app/core/layout/organization-switcher/organization-switcher.ts:50</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+        <target>Aún sin nombre</target>
+      </segment>
+    </unit>
+    <unit id="shell.drawer.label">
+      <notes>
+        <note category="location">src/app/core/layout/shell-frame/shell-frame.html:6,8</note>
+      </notes>
+      <segment>
+        <source>Navigation</source>
+        <target>Navegación</target>
+      </segment>
+    </unit>
+    <unit id="shell.sidebar.close">
+      <notes>
+        <note category="location">src/app/core/layout/sidebar/sidebar.html:16,17</note>
+      </notes>
+      <segment>
+        <source>Close navigation</source>
+        <target>Cerrar navegación</target>
+      </segment>
+    </unit>
+    <unit id="shell.sidebar.label">
+      <notes>
+        <note category="location">src/app/core/layout/sidebar/sidebar.html:26,28</note>
+      </notes>
+      <segment>
+        <source>Main navigation</source>
+        <target>Navegación principal</target>
+      </segment>
+    </unit>
+    <unit id="shell.sidebar.toggle">
+      <notes>
+        <note category="location">src/app/core/layout/sidebar/sidebar.html:53</note>
+        <note category="location">src/app/core/layout/sidebar/sidebar.html:61,64</note>
+      </notes>
+      <segment>
+        <source>Sidebar</source>
+        <target>Barra lateral</target>
+      </segment>
+    </unit>
+    <unit id="shell.sidebar.expand">
+      <notes>
+        <note category="location">src/app/core/layout/sidebar/sidebar.ts:49</note>
+      </notes>
+      <segment>
+        <source>Expand sidebar</source>
+        <target>Expandir barra lateral</target>
+      </segment>
+    </unit>
+    <unit id="shell.skipLink">
+      <notes>
+        <note category="location">src/app/core/layout/skip-link/skip-link.html:7,9</note>
+      </notes>
+      <segment>
+        <source> Skip to content
+</source>
+        <target> Ir al contenido
+</target>
+      </segment>
+    </unit>
+    <unit id="shell.topBar.openNavigation">
+      <notes>
+        <note category="location">src/app/core/layout/top-bar/top-bar.html:9,10</note>
+      </notes>
+      <segment>
+        <source>Open navigation</source>
+        <target>Abrir navegación</target>
+      </segment>
+    </unit>
+    <unit id="account.title">
+      <notes>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:3,6</note>
+      </notes>
+      <segment>
+        <source> Account </source>
         <target>Cuenta</target>
       </segment>
     </unit>
     <unit id="account.tabs.label">
       <notes>
-        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:8,9</note>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:7,8</note>
       </notes>
       <segment>
         <source>Account sections</source>
@@ -714,7 +918,7 @@
     </unit>
     <unit id="account.tabs.profile">
       <notes>
-        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:20,23</note>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:19,22</note>
       </notes>
       <segment>
         <source>Profile</source>
@@ -723,7 +927,7 @@
     </unit>
     <unit id="account.tabs.preferences">
       <notes>
-        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:29,33</note>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:28,32</note>
       </notes>
       <segment>
         <source>Preferences</source>
@@ -732,7 +936,7 @@
     </unit>
     <unit id="account.tabs.security">
       <notes>
-        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:38,41</note>
+        <note category="location">src/app/features/accounts/account-area/account-area-page/account-area-page.html:37,40</note>
       </notes>
       <segment>
         <source>Security</source>
@@ -1428,7 +1632,7 @@
     </unit>
     <unit id="profile.changedElsewhere">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:38</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:39</note>
       </notes>
       <segment>
         <source>Your profile changed in another tab or on another device. We loaded the latest version. Review it and try again.</source>
@@ -1437,7 +1641,7 @@
     </unit>
     <unit id="profile.name.saved">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:70</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:72</note>
       </notes>
       <segment>
         <source>Name saved.</source>
@@ -1446,7 +1650,7 @@
     </unit>
     <unit id="profile.photo.saved">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:72</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:74</note>
       </notes>
       <segment>
         <source>Photo saved.</source>
@@ -1455,7 +1659,7 @@
     </unit>
     <unit id="profile.photo.removed">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:74</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:76</note>
       </notes>
       <segment>
         <source>Photo removed.</source>
@@ -1464,7 +1668,7 @@
     </unit>
     <unit id="profile.email.changed">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:76</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:78</note>
       </notes>
       <segment>
         <source>E-mail changed.</source>
@@ -1824,7 +2028,7 @@
     </unit>
     <unit id="recovery.support.back">
       <notes>
-        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:37,40</note>
+        <note category="location">src/app/features/accounts/recovery/recovery-support-page/recovery-support-page.html:37,39</note>
       </notes>
       <segment>
         <source> Back to sign in </source>
@@ -2401,18 +2605,9 @@
         <target>Cerrar sesión</target>
       </segment>
     </unit>
-    <unit id="security.organizationConfigured">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:63,67</note>
-      </notes>
-      <segment>
-        <source> Organization configured. </source>
-        <target>Organización configurada.</target>
-      </segment>
-    </unit>
     <unit id="security.totp.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:76,78</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:67,69</note>
       </notes>
       <segment>
         <source> Two-step verification </source>
@@ -2421,7 +2616,7 @@
     </unit>
     <unit id="security.totp.on">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:83,84</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:74,75</note>
       </notes>
       <segment>
         <source>On</source>
@@ -2430,7 +2625,7 @@
     </unit>
     <unit id="security.totp.off">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:88,90</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:79,81</note>
       </notes>
       <segment>
         <source>Off</source>
@@ -2439,7 +2634,7 @@
     </unit>
     <unit id="security.totp.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:93,95</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:84,86</note>
       </notes>
       <segment>
         <source> Ask for a code from an authenticator app after your passkey. </source>
@@ -2448,7 +2643,7 @@
     </unit>
     <unit id="security.totp.turnOff">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:104,106</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:95,97</note>
       </notes>
       <segment>
         <source> Turn off </source>
@@ -2457,7 +2652,7 @@
     </unit>
     <unit id="security.totp.turnOn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:114,115</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:105,106</note>
       </notes>
       <segment>
         <source> Turn on </source>
@@ -2466,7 +2661,7 @@
     </unit>
     <unit id="security.recoveryKey.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:129,131</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:120,122</note>
       </notes>
       <segment>
         <source> Recovery key </source>
@@ -2475,7 +2670,7 @@
     </unit>
     <unit id="security.recoveryKey.saved">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:135,138</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:126,129</note>
       </notes>
       <segment>
         <source>Saved</source>
@@ -2484,7 +2679,7 @@
     </unit>
     <unit id="security.recoveryKey.notConfirmed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:141,145</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:132,136</note>
       </notes>
       <segment>
         <source>Not confirmed</source>
@@ -2493,7 +2688,7 @@
     </unit>
     <unit id="security.recoveryKey.created">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:147,150</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:138,141</note>
       </notes>
       <segment>
         <source> Created <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;security.summary()?.recoveryKeyCreatedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ created }}"/></pc></source>
@@ -2502,7 +2697,7 @@
     </unit>
     <unit id="security.recoveryKey.reminder">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:156,159</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:147,150</note>
       </notes>
       <segment>
         <source> You haven&apos;t confirmed that you saved your recovery key. Generate a new one and keep it somewhere safe. </source>
@@ -2511,7 +2706,7 @@
     </unit>
     <unit id="security.recoveryKey.generate">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:168,170</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:159,161</note>
       </notes>
       <segment>
         <source> Generate new key </source>
@@ -2520,7 +2715,7 @@
     </unit>
     <unit id="security.organizations.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:181,183</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:172,174</note>
       </notes>
       <segment>
         <source> Organizations </source>
@@ -2529,7 +2724,7 @@
     </unit>
     <unit id="security.organizations.body">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:184,186</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:175,177</note>
       </notes>
       <segment>
         <source> Open your organizations, their members and settings. </source>
@@ -2538,7 +2733,7 @@
     </unit>
     <unit id="security.organizations.members">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:189,192</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:180,183</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -2547,52 +2742,16 @@
     </unit>
     <unit id="security.organizations.open">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:193,196</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:184,187</note>
       </notes>
       <segment>
         <source> Open organizations </source>
         <target>Abrir organizaciones</target>
       </segment>
     </unit>
-    <unit id="security.platform.title">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:207,209</note>
-      </notes>
-      <segment>
-        <source> Platform </source>
-        <target>Plataforma</target>
-      </segment>
-    </unit>
-    <unit id="security.platform.body">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:210,212</note>
-      </notes>
-      <segment>
-        <source> Manage the organizations and accounts of this installation. </source>
-        <target>Gestiona las organizaciones y las cuentas de esta instalación.</target>
-      </segment>
-    </unit>
-    <unit id="security.platform.organizations">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:218,221</note>
-      </notes>
-      <segment>
-        <source> Organizations </source>
-        <target>Organizaciones</target>
-      </segment>
-    </unit>
-    <unit id="security.platform.accounts">
-      <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:225,227</note>
-      </notes>
-      <segment>
-        <source> Accounts </source>
-        <target>Cuentas</target>
-      </segment>
-    </unit>
     <unit id="security.sessions.title">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:242,244</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:200,202</note>
       </notes>
       <segment>
         <source> Devices </source>
@@ -2601,7 +2760,7 @@
     </unit>
     <unit id="security.sessions.endOthers">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:252,254</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:210,212</note>
       </notes>
       <segment>
         <source> End other sessions </source>
@@ -2610,7 +2769,7 @@
     </unit>
     <unit id="security.sessions.signedIn">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:266,268</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:224,226</note>
       </notes>
       <segment>
         <source> Signed in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.createdAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.createdLabel }}"/></pc></source>
@@ -2619,7 +2778,7 @@
     </unit>
     <unit id="security.sessions.lastUsedNow">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:271,273</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:229,231</note>
       </notes>
       <segment>
         <source> Last used just now </source>
@@ -2628,7 +2787,7 @@
     </unit>
     <unit id="security.sessions.lastUsed">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:275,277</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:233,235</note>
       </notes>
       <segment>
         <source> Last used <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.lastUsedAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ row.lastUsedLabel }}"/></pc></source>
@@ -2637,7 +2796,7 @@
     </unit>
     <unit id="security.sessions.thisDevice">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:284,286</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:242,244</note>
       </notes>
       <segment>
         <source>This device</source>
@@ -2646,7 +2805,7 @@
     </unit>
     <unit id="security.sessions.end">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.html:296,298</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.html:254,256</note>
       </notes>
       <segment>
         <source>End</source>
@@ -2655,7 +2814,7 @@
     </unit>
     <unit id="security.sessions.endLabel">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:71</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:65</note>
       </notes>
       <segment>
         <source>End session: <ph id="0" equiv="label" disp="label"/></source>
@@ -2664,7 +2823,7 @@
     </unit>
     <unit id="security.result.sessionEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:94</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:89</note>
       </notes>
       <segment>
         <source>Session ended.</source>
@@ -2673,7 +2832,7 @@
     </unit>
     <unit id="security.result.otherSessionsEnded">
       <notes>
-        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:96</note>
+        <note category="location">src/app/features/accounts/security/security-page/security-page.ts:91</note>
       </notes>
       <segment>
         <source>Other sessions ended.</source>
@@ -2826,7 +2985,7 @@
     </unit>
     <unit id="signIn.cancelled">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:48</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:50</note>
       </notes>
       <segment>
         <source>Sign-in was cancelled. Nothing was changed. Try again when ready.</source>
@@ -2835,7 +2994,7 @@
     </unit>
     <unit id="signIn.attemptsExhausted">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:96</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:98</note>
       </notes>
       <segment>
         <source>Too many wrong codes. Sign in with your passkey again.</source>
@@ -2844,7 +3003,7 @@
     </unit>
     <unit id="signIn.accountDeleted">
       <notes>
-        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:104</note>
+        <note category="location">src/app/features/accounts/sign-in/sign-in-page/sign-in-page.ts:106</note>
       </notes>
       <segment>
         <source>Your account was deleted. Everything linked to it was erased.</source>
@@ -2952,7 +3111,7 @@
     </unit>
     <unit id="invitation.accept.continue">
       <notes>
-        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:61,64</note>
+        <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:61,63</note>
       </notes>
       <segment>
         <source> Continue </source>
@@ -3374,6 +3533,114 @@
         <target>Este navegador no puede crear llaves de acceso. Usa un navegador o dispositivo actual.</target>
       </segment>
     </unit>
+    <unit id="landing.menu.title">
+      <notes>
+        <note category="location">src/app/features/landing/landing-menu-sheet/landing-menu-sheet.html:4,7</note>
+      </notes>
+      <segment>
+        <source> Menu </source>
+        <target> Menú </target>
+      </segment>
+    </unit>
+    <unit id="landing.menu.close">
+      <notes>
+        <note category="location">src/app/features/landing/landing-menu-sheet/landing-menu-sheet.html:10,13</note>
+      </notes>
+      <segment>
+        <source>Close menu</source>
+        <target>Cerrar menú</target>
+      </segment>
+    </unit>
+    <unit id="landing.menu.signIn">
+      <notes>
+        <note category="location">src/app/features/landing/landing-menu-sheet/landing-menu-sheet.html:22,24</note>
+      </notes>
+      <segment>
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </segment>
+    </unit>
+    <unit id="landing.menu.appearance">
+      <notes>
+        <note category="location">src/app/features/landing/landing-menu-sheet/landing-menu-sheet.html:30,32</note>
+      </notes>
+      <segment>
+        <source>Appearance</source>
+        <target>Apariencia</target>
+      </segment>
+    </unit>
+    <unit id="landing.topBar.signIn">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:14,17</note>
+      </notes>
+      <segment>
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </segment>
+    </unit>
+    <unit id="landing.menu.open">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:21,23</note>
+      </notes>
+      <segment>
+        <source>Open menu</source>
+        <target>Abrir menú</target>
+      </segment>
+    </unit>
+    <unit id="landing.headline">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:43,45</note>
+      </notes>
+      <segment>
+        <source> Start your SaaS on a ready foundation </source>
+        <target> Empieza tu SaaS con una base lista </target>
+      </segment>
+    </unit>
+    <unit id="landing.lede">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:46,49</note>
+      </notes>
+      <segment>
+        <source> Passkey sign-in, organizations, roles and recovery already work. Build only what makes it yours. </source>
+        <target> Inicio de sesión con llave de acceso, organizaciones, roles y recuperación ya funcionan. Construye solo lo que hace único a tu producto. </target>
+      </segment>
+    </unit>
+    <unit id="landing.signIn">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:55,57</note>
+      </notes>
+      <segment>
+        <source>Sign in</source>
+        <target>Iniciar sesión</target>
+      </segment>
+    </unit>
+    <unit id="landing.invitationNote">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.html:58,61</note>
+      </notes>
+      <segment>
+        <source> Accounts are created by invitation. </source>
+        <target> Las cuentas se crean por invitación. </target>
+      </segment>
+    </unit>
+    <unit id="landing.menu.label">
+      <notes>
+        <note category="location">src/app/features/landing/landing-page/landing-page.ts:40</note>
+      </notes>
+      <segment>
+        <source>Menu</source>
+        <target>Menú</target>
+      </segment>
+    </unit>
+    <unit id="landing.pageTitle">
+      <notes>
+        <note category="location">src/app/features/landing/landing.routes.ts:9</note>
+      </notes>
+      <segment>
+        <source>aspiready – the SaaS foundation</source>
+        <target>aspiready – la base para tu SaaS</target>
+      </segment>
+    </unit>
     <unit id="organization.configure.loading">
       <notes>
         <note category="location">src/app/features/organizations/configuration/organization-configuration-page/organization-configuration-page.html:10,13</note>
@@ -3516,6 +3783,15 @@
       <segment>
         <source> Continue without a logo </source>
         <target>Continuar sin logotipo</target>
+      </segment>
+    </unit>
+    <unit id="organization.pageTitle.configure">
+      <notes>
+        <note category="location">src/app/features/organizations/configuration/organization-configuration.routes.ts:9</note>
+      </notes>
+      <segment>
+        <source>Set up your organization – aspiready</source>
+        <target>Configura tu organización – aspiready</target>
       </segment>
     </unit>
     <unit id="members.unblock.title">
@@ -4084,7 +4360,7 @@
     </unit>
     <unit id="members.detail.roleChanged">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:90</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:84</note>
       </notes>
       <segment>
         <source>Role changed.</source>
@@ -4093,7 +4369,7 @@
     </unit>
     <unit id="members.detail.blocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:92</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:86</note>
       </notes>
       <segment>
         <source>Member blocked.</source>
@@ -4102,88 +4378,16 @@
     </unit>
     <unit id="members.detail.unblocked">
       <notes>
-        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:94</note>
+        <note category="location">src/app/features/organizations/members/member-detail-page/member-detail-page.ts:88</note>
       </notes>
       <segment>
         <source>Member unblocked.</source>
         <target>Miembro desbloqueado.</target>
       </segment>
     </unit>
-    <unit id="members.role.administrator">
-      <notes>
-        <note category="location">src/app/features/organizations/members/member-role.ts:9</note>
-      </notes>
-      <segment>
-        <source>Administrator</source>
-        <target>Administrador</target>
-      </segment>
-    </unit>
-    <unit id="members.role.member">
-      <notes>
-        <note category="location">src/app/features/organizations/members/member-role.ts:10</note>
-      </notes>
-      <segment>
-        <source>Member</source>
-        <target>Miembro</target>
-      </segment>
-    </unit>
-    <unit id="members.working">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:9,12</note>
-      </notes>
-      <segment>
-        <source>Sending…</source>
-        <target>Enviando…</target>
-      </segment>
-    </unit>
-    <unit id="members.loading">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:20,22</note>
-      </notes>
-      <segment>
-        <source> Loading members… </source>
-        <target> Cargando miembros… </target>
-      </segment>
-    </unit>
-    <unit id="members.loadingLabel">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:25</note>
-      </notes>
-      <segment>
-        <source>Loading</source>
-        <target>Cargando</target>
-      </segment>
-    </unit>
-    <unit id="members.error.title">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:34,36</note>
-      </notes>
-      <segment>
-        <source> We can&apos;t load the members </source>
-        <target> No se pudieron cargar los miembros </target>
-      </segment>
-    </unit>
-    <unit id="members.error.body">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:37,40</note>
-      </notes>
-      <segment>
-        <source> Try again. </source>
-        <target> Inténtalo de nuevo. </target>
-      </segment>
-    </unit>
-    <unit id="members.error.retry">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:46,49</note>
-      </notes>
-      <segment>
-        <source> Try again </source>
-        <target> Intentar de nuevo </target>
-      </segment>
-    </unit>
     <unit id="members.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:64,65</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:17,19</note>
       </notes>
       <segment>
         <source> Members </source>
@@ -4192,43 +4396,70 @@
     </unit>
     <unit id="members.unnamed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:70,71</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:24,26</note>
       </notes>
       <segment>
         <source>Not named yet</source>
         <target>Sin nombre todavía</target>
       </segment>
     </unit>
-    <unit id="members.settings">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:83,85</note>
-      </notes>
-      <segment>
-        <source> Settings </source>
-        <target>Ajustes</target>
-      </segment>
-    </unit>
-    <unit id="members.back">
-      <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:92,94</note>
-      </notes>
-      <segment>
-        <source> Back to Security </source>
-        <target>Volver a Seguridad</target>
-      </segment>
-    </unit>
     <unit id="members.invite">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:102,103</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:39,42</note>
       </notes>
       <segment>
         <source> Invite member </source>
         <target> Invitar miembro </target>
       </segment>
     </unit>
+    <unit id="members.working">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:49,52</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+        <target>Enviando…</target>
+      </segment>
+    </unit>
+    <unit id="members.loadingLabel">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:58</note>
+      </notes>
+      <segment>
+        <source>Loading</source>
+        <target>Cargando</target>
+      </segment>
+    </unit>
+    <unit id="members.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:63,65</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load the members </source>
+        <target> No se pudieron cargar los miembros </target>
+      </segment>
+    </unit>
+    <unit id="members.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:66,69</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target> Inténtalo de nuevo. </target>
+      </segment>
+    </unit>
+    <unit id="members.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:75,78</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Intentar de nuevo </target>
+      </segment>
+    </unit>
     <unit id="members.active.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:120,122</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:92,94</note>
       </notes>
       <segment>
         <source> Active members </source>
@@ -4237,7 +4468,7 @@
     </unit>
     <unit id="members.you">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:127,128</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:99,100</note>
       </notes>
       <segment>
         <source>You</source>
@@ -4246,7 +4477,7 @@
     </unit>
     <unit id="members.active.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:134,135</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:106,107</note>
       </notes>
       <segment>
         <source>Members pages</source>
@@ -4255,7 +4486,7 @@
     </unit>
     <unit id="members.pending.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:151,152</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:123,124</note>
       </notes>
       <segment>
         <source>Pending invitations</source>
@@ -4264,7 +4495,7 @@
     </unit>
     <unit id="members.pending.empty">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:158,160</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:130,132</note>
       </notes>
       <segment>
         <source> No pending invitations. </source>
@@ -4273,7 +4504,7 @@
     </unit>
     <unit id="members.pending.expired">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:173,175</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:145,147</note>
       </notes>
       <segment>
         <source>Expired</source>
@@ -4282,7 +4513,7 @@
     </unit>
     <unit id="members.pending.sentAt">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:181,182</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:153,154</note>
       </notes>
       <segment>
         <source>Sent <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.sentAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ sent }}"/></pc></source>
@@ -4291,7 +4522,7 @@
     </unit>
     <unit id="members.pending.sending">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:184,185</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:156,157</note>
       </notes>
       <segment>
         <source>Sending…</source>
@@ -4300,7 +4531,7 @@
     </unit>
     <unit id="members.pending.expiresAt">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:190,193</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:162,165</note>
       </notes>
       <segment>
         <source>Expires <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
@@ -4313,7 +4544,7 @@
     </unit>
     <unit id="members.pending.manage">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:206,207</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:178,179</note>
       </notes>
       <segment>
         <source> Manage </source>
@@ -4322,7 +4553,7 @@
     </unit>
     <unit id="members.pending.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:212,213</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:184,185</note>
       </notes>
       <segment>
         <source>Pending invitations pages</source>
@@ -4331,7 +4562,7 @@
     </unit>
     <unit id="members.blocked.title">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:229,230</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:201,202</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -4340,7 +4571,7 @@
     </unit>
     <unit id="members.blocked.empty">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:236,238</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:208,210</note>
       </notes>
       <segment>
         <source> No blocked members. </source>
@@ -4349,7 +4580,7 @@
     </unit>
     <unit id="members.blocked.chip">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:243,244</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:215,216</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -4358,7 +4589,7 @@
     </unit>
     <unit id="members.blocked.pagesLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:249,250</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:221,222</note>
       </notes>
       <segment>
         <source>Blocked members pages</source>
@@ -4367,7 +4598,7 @@
     </unit>
     <unit id="members.pending.menu.resend">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:271,273</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:238,240</note>
       </notes>
       <segment>
         <source>Resend invitation</source>
@@ -4376,7 +4607,7 @@
     </unit>
     <unit id="members.pending.menu.change">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:274,276</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:241,243</note>
       </notes>
       <segment>
         <source>Change e-mail</source>
@@ -4385,7 +4616,7 @@
     </unit>
     <unit id="members.pending.menu.cancel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.html:277,280</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.html:244,247</note>
       </notes>
       <segment>
         <source>Cancel invitation</source>
@@ -4394,7 +4625,7 @@
     </unit>
     <unit id="members.pending.manageLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:135</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:128</note>
       </notes>
       <segment>
         <source>Manage the invitation for <ph id="0" equiv="email" disp="invitation.email"/></source>
@@ -4403,7 +4634,7 @@
     </unit>
     <unit id="members.message.removed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:146</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:139</note>
       </notes>
       <segment>
         <source>Member removed.</source>
@@ -4412,7 +4643,7 @@
     </unit>
     <unit id="members.message.invited">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:148</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:141</note>
       </notes>
       <segment>
         <source>Invitation sent.</source>
@@ -4421,7 +4652,7 @@
     </unit>
     <unit id="members.message.resent">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:150</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:143</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -4430,7 +4661,7 @@
     </unit>
     <unit id="members.message.changed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:152</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:145</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -4439,7 +4670,7 @@
     </unit>
     <unit id="members.message.cancelled">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:154</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:147</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -4493,18 +4724,18 @@
         <target> Quitar miembro </target>
       </segment>
     </unit>
-    <unit id="organizations.loading">
+    <unit id="organizations.title">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:10,12</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:8,10</note>
       </notes>
       <segment>
-        <source> Loading your organizations… </source>
-        <target>Cargando tus organizaciones…</target>
+        <source> Organizations </source>
+        <target>Organizaciones</target>
       </segment>
     </unit>
     <unit id="organizations.loadingLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:15</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:16</note>
       </notes>
       <segment>
         <source>Loading</source>
@@ -4538,46 +4769,46 @@
         <target>Intentar de nuevo</target>
       </segment>
     </unit>
-    <unit id="organizations.title">
-      <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:46,48</note>
-      </notes>
-      <segment>
-        <source> Organizations </source>
-        <target>Organizaciones</target>
-      </segment>
-    </unit>
-    <unit id="organizations.back">
-      <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:54,56</note>
-      </notes>
-      <segment>
-        <source> Back to Security </source>
-        <target>Volver a Seguridad</target>
-      </segment>
-    </unit>
     <unit id="organizations.lostAccess">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:60,63</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:43,45</note>
       </notes>
       <segment>
         <source> You no longer have access to that organization. </source>
         <target> Ya no tienes acceso a esa organización. </target>
       </segment>
     </unit>
-    <unit id="organizations.empty">
+    <unit id="organizations.empty.title">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:66,68</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:52,54</note>
       </notes>
       <segment>
-        <source> You aren&apos;t a member of any organization yet. </source>
-        <target> Aún no eres miembro de ninguna organización. </target>
+        <source> You&apos;re not part of any organization yet </source>
+        <target>Aún no formas parte de ninguna organización</target>
+      </segment>
+    </unit>
+    <unit id="organizations.empty.body">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:55,58</note>
+      </notes>
+      <segment>
+        <source> An administrator of an organization can invite you. Open the link in the invitation e‑mail to join. </source>
+        <target>Un administrador de una organización puede invitarte. Abre el enlace del correo de invitación para unirte.</target>
+      </segment>
+    </unit>
+    <unit id="organizations.empty.platform">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:65,68</note>
+      </notes>
+      <segment>
+        <source> Go to platform administration </source>
+        <target>Ir a la administración de la plataforma</target>
       </segment>
     </unit>
     <unit id="organizations.unnamed">
       <notes>
         <note category="location">src/app/features/organizations/organizations-page/organizations-page.html:83,85</note>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:87</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:88</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -4640,7 +4871,7 @@
     </unit>
     <unit id="organizations.membersLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:95</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:96</note>
       </notes>
       <segment>
         <source>Members of <ph id="0" equiv="name" disp="name"/></source>
@@ -4649,7 +4880,7 @@
     </unit>
     <unit id="organizations.settingsLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:96</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:97</note>
       </notes>
       <segment>
         <source>Settings of <ph id="0" equiv="name" disp="name"/></source>
@@ -4658,11 +4889,47 @@
     </unit>
     <unit id="organizations.setupLabel">
       <notes>
-        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:97</note>
+        <note category="location">src/app/features/organizations/organizations-page/organizations-page.ts:98</note>
       </notes>
       <segment>
         <source>Set up <ph id="0" equiv="name" disp="name"/></source>
         <target>Configurar <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.organizations">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.navigation.ts:8</note>
+      </notes>
+      <segment>
+        <source>Organizations</source>
+        <target>Organizaciones</target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.overview">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.navigation.ts:18</note>
+      </notes>
+      <segment>
+        <source>Overview</source>
+        <target>Resumen</target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.members">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.navigation.ts:26</note>
+      </notes>
+      <segment>
+        <source>Members</source>
+        <target> Miembros </target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.settings">
+      <notes>
+        <note category="location">src/app/features/organizations/organizations.navigation.ts:34</note>
+      </notes>
+      <segment>
+        <source>Settings</source>
+        <target>Ajustes</target>
       </segment>
     </unit>
     <unit id="organizations.pageTitle">
@@ -4674,18 +4941,18 @@
         <target>Organizaciones – aspiready</target>
       </segment>
     </unit>
-    <unit id="organization.pageTitle.configure">
+    <unit id="organization.pageTitle.overview">
       <notes>
-        <note category="location">src/app/features/organizations/organizations.routes.ts:17</note>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:18</note>
       </notes>
       <segment>
-        <source>Set up your organization – aspiready</source>
-        <target>Configura tu organización – aspiready</target>
+        <source>Overview – aspiready</source>
+        <target>Resumen – aspiready</target>
       </segment>
     </unit>
     <unit id="organization.pageTitle.settings">
       <notes>
-        <note category="location">src/app/features/organizations/organizations.routes.ts:26</note>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:27</note>
       </notes>
       <segment>
         <source>Organization settings – aspiready</source>
@@ -4694,7 +4961,7 @@
     </unit>
     <unit id="members.pageTitle">
       <notes>
-        <note category="location">src/app/features/organizations/organizations.routes.ts:36</note>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:37</note>
       </notes>
       <segment>
         <source>Members – aspiready</source>
@@ -4703,88 +4970,97 @@
     </unit>
     <unit id="members.detail.pageTitle">
       <notes>
-        <note category="location">src/app/features/organizations/organizations.routes.ts:42</note>
+        <note category="location">src/app/features/organizations/organizations.routes.ts:43</note>
       </notes>
       <segment>
         <source>Member – aspiready</source>
         <target>Miembro – aspiready</target>
       </segment>
     </unit>
-    <unit id="organization.settings.loading">
+    <unit id="organization.overview.loadingLabel">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:10,13</note>
-      </notes>
-      <segment>
-        <source> Loading your settings… </source>
-        <target>Cargando tus ajustes…</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.loadingLabel">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:15</note>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.html:20</note>
       </notes>
       <segment>
         <source>Loading</source>
         <target>Cargando</target>
       </segment>
     </unit>
-    <unit id="organization.settings.forbidden.title">
+    <unit id="organization.overview.error.body">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:24,27</note>
-      </notes>
-      <segment>
-        <source> You can&apos;t change these settings </source>
-        <target>No puedes cambiar estos ajustes</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.forbidden.body">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:30,33</note>
-      </notes>
-      <segment>
-        <source> Only administrators of the organization can change its settings. </source>
-        <target>Solo los administradores de la organización pueden cambiar sus ajustes.</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.goToSecurity">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:38,42</note>
-      </notes>
-      <segment>
-        <source> Go to Security </source>
-        <target>Ir a Seguridad</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.error.title">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:47,50</note>
-      </notes>
-      <segment>
-        <source> We can&apos;t load your settings </source>
-        <target>No podemos cargar tus ajustes</target>
-      </segment>
-    </unit>
-    <unit id="organization.settings.error.body">
-      <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:53,56</note>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.html:28,31</note>
       </notes>
       <segment>
         <source> Try again. </source>
         <target>Inténtalo de nuevo.</target>
       </segment>
     </unit>
-    <unit id="organization.settings.error.retry">
+    <unit id="organization.overview.error.retry">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:62,65</note>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.html:37,40</note>
       </notes>
       <segment>
         <source> Try again </source>
         <target>Intentar de nuevo</target>
       </segment>
     </unit>
+    <unit id="organization.overview.configured">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.html:47,51</note>
+      </notes>
+      <segment>
+        <source> Organization configured. </source>
+        <target>Organización configurada.</target>
+      </segment>
+    </unit>
+    <unit id="organization.overview.empty.title">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source> Nothing here yet </source>
+        <target>Aún no hay nada aquí</target>
+      </segment>
+    </unit>
+    <unit id="organization.overview.unnamed">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.ts:42</note>
+      </notes>
+      <segment>
+        <source>Not named yet</source>
+        <target>Sin nombre todavía</target>
+      </segment>
+    </unit>
+    <unit id="organization.overview.loading">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.ts:47</note>
+      </notes>
+      <segment>
+        <source>Loading the organization…</source>
+        <target>Cargando la organización…</target>
+      </segment>
+    </unit>
+    <unit id="organization.overview.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.ts:49</note>
+      </notes>
+      <segment>
+        <source>We can&apos;t load this organization</source>
+        <target>No podemos cargar esta organización</target>
+      </segment>
+    </unit>
+    <unit id="organization.overview.body">
+      <notes>
+        <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.ts:57</note>
+      </notes>
+      <segment>
+        <source>This is the home of <ph id="0" equiv="name" disp="name"/>. Features built on aspiready add their pages here and in the sidebar.</source>
+        <target>Esta es la página de inicio de <ph id="0" equiv="name" disp="name"/>. Las funciones creadas sobre aspiready añaden sus páginas aquí y en la barra lateral.</target>
+      </segment>
+    </unit>
     <unit id="organization.settings.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:79,81</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:16,18</note>
       </notes>
       <segment>
         <source> Settings </source>
@@ -4793,34 +5069,79 @@
     </unit>
     <unit id="organization.settings.unnamed">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:85,87</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:23,26</note>
       </notes>
       <segment>
         <source>Not named yet</source>
         <target>Sin nombre todavía</target>
       </segment>
     </unit>
-    <unit id="organization.settings.members">
+    <unit id="organization.settings.loadingLabel">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:97,100</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:35</note>
       </notes>
       <segment>
-        <source> Members </source>
-        <target> Miembros </target>
+        <source>Loading</source>
+        <target>Cargando</target>
       </segment>
     </unit>
-    <unit id="organization.settings.back">
+    <unit id="organization.settings.forbidden.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:105,107</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:43,46</note>
       </notes>
       <segment>
-        <source> Back to Security </source>
-        <target>Volver a Seguridad</target>
+        <source> You can&apos;t change these settings </source>
+        <target>No puedes cambiar estos ajustes</target>
+      </segment>
+    </unit>
+    <unit id="organization.settings.forbidden.body">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:49,52</note>
+      </notes>
+      <segment>
+        <source> Only administrators of the organization can change its settings. </source>
+        <target>Solo los administradores de la organización pueden cambiar sus ajustes.</target>
+      </segment>
+    </unit>
+    <unit id="organization.settings.goToOrganizations">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:57,61</note>
+      </notes>
+      <segment>
+        <source> Go to your organizations </source>
+        <target>Volver a tus organizaciones</target>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.title">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:65,68</note>
+      </notes>
+      <segment>
+        <source> We can&apos;t load your settings </source>
+        <target>No podemos cargar tus ajustes</target>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.body">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:71,74</note>
+      </notes>
+      <segment>
+        <source> Try again. </source>
+        <target>Inténtalo de nuevo.</target>
+      </segment>
+    </unit>
+    <unit id="organization.settings.error.retry">
+      <notes>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:80,83</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target>Intentar de nuevo</target>
       </segment>
     </unit>
     <unit id="organization.settings.saving">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:116,119</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:91,94</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -4829,7 +5150,7 @@
     </unit>
     <unit id="organization.settings.name.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:133,136</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:108,111</note>
       </notes>
       <segment>
         <source> Name </source>
@@ -4838,7 +5159,7 @@
     </unit>
     <unit id="organization.settings.name.label">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:141,143</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:116,118</note>
       </notes>
       <segment>
         <source>Organization name</source>
@@ -4847,7 +5168,7 @@
     </unit>
     <unit id="organization.settings.name.hint">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:152,154</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:127,129</note>
       </notes>
       <segment>
         <source>1–100 characters</source>
@@ -4856,7 +5177,7 @@
     </unit>
     <unit id="organization.settings.name.save">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:164,166</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:139,141</note>
       </notes>
       <segment>
         <source> Save name </source>
@@ -4865,7 +5186,7 @@
     </unit>
     <unit id="organization.settings.logo.title">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:183,185</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.html:158,160</note>
       </notes>
       <segment>
         <source> Logo </source>
@@ -4874,7 +5195,7 @@
     </unit>
     <unit id="organization.settings.nameSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:79</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:72</note>
       </notes>
       <segment>
         <source>Name saved.</source>
@@ -4883,7 +5204,7 @@
     </unit>
     <unit id="organization.settings.logoSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:81</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:74</note>
       </notes>
       <segment>
         <source>Logo saved.</source>
@@ -4892,7 +5213,7 @@
     </unit>
     <unit id="organization.settings.logoRemoved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:83</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:76</note>
       </notes>
       <segment>
         <source>Logo removed.</source>
@@ -4982,7 +5303,7 @@
     </unit>
     <unit id="platform.account.back">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:12,14</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:10,12</note>
       </notes>
       <segment>
         <source> Back to accounts </source>
@@ -4991,7 +5312,7 @@
     </unit>
     <unit id="platform.account.administratorChip">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:42,44</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:26,29</note>
       </notes>
       <segment>
         <source>Platform administrator</source>
@@ -5000,7 +5321,7 @@
     </unit>
     <unit id="platform.account.status">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:60,62</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:43,45</note>
       </notes>
       <segment>
         <source>Status</source>
@@ -5009,7 +5330,7 @@
     </unit>
     <unit id="platform.account.status.blocked.value">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:65,67</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:46,48</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -5018,7 +5339,7 @@
     </unit>
     <unit id="platform.account.status.active.value">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:67,70</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:48,51</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -5027,7 +5348,7 @@
     </unit>
     <unit id="platform.account.created">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:70,72</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:51,53</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -5036,7 +5357,7 @@
     </unit>
     <unit id="platform.account.lastAccess">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:77,79</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:57,59</note>
       </notes>
       <segment>
         <source>Last access</source>
@@ -5045,7 +5366,7 @@
     </unit>
     <unit id="platform.account.never">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:82,84</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:62,65</note>
       </notes>
       <segment>
         <source>Never</source>
@@ -5054,7 +5375,7 @@
     </unit>
     <unit id="platform.account.sessions">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:85,86</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:65,66</note>
       </notes>
       <segment>
         <source>Active sessions</source>
@@ -5063,7 +5384,7 @@
     </unit>
     <unit id="platform.account.organizations.title">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:97,98</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:76,77</note>
       </notes>
       <segment>
         <source>Organizations</source>
@@ -5072,7 +5393,7 @@
     </unit>
     <unit id="platform.account.organizations.empty">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:107,110</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:86,89</note>
       </notes>
       <segment>
         <source> This account doesn&apos;t belong to any organization. </source>
@@ -5081,7 +5402,7 @@
     </unit>
     <unit id="platform.account.organizations.unnamed">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:130,132</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:109,111</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -5090,7 +5411,7 @@
     </unit>
     <unit id="platform.account.organizations.role">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:138,139</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:117,118</note>
       </notes>
       <segment>
         <source>Role: </source>
@@ -5099,7 +5420,7 @@
     </unit>
     <unit id="platform.account.organizations.membership">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:143,145</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:122,124</note>
       </notes>
       <segment>
         <source>Membership: </source>
@@ -5108,7 +5429,7 @@
     </unit>
     <unit id="platform.account.organizations.organization">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:151,153</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:130,132</note>
       </notes>
       <segment>
         <source>Organization: </source>
@@ -5117,7 +5438,7 @@
     </unit>
     <unit id="platform.account.organizations.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:163,164</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:142,143</note>
       </notes>
       <segment>
         <source>Organizations pages</source>
@@ -5126,7 +5447,7 @@
     </unit>
     <unit id="platform.account.access.title">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:182,184</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:160,162</note>
       </notes>
       <segment>
         <source> Access </source>
@@ -5135,7 +5456,7 @@
     </unit>
     <unit id="platform.account.self">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:190,192</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:168,170</note>
       </notes>
       <segment>
         <source> You can&apos;t change your own account. </source>
@@ -5144,7 +5465,7 @@
     </unit>
     <unit id="platform.account.unblock">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:208,209</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:186,188</note>
       </notes>
       <segment>
         <source>Unblock account</source>
@@ -5153,7 +5474,7 @@
     </unit>
     <unit id="platform.account.block">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:210,212</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:188,190</note>
       </notes>
       <segment>
         <source>Block account</source>
@@ -5162,7 +5483,7 @@
     </unit>
     <unit id="platform.account.administrator.remove">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:224,226</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:202,204</note>
       </notes>
       <segment>
         <source>Remove platform administrator</source>
@@ -5171,7 +5492,7 @@
     </unit>
     <unit id="platform.account.administrator.make">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:228,231</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.html:206,209</note>
       </notes>
       <segment>
         <source>Make platform administrator</source>
@@ -5180,7 +5501,7 @@
     </unit>
     <unit id="platform.account.membership.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:74</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:69</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -5189,7 +5510,7 @@
     </unit>
     <unit id="platform.account.membership.active">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:78</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:71</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -5198,7 +5519,7 @@
     </unit>
     <unit id="platform.account.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:154</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:138</note>
       </notes>
       <segment>
         <source>Account blocked. Every session ended.</source>
@@ -5207,7 +5528,7 @@
     </unit>
     <unit id="platform.account.unblocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:156</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:140</note>
       </notes>
       <segment>
         <source>Account unblocked.</source>
@@ -5216,7 +5537,7 @@
     </unit>
     <unit id="platform.account.administratorGranted">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:158</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:142</note>
       </notes>
       <segment>
         <source>Platform administrator added.</source>
@@ -5225,7 +5546,7 @@
     </unit>
     <unit id="platform.account.administratorRevoked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:160</note>
+        <note category="location">src/app/features/platform/accounts/platform-account-detail-page/platform-account-detail-page.ts:144</note>
       </notes>
       <segment>
         <source>Platform administrator removed.</source>
@@ -5234,7 +5555,7 @@
     </unit>
     <unit id="platform.accounts.title">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:10,12</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:8,10</note>
       </notes>
       <segment>
         <source> Accounts </source>
@@ -5243,7 +5564,7 @@
     </unit>
     <unit id="platform.accounts.search.placeholder">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:15,16</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:14,15</note>
       </notes>
       <segment>
         <source>Name or e-mail</source>
@@ -5252,7 +5573,7 @@
     </unit>
     <unit id="platform.accounts.search.label">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:22,23</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:21,22</note>
       </notes>
       <segment>
         <source>Search by name or e-mail</source>
@@ -5261,7 +5582,7 @@
     </unit>
     <unit id="platform.accounts.filter.label">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:33</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:32</note>
       </notes>
       <segment>
         <source>Status</source>
@@ -5270,7 +5591,7 @@
     </unit>
     <unit id="platform.accounts.filter.all">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:38,40</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:37,39</note>
       </notes>
       <segment>
         <source>All</source>
@@ -5279,7 +5600,7 @@
     </unit>
     <unit id="platform.accounts.filter.active">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:41,43</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:40,42</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -5288,7 +5609,7 @@
     </unit>
     <unit id="platform.accounts.filter.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:44,46</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:43,45</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -5297,7 +5618,7 @@
     </unit>
     <unit id="platform.accounts.empty">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:54,56</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:50,52</note>
       </notes>
       <segment>
         <source> No accounts match this search. </source>
@@ -5306,7 +5627,7 @@
     </unit>
     <unit id="platform.accounts.found">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:58,63</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:54,59</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 account found} other {<ph id="0" equiv="INTERPOLATION"/> accounts found}}</source>
@@ -5315,7 +5636,7 @@
     </unit>
     <unit id="platform.accounts.clearFilters">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:73,76</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:69,72</note>
       </notes>
       <segment>
         <source> Clear filters </source>
@@ -5324,7 +5645,7 @@
     </unit>
     <unit id="platform.accounts.status.blocked">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:84,86</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:78,80</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -5333,7 +5654,7 @@
     </unit>
     <unit id="platform.accounts.status.active">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:86,88</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:80,82</note>
       </notes>
       <segment>
         <source>Active</source>
@@ -5342,7 +5663,7 @@
     </unit>
     <unit id="platform.accounts.created">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:91,93</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:85,87</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -5351,7 +5672,7 @@
     </unit>
     <unit id="platform.accounts.lastAccess">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:100,102</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:93,95</note>
       </notes>
       <segment>
         <source>Last access</source>
@@ -5360,7 +5681,7 @@
     </unit>
     <unit id="platform.accounts.never">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:108,110</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:100,102</note>
       </notes>
       <segment>
         <source>Never</source>
@@ -5369,7 +5690,7 @@
     </unit>
     <unit id="platform.accounts.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:119,120</note>
+        <note category="location">src/app/features/platform/accounts/platform-accounts-page/platform-accounts-page.html:109,110</note>
       </notes>
       <segment>
         <source>Accounts pages</source>
@@ -5807,7 +6128,7 @@
     </unit>
     <unit id="platform.organization.back">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:12,14</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:10,12</note>
       </notes>
       <segment>
         <source> Back to organizations </source>
@@ -5816,7 +6137,7 @@
     </unit>
     <unit id="platform.organization.unnamed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:26,29</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:24,27</note>
       </notes>
       <segment>
         <source>Not named yet</source>
@@ -5825,7 +6146,7 @@
     </unit>
     <unit id="platform.organization.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:44,46</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:41,43</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -5834,7 +6155,7 @@
     </unit>
     <unit id="platform.organization.database">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:50,51</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:47,48</note>
       </notes>
       <segment>
         <source>Database</source>
@@ -5843,7 +6164,7 @@
     </unit>
     <unit id="platform.organization.copy">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:58</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:55</note>
       </notes>
       <segment>
         <source>Copy</source>
@@ -5852,7 +6173,7 @@
     </unit>
     <unit id="platform.organization.copyLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:59,60</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:56,57</note>
       </notes>
       <segment>
         <source>Copy database name</source>
@@ -5861,7 +6182,7 @@
     </unit>
     <unit id="platform.organization.responsible">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:66,67</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:63,64</note>
       </notes>
       <segment>
         <source>Responsible</source>
@@ -5870,7 +6191,7 @@
     </unit>
     <unit id="platform.organization.responsible.pending">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:71,72</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:68,69</note>
       </notes>
       <segment>
         <source>Pending: <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.email }}"/></source>
@@ -5879,7 +6200,7 @@
     </unit>
     <unit id="platform.organization.responsible.notPending">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:74,75</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:71,72</note>
       </notes>
       <segment>
         <source>Expired or cancelled</source>
@@ -5888,7 +6209,7 @@
     </unit>
     <unit id="platform.organization.responsible.accepted">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:76,78</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:73,75</note>
       </notes>
       <segment>
         <source>Accepted</source>
@@ -5897,7 +6218,7 @@
     </unit>
     <unit id="platform.organization.responsible.none">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:78,82</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:75,79</note>
       </notes>
       <segment>
         <source>None</source>
@@ -5906,7 +6227,7 @@
     </unit>
     <unit id="platform.organization.members.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:90,91</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:87,88</note>
       </notes>
       <segment>
         <source>Members</source>
@@ -5915,7 +6236,7 @@
     </unit>
     <unit id="platform.organization.members.empty">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:100,103</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:97,100</note>
       </notes>
       <segment>
         <source> This organization has no members yet. </source>
@@ -5924,7 +6245,7 @@
     </unit>
     <unit id="platform.organization.members.blocked">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:110,112</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:107,109</note>
       </notes>
       <segment>
         <source>Blocked</source>
@@ -5933,7 +6254,7 @@
     </unit>
     <unit id="platform.organization.members.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:118,119</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:115,116</note>
       </notes>
       <segment>
         <source>Members pages</source>
@@ -5942,7 +6263,7 @@
     </unit>
     <unit id="platform.organization.invitations.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:135,136</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:132,133</note>
       </notes>
       <segment>
         <source>Pending invitations</source>
@@ -5951,7 +6272,7 @@
     </unit>
     <unit id="platform.organization.invitations.empty">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:145,148</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:142,145</note>
       </notes>
       <segment>
         <source> No pending invitations. </source>
@@ -5960,7 +6281,7 @@
     </unit>
     <unit id="platform.organization.invitations.expired">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:161,163</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:158,160</note>
       </notes>
       <segment>
         <source>Expired</source>
@@ -5969,7 +6290,7 @@
     </unit>
     <unit id="platform.organization.invitations.expiredAt">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:169,173</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:166,170</note>
       </notes>
       <segment>
         <source>Expired on <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
@@ -5982,7 +6303,7 @@
     </unit>
     <unit id="platform.organization.invitations.expiresAt">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:177,180</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:174,177</note>
       </notes>
       <segment>
         <source>Expires <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time [attr.datetime]=&quot;row.expiresAt&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{
@@ -5995,7 +6316,7 @@
     </unit>
     <unit id="platform.organization.invitations.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:187,188</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:184,185</note>
       </notes>
       <segment>
         <source>Pending invitations pages</source>
@@ -6004,7 +6325,7 @@
     </unit>
     <unit id="platform.organization.status.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:205,207</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:202,204</note>
       </notes>
       <segment>
         <source> Status </source>
@@ -6013,7 +6334,7 @@
     </unit>
     <unit id="platform.organization.status.suspendedBody">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:212,214</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:209,211</note>
       </notes>
       <segment>
         <source> Its members have no access until you reactivate it. </source>
@@ -6022,7 +6343,7 @@
     </unit>
     <unit id="platform.organization.suspend.reason">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:220,223</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:217,220</note>
       </notes>
       <segment>
         <source> Only active organizations can be suspended. </source>
@@ -6031,7 +6352,7 @@
     </unit>
     <unit id="platform.organization.reactivate">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:238,240</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:235,237</note>
       </notes>
       <segment>
         <source>Reactivate organization</source>
@@ -6040,7 +6361,7 @@
     </unit>
     <unit id="platform.organization.suspend">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:241,243</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.html:238,240</note>
       </notes>
       <segment>
         <source>Suspend organization</source>
@@ -6049,7 +6370,7 @@
     </unit>
     <unit id="platform.organization.copied">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:169</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:161</note>
       </notes>
       <segment>
         <source>Database name copied.</source>
@@ -6058,7 +6379,7 @@
     </unit>
     <unit id="platform.organization.suspended">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:171</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:163</note>
       </notes>
       <segment>
         <source>Organization suspended. Its members lose access from their next request.</source>
@@ -6067,7 +6388,7 @@
     </unit>
     <unit id="platform.organization.reactivated">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:173</note>
+        <note category="location">src/app/features/platform/organizations/platform-organization-detail-page/platform-organization-detail-page.ts:165</note>
       </notes>
       <segment>
         <source>Organization reactivated.</source>
@@ -6076,7 +6397,7 @@
     </unit>
     <unit id="platform.organizations.title">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:12,15</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:9,12</note>
       </notes>
       <segment>
         <source> Organizations </source>
@@ -6085,7 +6406,7 @@
     </unit>
     <unit id="platform.organizations.create">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:24,26</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:24,27</note>
       </notes>
       <segment>
         <source> Create organization </source>
@@ -6094,7 +6415,7 @@
     </unit>
     <unit id="platform.organizations.singleNote">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:32,35</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:34,37</note>
       </notes>
       <segment>
         <source> This installation runs a single organization (Organizations:AllowMultiple). </source>
@@ -6149,7 +6470,7 @@
     <unit id="platform.organizations.col.responsible">
       <notes>
         <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:77,79</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:180,182</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:179,181</note>
       </notes>
       <segment>
         <source>Responsible</source>
@@ -6159,7 +6480,7 @@
     <unit id="platform.organizations.col.created">
       <notes>
         <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:80,82</note>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:189,191</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:191,193</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -6231,7 +6552,7 @@
     </unit>
     <unit id="platform.organizations.manage">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:205,207</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:207,209</note>
       </notes>
       <segment>
         <source> Manage </source>
@@ -6240,7 +6561,7 @@
     </unit>
     <unit id="platform.organizations.pagesLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:215</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:217</note>
       </notes>
       <segment>
         <source>Pages</source>
@@ -6249,7 +6570,7 @@
     </unit>
     <unit id="platform.organizations.previous">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:225,228</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:227,230</note>
       </notes>
       <segment>
         <source> Previous </source>
@@ -6258,7 +6579,7 @@
     </unit>
     <unit id="platform.organizations.pageOf">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:231,233</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:233,235</note>
       </notes>
       <segment>
         <source>Page <ph id="0" equiv="INTERPOLATION" disp="{{ page() }}"/></source>
@@ -6267,7 +6588,7 @@
     </unit>
     <unit id="platform.organizations.next">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:241,244</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:243,246</note>
       </notes>
       <segment>
         <source> Next </source>
@@ -6276,7 +6597,7 @@
     </unit>
     <unit id="platform.organizations.menu.resend">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:261,263</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:259,261</note>
       </notes>
       <segment>
         <source>Resend invitation</source>
@@ -6285,7 +6606,7 @@
     </unit>
     <unit id="platform.organizations.menu.change">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:264,267</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:262,265</note>
       </notes>
       <segment>
         <source>Change e-mail</source>
@@ -6294,7 +6615,7 @@
     </unit>
     <unit id="platform.organizations.menu.cancel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:268,272</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.html:266,270</note>
       </notes>
       <segment>
         <source>Cancel invitation</source>
@@ -6303,7 +6624,7 @@
     </unit>
     <unit id="platform.organizations.copyLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:113</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:105</note>
       </notes>
       <segment>
         <source>Copy database name of <ph id="0" equiv="label" disp="label"/></source>
@@ -6312,7 +6633,7 @@
     </unit>
     <unit id="platform.organizations.manageLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:114</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:106</note>
       </notes>
       <segment>
         <source>Manage invitation for <ph id="0" equiv="label" disp="label"/></source>
@@ -6321,7 +6642,7 @@
     </unit>
     <unit id="platform.organizations.preparingLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:115</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:107</note>
       </notes>
       <segment>
         <source>Preparing the database of <ph id="0" equiv="label" disp="label"/></source>
@@ -6330,7 +6651,7 @@
     </unit>
     <unit id="platform.organizations.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:133</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:125</note>
       </notes>
       <segment>
         <source>Organization created. We&apos;ll e-mail the invitation as soon as its database is ready.</source>
@@ -6339,7 +6660,7 @@
     </unit>
     <unit id="platform.organizations.resent">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:135</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:127</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -6348,7 +6669,7 @@
     </unit>
     <unit id="platform.organizations.changed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:137</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:129</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -6357,7 +6678,7 @@
     </unit>
     <unit id="platform.organizations.cancelled">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:139</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:131</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -6366,61 +6687,16 @@
     </unit>
     <unit id="platform.organizations.copied">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:141</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:133</note>
       </notes>
       <segment>
         <source>Database name copied.</source>
         <target>Nombre de la base de datos copiado.</target>
       </segment>
     </unit>
-    <unit id="platform.header.badge">
-      <notes>
-        <note category="location">src/app/features/platform/platform-header/platform-header.html:5,7</note>
-      </notes>
-      <segment>
-        <source>Platform admin</source>
-        <target>Administración de la plataforma</target>
-      </segment>
-    </unit>
-    <unit id="platform.header.back">
-      <notes>
-        <note category="location">src/app/features/platform/platform-header/platform-header.html:14,18</note>
-      </notes>
-      <segment>
-        <source> Back to Security </source>
-        <target> Volver a Seguridad </target>
-      </segment>
-    </unit>
-    <unit id="platform.header.navigationLabel">
-      <notes>
-        <note category="location">src/app/features/platform/platform-header/platform-header.html:18</note>
-      </notes>
-      <segment>
-        <source>Platform</source>
-        <target>Plataforma</target>
-      </segment>
-    </unit>
-    <unit id="platform.header.organizations">
-      <notes>
-        <note category="location">src/app/features/platform/platform-header/platform-header.ts:21</note>
-      </notes>
-      <segment>
-        <source>Organizations</source>
-        <target>Organizaciones</target>
-      </segment>
-    </unit>
-    <unit id="platform.header.accounts">
-      <notes>
-        <note category="location">src/app/features/platform/platform-header/platform-header.ts:26</note>
-      </notes>
-      <segment>
-        <source>Accounts</source>
-        <target>Cuentas</target>
-      </segment>
-    </unit>
     <unit id="platform.state.loadingLabel">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:8</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:12</note>
       </notes>
       <segment>
         <source>Loading</source>
@@ -6429,25 +6705,26 @@
     </unit>
     <unit id="platform.state.forbidden.title">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:17,19</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:22,26</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:29,32</note>
       </notes>
       <segment>
         <source> You can&apos;t open this page </source>
         <target> No puedes abrir esta página </target>
       </segment>
     </unit>
-    <unit id="platform.state.goToSecurity">
+    <unit id="platform.state.goToOrganizations">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:26,30</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:39,43</note>
       </notes>
       <segment>
-        <source> Go to Security </source>
-        <target> Ir a Seguridad </target>
+        <source> Go to your organizations </source>
+        <target>Volver a tus organizaciones</target>
       </segment>
     </unit>
     <unit id="platform.state.gone.body">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:33,35</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:50,52</note>
       </notes>
       <segment>
         <source> It may not exist. </source>
@@ -6456,7 +6733,7 @@
     </unit>
     <unit id="platform.state.error.body">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:45,48</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:66,69</note>
       </notes>
       <segment>
         <source> Try again. </source>
@@ -6465,7 +6742,7 @@
     </unit>
     <unit id="platform.state.error.retry">
       <notes>
-        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:54,57</note>
+        <note category="location">src/app/features/platform/platform-page-state/platform-page-state.html:75,78</note>
       </notes>
       <segment>
         <source> Try again </source>
@@ -6598,6 +6875,24 @@
         <target> Volver a cuentas </target>
       </segment>
     </unit>
+    <unit id="shell.nav.platformOrganizations">
+      <notes>
+        <note category="location">src/app/features/platform/platform.navigation.ts:7</note>
+      </notes>
+      <segment>
+        <source>Organizations</source>
+        <target>Organizaciones</target>
+      </segment>
+    </unit>
+    <unit id="shell.nav.platformAccounts">
+      <notes>
+        <note category="location">src/app/features/platform/platform.navigation.ts:15</note>
+      </notes>
+      <segment>
+        <source>Accounts</source>
+        <target>Cuentas</target>
+      </segment>
+    </unit>
     <unit id="platform.organizations.pageTitle">
       <notes>
         <note category="location">src/app/features/platform/platform.routes.ts:9</note>
@@ -6634,9 +6929,46 @@
         <target>Cuenta (administración de la plataforma) – aspiready</target>
       </segment>
     </unit>
+    <unit id="appearanceToggle.system">
+      <notes>
+        <note category="location">src/app/shared/appearance-toggle/appearance-toggle.ts:22</note>
+      </notes>
+      <segment>
+        <source>System</source>
+        <target>Sistema</target>
+      </segment>
+    </unit>
+    <unit id="appearanceToggle.light">
+      <notes>
+        <note category="location">src/app/shared/appearance-toggle/appearance-toggle.ts:24</note>
+      </notes>
+      <segment>
+        <source>Light</source>
+        <target>Claro</target>
+      </segment>
+    </unit>
+    <unit id="appearanceToggle.dark">
+      <notes>
+        <note category="location">src/app/shared/appearance-toggle/appearance-toggle.ts:26</note>
+      </notes>
+      <segment>
+        <source>Dark</source>
+        <target>Oscuro</target>
+      </segment>
+    </unit>
+    <unit id="appearanceToggle.label">
+      <notes>
+        <note category="location">src/app/shared/appearance-toggle/appearance-toggle.ts:48</note>
+      </notes>
+      <segment>
+        <source>Appearance: <ph id="0" equiv="current" disp="current"/>. Switch to <ph id="1" equiv="next" disp="next"/>.</source>
+        <target>Apariencia: <ph id="0" equiv="current" disp="current"/>. Cambiar a <ph id="1" equiv="next" disp="next"/>.</target>
+      </segment>
+    </unit>
     <unit id="common.brand.logoAlt">
       <notes>
         <note category="location">src/app/shared/brand-logo/brand-logo.html:1,2</note>
+        <note category="location">src/app/shared/brand-mark/brand-mark.html:6,8</note>
       </notes>
       <segment>
         <source>aspiready</source>
@@ -6742,6 +7074,24 @@
         <target>No podemos abrir esa imagen. Elige un archivo JPEG o PNG.</target>
       </segment>
     </unit>
+    <unit id="members.role.administrator">
+      <notes>
+        <note category="location">src/app/shared/member-role/member-role.ts:9</note>
+      </notes>
+      <segment>
+        <source>Administrator</source>
+        <target>Administrador</target>
+      </segment>
+    </unit>
+    <unit id="members.role.member">
+      <notes>
+        <note category="location">src/app/shared/member-role/member-role.ts:10</note>
+      </notes>
+      <segment>
+        <source>Member</source>
+        <target>Miembro</target>
+      </segment>
+    </unit>
     <unit id="common.pager.previous">
       <notes>
         <note category="location">src/app/shared/pager/pager.html:11,13</note>
@@ -6789,7 +7139,7 @@
     </unit>
     <unit id="photo.picker.change">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:20,22</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:21,23</note>
       </notes>
       <segment>
         <source>Change photo</source>
@@ -6798,7 +7148,7 @@
     </unit>
     <unit id="photo.picker.choose">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:22,25</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:23,26</note>
       </notes>
       <segment>
         <source>Choose photo</source>
@@ -6807,7 +7157,7 @@
     </unit>
     <unit id="photo.picker.remove">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:33,36</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:35,38</note>
       </notes>
       <segment>
         <source>Remove</source>
@@ -6816,7 +7166,7 @@
     </unit>
     <unit id="photo.picker.hint">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:38,42</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:40,44</note>
       </notes>
       <segment>
         <source> PNG, JPEG or WebP, we resize it for you </source>
@@ -6825,7 +7175,7 @@
     </unit>
     <unit id="photo.picker.processing">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:53,56</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:55,58</note>
       </notes>
       <segment>
         <source>Preparing your image…</source>
@@ -6834,7 +7184,7 @@
     </unit>
     <unit id="photo.picker.progressLabel">
       <notes>
-        <note category="location">src/app/shared/photo-picker/photo-picker.html:60,61</note>
+        <note category="location">src/app/shared/photo-picker/photo-picker.html:62,63</note>
       </notes>
       <segment>
         <source>Preparing your image</source>

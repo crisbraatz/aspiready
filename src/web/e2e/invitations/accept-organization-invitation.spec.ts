@@ -10,6 +10,11 @@ import {
   openPlatformOrganizations,
   platformRow,
 } from '../support/organization-flow';
+import {
+  expectOrganizationOverview,
+  expectPlatformAdministrationItem,
+  openSettings,
+} from '../support/shell-flow';
 
 const organizationName = 'Initech';
 const renamed = 'Initech Software';
@@ -69,18 +74,14 @@ test.describe('accept an organization invitation with a new account', () => {
     await expectNoAccessibilityViolations(person.page);
 
     await configureOrganization(person.page, organization, renamed);
-    await expect(
-      person.page.getByRole('tab', { name: account.securityTitle, selected: true }),
-    ).toBeVisible();
+    await expectOrganizationOverview(person.page, appLocale, renamed);
     await expect(person.page.getByText(organization.organizationConfigured)).toBeVisible();
-    await expect(
-      person.page.getByRole('link', { name: organization.securityPlatformLink, exact: true }),
-    ).toHaveCount(0);
-    await person.page.getByRole('link', { name: organization.securityOrganizationsLink }).click();
+    await expectPlatformAdministrationItem(person.page, appLocale, false);
+    await openSettings(person.page, appLocale);
     await expect(person.page).toHaveURL(
       new RegExp(`/${appLocale}/organizations/[0-9a-f-]+/settings$`, 'u'),
     );
-    await expect(person.page.getByText(renamed, { exact: true })).toBeVisible();
+    await expect(person.page.getByLabel(organization.settingsNameLabel)).toHaveValue(renamed);
 
     await person.page.goto(`/${appLocale}/platform/organizations`);
     await expect(

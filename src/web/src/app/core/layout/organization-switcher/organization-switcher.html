@@ -1,0 +1,56 @@
+@if (loaded()) {
+  <button
+    type="button"
+    class="flex h-10 max-w-full min-w-0 md:max-w-80 cursor-pointer items-center gap-2 rounded-control px-2 text-sm/5 font-semibold text-on-surface transition-colors duration-(--duration-fast) ease-standard hover:bg-primary/8 motion-reduce:transition-none"
+    [matMenuTriggerFor]="menu"
+    [attr.aria-label]="triggerLabel()"
+  >
+    @if (current(); as organization) {
+      <app-organization-logo
+        size="small"
+        [organizationId]="organization.organizationId"
+        [version]="organization.logoVersion"
+        [name]="organization.name"
+      />
+      <span class="truncate" [attr.title]="organization.name">{{ currentName() }}</span>
+    } @else {
+      <span class="truncate" i18n="@@shell.switcher.choose">Choose an organization</span>
+    }
+    <app-icon name="unfoldMore" class="text-muted" />
+  </button>
+  <mat-menu #menu="matMenu" class="organization-switcher-menu">
+    @for (option of options(); track option.organizationId) {
+      <a
+        mat-menu-item
+        [routerLink]="option.commands"
+        [attr.aria-current]="option.isCurrent ? 'true' : null"
+      >
+        <span class="flex w-full min-w-0 items-center gap-3">
+          <app-organization-logo
+            size="small"
+            [organizationId]="option.organizationId"
+            [version]="option.logoVersion"
+            [name]="option.name"
+          />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="truncate text-sm/5 font-medium" [attr.title]="option.name">{{
+              option.name
+            }}</span>
+            <span class="text-xs/[17px] text-muted">{{ option.roleText }}</span>
+          </span>
+          @if (option.isCurrent) {
+            <app-icon name="check" class="shrink-0 text-primary" />
+          }
+        </span>
+      </a>
+    }
+    <a mat-menu-item routerLink="/organizations">
+      <span class="flex items-center gap-3">
+        <span class="inline-flex size-8 shrink-0 items-center justify-center">
+          <app-icon name="apartment" />
+        </span>
+        <span i18n="@@shell.switcher.all">All organizations</span>
+      </span>
+    </a>
+  </mat-menu>
+}

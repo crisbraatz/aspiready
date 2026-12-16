@@ -5,8 +5,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../../api/generated/account/account.service';
 import { ProblemDetailsError } from '../http/problem-details-error';
-import { skipAuthenticationRedirect } from './authentication-redirect-interceptor';
 import { toReturnUrl } from './return-url';
+import { skipAuthenticationRedirect } from './skip-authentication-redirect';
 
 export const signedInGuard: CanActivateFn = async (_route, state) => {
   const accounts = inject(AccountService);

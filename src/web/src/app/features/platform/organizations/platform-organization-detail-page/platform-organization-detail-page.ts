@@ -22,34 +22,30 @@ import {
   PlatformOrganizationMemberResponse,
 } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { Chip } from '../../../../shared/chip/chip';
 import { DateTimePipe } from '../../../../shared/date-time/date-time-pipe';
 import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { Icon } from '../../../../shared/icon/icon';
+import { roleLabel } from '../../../../shared/member-role/member-role';
 import { MemberRow } from '../../../../shared/member-row/member-row';
 import { emailParts, MemberRowData } from '../../../../shared/member-row/member-row-data';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
 import { Pager } from '../../../../shared/pager/pager';
-import { roleLabel } from '../../../organizations/members/member-role';
-import { PlatformHeader } from '../../platform-header/platform-header';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import {
   failedStateOf,
   PlatformDetailFailureState,
   PlatformDetailLoad,
 } from '../../platform-detail-load';
-import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import { PlatformPage, platformPageSize } from '../../platform-page';
+import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import {
   OrganizationSuspensionDialogData,
   OrganizationSuspensionDialogResult,
 } from '../organization-dialog';
-import { OrganizationSuspensionDialog } from '../organization-suspension-dialog/organization-suspension-dialog';
 import { platformStatusLabel, platformStatusOf, platformStatusTone } from '../organization-status';
+import { OrganizationSuspensionDialog } from '../organization-suspension-dialog/organization-suspension-dialog';
 import { PlatformOrganizations } from '../platform-organizations';
 
 type DetailState = 'loading' | 'ready' | PlatformDetailFailureState;
@@ -106,21 +102,19 @@ function toInvitationRow(invitation: PlatformOrganizationInvitationResponse): In
 
 @Component({
   imports: [
-    AccountPanel,
     Chip,
     DatePipe,
     DateTimePipe,
     FocusOnRender,
     Icon,
-    LanguageSelector,
     MatButtonModule,
     MatTooltipModule,
     MemberRow,
     OrganizationLogo,
     Pager,
-    PlatformHeader,
     PlatformPageState,
     RouterLink,
+    ShellPage,
   ],
   selector: 'app-platform-organization-detail-page',
   templateUrl: './platform-organization-detail-page.html',
@@ -133,8 +127,6 @@ export class PlatformOrganizationDetailPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly organizations = inject(PlatformOrganizations);
 
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
   protected readonly organizationId = this.route.snapshot.paramMap.get('organizationId') ?? '';
   protected readonly pageSize = platformPageSize;
 

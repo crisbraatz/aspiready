@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import {
   createInstallerAccount,
-  expectSecurityPage,
+  expectSignedInLanding,
   openSecurity,
   signInWithPasskey,
   signOut,
@@ -113,7 +113,7 @@ test.describe('e-mail change', () => {
     await openSecurity(page, { appLocale, copy, account });
     await signOut(page, { appLocale, copy, account });
     await signInWithPasskey(page, { appLocale, copy, account });
-    await expectSecurityPage(page, { appLocale, copy, account });
+    await expectSignedInLanding(page, { appLocale, copy, account });
   });
 
   test('a taken address shows the same screen and its owner only gets the notice', async ({

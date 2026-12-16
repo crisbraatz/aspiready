@@ -1,12 +1,14 @@
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
-import { configureOrganization, installerOrganizationName } from '../support/organization-flow';
+import { openSecurity } from '../support/account-flow';
 import {
   createPasskey,
   openInvitation,
   sessionCookieName,
   submitName,
 } from '../support/invitation-flow';
+import { configureOrganization, installerOrganizationName } from '../support/organization-flow';
+import { expectOrganizationOverview } from '../support/shell-flow';
 
 const installerName = 'Ana Installer';
 
@@ -60,13 +62,12 @@ test.describe('accept the installer invitation', () => {
     await expectNoAccessibilityViolations(page);
 
     await configureOrganization(page, organization, installerOrganizationName);
-    await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/security$`, 'u'));
-    await expect(
-      page.getByRole('tab', { name: account.securityTitle, selected: true }),
-    ).toBeVisible();
+    await expectOrganizationOverview(page, appLocale, installerOrganizationName);
     await expect(page.getByText(organization.organizationConfigured)).toBeVisible();
-    await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
+
+    await openSecurity(page, { appLocale, copy, account });
+    await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
 
     await page.goto(`/${appLocale}/invitation/recovery-key`);
     await expect(page.getByText(copy.recoveryKeyUnavailable)).toBeVisible();

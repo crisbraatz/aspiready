@@ -248,6 +248,67 @@ dotnet test
 The reaper needs a rootful Podman machine (`podman machine set --rootful`). If you prefer a rootless machine,
 set `TESTCONTAINERS_RYUK_DISABLED=true` on your computer only and remove leftover containers with `podman ps -a`.
 
+## Build on the template
+
+### Add navigation items
+
+The sidebar of the app shell (the organization workspace) and of the admin shell (platform administration)
+is built from a registry, so a feature adds its pages without editing the shells (see
+`.tailor/decisions/0026-navigation-registry-through-a-multi-provider-token.md`). A feature declares
+`NavigationItem`s in `<area>.navigation.ts` and registers them once in `src/web/src/app/app.config.ts`:
+
+```ts
+provideNavigation(...organizationNavigation, ...platformNavigation, ...invoiceNavigation)
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique, stable key. Registering the same `id` twice throws when the app starts. |
+| `area` | `'app'` (base path `/organizations/:organizationId/`) or `'admin'` (base path `/platform/`). |
+| `label` | Already translated: `$localize` with an explicit `@@id`, then add the id to `src/web/src/locale/messages.pt-BR.xlf` and `messages.es.xlf`. |
+| `icon` | An `IconName` from `shared/icon/icon.ts`. A new icon is one more Material Symbols path in that map. |
+| `path` | Path relative to the area base; `''` is the area home. The route must exist in `organizations.routes.ts` or `platform.routes.ts`. |
+| `order` | Ascending sort. Use multiples of 10 to leave room; the foundation uses 10 (Overview), 20 (Members) and 90 (Settings) in the app area, 10 and 20 in the admin area. Ties keep registration order. |
+| `visible` | Optional rule `(context: NavigationContext) => boolean`; absent means always visible. |
+| `matches` | Optional extra path prefixes that keep the item active under other prefixes. Pages nested under `path` are already part of the item, so use it only for a different prefix, for example a Members item that stays active on `invitations/...`. |
+| `global` | Optional. Marks an item that links to the application root (`/organizations`) instead of an organization, such as the Organizations list shown while no organization is in context. |
+
+`NavigationContext` has `organization` (`{ organizationId, role }` of the organization in the URL, or `null`) and
+`isPlatformAdministrator`. The sidebar re-evaluates rules with signals whenever the context changes. A rule only
+decides what is shown: the API must still authorize every request, because hiding a link protects nothing.
+
+The active item is the one whose `path` (or `matches`) prefix is the longest match for the current URL and gets
+`aria-current="page"`. In the account area (`/account/*`) there is no organization in the URL, so the app
+sidebar falls back to the last used organization of this browser while it is still listed and active, and
+shows no items otherwise.
+
+Example: an Invoices page visible only to organization Administrators.
+
+```ts
+import type { NavigationItem } from '../../core/navigation/navigation-item';
+import { isAdministrator } from '../../shared/member-role/member-role';
+
+export const invoiceNavigation: readonly NavigationItem[] = [
+  {
+    id: 'invoices',
+    area: 'app',
+    label: $localize`:@@shell.nav.invoices:Invoices`,
+    icon: 'settings',
+    path: 'invoices',
+    order: 50,
+    visible: ({ organization }) => organization !== null && isAdministrator(organization.role),
+  },
+];
+```
+
+Then add the lazy route `invoices` (nested pages such as `invoices/:invoiceId` stay active automatically) under the
+organization routes, render the page inside `app-shell-page`, and keep `main` out of it: the shell owns the single
+`<main id="main-content">`.
+
+Bundle budget: item files are imported by `app.config.ts`, so they ship in the initial bundle (the production
+budget warns at 500 kB and fails at 1 MB). Keep them to data and tiny rules: import no components, services or
+page code, and keep the pages behind `loadComponent` or `loadChildren`.
+
 ## Deploy
 
 See [docs/deploy.md](docs/deploy.md).

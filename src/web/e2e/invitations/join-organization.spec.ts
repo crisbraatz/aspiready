@@ -11,6 +11,7 @@ import {
   openOrganizationInvitation,
   openPlatformOrganizations,
 } from '../support/organization-flow';
+import { expectOrganizationOverview, openAllOrganizations } from '../support/shell-flow';
 
 const personOrganization = 'Initech';
 const personEmail = 'peter@initech.example.test';
@@ -98,14 +99,10 @@ test.describe('join an organization with an existing account', () => {
 
     await configureOrganization(installerDevice.page, organization, secondOrganizationRenamed);
     await expect(installerDevice.page.getByText(organization.organizationConfigured)).toBeVisible();
-    await installerDevice.page
-      .getByRole('link', { name: organization.securityOrganizationsLink })
-      .click();
+    await expectOrganizationOverview(installerDevice.page, appLocale, secondOrganizationRenamed);
+    await openAllOrganizations(installerDevice.page, appLocale);
     await expect(installerDevice.page.getByText(secondOrganizationRenamed)).toBeVisible();
     await expect(installerDevice.page.getByText(installerOrganizationName)).toBeVisible();
-    await expect(
-      installerDevice.page.getByRole('link', { name: organization.securityOrganizationsLink }),
-    ).toHaveCount(0);
 
     await openPlatformOrganizations(installerDevice.page, appLocale, organization);
     await expect(

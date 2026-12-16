@@ -1,14 +1,15 @@
-<app-account-panel width="wide">
+<app-shell-page width="wide">
+  <h1
+    shellPageTitle
+    appFocusOnRender
+    class="m-0 text-2xl/8 font-bold tracking-[-0.015em]"
+    i18n="@@organizations.title"
+  >
+    Organizations
+  </h1>
   @let currentState = state();
   @switch (currentState) {
     @case ('loading') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
-        i18n="@@organizations.loading"
-      >
-        Loading your organizations…
-      </h1>
       <mat-progress-bar
         mode="indeterminate"
         aria-label="Loading"
@@ -16,13 +17,12 @@
       />
     }
     @case ('error') {
-      <h1
-        appFocusOnRender
-        class="text-2xl/8 font-bold tracking-[-0.015em]"
+      <h2
+        class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
         i18n="@@organizations.error.title"
       >
         We can't load your organizations
-      </h1>
+      </h2>
       <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.error.body">
         Try again.
       </p>
@@ -37,38 +37,38 @@
       </button>
     }
     @case ('ready') {
-      <header class="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-[1fr_auto]">
-        <h1
-          appFocusOnRender
-          class="text-2xl/8 font-bold tracking-[-0.015em] md:col-start-1"
-          i18n="@@organizations.title"
-        >
-          Organizations
-        </h1>
-        <a
-          mat-stroked-button
-          routerLink="/account/security"
-          class="w-full md:col-start-2 md:row-start-1 md:w-auto"
-          i18n="@@organizations.back"
-        >
-          Back to Security
-        </a>
-      </header>
-      <div role="status" class="empty:hidden">
-        @if (lostAccess()) {
+      @if (lostAccess()) {
+        <div role="status">
           <p class="m-0 text-sm/5 text-error" i18n="@@organizations.lostAccess">
             You no longer have access to that organization.
           </p>
-        }
-      </div>
+        </div>
+      }
       @if (rows().length === 0) {
-        <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.empty">
-          You aren't a member of any organization yet.
+        <h2
+          class="m-0 text-lg/[26px] font-semibold tracking-[-0.01em]"
+          i18n="@@organizations.empty.title"
+        >
+          You're not part of any organization yet
+        </h2>
+        <p class="m-0 text-base/[25px] text-pretty text-muted" i18n="@@organizations.empty.body">
+          An administrator of an organization can invite you. Open the link in the invitation e‑mail
+          to join.
         </p>
+        @if (platformAdministrator()) {
+          <a
+            mat-stroked-button
+            routerLink="/platform/organizations"
+            class="w-full md:w-auto md:self-start"
+            i18n="@@organizations.empty.platform"
+          >
+            Go to platform administration
+          </a>
+        }
       } @else {
         <ul class="m-0 flex list-none flex-col divide-y divide-outline-variant p-0">
           @for (row of rows(); track row.organizationId) {
-            <li class="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-4">
+            <li class="flex flex-col gap-3 py-4 first:pt-0 md:flex-row md:items-center md:gap-4">
               <div class="flex min-w-0 flex-1 items-center gap-4">
                 <app-organization-logo
                   [organizationId]="row.organizationId"
@@ -144,9 +144,4 @@
     }
     @default never;
   }
-  <app-language-selector
-    panelFooter
-    [mode]="localization.mode()"
-    (languageChange)="preference.switchLanguage($event)"
-  />
-</app-account-panel>
+</app-shell-page>

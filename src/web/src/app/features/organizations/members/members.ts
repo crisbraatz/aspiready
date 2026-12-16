@@ -15,9 +15,9 @@ import {
 } from '../../../core/http/failure-outcome';
 import { problemOf } from '../../../core/http/problem-code-of';
 import { toLanguageCode } from '../../../core/language/language-code';
+import { MemberRole } from '../../../shared/member-role/member-role';
 import { responsibleEmailProblemOf } from '../../platform/organizations/responsible-email';
 import { versionHeader } from '../organizations';
-import { MemberRole } from './member-role';
 
 export const membersPageSize = 20;
 

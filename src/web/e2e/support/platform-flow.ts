@@ -1,8 +1,8 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openSecurity } from './account-flow';
 import { type MemberScreens } from './member-flow';
 import { type PlatformStrings } from './platform-strings';
+import { chooseFromAccountMenu, shellOf, sidebarLink } from './shell-flow';
 
 export interface PlatformScreens extends MemberScreens {
   readonly platform: PlatformStrings;
@@ -26,23 +26,24 @@ export function accountIdFrom(page: Page): string {
   return match[1];
 }
 
-export function platformNavigation(page: Page, platform: PlatformStrings): Locator {
-  return page.getByRole('navigation', { name: platform.navigationLabel, exact: true });
-}
-
 export async function expectAccountsPage(page: Page, platform: PlatformStrings): Promise<void> {
   await expect(page.getByRole('heading', { name: platform.accountsTitle, level: 1 })).toBeVisible();
   await expect(page.getByText(platform.badge, { exact: true })).toBeVisible();
 }
 
-export async function openAccountsFromSecurity(
+export async function openPlatformFromAccountMenu(
   page: Page,
   screens: PlatformScreens,
 ): Promise<void> {
-  await openSecurity(page, screens);
-  await page
-    .getByRole('link', { name: screens.platform.securityAccountsLink, exact: true })
-    .click();
+  const shell = shellOf(screens.appLocale);
+
+  await chooseFromAccountMenu(page, screens.appLocale, shell.platformAdministration);
+  await expect(page).toHaveURL(/\/platform\/organizations$/u);
+}
+
+export async function openAccountsFromMenu(page: Page, screens: PlatformScreens): Promise<void> {
+  await openPlatformFromAccountMenu(page, screens);
+  await sidebarLink(page, screens.appLocale, shellOf(screens.appLocale).platformAccounts).click();
   await expectAccountsPage(page, screens.platform);
 }
 

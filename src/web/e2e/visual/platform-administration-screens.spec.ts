@@ -35,6 +35,7 @@ import {
   unblockAccount,
 } from '../support/platform-flow';
 import { captureAllSizes, prepareScreensFolder } from '../support/screens';
+import { openAccountMenu, shellOf } from '../support/shell-flow';
 
 const rosa: Newcomer = {
   email: 'rosa.with.a.very.long.address.for.layout.testing@subdomain.initech.example.test',
@@ -197,11 +198,12 @@ test.describe('@visual platform administration screens', () => {
     await expect(memberRow(page, rosa.name)).toBeVisible();
     await captureAllSizes(page, prefix, 'accounts-list');
 
-    await openSecurity(page, screens);
+    await openAccountMenu(page, appLocale);
     await expect(
-      page.getByRole('link', { name: platform.securityAccountsLink, exact: true }),
+      page.getByRole('menuitem', { name: shellOf(appLocale).platformAdministration }),
     ).toBeVisible();
-    await captureAllSizes(page, prefix, 'security-platform-section');
+    await captureAllSizes(page, prefix, 'account-menu-platform', { dialog: true, focus: false });
+    await page.keyboard.press('Escape');
 
     await gotoAccounts(page, screens);
     await page.getByLabel(platform.searchLabel).fill('no-such-person');

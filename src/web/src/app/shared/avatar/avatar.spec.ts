@@ -22,20 +22,20 @@ describe('Avatar', () => {
     const { element } = await render({ name: 'Ana Maria Barros' });
 
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent.trim()).toBe('AM');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('AM');
   });
 
   it('shows a question mark for an unnamed person', async () => {
     const { element } = await render({ name: null });
 
-    expect(element.textContent.trim()).toBe('?');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('?');
   });
 
   it('shows the photo when there is one', async () => {
     const { element } = await render({ name: 'Ana Barros', photoUrl: '/photos/ana.png' });
 
     expect(element.querySelector('img')?.getAttribute('src')).toBe('/photos/ana.png');
-    expect(element.textContent.trim()).toBe('');
+    expect(element.querySelector('[data-initials]')).toBeNull();
   });
 
   it('falls back to the initials when the photo fails to load', async () => {
@@ -45,7 +45,7 @@ describe('Avatar', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('img')).toBeNull();
-    expect(element.textContent.trim()).toBe('AB');
+    expect(element.querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('AB');
   });
 
   it('tries a new photo after the previous one failed', async () => {

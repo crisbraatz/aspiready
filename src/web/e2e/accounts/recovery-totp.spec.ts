@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { expectNoAccessibilityViolations } from '../support/accessibility';
 import {
-  expectSecurityPage,
+  expectSignedInLanding,
   openSignIn,
   signInWithPasskey,
   submitCode,
@@ -110,7 +110,7 @@ test.describe('account recovery with two-step verification', () => {
     await expect(page.getByText(account.codeInvalid)).toBeVisible();
 
     await submitCode(page, screens, newTotp.nextCode());
-    await expectSecurityPage(page, screens);
+    await expectSignedInLanding(page, screens);
   });
 
   test.describe('once per locale', () => {

@@ -44,7 +44,7 @@ export class RecoveryKeyPage {
     }
 
     if (this.acceptance.memberInvitation()) {
-      await this.router.navigate(['/organizations', organizationId, 'members']);
+      await this.router.navigate(['/organizations', organizationId]);
 
       return;
     }

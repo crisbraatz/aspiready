@@ -15,12 +15,12 @@ import { Router } from '@angular/router';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
 import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { formatCountdown } from '../../../../shared/countdown/format-countdown';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { SignedOutControls } from '../../../../shared/signed-out-controls/signed-out-controls';
 import { normalizeSixDigitCode } from '../../../../shared/totp-code/totp-code';
 import { ProofOutcome, Recovery, ResendOutcome } from '../recovery';
 import { normalizeRecoveryKey, recoveryProofForm } from './recovery-proof-form';
@@ -32,11 +32,11 @@ type ProofStep = 'ready' | 'submitting' | 'resending' | 'rateLimited' | 'unavail
     AccountPanel,
     FocusOnRender,
     FormField,
-    LanguageSelector,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     RateLimitNotice,
+    SignedOutControls,
   ],
   selector: 'app-recovery-proof-page',
   templateUrl: './recovery-proof-page.html',

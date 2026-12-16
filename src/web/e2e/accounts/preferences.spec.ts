@@ -1,7 +1,7 @@
 import { expect, test } from '../fixtures';
 import {
   createInstallerAccount,
-  expectSecurityPage,
+  expectSignedInLanding,
   openSignIn,
   signInWithPasskey,
 } from '../support/account-flow';
@@ -109,7 +109,7 @@ test.describe('preferences', () => {
     await openSignIn(other.page, { appLocale, copy, account });
     await signInWithPasskey(other.page, { appLocale, copy, account });
 
-    await expectSecurityPage(other.page, targetScreens);
+    await expectSignedInLanding(other.page, targetScreens);
     expect(await other.page.evaluate(() => document.documentElement.style.colorScheme)).toBe(
       'dark',
     );

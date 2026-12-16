@@ -7,12 +7,15 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { SignedInPreferences } from '../../../../core/account-preferences/signed-in-preferences';
+import { SignedInDestination } from '../../../../core/navigation/signed-in-destination';
 import { SignIn, SignInNotice, SignInOutcome } from '../sign-in';
 import { SignInPage } from './sign-in-page';
+
+const destination = '/organizations/0193-a';
 
 describe('SignInPage', () => {
   const switchLanguage = vi.fn<(code: string) => void>();
@@ -62,6 +65,12 @@ describe('SignInPage', () => {
         },
         { provide: LocalizationSettings, useValue: { mode: signal(options.mode ?? 'multi') } },
         { provide: LanguagePreference, useValue: { switchLanguage, save, openInLanguage } },
+        {
+          provide: SignedInDestination,
+          useValue: {
+            resolve: (returnUrl: string | null) => Promise.resolve(returnUrl ?? destination),
+          },
+        },
       ],
     });
     const router = TestBed.inject(Router);
@@ -113,13 +122,13 @@ describe('SignInPage', () => {
     expect(await (await link.host()).getAttribute('tabindex')).not.toBe('-1');
   });
 
-  it('goes to Account → Security after signing in without a return URL', async () => {
+  it('goes to the signed-in destination after signing in without a return URL', async () => {
     signInWithPasskey.mockResolvedValue('signedIn');
     const { loader, navigateByUrl } = await render();
 
     await pressSignIn(loader);
 
-    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
   it('loads the return URL in the account language when it differs from the running one', async () => {
@@ -150,7 +159,7 @@ describe('SignInPage', () => {
 
       await pressSignIn(loader);
 
-      expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/account/security');
+      expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith(destination);
     },
   );
 
@@ -280,7 +289,7 @@ describe('SignInPage', () => {
   it('ignores any other notice value in the URL', async () => {
     const { element } = await render({ queryNotice: '<b>hello</b>' });
 
-    expect(element.querySelector('[role="status"]')).toBeNull();
+    expect(element.querySelector('section [role="status"]')).toBeNull();
   });
 
   it('switches language through the preference', async () => {

@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from '../support/accessibility';
 import {
   createInstallerAccount,
   expectSecurityPage,
+  expectSignedInLanding,
   openSecurity,
   openSignIn,
   signInWithPasskey,
@@ -15,7 +16,7 @@ test.describe('sign in with a passkey', () => {
     expect(freshInstallation).toBeUndefined();
   });
 
-  test('signs in with the passkey and lands on Security', async ({
+  test('signs in with the passkey and lands on the organization overview', async ({
     page,
     context,
     mailbox,
@@ -40,10 +41,12 @@ test.describe('sign in with a passkey', () => {
 
     await signInWithPasskey(page, screens);
 
-    await expectSecurityPage(page, screens);
+    await expectSignedInLanding(page, screens);
     expect((await context.cookies()).map((cookie) => cookie.name)).toContain(sessionCookieName);
-    await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
     await expectNoAccessibilityViolations(page);
+
+    await openSecurity(page, screens);
+    await expect(page.getByText(account.thisDevice, { exact: true })).toBeVisible();
   });
 
   test.describe('once per locale', () => {
@@ -106,7 +109,7 @@ test.describe('sign in with a passkey', () => {
       await page.goto(`/${appLocale}/sign-in?returnUrl=//evil.example/steal`);
       await signInWithPasskey(page, screens);
 
-      await expectSecurityPage(page, screens);
+      await expectSignedInLanding(page, screens);
       expect(new URL(page.url()).hostname).toBe('localhost');
     });
 
@@ -139,7 +142,7 @@ test.describe('sign in with a passkey', () => {
       await device.approve();
       await signInWithPasskey(device.page, screens);
 
-      await expectSecurityPage(device.page, screens);
+      await expectSignedInLanding(device.page, screens);
     });
   });
 });

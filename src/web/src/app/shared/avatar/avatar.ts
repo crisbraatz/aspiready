@@ -42,7 +42,7 @@ export class Avatar {
   );
   protected readonly tileClasses = computed(
     () =>
-      `inline-flex items-center justify-center rounded-full bg-secondary font-semibold text-on-secondary ${sizes[this.size()].box}`,
+      `inline-flex items-center justify-center rounded-full bg-secondary font-semibold text-on-secondary after:content-[attr(data-initials)] ${sizes[this.size()].box}`,
   );
 
   protected markFailed(): void {

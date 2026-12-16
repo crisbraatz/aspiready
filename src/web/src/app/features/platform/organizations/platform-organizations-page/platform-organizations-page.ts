@@ -24,10 +24,6 @@ import { RouterLink } from '@angular/router';
 
 import { PlatformOrganizationResponse } from '../../../../api/generated/model';
 import { problemMessage } from '../../../../core/http/problem-messages';
-import { LanguagePreference } from '../../../../core/language/language-preference';
-import { LanguageSelector } from '../../../../core/language/language-selector';
-import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import { AccountPanel } from '../../../../shared/account-panel/account-panel';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { Icon } from '../../../../shared/icon/icon';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
@@ -35,10 +31,10 @@ import {
   defaultRetrySeconds,
   RateLimitNotice,
 } from '../../../../shared/rate-limit-notice/rate-limit-notice';
-import { PlatformHeader } from '../../platform-header/platform-header';
-import { PlatformPageState } from '../../platform-page-state/platform-page-state';
-import { platformPageSize } from '../../platform-page';
+import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import { openSecurityDialog } from '../../../accounts/security/open-security-dialog';
+import { platformPageSize } from '../../platform-page';
+import { PlatformPageState } from '../../platform-page-state/platform-page-state';
 import { CancelInvitationDialog } from '../cancel-invitation-dialog/cancel-invitation-dialog';
 import { ChangeResponsibleDialog } from '../change-responsible-dialog/change-responsible-dialog';
 import { CreateOrganizationDialog } from '../create-organization-dialog/create-organization-dialog';
@@ -58,19 +54,17 @@ function emailParts(email: string | null): readonly string[] {
 
 @Component({
   imports: [
-    AccountPanel,
     FocusOnRender,
     Icon,
-    LanguageSelector,
     MatButtonModule,
     MatMenuModule,
     MatProgressBarModule,
     MatTooltipModule,
     OrganizationLogo,
-    PlatformHeader,
     PlatformPageState,
     RateLimitNotice,
     RouterLink,
+    ShellPage,
   ],
   selector: 'app-platform-organizations-page',
   templateUrl: './platform-organizations-page.html',
@@ -83,8 +77,6 @@ export class PlatformOrganizationsPage implements OnInit {
   private readonly clipboard = inject(Clipboard);
   private readonly platform = inject(PlatformOrganizations);
   private readonly injector = inject(Injector);
-  protected readonly localization = inject(LocalizationSettings);
-  protected readonly preference = inject(LanguagePreference);
   private readonly locale = inject(LOCALE_ID);
   private readonly date = new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' });
   private readonly heading: Signal<ElementRef<HTMLElement> | undefined> = viewChild('heading', {
