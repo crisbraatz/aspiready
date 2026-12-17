@@ -29,7 +29,7 @@
         "verify"
       ],
       "blockForcePushAndDeletion": true,
-      "releasePermissions": false
+      "releasePermissions": true
     }
   },
   "exemplar": ".tailor/exemplar.md",

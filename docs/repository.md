@@ -13,3 +13,9 @@ The `verify` job checks the results of the plan, backend, frontend, contract, pr
 GitHub scans secrets, blocks detected secrets on push and enables Dependabot alerts and security updates. Pin external Actions to full commit SHAs. Report suspected vulnerabilities through the [security policy](../SECURITY.md).
 
 This upstream template has no production deployment. The maintainer disabled `deploy.yml` in GitHub Actions. Its source and reusable workflow remain available for adopters. Before running a copy, check its workflow settings, secrets, allowed deployment refs and reviewers. See the [deployment guide](deploy.md).
+
+## Versions and updates
+
+Only repository administrators may create `v*` tags. A separate ruleset blocks changes, force pushes and deletion without exceptions. The `release` environment accepts only `v*` tags. Future GitHub Releases are immutable. A version tag triggers the full CI suite. Publishing a GitHub Release remains a separate step.
+
+Dependabot checks GitHub Actions, NuGet and the web app's npm dependencies weekly. Minor and patch updates share a group per ecosystem. Major updates stay separate.
