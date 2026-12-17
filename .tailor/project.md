@@ -232,6 +232,52 @@ None (`warningsBaseline` is null).
     adopted with `tailor-adopt-project`, with this repository as its upstream for security and foundation fixes.
     No self sign-up mode is added here.
 
+### Road to v1.0.0 (decided 2026-12-16, in this order)
+
+1. **CI and test tiers** (in progress; `.tailor/session/` holds the confirmed interview, resume with
+   `tailor-resume-session`). CI on `main` has failed since 2026-12-02 for two reasons: `.gitignore` line 439
+   `Icon` lost its trailing `\r\r` and ignores `src/web/src/app/shared/icon/` (never committed, so the frontend
+   and e2e cannot build on GitHub), and the backend job times out at 30 minutes while the suite takes about 70.
+2. One `tailor-add-feature` each, in this order: automated backups (Next steps 2), Data Protection key ring
+   protection (3), the installer invitation race (20), organization names rejecting control and bidirectional
+   characters (11), logo upload buffered in the endpoint (15).
+3. **Release preparation**, the last feature before the tag, with these decisions already approved by the user:
+   - Merge the open Dependabot PRs once CI is green (TypeScript 7 only if Angular supports it, otherwise close
+     with the reason), then update everything else to the latest stable/LTS: .NET SDK and runtime, NuGet,
+     Angular, npm, Node, Aspire, container images, GitHub Actions and YAML versions; full regression; record the
+     versions in this file. Do it inside the feature, not through `tailor-update-stack`.
+   - Squash migrations: delete all platform and organization migrations and generate one `Initial` per context;
+     document how to recreate local and e2e databases.
+   - Remove committed junk: unused files, dead code, unreferenced dependencies.
+   - Product name from one source with generated variants (display, lower, UPPER, Title, snake_case,
+     kebab-case, PascalCase), used by page titles, the three-language e-mails, `index.html` and the TOTP issuer
+     default; logos kept in one place (no copy between `brand/` and `src/web/public/brand/`).
+   - A cross-platform rename script (for example a .NET 10 file-based app, `dotnet run rename.cs "Acme Portal"`)
+     run once at adoption: renames files, folders, projects, namespaces, cookie, storage keys, images and local
+     domain from the variants, builds and runs the fast tier, and on success deletes itself, its README section
+     and its CI test; on failure it keeps itself and explains what failed.
+   - README in plain language, purpose first (corporate multi-tenant template; when to use and when not, e.g.
+     open self sign-up is the future end-customer template), with the Aspiready logo (light/dark `picture`) and
+     badges in Tailor's sequence adapted (CI, Release, License MIT, Open source, Built with Tailor, Stack
+     .NET 10 · Angular 22, PRs welcome; brand Violet) and a section link row; what ships, technologies, run
+     locally, test tiers, "Built with AI" (Tailor optional: `.tailor/` memory, ADRs, feature records, business
+     rules, exemplar, `AGENTS.md`/`CLAUDE.md` bridges, link github.com/crisbraatz/tailor), customize, build your
+     product, versions and upgrades, deploy, license. **The user reviews and approves the README before any
+     commit.**
+   - Guides: `docs/branding.md`, `docs/building-features.md`, `docs/configuration.md`, `docs/upgrading.md`
+     (upstream remote, merge or cherry-pick, conflicts, migrations, effect of the rename), `docs/deploy.md`, and
+     `docs/capabilities/` with one guide per delivered capability (authentication and sessions, TOTP, recovery,
+     organizations and isolation, members and roles, platform administration, rate limits, messaging
+     publish/consume with inbox/outbox, auditing platform and business, storage, e-mail, observability, i18n and
+     theme; not the notes example), all linked from the README.
+   - `CHANGELOG.md` (Keep a Changelog, SemVer, starting at v1.0.0 with a summary); full test tier runs only on
+     version tags and manual dispatch (document how adopters add a schedule).
+   - Community files like Tailor's: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`,
+     `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`, `.github/pull_request_template.md`, and the
+     optional `ACCESSIBILITY.md`. Private reporting through GitHub private vulnerability reporting (the user
+     enables it); do not publish a personal e-mail.
+4. Tag `v1.0.0`. Afterwards: fork the end-customer template (item 25).
+
 The foundation capabilities are delivered; the next features are product features built on the shells.
 
 ## History
