@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using Aspiready.Core.Common.Images;
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
@@ -40,14 +42,12 @@ public static class UploadOrganizationLogoHandler
             return (UploadOrganizationLogoResult.Of(UploadOrganizationLogoOutcome.VersionMismatch), null);
         }
 
-        byte[] content = await ImageContent.ReadBoundedAsync(command.Content, cancellationToken).ConfigureAwait(false);
-
-        if (content.Length > ImageFormat.MaxBytes)
+        if (command.Content.Length > ImageFormat.MaxBytes)
         {
             return (UploadOrganizationLogoResult.Of(UploadOrganizationLogoOutcome.TooLarge), null);
         }
 
-        string? contentType = ImageFormat.Detect(content);
+        string? contentType = ImageFormat.Detect(command.Content.Span);
 
         if (contentType is null)
         {
@@ -58,7 +58,7 @@ public static class UploadOrganizationLogoHandler
 
         try
         {
-            using MemoryStream stream = new(content, writable: false);
+            using MemoryStream stream = OpenReadOnlyStream(command.Content);
             await storage.PutAsync(OrganizationLogo.ObjectKey(organization.Id, objectId), stream, contentType, cancellationToken).ConfigureAwait(false);
         }
         catch (ObjectStorageUnavailableException)
@@ -76,5 +76,12 @@ public static class UploadOrganizationLogoHandler
         _ = platform.AuditEntries.Add(AuditEntries.ByAccount(AuditActions.OrganizationLogoChanged, organization.Id, organization.Id, command.AccountId, clientAddressHash, now));
 
         return (new UploadOrganizationLogoResult(UploadOrganizationLogoOutcome.Uploaded, objectId), cleanup);
+    }
+
+    private static MemoryStream OpenReadOnlyStream(ReadOnlyMemory<byte> content)
+    {
+        return MemoryMarshal.TryGetArray(content, out ArraySegment<byte> segment) && segment.Array is not null
+            ? new MemoryStream(segment.Array, segment.Offset, segment.Count, writable: false)
+            : new MemoryStream(content.ToArray(), writable: false);
     }
 }

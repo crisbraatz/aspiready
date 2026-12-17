@@ -144,8 +144,9 @@ public sealed class UploadOrganizationLogoTests : IAsyncLifetime
 
     [Theory]
     [InlineData(null)]
+    [InlineData("not-a-number")]
     [InlineData("1")]
-    public async Task AMissingOrStaleVersionAnswers412(string? ifMatch)
+    public async Task AMissingMalformedOrStaleVersionAnswers412(string? ifMatch)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme", "responsible@example.test", provisioned: true).ConfigureAwait(true);
@@ -155,6 +156,25 @@ public sealed class UploadOrganizationLogoTests : IAsyncLifetime
         using HttpResponseMessage response = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(), ifMatch).ConfigureAwait(true);
 
         using JsonDocument problem = await ProblemAssert.HoldsAsync(response, HttpStatusCode.PreconditionFailed, "organization.versionMismatch").ConfigureAwait(true);
+        Assert.Null(await LogoVersionAsync(fixture, seeded.Organization.Id).ConfigureAwait(true));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not-a-number")]
+    public async Task AMissingOrMalformedIfMatchAnswers412BeforeReadingAnOversizedChunkedBodyOrCheckingExistence(string? ifMatch)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Acme", "responsible@example.test", provisioned: true).ConfigureAwait(true);
+        ApiFactory api = await fixture.GetApiAsync().ConfigureAwait(true);
+        using SeededAccount administrator = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "upload-missing-ifmatch@example.test", seeded.Organization.Id).ConfigureAwait(true);
+        using SeededAccount stranger = await OrganizationMembershipSeed.SignedInAsync(fixture, api, "upload-stranger-ifmatch@example.test", organizationId: null).ConfigureAwait(true);
+
+        using HttpResponseMessage oversized = await LogoRequests.UploadAsync(administrator, seeded.Organization.Id, LogoRequests.Png(ImageFormat.MaxBytes + 1), ifMatch, chunked: true).ConfigureAwait(true);
+        using HttpResponseMessage unknown = await LogoRequests.UploadAsync(stranger, Guid.CreateVersion7(), LogoRequests.Png(), ifMatch).ConfigureAwait(true);
+
+        using JsonDocument oversizedProblem = await ProblemAssert.HoldsAsync(oversized, HttpStatusCode.PreconditionFailed, "organization.versionMismatch").ConfigureAwait(true);
+        using JsonDocument unknownProblem = await ProblemAssert.HoldsAsync(unknown, HttpStatusCode.PreconditionFailed, "organization.versionMismatch").ConfigureAwait(true);
         Assert.Null(await LogoVersionAsync(fixture, seeded.Organization.Id).ConfigureAwait(true));
     }
 
