@@ -145,6 +145,9 @@ feature that first uses them adds them at this version.
   staging and production). Images are published to GHCR and deployed over SSH (ADR 0021).
 - **CI file**: `.github/workflows/ci.yml` (backend, contract drift, frontend, e2e, proxy validation,
   osv-scanner, gitleaks).
+- **Template releases**: the upstream CI calls `.github/workflows/release.yml` on new stable version
+  tags after full verification. Publish source and changelog notes via the tag-only `release` environment.
+  This is independent of the deployment workflow for adopters.
 - **Deploy pipeline file**: `.github/workflows/deploy.yml` (publishes images and the Compose file after CI
   on `main`) and `.github/workflows/deploy-environment.yml` (reusable SSH deploy per environment).
 - **Deploy guide**: `docs/deploy.md`
