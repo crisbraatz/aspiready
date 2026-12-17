@@ -6,8 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
-using Wolverine;
-
 namespace Aspiready.Tests.Infrastructure;
 
 internal sealed class ApiFactory(IntegrationFixture fixture, IReadOnlyDictionary<string, string?>? overrides = null, Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<ApiAssembly::Program>
@@ -38,7 +36,6 @@ internal sealed class ApiFactory(IntegrationFixture fixture, IReadOnlyDictionary
         _ = builder.ConfigureServices(services =>
         {
             _ = services.Replace(ServiceDescriptor.Singleton<TimeProvider>(fixture.Time));
-            _ = services.RunWolverineInSoloMode();
             configureServices?.Invoke(services);
         });
     }

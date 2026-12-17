@@ -35,6 +35,8 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         MessagingHostingExtensions.SecurityNotificationEmailQueue,
         MessagingHostingExtensions.MembershipNotificationEmailQueue,
         MessagingHostingExtensions.NoteNotificationEmailQueue,
+        MessagingHostingExtensions.AccountAdministrationNotificationEmailQueue,
+        MessagingHostingExtensions.OrganizationStatusNotificationEmailQueue,
         MessagingHostingExtensions.RecoveryCodeEmailQueue,
         MessagingHostingExtensions.EmailChangeEmailQueue,
         MessagingHostingExtensions.AccountDeletionEmailQueue,
@@ -306,6 +308,10 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         {
             await _worker.ResetResourceState(cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            await PurgeNonEmptyRabbitMqQueuesAsync().ConfigureAwait(false);
+        }
 
         await AwaitEmptyQueuesAsync(cancellationToken).ConfigureAwait(false);
         await DatabaseReset.ResetAsync(PlatformConnectionString, cancellationToken).ConfigureAwait(false);
@@ -366,6 +372,19 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         while (DateTimeOffset.UtcNow < deadline && await CountAllRabbitMqMessagesAsync().ConfigureAwait(false) > 0)
         {
             await Task.Delay(DrainPollInterval, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task PurgeNonEmptyRabbitMqQueuesAsync()
+    {
+        IReadOnlyDictionary<string, int> queues = await ListRabbitMqQueueMessagesAsync().ConfigureAwait(false);
+
+        foreach ((string queue, int messages) in queues)
+        {
+            if (messages > 0)
+            {
+                _ = await TakeRabbitMqMessagesAsync(queue).ConfigureAwait(false);
+            }
         }
     }
 

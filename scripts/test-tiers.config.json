@@ -168,7 +168,7 @@
       "e2e/shell/keyboard.spec.ts"
     ],
     "smoke": {
-      "measuredMinutes": 8,
+      "measuredMinutes": 14,
       "specs": [
         "e2e/accounts/sign-in.spec.ts",
         "e2e/shell/app-shell.spec.ts",
