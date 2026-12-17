@@ -18,6 +18,7 @@ internal static class OpenApiDocumentGeneration
         ["Storage:AccessKey"] = "placeholder",
         ["Storage:SecretKey"] = "placeholder",
         ["Passkeys:ServerDomain"] = "localhost",
+        ["DataProtection:KeyEncryptionKey"] = CreatePlaceholderKey(),
     };
 
     public static bool IsRunning => string.Equals(Assembly.GetEntryAssembly()?.GetName().Name, GeneratorAssemblyName, StringComparison.Ordinal);
@@ -44,5 +45,10 @@ internal static class OpenApiDocumentGeneration
         }
 
         return builder;
+    }
+
+    private static string CreatePlaceholderKey()
+    {
+        return Convert.ToBase64String([.. Enumerable.Range(1, 32).Select(static value => (byte)value)]);
     }
 }

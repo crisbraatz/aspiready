@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Tests.Infrastructure.Storage;
 
@@ -105,6 +107,8 @@ internal sealed class IntegrationFixture : IAsyncDisposable
 
     public static string StorageSecretKey { get; } = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
+    public static string DataProtectionKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
     public IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>(StringComparer.Ordinal)
     {
         ["ConnectionStrings:platform"] = PlatformConnectionString,
@@ -115,6 +119,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         ["Storage:AccessKey"] = StorageAccessKey,
         ["Storage:SecretKey"] = StorageSecretKey,
         ["Storage:Bucket"] = StorageBucket,
+        ["DataProtection:KeyEncryptionKey"] = DataProtectionKey,
         ["Smtp:Host"] = "localhost",
         ["Smtp:Port"] = "1025",
         ["Smtp:SecureSocketOptions"] = "None",

@@ -95,6 +95,8 @@ Environment secrets:
 | `RUSTFS_SECRET_KEY` | RustFS secret key (40 or more characters) |
 | `DASHBOARD_BROWSER_TOKEN` | Token that signs in to the Aspire Dashboard |
 | `DASHBOARD_OTLP_API_KEY` | API key for telemetry sent to the dashboard |
+| `DATA_PROTECTION_KEY` | Required in both `staging` and `production`. 32-byte Base64 master key (`openssl rand -base64 32`) used to encrypt ASP.NET Core Data Protection keys at rest with AES-256-GCM. Keep a copy in a secret manager outside both the VPS and the backup bucket |
+| `DATA_PROTECTION_PREVIOUS_KEYS` | Optional. Empty (create an empty secret) or a comma-separated list of previous 32-byte Base64 keys used during zero-downtime rotation to decrypt older key-ring rows |
 | `BOOTSTRAP_INSTALLER_EMAIL` | E-mail address that receives the installer invitation (personal data, so a secret) |
 | `SMTP_PASSWORD` | Password of the SMTP account; leave it empty (but still create the secret) when the server needs no login |
 | `BACKUP_ENCRYPTION_PASSWORD` | Passphrase for client-side `restic` encryption. Required in `production` and whenever `BACKUP_REPOSITORY` is set; leave empty when `BACKUP_REPOSITORY` is empty. Keep a copy outside the VPS and outside the backup bucket |
@@ -141,6 +143,7 @@ and `api` services, and to the environment variables read by the `backup` servic
 |---|---|---|
 | `INSTALLER_EMAIL` | `Bootstrap__InstallerEmail` | bootstrap |
 | `INSTALLER_LANGUAGE` | `Bootstrap__InstallerLanguage` | bootstrap |
+| `DATA_PROTECTION_KEY`, `DATA_PROTECTION_PREVIOUS_KEYS` | `DataProtection__KeyEncryptionKey`, `DataProtection__PreviousKeyEncryptionKeys` | api |
 | `LOCALIZATION_MODE`, `LOCALIZATION_LANGUAGE` | `Localization__Mode`, `Localization__Language` | api, bootstrap, worker |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE_SOCKET_OPTIONS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | `Smtp__Host`, `Smtp__Port`, `Smtp__SecureSocketOptions`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | bootstrap, worker |
 | `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET` | `Storage__AccessKey`, `Storage__SecretKey`, `Storage__Bucket` (and `Storage__ServiceUrl`, fixed to the `rustfs` service) | api, bootstrap, worker |
@@ -156,7 +159,8 @@ Repository variable (Settings, Secrets and variables, Actions, Variables):
 |---|---|
 | `STAGING_ENABLED` | `true` to deploy to `staging` before `production`. Unset or any other value skips staging |
 
-Rules for secret values: generate them with a password manager, use letters and digits only (the generated
+Rules for secret values: generate them with a password manager, use letters and digits only — except
+`DATA_PROTECTION_KEY` and `DATA_PROTECTION_PREVIOUS_KEYS`, which use Base64 — (the generated
 `.env` wraps values in single quotes, so a single quote or a line break breaks it: the deploy job stops with an
 error, naming the setting but never its value, when any rendered value contains a single quote or a line
 break), and never reuse a value between environments. The workflow never prints them. If one leaks, rotate it and delete the affected log.
@@ -502,12 +506,43 @@ Requirements and risks:
 
 - Keep the server clock synchronized with NTP (for example `chrony` or `systemd-timesyncd`). TOTP codes
   depend on the time; a skewed clock rejects correct codes and widens the window for old ones.
-- A TOTP secret is stored encrypted with ASP.NET Core Data Protection, and the key ring is kept in the
-  platform database (ADR 0022). Residual risk: a copy of the platform database, such as a backup or a dump,
-  holds both the encrypted secrets and the keys that decrypt them, so it reveals every TOTP secret. Treat
-  every database backup as a secret, as in section 5.
+- A TOTP secret is stored encrypted with ASP.NET Core Data Protection, and the key ring in
+  `DataProtectionKeys` is encrypted at rest with AES-256-GCM using `DATA_PROTECTION_KEY` (ADR 0030) in strict
+  mode (plaintext or untrusted key rows are rejected on both load and store). An isolated copy or SQL dump of
+  the `platform` database alone cannot decrypt TOTP secrets or forge Data Protection cookies without
+  `DATA_PROTECTION_KEY`. Still treat every database backup as a secret, as in section 5.
 - Sessions, challenges and codes never appear in logs or audit entries. Audit entries keep identifiers and a
   hash of the client address, not the address.
+
+#### Rotating `DATA_PROTECTION_KEY`
+
+To rotate the Data Protection master key without signing people out or breaking TOTP verification:
+
+1. Generate a new 32-byte Base64 key:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+2. In the target GitHub Environment (`staging` or `production`), copy the current value of
+   `DATA_PROTECTION_KEY` into `DATA_PROTECTION_PREVIOUS_KEYS`. If `DATA_PROTECTION_PREVIOUS_KEYS` already
+   holds older keys, append the current key separated by a comma with no spaces.
+3. Replace `DATA_PROTECTION_KEY` with the newly generated key and save a copy in your secret manager outside
+   both the VPS and the backup bucket.
+4. Deploy. Newly generated Data Protection keys are encrypted with `DATA_PROTECTION_KEY`, while existing
+   key-ring rows encrypted under previous keys continue to decrypt transparently.
+5. Keep each retired master key in `DATA_PROTECTION_PREVIOUS_KEYS` until every `DataProtectionKeys` row
+   encrypted under it has been retired and no active TOTP secrets depend on it (or TOTP secrets have been
+   re-encrypted), then remove that key from `DATA_PROTECTION_PREVIOUS_KEYS` and deploy again.
+
+Residual risks:
+
+- **Losing the master key**: losing `DATA_PROTECTION_KEY` (or removing a still-required key from
+  `DATA_PROTECTION_PREVIOUS_KEYS`) prevents decrypting existing TOTP secrets and invalidates active
+  Data Protection cookies; affected accounts must recover with their recovery key.
+- **Live VPS compromise**: an attacker with root or process-memory access on the running VPS can read both
+  the environment variables and the database. Environments that require hardware key isolation can replace the
+  `IXmlEncryptor` with an external KMS-backed implementation.
 
 ## 5. Backups
 
@@ -623,7 +658,8 @@ From the deployment directory:
 
 1. Prepare the VPS and deployment directory (section 1) with `docker-compose.yaml` and `.env` containing the
    same `BACKUP_REPOSITORY`, `BACKUP_ENCRYPTION_PASSWORD`, S3 credentials, `POSTGRES_PASSWORD`,
-   `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` and `STORAGE_BUCKET`.
+   `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET`, `DATA_PROTECTION_KEY` (and
+   `DATA_PROTECTION_PREVIOUS_KEYS`, if set).
 2. Pull the images and start only `postgres` and `rustfs` until both are healthy:
 
    ```bash
@@ -654,9 +690,11 @@ Test a full restore onto a scratch host before relying on backups for recovery.
   the configured S3 credentials, a compromised host could attempt to delete backup data. Use a dedicated,
   least-privilege S3 credential scoped only to the backup bucket, and enable provider-side bucket versioning or
   Object Lock so deleted or overwritten pack files remain recoverable at the storage provider.
-- **TOTP secrets inside database backups**: as noted in Account recovery, the `platform` database holds both
-  encrypted TOTP secrets and the Data Protection key ring. Client-side `restic` encryption protects snapshots in
-  transit and at rest in the bucket, so treat `BACKUP_ENCRYPTION_PASSWORD` with the same care as root secrets.
+- **TOTP secrets inside database backups**: the `platform` database holds encrypted TOTP secrets and the
+  AES-256-GCM encrypted Data Protection key ring (ADR 0030), so a database dump or snapshot alone cannot
+  decrypt TOTP secrets without `DATA_PROTECTION_KEY`. Client-side `restic` encryption also protects every
+  snapshot in transit and at rest in the bucket, so store both `BACKUP_ENCRYPTION_PASSWORD` and
+  `DATA_PROTECTION_KEY` outside the VPS and outside the backup bucket.
 - **`caddy-data` volume**: automated backups cover PostgreSQL and RustFS only. Archiving the `caddy-data` volume
   remains optional if you want to keep issued ACME certificates across a VPS rebuild; otherwise Caddy requests
   fresh certificates automatically once DNS points to the host.

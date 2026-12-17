@@ -71,7 +71,7 @@ feature that first uses them adds them at this version.
 | AWSSDK.S3 | 4.1.4 | RustFS client: path-style, checksums `WHEN_REQUIRED`, private bucket created at bootstrap (ADR 0010 addendum) |
 | ASP.NET Core Identity (+Identity.EntityFrameworkCore) | 10.0.16 | Native passkeys and TOTP over the EF user store (ADR 0013); sessions use a custom server-side scheme (ADR 0025) |
 | Net.Codecrete.QrCodeGenerator | 3.2.1 | TOTP enrollment QR code rendered as SVG on the server, no dependencies (ADR 0024) |
-| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.16 | Data Protection key ring in the platform database (ADR 0022) |
+| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.16 | Data Protection key ring in the platform database (ADR 0022, superseded by ADR 0030: AES-256-GCM encrypted at rest in strict mode) |
 | Microsoft.AspNetCore.OpenApi / Microsoft.Extensions.ApiDescription.Server | 10.0.16 | OpenAPI 3.1 document generated at build time (ADR 0014) |
 | Scalar.AspNetCore | 3.4.0 | API reference UI at `/api/docs`, enabled in local and staging (ADR 0014) |
 | Caddy | 2.11.9 (digest-pinned) | Single same-origin HTTPS entry in every environment (ADR 0012) |
@@ -158,6 +158,7 @@ feature that first uses them adds them at this version.
 
 | Feature | Record | Delivered |
 |---|---|---|
+| Data Protection key ring encryption at rest | [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md) | 2026-12-17 |
 | Automated PostgreSQL and RustFS backups in Compose | [features/automated-backups.md](features/automated-backups.md) | 2026-12-17 |
 | CI and test tiers | [features/ci-and-test-tiers.md](features/ci-and-test-tiers.md) | 2026-12-17 |
 | General API rate limits and connection sizing | [features/general-api-rate-limits.md](features/general-api-rate-limits.md) | 2026-12-16 |
@@ -188,8 +189,7 @@ None (`warningsBaseline` is null).
    figures are architecture estimates. The organization rate-limit layer adds about two platform queries per
    organization request.
 2. *(Delivered 2026-12-17, [features/automated-backups.md](features/automated-backups.md), ADR 0029)* Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
-3. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
-   secrets, because the key ring lives in the same database (ADR 0022).
+3. *(Delivered 2026-12-17, [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md), ADR 0030)* Data Protection key ring encrypted at rest in the platform database with AES-256-GCM in strict mode and zero-downtime key rotation.
 4. The anonymous general limit (120 per minute) is shared by everyone behind one address; offices behind a single
    address may need a higher `RateLimiting:General` value. Distributed attacks need edge protection
    (`docs/deploy.md`).
@@ -252,8 +252,10 @@ None (`warningsBaseline` is null).
    Dependabot updates.
 2. One `tailor-add-feature` each, in this order: automated backups (Next steps 2, delivered 2026-12-17,
    [features/automated-backups.md](features/automated-backups.md)), Data Protection key ring
-   protection (3), the installer invitation race (20), organization names rejecting control and bidirectional
-   characters (11), logo upload buffered in the endpoint (15).
+   protection (3, delivered 2026-12-17,
+   [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md)), the installer
+   invitation race (20), organization names rejecting control and bidirectional characters (11), logo upload
+   buffered in the endpoint (15).
 3. **Release preparation**, the last feature before the tag, with these decisions already approved by the user:
    - Merge the open Dependabot PRs once CI is green (TypeScript 7 only if Angular supports it, otherwise close
      with the reason), then update everything else to the latest stable/LTS: .NET SDK and runtime, NuGet,
@@ -306,3 +308,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-16 · tailor-add-feature · general API rate limits and connection sizing; volume target 100k accounts, 100 organizations, 200 requests per second (ADR 0028)
 - 2026-12-17 · tailor-add-feature · CI and test tiers: icon gitignore fix, fast/affected/full runner with duration-derived timeouts, Playwright project routing, sharded CI and grouped Dependabot
 - 2026-12-17 · tailor-add-feature · automated PostgreSQL and RustFS backups in Compose with restic 0.20.0, rclone 1.76.1, supercronic v0.2.52, per-environment retention and verified restore (ADR 0029)
+- 2026-12-17 · tailor-add-feature · Data Protection key ring encryption at rest with AES-256-GCM, strict no-plaintext mode and key rotation (ADR 0030)
