@@ -322,9 +322,78 @@ window by default. Organization creation and invitation management count per sig
 | Organization logo upload | `PUT /api/organizations/{id}/logo`, counted per account | 20 | `RateLimiting__LogoUploads__PermitLimit`, `RateLimiting__LogoUploads__Window` |
 | Note changes | Create, edit and delete a note (`POST /api/organizations/{id}/notes`, `PUT` and `DELETE .../notes/{noteId}`), counted per account; reading and searching notes is not limited | 60 | `RateLimiting__NoteChanges__PermitLimit`, `RateLimiting__NoteChanges__Window` |
 
-Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached, the API answers
-503 and does not let the request through; the readiness endpoint still reports `Degraded` with HTTP 200 so the
-rest of the application keeps working.
+#### General limits
+
+Every request under `/api` also passes the general limits, whatever the endpoint, including paths that do not exist.
+They are counted in Valkey over one shared window (`RateLimiting__General__Window`, default one minute). A request
+over a general limit gets `429` with the code `rateLimit.general` and a `Retry-After` header. If a specific policy
+above trips first, it answers with `rateLimit.exceeded` instead. `/health/*`, `/api/docs` and `/api/openapi/*` are
+neither counted nor limited.
+
+| Layer | Counted for | Default limit per window | Configuration key |
+|---|---|---|---|
+| Anonymous per client address | Requests without a session, per trusted client address | 120 | `RateLimiting__General__AnonymousPerClientAddress` |
+| Client address ceiling | All requests from one trusted client address, signed in or not | 2400 | `RateLimiting__General__ClientAddressCeiling` |
+| Account | Requests of one signed-in account | 600 | `RateLimiting__General__Account` |
+| Organization | Requests on `/api/organizations/{id}/...`, summed over the organization's active members. Outsiders, platform administrators without membership, blocked or removed members and suspended organizations are not counted | 6000 | `RateLimiting__General__Organization` |
+| Window | Shared by the four layers | `00:01:00` | `RateLimiting__General__Window` |
+
+- Every limit must be greater than zero, the ceiling must not be below the anonymous limit and the window must be at
+  least one second; otherwise the API refuses to start.
+- The client address is the one the reverse proxy forwards (`ForwardedHeaders__KnownNetworks` must list the proxy
+  network). IPv4-mapped IPv6 addresses count as their IPv4 address and IPv6 addresses count per `/64` network.
+- One sign-in page load makes two or three anonymous API calls, so many people behind one shared address (an office
+  or a mobile network) can reach the anonymous limit; raise `AnonymousPerClientAddress` and the ceiling if that
+  happens.
+- The organization layer checks the membership with two small queries after the address and account layers allowed
+  the request.
+
+Over the limit the API answers 429 with a `Retry-After` header. If Valkey cannot be reached:
+
+- The specific policies above answer `503` and do not let the request through.
+- The general limits keep working with in-memory counters of the same values, one set per API instance, so the
+  effective limit is multiplied by the number of API replicas while the outage lasts. The API logs one warning when
+  it starts using them ("in-memory per-instance counters") and one information message when Valkey answers again.
+  Neither names a client address. Requests do not wait for the Valkey command timeout while it is disconnected.
+- Before `bootstrap` has created the installation secret, the address layers cannot hash the client address, so
+  they use the same in-memory counters, never written to Valkey.
+- After a Valkey command times out or fails, the API keeps using the in-memory counters for five seconds before it
+  asks Valkey again, so one outage does not make every layer of every request wait for the timeout.
+- The readiness endpoint reports `Degraded` with HTTP 200 so the rest of the application keeps working.
+- A PostgreSQL failure during the organization-layer membership check answers `500`: that request needs the database
+  anyway, so the limit does not hide the failure.
+
+#### Edge protection
+
+The limits in the application are a safety net per instance, not a defense against a distributed attack: many
+addresses together, or traffic that never reaches the API, are outside what they can stop. Put edge protection in
+front of the proxy for that: rate rules on a CDN or WAF, the DDoS protection of your hosting provider, or Caddy at
+the edge of your own network.
+
+### Database connections
+
+Every process (API and worker) keeps its own connection pools: the platform database (20, shared with Wolverine's
+message store), the tenant registry (2), the maintenance connection to the `postgres` database (3) and one pool of 3
+per organization database. PostgreSQL starts with `max_connections=800`, set by the AppHost in the generated Compose
+file (`-c max_connections=800`), and the end-to-end stack inherits it.
+
+The worst case, for N organizations, A API replicas and W worker replicas, is:
+
+```text
+(A + W) × (platform 20 + registry 2 + maintenance 3 + N × organization 3)
+  + bootstrap (20 + 2 + 3 + N × 1, it migrates organization databases one after another and overlaps the API and
+    the worker during a deploy)
+  + superuser_reserved_connections 3 + operations headroom 10
+```
+
+For 100 organizations with one API and one worker: 2 × 325 + 125 + 13 = 788, which fits in 800. To recompute for more
+organizations or replicas, replace N, A and W and compare the result with `max_connections`; if it is higher, raise
+`PostgresConnectionLimit.MaxConnections` in `src/Aspiready.AppHost`, lower the pool sizes or put a pooler such as
+PgBouncer in front. `ConnectionBudgetTests` computes this formula from the pool constants in the code and fails when
+the result for 100 organizations exceeds the configured value.
+
+A higher `max_connections` costs little: PostgreSQL reserves a small amount of shared memory for each slot and starts a
+backend process only when a connection opens, so idle slots are cheap.
 
 ### Sign-in, sessions and TOTP
 
@@ -337,7 +406,8 @@ service in a Compose override file (`docker-compose.override.yaml` in the deploy
 |---|---|---|---|
 | `Sessions__IdleTimeout` | api, worker | `08:00:00` | Time without use after which a session ends. Must be greater than zero |
 | `Sessions__AbsoluteLifetime` | api, worker | `1.00:00:00` | Time after sign-in after which a session ends. Must not be shorter than the idle timeout |
-| `RateLimiting__SignIn__PermitLimit`, `RateLimiting__SignIn__Window` | api | `30`, `00:15:00` | Sign-in options, passkey assertions and challenge reads, per client address |
+| `RateLimiting__SignIn__PermitLimit`, `RateLimiting__SignIn__Window` | api | `30`, `00:15:00` | Passkey assertions and the challenge read and cancel of the code step, per client address |
+| `RateLimiting__SignInOptions__PermitLimit`, `RateLimiting__SignInOptions__Window` | api | `120`, `00:15:00` | Sign-in passkey options (`POST /api/auth/sign-in/passkey-options`), which the sign-in page requests on every load, per client address; they do not spend the `SignIn` limit |
 | `RateLimiting__TotpVerification__PermitLimit`, `RateLimiting__TotpVerification__Window` | api | `10`, `00:15:00` | TOTP code checks (sign-in, grant, enrollment), counted separately per account and per client address |
 | `RateLimiting__Grants__PermitLimit`, `RateLimiting__Grants__Window` | api | `20`, `00:15:00` | Passkey step of sensitive operations, counted separately per account and per client address |
 | `Totp__Issuer` | api | `aspiready` | Name that authenticator apps show for the account. Must not be empty |

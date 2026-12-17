@@ -351,6 +351,11 @@ internal static class ApiProblems
         return Create(ProblemCodes.RateLimitExceeded, StatusCodes.Status429TooManyRequests, "Too many requests.");
     }
 
+    public static ProblemHttpResult RateLimitGeneral()
+    {
+        return Create(ProblemCodes.RateLimitGeneral, StatusCodes.Status429TooManyRequests, "Too many requests.");
+    }
+
     public static ProblemHttpResult RateLimitUnavailable()
     {
         return Create(ProblemCodes.RateLimitUnavailable, StatusCodes.Status503ServiceUnavailable, "The request limiter is unavailable.");

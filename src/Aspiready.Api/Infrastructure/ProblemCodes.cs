@@ -130,6 +130,8 @@ internal static class ProblemCodes
 
     public const string RateLimitExceeded = "rateLimit.exceeded";
 
+    public const string RateLimitGeneral = "rateLimit.general";
+
     public const string RateLimitUnavailable = "rateLimit.unavailable";
 
     public const string Forbidden = "authorization.forbidden";

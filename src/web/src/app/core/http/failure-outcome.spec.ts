@@ -25,6 +25,12 @@ describe('failureOutcomeOf', () => {
     expect(failureOutcomeOf(error)).toEqual({ kind: 'rateLimited', retryAfterSeconds: 30 });
   });
 
+  it('reports the general rate limit as a rate limit with its wait', () => {
+    const error = problem(429, 'rateLimit.general', 42);
+
+    expect(failureOutcomeOf(error)).toEqual({ kind: 'rateLimited', retryAfterSeconds: 42 });
+  });
+
   it('keeps the problem code of any other failure', () => {
     const error = problem(409, 'invitation.changed', null);
 

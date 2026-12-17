@@ -7,10 +7,8 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { organizationNameForm } from '../../../../shared/organization-name/organization-name';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { PlatformOrganizations } from '../platform-organizations';
 import { responsibleEmailForm } from '../responsible-email';
 

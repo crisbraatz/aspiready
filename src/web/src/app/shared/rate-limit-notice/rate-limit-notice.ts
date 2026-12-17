@@ -9,9 +9,9 @@ import {
   output,
 } from '@angular/core';
 
+import { defaultRetrySeconds } from '../../core/http/default-retry-seconds';
+import { GeneralRateLimit } from '../../core/http/general-rate-limit';
 import { formatCountdown } from '../countdown/format-countdown';
-
-export const defaultRetrySeconds = 60;
 
 @Component({
   selector: 'app-rate-limit-notice',
@@ -23,6 +23,8 @@ export const defaultRetrySeconds = 60;
   },
 })
 export class RateLimitNotice {
+  private readonly generalRateLimit = inject(GeneralRateLimit);
+
   readonly seconds = input<number | null>(null);
   readonly elapsed = output();
 
@@ -39,8 +41,11 @@ export class RateLimitNotice {
       this.tick();
     }, 1000);
 
+    this.generalRateLimit.claim();
+
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
+      this.generalRateLimit.release();
     });
   }
 

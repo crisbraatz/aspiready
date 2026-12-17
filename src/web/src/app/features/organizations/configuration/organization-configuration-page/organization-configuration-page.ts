@@ -21,10 +21,8 @@ import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-rende
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { LogoPicker } from '../../../../shared/logo-picker/logo-picker';
 import { organizationNameForm } from '../../../../shared/organization-name/organization-name';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { OrganizationSetupNotice } from '../../organization-setup-notice';
 import { Organizations } from '../../organizations';

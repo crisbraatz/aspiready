@@ -3,10 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { InvitationTarget } from '../invitation-target';
 import { PlatformOrganizations } from '../platform-organizations';
 

@@ -7,10 +7,8 @@ import { LanguageCode } from '../../../../core/language/language-code';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LanguageSelector } from '../../../../core/language/language-selector';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { PreferenceOutcome, Preferences } from '../preferences';
 
 @Component({

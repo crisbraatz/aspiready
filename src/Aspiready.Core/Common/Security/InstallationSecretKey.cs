@@ -11,20 +11,31 @@ public sealed class InstallationSecretKey(IServiceScopeFactory scopeFactory)
 
     public async Task<byte[]> GetAsync(CancellationToken cancellationToken)
     {
+        return await TryGetAsync(cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("The installation secret has not been created yet.");
+    }
+
+    public async Task<byte[]?> TryGetAsync(CancellationToken cancellationToken)
+    {
         return _key ?? await LoadAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<byte[]> LoadAsync(CancellationToken cancellationToken)
+    private async Task<byte[]?> LoadAsync(CancellationToken cancellationToken)
     {
         AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         await using (scope.ConfigureAwait(false))
         {
             PlatformDbContext platform = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
-            string encoded = await platform.InstallationSecrets
+            string? encoded = await platform.InstallationSecrets
                 .AsNoTracking()
                 .Select(secret => secret.Key)
-                .SingleAsync(cancellationToken)
+                .SingleOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            if (encoded is null)
+            {
+                return null;
+            }
 
             _key = Convert.FromBase64String(encoded);
 

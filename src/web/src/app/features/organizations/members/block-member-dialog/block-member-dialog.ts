@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { DialogFeedback } from '../../../../shared/dialog-feedback/dialog-feedback';
-import { defaultRetrySeconds } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { MemberDialogData, MembershipDialogResult } from '../membership-dialog';
 import { Members } from '../members';
 

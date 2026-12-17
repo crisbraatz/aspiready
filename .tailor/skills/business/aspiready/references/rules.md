@@ -261,12 +261,16 @@
 
 ## Request protection and resilience
 
-25. General API rate limits plus stricter policies for authentication, recovery, verification, invitation
-    and e-mail requests, partitioned by trusted IP, account and organization as each operation needs.
+25. General API rate limits apply to every API request unless explicitly excluded (health, API reference, OpenAPI
+    document): per trusted client address without a session (120/min) with an address ceiling (2,400/min), per
+    account (600/min) and per organization over its routes, counting only authorized members (6,000/min); all
+    configurable. Stricter policies for authentication, recovery, verification, invitation and e-mail requests
+    apply on top, partitioned by trusted address, account and organization as each operation needs. Loading the
+    sign-in page has its own budget, so only real attempts spend the sign-in budget.
 26. If the shared counter store is down, stricter security operations return 503 (readiness reports it, and
-    the object storage, as degraded rather than failed); ordinary authenticated
-    use continues with local per-instance limits. Exhausted quotas return 429 with stable codes and
-    `Retry-After` when computable; the UI shows localized feedback and resend countdowns.
+    the object storage, as degraded rather than failed); the general limits continue with local per-instance
+    counters. Exhausted quotas return 429 with stable codes and `Retry-After` when computable; the UI shows
+    localized feedback and countdowns (one global notice for general limits, never retrying on its own).
 27. An organization database outage affects only that organization. A messaging outage still accepts
     operations that atomically persist business data and outbox work, shows pending external work, and
     resumes automatically. An object storage outage keeps database-backed use working with initials

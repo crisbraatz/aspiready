@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Aspiready.Tests.Infrastructure;
 
-internal sealed class ApiFactory(IntegrationFixture fixture, IReadOnlyDictionary<string, string?>? overrides = null) : WebApplicationFactory<ApiAssembly::Program>
+internal sealed class ApiFactory(IntegrationFixture fixture, IReadOnlyDictionary<string, string?>? overrides = null, Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<ApiAssembly::Program>
 {
     public static readonly Uri PublicAddress = new("https://localhost");
 
@@ -33,6 +33,10 @@ internal sealed class ApiFactory(IntegrationFixture fixture, IReadOnlyDictionary
             _ = logging.SetMinimumLevel(LogLevel.Information);
         });
 
-        _ = builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton<TimeProvider>(fixture.Time)));
+        _ = builder.ConfigureServices(services =>
+        {
+            _ = services.Replace(ServiceDescriptor.Singleton<TimeProvider>(fixture.Time));
+            configureServices?.Invoke(services);
+        });
     }
 }

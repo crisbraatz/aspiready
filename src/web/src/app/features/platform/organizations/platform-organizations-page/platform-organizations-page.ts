@@ -27,10 +27,8 @@ import { problemMessage } from '../../../../core/http/problem-messages';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { Icon } from '../../../../shared/icon/icon';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import { openSecurityDialog } from '../../../accounts/security/open-security-dialog';
 import { platformPageSize } from '../../platform-page';

@@ -21,10 +21,8 @@ import { openDialog } from '../../../../shared/dialog/open-dialog';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { ProcessedImage } from '../../../../shared/image-funnel/process-image';
 import { PhotoPicker } from '../../../../shared/photo-picker/photo-picker';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { accountNameForm } from '../account-name';
 import { ChangeEmailDialog } from '../change-email-dialog/change-email-dialog';
 import {

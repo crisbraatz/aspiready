@@ -6,7 +6,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { DialogFeedback } from '../../../../shared/dialog-feedback/dialog-feedback';
 import { MemberRole } from '../../../../shared/member-role/member-role';
-import { defaultRetrySeconds } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { Members } from '../members';
 import { MemberDialogData, MembershipDialogResult } from '../membership-dialog';
 

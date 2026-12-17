@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Appearance } from '../../appearance/appearance';
+import { GeneralRateLimit } from '../../http/general-rate-limit';
 import { provideNavigation } from '../../navigation/provide-navigation';
 import { SignedInDestination } from '../../navigation/signed-in-destination';
 import { CurrentAccount } from '../../session/current-account';
@@ -100,6 +101,18 @@ describe('AdminShell', () => {
     expect(element.querySelector('a[href], button')?.textContent.trim()).toBe('Skip to content');
     expect(element.querySelectorAll('main')).toHaveLength(1);
     expect(element.querySelector('main#main-content')?.textContent).toContain('Page content');
+  });
+
+  it('shows the general rate-limit notice first in the main region', async () => {
+    const { harness, element } = await render(true);
+
+    TestBed.inject(GeneralRateLimit).report(42);
+    await harness.fixture.whenStable();
+    const main = element.querySelector('main');
+
+    expect(main?.firstElementChild?.tagName).toBe('APP-GENERAL-RATE-LIMIT-NOTICE');
+    expect(main?.firstElementChild?.getAttribute('aria-live')).toBe('polite');
+    expect(main?.firstElementChild?.textContent).toContain('Too many requests at once');
   });
 
   it('marks the area with the Platform admin badge and a Plum line under the top bar', async () => {

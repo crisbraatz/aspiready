@@ -6,6 +6,8 @@ using Aspire.Hosting.Docker.Resources.ServiceNodes;
 using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.JavaScript;
 
+using Aspiready.AppHost;
+
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
 const string postgresImageTag = "19.0";
@@ -144,6 +146,7 @@ _ = compose.ConfigureComposeFile(composeFile =>
 
 IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgres", port: postgresHostPort)
     .WithImageTag(postgresImageTag)
+    .WithArgs("-c", $"max_connections={PostgresConnectionLimit.MaxConnections}")
     .WithDataVolume();
 
 IResourceBuilder<PostgresDatabaseResource> platformDatabase = postgres.AddDatabase("platform");

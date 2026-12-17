@@ -23,10 +23,8 @@ import { NoteResponse } from '../../../api/generated/model';
 import { problemMessage } from '../../../core/http/problem-messages';
 import { FocusOnRender } from '../../../shared/focus-on-render/focus-on-render';
 import { Icon } from '../../../shared/icon/icon';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../core/http/default-retry-seconds';
 import { ShellPage } from '../../../shared/shell-page/shell-page';
 import { OrganizationAccessNotice } from '../../organizations/organization-access-notice';
 import { NoteNotice } from '../note-notice';

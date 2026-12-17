@@ -235,8 +235,8 @@ Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.1 and Valkey 9.2.1 with Te
 across the whole test run. Before each test, Respawn empties the platform database (keeping
 `__EFMigrationsHistory`), Wolverine resets its resources and Valkey is flushed. Traits are `Unit` and `Integration`;
 run one kind with `dotnet test --filter-trait "Category=Integration"`. Each organization has its own database and its own
-connection pool, so the test PostgreSQL runs with `max_connections=1000`: tests that create many organizations would
-exhaust the default of 100.
+connection pool (3 connections per process), so the test PostgreSQL runs with `max_connections=1000`: tests that
+create many organizations would exhaust the default of 100.
 
 With Docker (CI and Docker Desktop) nothing needs configuring. With Podman, point Testcontainers at the machine
 socket and tell its resource reaper where the socket lives inside the machine:
@@ -350,8 +350,9 @@ To write an organization feature of your own:
    the worker handler that sends the e-mail) is marked `[NonTransactional]`, so its inbox row still ends as handled.
 
 The reasons are in `.tailor/decisions/0027-organization-data-access-and-business-activity.md`. Every organization adds
-connection pools: plan PostgreSQL `max_connections` for organizations times the pool size (5 per organization and
-process, see `OrganizationConnectionFactory`).
+connection pools: plan PostgreSQL `max_connections` for organizations times the pool size (3 per organization and
+process, see `OrganizationConnectionFactory`). The AppHost sets `max_connections=800`; the formula and how to
+recompute it are in [Database connections](docs/deploy.md#database-connections).
 
 ### Remove the notes example
 

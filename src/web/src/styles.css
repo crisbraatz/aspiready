@@ -46,3 +46,32 @@
   --mat-form-field-container-text-tracking: 0.06em;
   --mat-form-field-container-text-weight: 500;
 }
+
+@keyframes notice-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes notice-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility notice-enter {
+  animation: notice-enter var(--duration-base) var(--ease-enter);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility notice-leave {
+  animation: notice-leave var(--duration-fast) var(--ease-exit) forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

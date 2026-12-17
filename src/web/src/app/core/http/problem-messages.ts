@@ -7,6 +7,7 @@ export const problemMessages = {
   'account.name.tooLong': $localize`:@@problem.account.name.tooLong:Use 100 characters or fewer.`,
   'antiforgery.invalid': $localize`:@@problem.antiforgery.invalid:Your session check failed. Reload the page and try again.`,
   'rateLimit.exceeded': $localize`:@@problem.rateLimit.exceeded:Too many attempts. Try again later.`,
+  'rateLimit.general': $localize`:@@problem.rateLimit.general:Too many requests at once. Try again in a moment.`,
   'rateLimit.unavailable': $localize`:@@problem.rateLimit.unavailable:The service is unavailable right now. Try again soon.`,
   'authentication.required': $localize`:@@problem.authentication.required:Sign in to continue.`,
   'signIn.failed': $localize`:@@problem.signIn.failed:We couldn't sign you in with that passkey. Try again.`,

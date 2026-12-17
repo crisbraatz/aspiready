@@ -33,6 +33,7 @@ export interface ShellStrings {
   readonly noOrganizationTitle: string;
   readonly noOrganizationPlatformLink: string;
   readonly languageButton: (languageName: string) => string;
+  readonly generalRateLimit: string;
 }
 
 export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
@@ -69,6 +70,7 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     noOrganizationTitle: "You're not part of any organization yet",
     noOrganizationPlatformLink: 'Go to platform administration',
     languageButton: (languageName) => `Language: ${languageName}`,
+    generalRateLimit: 'Too many requests at once. You can continue in',
   },
   'pt-BR': {
     accountMenu: 'Menu da conta',
@@ -103,6 +105,7 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     noOrganizationTitle: 'Você ainda não faz parte de nenhuma organização',
     noOrganizationPlatformLink: 'Ir para a administração da plataforma',
     languageButton: (languageName) => `Idioma: ${languageName}`,
+    generalRateLimit: 'Muitas solicitações de uma vez. Você pode continuar em',
   },
   es: {
     accountMenu: 'Menú de la cuenta',
@@ -137,5 +140,6 @@ export const shellStrings: Readonly<Record<AppLocale, ShellStrings>> = {
     noOrganizationTitle: 'Aún no formas parte de ninguna organización',
     noOrganizationPlatformLink: 'Ir a la administración de la plataforma',
     languageButton: (languageName) => `Idioma: ${languageName}`,
+    generalRateLimit: 'Demasiadas solicitudes a la vez. Puedes continuar en',
   },
 };

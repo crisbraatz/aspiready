@@ -19,10 +19,8 @@ import { formatCountdown } from '../../../../shared/countdown/format-countdown';
 import { GrantCeremony } from '../../../../shared/grant-ceremony/grant-ceremony';
 import { GrantNotice } from '../../../../shared/grant-ceremony/grant-notice';
 import { GrantedOutcome, GrantSteps } from '../../../../shared/grant-ceremony/grant-steps';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { normalizeSixDigitCode, totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { EmailChange } from '../email-change';

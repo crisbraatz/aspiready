@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Appearance } from '../../appearance/appearance';
+import { GeneralRateLimit } from '../../http/general-rate-limit';
 import { CurrentAccount } from '../../session/current-account';
 import { MyOrganizations } from '../../session/my-organizations';
 import { provideNavigation } from '../../navigation/provide-navigation';
@@ -93,6 +94,18 @@ describe('AppShell', () => {
     expect(main?.id).toBe('main-content');
     expect(main?.getAttribute('tabindex')).toBe('-1');
     expect(main?.textContent).toContain('Page content');
+  });
+
+  it('shows the general rate-limit notice first in the main region', async () => {
+    const { element, fixture } = await render(true);
+    const main = element.querySelector('main');
+
+    TestBed.inject(GeneralRateLimit).report(42);
+    await fixture.whenStable();
+
+    expect(main?.firstElementChild?.tagName).toBe('APP-GENERAL-RATE-LIMIT-NOTICE');
+    expect(main?.firstElementChild?.getAttribute('aria-live')).toBe('polite');
+    expect(main?.firstElementChild?.textContent).toContain('Too many requests at once');
   });
 
   it('puts the organization switcher, appearance toggle and account menu in the top bar', async () => {

@@ -15,7 +15,7 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 
 import { GrantCeremony } from '../../../../shared/grant-ceremony/grant-ceremony';
 import { GrantedOutcome, GrantSteps } from '../../../../shared/grant-ceremony/grant-steps';
-import { defaultRetrySeconds } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { AccountSecurity } from '../../../accounts/security/account-security';
 import { StepProgress } from '../../../../shared/step-progress/step-progress';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';

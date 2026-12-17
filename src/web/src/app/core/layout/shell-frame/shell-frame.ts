@@ -14,6 +14,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 
+import { GeneralRateLimitNotice } from '../../../shared/general-rate-limit-notice/general-rate-limit-notice';
 import { CurrentUrl } from '../../navigation/current-url';
 import { LastOrganization } from '../../navigation/last-organization';
 import type { NavigationArea } from '../../navigation/navigation-item';
@@ -30,7 +31,7 @@ const asideClasses =
   'shrink-0 overflow-hidden border-r border-outline-variant transition-[width] duration-(--duration-slow) ease-standard motion-reduce:transition-none';
 
 @Component({
-  imports: [MatSidenavModule, RouterOutlet, Sidebar, SkipLink, TopBar],
+  imports: [GeneralRateLimitNotice, MatSidenavModule, RouterOutlet, Sidebar, SkipLink, TopBar],
   selector: 'app-shell-frame',
   templateUrl: './shell-frame.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -89,7 +89,7 @@ describe('RecoveryKeyPage', () => {
   it('copies the whole key and announces Copied politely, then clears it', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { loader, element, copy } = await render(recoveryKey);
-    const live = element.querySelector('[aria-live="polite"]');
+    const live = element.querySelector('span[aria-live="polite"]');
 
     const copyButton = await loader.getHarness(MatButtonHarness.with({ text: 'Copy' }));
     await copyButton.click();

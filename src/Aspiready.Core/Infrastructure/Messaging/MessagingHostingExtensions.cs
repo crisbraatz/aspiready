@@ -69,7 +69,7 @@ public static class MessagingHostingExtensions
 
     public const string ObjectStorageCleanupQueue = "object-storage-cleanup";
 
-    private const int RegistryMaxPoolSize = 2;
+    public const int RegistryMaxPoolSize = 2;
 
     public static TBuilder AddMessaging<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder

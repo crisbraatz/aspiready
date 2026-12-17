@@ -58,6 +58,7 @@ export class AuthenticationService {
    * The options carry no list of allowed credentials, so they reveal nothing about which accounts exist, and they require user verification.
    * The browser passes the returned JSON to `PublicKeyCredential.parseRequestOptionsFromJSON` and then to `navigator.credentials.get`.
    * The challenge is stored on the server and can be used for one sign-in within five minutes; the ceremony state is also kept in a protected cookie.
+   * Requests are counted by the `SignInOptions` policy, separate from the `SignIn` policy, so loading the sign-in page does not spend the sign-in attempts.
    * @summary Creates the WebAuthn options for signing in with a discoverable passkey.
    */
   createSignInOptions<TData = unknown>(options?: HttpClientBodyOptions): Observable<TData>;

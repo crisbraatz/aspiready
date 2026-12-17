@@ -12,9 +12,11 @@
   upgrade path.
 - **Problem**: every SaaS starts by rebuilding the same hard, security-sensitive base. The template
   removes that work so development time goes to the product.
-- **Volume**: small to medium SaaS on a single VPS: up to a few hundred organizations, about 10k
-  accounts and about 50 requests per second at peak. One replica per service by default, small connection
-  pools per database, a single PostgreSQL instance; replicas are configurable.
+- **Volume**: small to medium SaaS on a single VPS or a starter AKS cluster: up to 100,000 accounts,
+  100 organizations and 200 requests per second at peak (an estimate of about 2,000 to 4,000 simultaneous
+  active people, not yet measured). One replica per service by default, small connection pools per database
+  (organization pool 3, PostgreSQL `max_connections=800`), a single PostgreSQL instance; replicas are
+  configurable.
 - **Product purpose**: open-source template under the MIT license in a public repository. Closed-source
   commercial derivatives are allowed. Compliance (LGPD, GDPR and others) is out of scope: each adopter
   handles the rules of its own market.
@@ -120,6 +122,9 @@ feature that first uses them adds them at this version.
 - **Storable time**: timestamps compared after a database round trip come from `GetStorableUtcNow`
   (truncated to PostgreSQL's microseconds). Account credential changes lock the account row with
   `AccountRowLock` and use store-level calls, never two `UserManager` updates in one unit of work.
+- **Rate limits**: a middleware applies general limits per address, account and organization to every `/api`
+  request unless excluded, on top of per-operation policies; it falls back to in-memory counters when Valkey is
+  down (ADR 0028).
 - **Organization data**: organization features open their database only through `OrganizationWorkspace` (membership
   gate, `503 organization.unavailable` on a failed or stale schema) and commit with `InvokeForTenantAsync`; their
   entities carry `[OrganizationDatabase]`; business activity (ids only) lives in `OrganizationActivities`, apart from
@@ -153,6 +158,7 @@ feature that first uses them adds them at this version.
 | Profile and account: name, photo, preferences, e-mail change and account deletion | [features/profile-and-account.md](features/profile-and-account.md) | 2026-12-14 |
 | Landing and the app, admin and account shells | [features/landing-and-shells.md](features/landing-and-shells.md) | 2026-12-16 |
 | Organization notes (example business feature, remove before building the product) | [features/organization-notes.md](features/organization-notes.md) | 2026-12-16 |
+| General API rate limits and connection sizing | [features/general-api-rate-limits.md](features/general-api-rate-limits.md) | 2026-12-16 |
 
 ## Pending
 
@@ -167,13 +173,15 @@ None (`warningsBaseline` is null).
 
 ## Next steps
 
-1. Size PostgreSQL connections for production: each organization database has its own pool (up to 5), so total
-   connections grow with organizations × pool size (ADR 0027); tests run PostgreSQL with `max_connections=1000`.
+1. Validate the volume target (200 requests per second, 100 organizations) with a load test; the capacity
+   figures are architecture estimates. The organization rate-limit layer adds about two platform queries per
+   organization request.
 2. Automated PostgreSQL and RustFS backups in Compose with per-environment destination and retention.
 3. Protect the Data Protection key ring at rest: today a copy of the platform database alone decrypts TOTP
    secrets, because the key ring lives in the same database (ADR 0022).
-4. General API rate limits (rule 25) do not exist yet; session and account endpoints rely on authentication
-   only. The sign-in page prefetch spends the per-IP `SignIn` budget on every load.
+4. The anonymous general limit (120 per minute) is shared by everyone behind one address; offices behind a single
+   address may need a higher `RateLimiting:General` value. Distributed attacks need edge protection
+   (`docs/deploy.md`).
 5. The bottom sheet on the landing (under 768 px) uses Material's default enter and exit timing, not the motion
    tokens.
 6. The CI e2e job pulls public images from Docker Hub; watch for anonymous pull rate limits and add a
@@ -233,3 +241,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-14 · tailor-add-feature · profile and account: name, photo, preferences, e-mail change and account deletion (with a .NET 10.0.16 security patch)
 - 2026-12-16 · tailor-add-feature · landing and the app, admin and account shells (navigation registry, ADR 0026)
 - 2026-12-16 · tailor-add-feature · organization notes: example business feature proving the organization database, outbox and activity (ADR 0027)
+- 2026-12-16 · tailor-add-feature · general API rate limits and connection sizing; volume target 100k accounts, 100 organizations, 200 requests per second (ADR 0028)

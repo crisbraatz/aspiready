@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { Appearance } from '../../core/appearance/appearance';
+import { GeneralRateLimit } from '../../core/http/general-rate-limit';
 import { StepProgress } from '../step-progress/step-progress';
 import { AccountPanel } from './account-panel';
 
@@ -122,5 +123,22 @@ describe('AccountPanel', () => {
     expect(main?.classList.contains('md:max-w-180')).toBe(true);
     expect(main?.classList.contains('md:max-w-122')).toBe(false);
     expect(main?.classList.contains('max-w-118')).toBe(true);
+  });
+
+  it('shows the general rate-limit notice between the logo and the card', async () => {
+    await TestBed.configureTestingModule({ imports: [PanelHost] }).compileComponents();
+    const fixture = TestBed.createComponent(PanelHost);
+    await fixture.whenStable();
+
+    TestBed.inject(GeneralRateLimit).report(42);
+    await fixture.whenStable();
+    const notice = (fixture.nativeElement as HTMLElement).querySelector(
+      'app-general-rate-limit-notice',
+    );
+
+    expect(notice?.previousElementSibling?.tagName).toBe('APP-BRAND-LOGO');
+    expect(notice?.nextElementSibling?.tagName).toBe('SECTION');
+    expect(notice?.getAttribute('aria-live')).toBe('polite');
+    expect(notice?.textContent).toContain('Too many requests at once');
   });
 });

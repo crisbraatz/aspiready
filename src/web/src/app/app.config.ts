@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authenticationRedirectInterceptor } from './core/auth/authentication-redirect-interceptor';
+import { generalRateLimitInterceptor } from './core/http/general-rate-limit-interceptor';
 import { problemDetailsInterceptor } from './core/http/problem-details-interceptor';
 import { xsrfConfiguration } from './core/http/xsrf-configuration';
 import { provideNavigation } from './core/navigation/provide-navigation';
@@ -18,7 +19,11 @@ export const appConfig: ApplicationConfig = {
     provideNavigation(...organizationNavigation, ...notesNavigation, ...platformNavigation),
     provideHttpClient(
       withXsrfConfiguration(xsrfConfiguration),
-      withInterceptors([problemDetailsInterceptor, authenticationRedirectInterceptor]),
+      withInterceptors([
+        problemDetailsInterceptor,
+        authenticationRedirectInterceptor,
+        generalRateLimitInterceptor,
+      ]),
     ),
   ],
 };

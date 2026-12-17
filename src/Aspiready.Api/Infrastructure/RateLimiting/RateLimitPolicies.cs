@@ -8,6 +8,8 @@ internal static class RateLimitPolicies
 
     public const string SignIn = "sign-in";
 
+    public const string SignInOptions = "sign-in-options";
+
     public const string TotpVerification = "totp-verification";
 
     public const string Grants = "grants";

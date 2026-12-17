@@ -124,6 +124,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<NoStoreMiddleware>();
 app.UseAuthentication();
+app.UseGeneralRateLimits();
 app.UseAuthorization();
 
 app.MapHealthEndpoints();
@@ -149,12 +150,18 @@ _ = invitations.MapCreatePasskeyOptions();
 _ = invitations.MapAcceptInvitation();
 _ = invitations.MapJoinOrganization();
 
+RouteGroupBuilder signInOptions = app.MapGroup("/api/auth/sign-in")
+    .WithTags("Authentication")
+    .RequireRateLimit(RateLimitPolicies.SignInOptions)
+    .AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+_ = signInOptions.MapCreateSignInOptions();
+
 RouteGroupBuilder signIn = app.MapGroup("/api/auth/sign-in")
     .WithTags("Authentication")
     .RequireRateLimit(RateLimitPolicies.SignIn)
     .AddEndpointFilter<AntiforgeryEndpointFilter>();
 
-_ = signIn.MapCreateSignInOptions();
 _ = signIn.MapSignInWithPasskey();
 _ = signIn.MapGetSignInChallenge();
 _ = signIn.MapCancelSignInChallenge();

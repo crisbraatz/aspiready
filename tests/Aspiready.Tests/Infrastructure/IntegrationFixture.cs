@@ -6,6 +6,7 @@ using DotNet.Testcontainers.Containers;
 
 using JasperFx.Resources;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
@@ -118,6 +119,10 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         ["Smtp:FromAddress"] = "no-reply@aspiready.test",
         ["Site:PublicUrl"] = "https://localhost",
         ["Passkeys:ServerDomain"] = "localhost",
+        ["RateLimiting:General:AnonymousPerClientAddress"] = "1000000",
+        ["RateLimiting:General:ClientAddressCeiling"] = "1000000",
+        ["RateLimiting:General:Account"] = "1000000",
+        ["RateLimiting:General:Organization"] = "1000000",
     };
 
     public static async Task<IntegrationFixture> GetSharedAsync()
@@ -261,9 +266,9 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         }
     }
 
-    public ApiFactory CreateApi(IReadOnlyDictionary<string, string?>? overrides = null)
+    public ApiFactory CreateApi(IReadOnlyDictionary<string, string?>? overrides = null, Action<IServiceCollection>? configureServices = null)
     {
-        ApiFactory factory = new(this, overrides);
+        ApiFactory factory = new(this, overrides, configureServices);
         _ = factory.Server;
 
         return factory;

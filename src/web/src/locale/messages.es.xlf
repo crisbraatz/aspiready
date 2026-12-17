@@ -83,6 +83,15 @@
         <target>Demasiados intentos. Inténtalo de nuevo más tarde.</target>
       </segment>
     </unit>
+    <unit id="problem.rateLimit.general">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:10</note>
+      </notes>
+      <segment>
+        <source>Too many requests at once. Try again in a moment.</source>
+        <target>Demasiadas solicitudes a la vez. Inténtalo de nuevo en un momento.</target>
+      </segment>
+    </unit>
     <unit id="problem.rateLimit.unavailable">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:10</note>
@@ -7775,6 +7784,21 @@
       <segment>
         <source>aspiready</source>
         <target>aspiready</target>
+      </segment>
+    </unit>
+    <unit id="common.generalRateLimit.notice">
+      <notes>
+        <note category="location">src/app/shared/general-rate-limit-notice/general-rate-limit-notice.html:9,15</note>
+      </notes>
+      <segment>
+        <source> Too many requests at once. You can continue in <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time class=&quot;font-semibold tabular-nums&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ countdown() }}"/></pc><pc id="2" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span
+        class=&quot;sr-only&quot;
+        &gt;" dispEnd="&lt;/span
+      &gt;"><ph id="3" equiv="ICU" disp="{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}" subFlows="8187128296898282868"/></pc>. </source>
+        <target>Demasiadas solicitudes a la vez. Puedes continuar en <pc id="0" equivStart="START_TAG_TIME" equivEnd="CLOSE_TAG_TIME" type="other" dispStart="&lt;time class=&quot;font-semibold tabular-nums&quot; aria-hidden=&quot;true&quot;&gt;" dispEnd="&lt;/time&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ countdown() }}"/></pc><pc id="2" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span
+        class=&quot;sr-only&quot;
+        &gt;" dispEnd="&lt;/span
+      &gt;"><ph id="3" equiv="ICU" disp="{spokenMinutes(), plural, =1 {1 minute} other {{{ spokenMinutes() }} minutes}}" subFlows="8187128296898282868"/></pc>.</target>
       </segment>
     </unit>
     <unit id="totp.dialog.cancelled">

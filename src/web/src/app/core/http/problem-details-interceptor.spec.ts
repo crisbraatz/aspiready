@@ -100,6 +100,16 @@ describe('problemDetailsInterceptor', () => {
     expect(error.retryAfterSeconds).toBeNull();
   });
 
+  it('keeps the general rate-limit code and its wait', async () => {
+    const error = await failWith({ status: 429, code: 'rateLimit.general' }, 429, {
+      'Retry-After': '42',
+    });
+
+    expect(error.code).toBe('rateLimit.general');
+    expect(error.retryAfterSeconds).toBe(42);
+    expect(error.message).toBe(problemMessages['rateLimit.general']);
+  });
+
   it('maps an unknown code to problem.generic', async () => {
     const error = await failWith({ code: 'made.up' }, 400);
 

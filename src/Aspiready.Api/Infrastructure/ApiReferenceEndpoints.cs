@@ -18,8 +18,8 @@ internal static class ApiReferenceEndpoints
             return endpoints;
         }
 
-        _ = endpoints.MapOpenApi(OpenApiRoutePattern);
-        _ = endpoints.MapScalarApiReference("/api/docs", scalar => scalar.WithOpenApiRoutePattern(OpenApiRoutePattern));
+        _ = endpoints.MapOpenApi(OpenApiRoutePattern).DisableRateLimiting();
+        _ = endpoints.MapScalarApiReference("/api/docs", scalar => scalar.WithOpenApiRoutePattern(OpenApiRoutePattern)).DisableRateLimiting();
 
         return endpoints;
     }

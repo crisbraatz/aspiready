@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { BrandLogo } from '../brand-logo/brand-logo';
+import { GeneralRateLimitNotice } from '../general-rate-limit-notice/general-rate-limit-notice';
 
 export type AccountPanelWidth = 'narrow' | 'wide' | 'table';
 
@@ -11,7 +12,7 @@ const panelMaximumWidths: Readonly<Record<AccountPanelWidth, string>> = {
 };
 
 @Component({
-  imports: [BrandLogo],
+  imports: [BrandLogo, GeneralRateLimitNotice],
   selector: 'app-account-panel',
   templateUrl: './account-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

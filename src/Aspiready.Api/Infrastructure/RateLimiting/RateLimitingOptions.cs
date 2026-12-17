@@ -10,6 +10,8 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions SignIn { get; set; } = new() { PermitLimit = 30 };
 
+    public RateLimitPolicyOptions SignInOptions { get; set; } = new() { PermitLimit = 120 };
+
     public RateLimitPolicyOptions TotpVerification { get; set; } = new();
 
     public RateLimitPolicyOptions Grants { get; set; } = new() { PermitLimit = 20 };
@@ -50,6 +52,8 @@ internal sealed class RateLimitingOptions
 
     public RateLimitPolicyOptions NoteChanges { get; set; } = new() { PermitLimit = 60 };
 
+    public GeneralRateLimitOptions General { get; set; } = new();
+
     public TimeSpan CommandTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
 
     public RateLimitPolicyOptions For(string policy)
@@ -59,6 +63,7 @@ internal sealed class RateLimitingOptions
             RateLimitPolicies.TokenExchange => TokenExchange,
             RateLimitPolicies.Invitations => Invitations,
             RateLimitPolicies.SignIn => SignIn,
+            RateLimitPolicies.SignInOptions => SignInOptions,
             RateLimitPolicies.TotpVerification => TotpVerification,
             RateLimitPolicies.Grants => Grants,
             RateLimitPolicies.RecoveryRequests => RecoveryRequests,

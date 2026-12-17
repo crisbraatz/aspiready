@@ -7,7 +7,7 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 
 import { problemMessage } from '../../../../core/http/problem-messages';
 import { DialogFeedback } from '../../../../shared/dialog-feedback/dialog-feedback';
-import { defaultRetrySeconds } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { responsibleEmailForm } from '../../../platform/organizations/responsible-email';
 import { InvitationTarget } from '../invitation-target';
 import { InvitationDialogResult } from '../membership-dialog';

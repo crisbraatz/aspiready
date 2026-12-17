@@ -6,7 +6,7 @@ namespace Aspiready.Core.Infrastructure.Tenancy;
 
 public sealed class OrganizationConnectionFactory : IAsyncDisposable
 {
-    public const int MaxPoolSize = 5;
+    public const int MaxPoolSize = 3;
 
     public const int MaintenanceMaxPoolSize = 3;
 

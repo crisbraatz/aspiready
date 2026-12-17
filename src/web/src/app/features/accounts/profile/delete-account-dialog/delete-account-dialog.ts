@@ -23,10 +23,8 @@ import { LanguagePreference } from '../../../../core/language/language-preferenc
 import { focusHeadingAfterRender } from '../../../../shared/focus-on-render/focus-heading-after-render';
 import { GrantCeremony } from '../../../../shared/grant-ceremony/grant-ceremony';
 import { GrantedOutcome, GrantSteps } from '../../../../shared/grant-ceremony/grant-steps';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { totpCodeForm } from '../../../../shared/totp-code/totp-code';
 import { AccountDeletion, DeletionBlocker, DeletionBlockersLoad } from '../account-deletion';
 import { typedEmailForm } from './typed-email';

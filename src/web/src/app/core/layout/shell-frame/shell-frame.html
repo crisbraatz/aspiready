@@ -37,7 +37,14 @@
           </ng-container>
         </app-top-bar>
         <ng-content select="[belowTopBar]" />
-        <main id="main-content" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto outline-none">
+        <main
+          id="main-content"
+          tabindex="-1"
+          class="min-h-0 flex-1 overflow-y-auto outline-none has-[app-general-rate-limit-notice:not(:empty)]:scroll-pt-28 md:has-[app-general-rate-limit-notice:not(:empty)]:scroll-pt-24"
+        >
+          <app-general-rate-limit-notice
+            class="sticky top-0 z-10 w-full max-w-240 bg-surface px-4 pt-4 empty:p-0 md:px-6 md:pt-6"
+          />
           <router-outlet />
         </main>
       </div>

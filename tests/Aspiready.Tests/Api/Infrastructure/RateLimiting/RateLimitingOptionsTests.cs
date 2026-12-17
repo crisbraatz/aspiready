@@ -2,6 +2,10 @@ extern alias ApiAssembly;
 
 using ApiAssembly::Aspiready.Api.Infrastructure.RateLimiting;
 
+using Aspiready.Tests.Infrastructure;
+
+using Microsoft.Extensions.Options;
+
 namespace Aspiready.Tests.Api.Infrastructure.RateLimiting;
 
 public sealed class RateLimitingOptionsTests
@@ -148,11 +152,73 @@ public sealed class RateLimitingOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(15), options.NoteChanges.Window);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void SignInOptionsDefaultsToOneHundredTwentyPerFifteenMinutes()
+    {
+        RateLimitingOptions options = new();
+
+        Assert.Equal(120, options.SignInOptions.PermitLimit);
+        Assert.Equal(TimeSpan.FromMinutes(15), options.SignInOptions.Window);
+    }
+
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData("RateLimiting:SignInOptions:PermitLimit", "0")]
+    [InlineData("RateLimiting:SignInOptions:Window", "00:00:00.500")]
+    public async Task InvalidSignInOptionsValuesStopStartup(string key, string value)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+
+        OptionsValidationException failure = Assert.Throws<OptionsValidationException>(() =>
+        {
+            ApiFactory unexpected = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { [key] = value });
+            unexpected.Dispose();
+        });
+
+        Assert.Contains("SignInOptions", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void GeneralDefaultsMatchTheVolumeTarget()
+    {
+        GeneralRateLimitOptions general = new RateLimitingOptions().General;
+
+        Assert.Equal(120, general.AnonymousPerClientAddress);
+        Assert.Equal(2400, general.ClientAddressCeiling);
+        Assert.Equal(600, general.Account);
+        Assert.Equal(6000, general.Organization);
+        Assert.Equal(TimeSpan.FromMinutes(1), general.Window);
+        Assert.True(general.IsValid());
+    }
+
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData("RateLimiting:General:AnonymousPerClientAddress", "0", "RateLimiting:General")]
+    [InlineData("RateLimiting:General:ClientAddressCeiling", "100", "RateLimiting:General")]
+    [InlineData("RateLimiting:General:Account", "0", "RateLimiting:General")]
+    [InlineData("RateLimiting:General:Organization", "-1", "RateLimiting:General")]
+    [InlineData("RateLimiting:General:Window", "00:00:00.500", "RateLimiting:General")]
+    public async Task InvalidGeneralValuesStopStartup(string key, string value, string diagnosticKey)
+    {
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+
+        OptionsValidationException failure = Assert.Throws<OptionsValidationException>(() =>
+        {
+            ApiFactory unexpected = fixture.CreateApi(new Dictionary<string, string?>(StringComparer.Ordinal) { [key] = value });
+            unexpected.Dispose();
+        });
+
+        Assert.Contains(diagnosticKey, failure.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [Trait("Category", "Unit")]
     [InlineData(RateLimitPolicies.TokenExchange)]
     [InlineData(RateLimitPolicies.Invitations)]
     [InlineData(RateLimitPolicies.SignIn)]
+    [InlineData(RateLimitPolicies.SignInOptions)]
     [InlineData(RateLimitPolicies.TotpVerification)]
     [InlineData(RateLimitPolicies.Grants)]
     [InlineData(RateLimitPolicies.RecoveryRequests)]
@@ -181,6 +247,7 @@ public sealed class RateLimitingOptionsTests
             [RateLimitPolicies.TokenExchange] = options.TokenExchange,
             [RateLimitPolicies.Invitations] = options.Invitations,
             [RateLimitPolicies.SignIn] = options.SignIn,
+            [RateLimitPolicies.SignInOptions] = options.SignInOptions,
             [RateLimitPolicies.TotpVerification] = options.TotpVerification,
             [RateLimitPolicies.Grants] = options.Grants,
             [RateLimitPolicies.RecoveryRequests] = options.RecoveryRequests,

@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GeneralRateLimit } from '../../core/http/general-rate-limit';
 import { RateLimitNotice } from './rate-limit-notice';
 
 @Component({
@@ -24,6 +25,7 @@ describe('RateLimitNotice', () => {
 
   async function render(seconds: number | null): Promise<{
     element: HTMLElement;
+    fixture: ComponentFixture<Host>;
     host: Host;
     advance: (milliseconds: number) => Promise<void>;
   }> {
@@ -34,6 +36,7 @@ describe('RateLimitNotice', () => {
 
     return {
       element: fixture.nativeElement as HTMLElement,
+      fixture,
       host: fixture.componentInstance,
       advance: async (milliseconds) => {
         await vi.advanceTimersByTimeAsync(milliseconds);
@@ -93,5 +96,16 @@ describe('RateLimitNotice', () => {
     await advance(0);
 
     expect(element.querySelector('time')?.textContent).toBe('2:00');
+  });
+
+  it('claims the general limit while it is shown and releases it when it goes', async () => {
+    const { fixture } = await render(30);
+    const limit = TestBed.inject(GeneralRateLimit);
+
+    expect(limit.claimed()).toBe(true);
+
+    fixture.destroy();
+
+    expect(limit.claimed()).toBe(false);
   });
 });

@@ -30,10 +30,8 @@ import { MemberRow } from '../../../../shared/member-row/member-row';
 import { emailParts } from '../../../../shared/member-row/member-row-data';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
 import { Pager } from '../../../../shared/pager/pager';
-import {
-  defaultRetrySeconds,
-  RateLimitNotice,
-} from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { RateLimitNotice } from '../../../../shared/rate-limit-notice/rate-limit-notice';
+import { defaultRetrySeconds } from '../../../../core/http/default-retry-seconds';
 import { ShellPage } from '../../../../shared/shell-page/shell-page';
 import { OrganizationAccessNotice } from '../../organization-access-notice';
 import { Organizations } from '../../organizations';

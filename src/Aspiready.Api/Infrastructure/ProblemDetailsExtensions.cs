@@ -12,6 +12,7 @@ internal static class ProblemDetailsExtensions
         _ = builder.Services.AddOpenApi(options =>
         {
             _ = options.AddOperationTransformer<RequestBodyDescriptionTransformer>();
+            _ = options.AddOperationTransformer<GeneralRateLimitResponseTransformer>();
             _ = options.AddSchemaTransformer<ProblemDetailsSchemaTransformer>();
         });
 
