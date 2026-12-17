@@ -322,9 +322,17 @@
         <source>Use 100 characters or fewer.</source>
       </segment>
     </unit>
-    <unit id="problem.organization.name.taken">
+    <unit id="problem.organization.name.invalid">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:41</note>
+      </notes>
+      <segment>
+        <source>Remove the control or hidden characters from the name.</source>
+      </segment>
+    </unit>
+    <unit id="problem.organization.name.taken">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:42</note>
       </notes>
       <segment>
         <source>That name is already in use. Choose another one.</source>
@@ -332,7 +340,7 @@
     </unit>
     <unit id="problem.organization.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:42</note>
+        <note category="location">src/app/core/http/problem-messages.ts:43</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that organization.</source>
@@ -340,7 +348,7 @@
     </unit>
     <unit id="problem.organization.preparing">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:43</note>
+        <note category="location">src/app/core/http/problem-messages.ts:44</note>
       </notes>
       <segment>
         <source>This organization is still being prepared. Try again in a moment.</source>
@@ -348,7 +356,7 @@
     </unit>
     <unit id="problem.organization.alreadyConfigured">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:44</note>
+        <note category="location">src/app/core/http/problem-messages.ts:45</note>
       </notes>
       <segment>
         <source>This organization is already set up.</source>
@@ -356,7 +364,7 @@
     </unit>
     <unit id="problem.organization.multipleNotAllowed">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:45</note>
+        <note category="location">src/app/core/http/problem-messages.ts:46</note>
       </notes>
       <segment>
         <source>This installation runs a single organization.</source>
@@ -364,7 +372,7 @@
     </unit>
     <unit id="problem.organization.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:46</note>
+        <note category="location">src/app/core/http/problem-messages.ts:47</note>
       </notes>
       <segment>
         <source>Someone else changed this organization. We loaded the latest version. Review it and try again.</source>
@@ -372,7 +380,7 @@
     </unit>
     <unit id="problem.organization.logo.tooLarge">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:47</note>
+        <note category="location">src/app/core/http/problem-messages.ts:48</note>
       </notes>
       <segment>
         <source>That image is too large. Choose a smaller one.</source>
@@ -380,7 +388,7 @@
     </unit>
     <unit id="problem.organization.logo.unsupported">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:48</note>
+        <note category="location">src/app/core/http/problem-messages.ts:49</note>
       </notes>
       <segment>
         <source>That image format isn&apos;t supported. Use JPEG or PNG.</source>
@@ -388,7 +396,7 @@
     </unit>
     <unit id="problem.storage.unavailable">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:49</note>
+        <note category="location">src/app/core/http/problem-messages.ts:50</note>
       </notes>
       <segment>
         <source>Image storage is unavailable right now. Try again soon.</source>
@@ -396,7 +404,7 @@
     </unit>
     <unit id="problem.invitation.email.format">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:50</note>
+        <note category="location">src/app/core/http/problem-messages.ts:51</note>
       </notes>
       <segment>
         <source>Enter a valid e-mail address.</source>
@@ -404,7 +412,7 @@
     </unit>
     <unit id="problem.invitation.notPending">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:51</note>
+        <note category="location">src/app/core/http/problem-messages.ts:52</note>
       </notes>
       <segment>
         <source>This invitation can no longer be changed.</source>
@@ -412,7 +420,7 @@
     </unit>
     <unit id="problem.invitation.changed">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:52</note>
+        <note category="location">src/app/core/http/problem-messages.ts:53</note>
       </notes>
       <segment>
         <source>The invitation changed while we worked. Try again.</source>
@@ -420,7 +428,7 @@
     </unit>
     <unit id="problem.invitation.wrongAccount">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:53</note>
+        <note category="location">src/app/core/http/problem-messages.ts:54</note>
       </notes>
       <segment>
         <source>This invitation is for a different account.</source>
@@ -428,7 +436,7 @@
     </unit>
     <unit id="problem.membership.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:54</note>
+        <note category="location">src/app/core/http/problem-messages.ts:55</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that member.</source>
@@ -436,7 +444,7 @@
     </unit>
     <unit id="problem.membership.alreadyMember">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:55</note>
+        <note category="location">src/app/core/http/problem-messages.ts:56</note>
       </notes>
       <segment>
         <source>This person is already a member of the organization.</source>
@@ -444,7 +452,7 @@
     </unit>
     <unit id="problem.membership.self">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:56</note>
+        <note category="location">src/app/core/http/problem-messages.ts:57</note>
       </notes>
       <segment>
         <source>You can&apos;t change your own membership. Ask another administrator.</source>
@@ -452,7 +460,7 @@
     </unit>
     <unit id="problem.membership.lastAdministrator">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:57</note>
+        <note category="location">src/app/core/http/problem-messages.ts:58</note>
       </notes>
       <segment>
         <source>The organization needs at least one active administrator. Make someone else an administrator first.</source>
@@ -460,7 +468,7 @@
     </unit>
     <unit id="problem.membership.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:58</note>
+        <note category="location">src/app/core/http/problem-messages.ts:59</note>
       </notes>
       <segment>
         <source>Someone else changed this member. We loaded the latest version. Review it and try again.</source>
@@ -468,7 +476,7 @@
     </unit>
     <unit id="problem.invitation.alreadyPending">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:59</note>
+        <note category="location">src/app/core/http/problem-messages.ts:60</note>
       </notes>
       <segment>
         <source>This e-mail address already has a pending invitation.</source>
@@ -476,7 +484,7 @@
     </unit>
     <unit id="problem.invitation.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:60</note>
+        <note category="location">src/app/core/http/problem-messages.ts:61</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that invitation.</source>
@@ -484,7 +492,7 @@
     </unit>
     <unit id="problem.invitation.role.invalid">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:61</note>
+        <note category="location">src/app/core/http/problem-messages.ts:62</note>
       </notes>
       <segment>
         <source>Choose Administrator or Member.</source>
@@ -492,7 +500,7 @@
     </unit>
     <unit id="problem.session.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:62</note>
+        <note category="location">src/app/core/http/problem-messages.ts:63</note>
       </notes>
       <segment>
         <source>This session no longer exists.</source>
@@ -500,7 +508,7 @@
     </unit>
     <unit id="problem.account.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:63</note>
+        <note category="location">src/app/core/http/problem-messages.ts:64</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that account.</source>
@@ -508,7 +516,7 @@
     </unit>
     <unit id="problem.account.self">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:64</note>
+        <note category="location">src/app/core/http/problem-messages.ts:65</note>
       </notes>
       <segment>
         <source>You can&apos;t change your own account. Ask another platform administrator.</source>
@@ -516,7 +524,7 @@
     </unit>
     <unit id="problem.account.lastPlatformAdministrator">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:65</note>
+        <note category="location">src/app/core/http/problem-messages.ts:66</note>
       </notes>
       <segment>
         <source>The platform needs at least one active platform administrator. Make someone else a platform administrator first.</source>
@@ -524,7 +532,7 @@
     </unit>
     <unit id="problem.account.photo.tooLarge">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:66</note>
+        <note category="location">src/app/core/http/problem-messages.ts:67</note>
       </notes>
       <segment>
         <source>That image is too large. Choose a smaller one.</source>
@@ -532,7 +540,7 @@
     </unit>
     <unit id="problem.account.photo.unsupported">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:67</note>
+        <note category="location">src/app/core/http/problem-messages.ts:68</note>
       </notes>
       <segment>
         <source>That image format isn&apos;t supported. Use JPEG or PNG.</source>
@@ -540,7 +548,7 @@
     </unit>
     <unit id="problem.account.language.unsupported">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:68</note>
+        <note category="location">src/app/core/http/problem-messages.ts:69</note>
       </notes>
       <segment>
         <source>That language isn&apos;t available.</source>
@@ -548,7 +556,7 @@
     </unit>
     <unit id="problem.account.appearance.unsupported">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:69</note>
+        <note category="location">src/app/core/http/problem-messages.ts:70</note>
       </notes>
       <segment>
         <source>That appearance isn&apos;t available.</source>
@@ -556,7 +564,7 @@
     </unit>
     <unit id="problem.account.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:70</note>
+        <note category="location">src/app/core/http/problem-messages.ts:71</note>
       </notes>
       <segment>
         <source>Someone else changed this account. We loaded the latest version. Review it and try again.</source>
@@ -564,7 +572,7 @@
     </unit>
     <unit id="problem.account.deletion.blocked">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:71</note>
+        <note category="location">src/app/core/http/problem-messages.ts:72</note>
       </notes>
       <segment>
         <source>You can&apos;t delete your account yet. See what is holding it back.</source>
@@ -572,7 +580,7 @@
     </unit>
     <unit id="problem.account.deletion.emailMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:72</note>
+        <note category="location">src/app/core/http/problem-messages.ts:73</note>
       </notes>
       <segment>
         <source>That e-mail address doesn&apos;t match your account.</source>
@@ -580,7 +588,7 @@
     </unit>
     <unit id="problem.platform.search.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:73</note>
+        <note category="location">src/app/core/http/problem-messages.ts:74</note>
       </notes>
       <segment>
         <source>Use 100 characters or fewer.</source>
@@ -588,7 +596,7 @@
     </unit>
     <unit id="problem.organization.notActive">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:74</note>
+        <note category="location">src/app/core/http/problem-messages.ts:75</note>
       </notes>
       <segment>
         <source>Only active organizations can be suspended.</source>
@@ -596,7 +604,7 @@
     </unit>
     <unit id="problem.organization.unavailable">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:75</note>
+        <note category="location">src/app/core/http/problem-messages.ts:76</note>
       </notes>
       <segment>
         <source>The organization&apos;s data is temporarily unavailable. Try again soon.</source>
@@ -604,7 +612,7 @@
     </unit>
     <unit id="problem.note.notFound">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:76</note>
+        <note category="location">src/app/core/http/problem-messages.ts:77</note>
       </notes>
       <segment>
         <source>We couldn&apos;t find that note.</source>
@@ -612,7 +620,7 @@
     </unit>
     <unit id="problem.note.versionMismatch">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:77</note>
+        <note category="location">src/app/core/http/problem-messages.ts:78</note>
       </notes>
       <segment>
         <source>This note changed since you opened it. We loaded the latest version; your changes were not saved.</source>
@@ -620,7 +628,7 @@
     </unit>
     <unit id="problem.note.title.required">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:78</note>
+        <note category="location">src/app/core/http/problem-messages.ts:79</note>
       </notes>
       <segment>
         <source>Enter a title.</source>
@@ -628,7 +636,7 @@
     </unit>
     <unit id="problem.note.title.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:79</note>
+        <note category="location">src/app/core/http/problem-messages.ts:80</note>
       </notes>
       <segment>
         <source>Use 120 characters or fewer.</source>
@@ -636,7 +644,7 @@
     </unit>
     <unit id="problem.note.title.invalid">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:80</note>
+        <note category="location">src/app/core/http/problem-messages.ts:81</note>
       </notes>
       <segment>
         <source>Remove the control or hidden characters from the title.</source>
@@ -644,7 +652,7 @@
     </unit>
     <unit id="problem.note.body.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:81</note>
+        <note category="location">src/app/core/http/problem-messages.ts:82</note>
       </notes>
       <segment>
         <source>Use 4000 characters or fewer.</source>
@@ -652,7 +660,7 @@
     </unit>
     <unit id="problem.note.body.invalid">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:82</note>
+        <note category="location">src/app/core/http/problem-messages.ts:83</note>
       </notes>
       <segment>
         <source>Remove the control or hidden characters from the text.</source>
@@ -660,7 +668,7 @@
     </unit>
     <unit id="problem.note.search.tooLong">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:83</note>
+        <note category="location">src/app/core/http/problem-messages.ts:84</note>
       </notes>
       <segment>
         <source>Use 120 characters or fewer.</source>
@@ -668,7 +676,7 @@
     </unit>
     <unit id="problem.organization.notSuspended">
       <notes>
-        <note category="location">src/app/core/http/problem-messages.ts:84</note>
+        <note category="location">src/app/core/http/problem-messages.ts:85</note>
       </notes>
       <segment>
         <source>This organization isn&apos;t suspended.</source>
@@ -1170,7 +1178,7 @@
     </unit>
     <unit id="emailChange.dialog.passkey.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:103</note>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:101</note>
       </notes>
       <segment>
         <source>Confirm it&apos;s you</source>
@@ -1178,7 +1186,7 @@
     </unit>
     <unit id="emailChange.dialog.address.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:105</note>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:103</note>
       </notes>
       <segment>
         <source>New e-mail address</source>
@@ -1186,7 +1194,7 @@
     </unit>
     <unit id="emailChange.dialog.verify.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:107</note>
+        <note category="location">src/app/features/accounts/profile/change-email-dialog/change-email-dialog.ts:105</note>
       </notes>
       <segment>
         <source>Check your new address</source>
@@ -1339,7 +1347,7 @@
     </unit>
     <unit id="accountDeletion.dialog.blocked.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:99</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:97</note>
       </notes>
       <segment>
         <source>You can&apos;t delete your account yet</source>
@@ -1347,7 +1355,7 @@
     </unit>
     <unit id="accountDeletion.dialog.confirm.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:103</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:101</note>
       </notes>
       <segment>
         <source>Confirm the deletion</source>
@@ -1355,7 +1363,7 @@
     </unit>
     <unit id="accountDeletion.dialog.title">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:104</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:102</note>
       </notes>
       <segment>
         <source>Delete account</source>
@@ -1363,7 +1371,7 @@
     </unit>
     <unit id="accountDeletion.blocker.platform">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:212</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:210</note>
       </notes>
       <segment>
         <source>You are the only platform administrator.</source>
@@ -1371,7 +1379,7 @@
     </unit>
     <unit id="accountDeletion.blocker.platform.link">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:213</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:211</note>
       </notes>
       <segment>
         <source>Open platform accounts</source>
@@ -1379,7 +1387,7 @@
     </unit>
     <unit id="accountDeletion.blocker.organization.unnamed">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:226</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:224</note>
       </notes>
       <segment>
         <source>You are the only administrator of an organization that isn&apos;t named yet.</source>
@@ -1387,7 +1395,7 @@
     </unit>
     <unit id="accountDeletion.blocker.organization">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:227</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:225</note>
       </notes>
       <segment>
         <source>You are the only administrator of <ph id="0" equiv="organization" disp="name"/>.</source>
@@ -1395,7 +1403,7 @@
     </unit>
     <unit id="accountDeletion.blocker.organization.members">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:230</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:228</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="organization" disp="name"/> members</source>
@@ -1403,7 +1411,7 @@
     </unit>
     <unit id="accountDeletion.blocker.organization.list">
       <notes>
-        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:231</note>
+        <note category="location">src/app/features/accounts/profile/delete-account-dialog/delete-account-dialog.ts:229</note>
       </notes>
       <segment>
         <source>Open your organizations</source>
@@ -1531,7 +1539,7 @@
     </unit>
     <unit id="profile.changedElsewhere">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:39</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:37</note>
       </notes>
       <segment>
         <source>Your profile changed in another tab or on another device. We loaded the latest version. Review it and try again.</source>
@@ -1539,7 +1547,7 @@
     </unit>
     <unit id="profile.name.saved">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:72</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:70</note>
       </notes>
       <segment>
         <source>Name saved.</source>
@@ -1547,7 +1555,7 @@
     </unit>
     <unit id="profile.photo.saved">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:74</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:72</note>
       </notes>
       <segment>
         <source>Photo saved.</source>
@@ -1555,7 +1563,7 @@
     </unit>
     <unit id="profile.photo.removed">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:76</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:74</note>
       </notes>
       <segment>
         <source>Photo removed.</source>
@@ -1563,7 +1571,7 @@
     </unit>
     <unit id="profile.email.changed">
       <notes>
-        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:78</note>
+        <note category="location">src/app/features/accounts/profile/profile-page/profile-page.ts:76</note>
       </notes>
       <segment>
         <source>E-mail changed.</source>
@@ -4826,7 +4834,7 @@
     </unit>
     <unit id="members.pending.manageLabel">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:128</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:126</note>
       </notes>
       <segment>
         <source>Manage the invitation for <ph id="0" equiv="email" disp="invitation.email"/></source>
@@ -4834,7 +4842,7 @@
     </unit>
     <unit id="members.message.removed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:139</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:137</note>
       </notes>
       <segment>
         <source>Member removed.</source>
@@ -4842,7 +4850,7 @@
     </unit>
     <unit id="members.message.invited">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:141</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:139</note>
       </notes>
       <segment>
         <source>Invitation sent.</source>
@@ -4850,7 +4858,7 @@
     </unit>
     <unit id="members.message.resent">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:143</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:141</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -4858,7 +4866,7 @@
     </unit>
     <unit id="members.message.changed">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:145</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:143</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -4866,7 +4874,7 @@
     </unit>
     <unit id="members.message.cancelled">
       <notes>
-        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:147</note>
+        <note category="location">src/app/features/organizations/members/members-page/members-page.ts:145</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -5332,7 +5340,7 @@
     </unit>
     <unit id="organization.settings.nameSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:72</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:70</note>
       </notes>
       <segment>
         <source>Name saved.</source>
@@ -5340,7 +5348,7 @@
     </unit>
     <unit id="organization.settings.logoSaved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:74</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:72</note>
       </notes>
       <segment>
         <source>Logo saved.</source>
@@ -5348,7 +5356,7 @@
     </unit>
     <unit id="organization.settings.logoRemoved">
       <notes>
-        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:76</note>
+        <note category="location">src/app/features/organizations/settings/organization-settings-page/organization-settings-page.ts:74</note>
       </notes>
       <segment>
         <source>Logo removed.</source>
@@ -6597,7 +6605,7 @@
     </unit>
     <unit id="platform.organizations.copyLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:105</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:103</note>
       </notes>
       <segment>
         <source>Copy database name of <ph id="0" equiv="label" disp="label"/></source>
@@ -6605,7 +6613,7 @@
     </unit>
     <unit id="platform.organizations.manageLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:106</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:104</note>
       </notes>
       <segment>
         <source>Manage invitation for <ph id="0" equiv="label" disp="label"/></source>
@@ -6613,7 +6621,7 @@
     </unit>
     <unit id="platform.organizations.preparingLabel">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:107</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:105</note>
       </notes>
       <segment>
         <source>Preparing the database of <ph id="0" equiv="label" disp="label"/></source>
@@ -6621,7 +6629,7 @@
     </unit>
     <unit id="platform.organizations.created">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:125</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:123</note>
       </notes>
       <segment>
         <source>Organization created. We&apos;ll e-mail the invitation as soon as its database is ready.</source>
@@ -6629,7 +6637,7 @@
     </unit>
     <unit id="platform.organizations.resent">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:127</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:125</note>
       </notes>
       <segment>
         <source>Invitation sent again.</source>
@@ -6637,7 +6645,7 @@
     </unit>
     <unit id="platform.organizations.changed">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:129</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:127</note>
       </notes>
       <segment>
         <source>Invitation sent to the new address.</source>
@@ -6645,7 +6653,7 @@
     </unit>
     <unit id="platform.organizations.cancelled">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:131</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:129</note>
       </notes>
       <segment>
         <source>Invitation cancelled.</source>
@@ -6653,7 +6661,7 @@
     </unit>
     <unit id="platform.organizations.copied">
       <notes>
-        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:133</note>
+        <note category="location">src/app/features/platform/organizations/platform-organizations-page/platform-organizations-page.ts:131</note>
       </notes>
       <segment>
         <source>Database name copied.</source>

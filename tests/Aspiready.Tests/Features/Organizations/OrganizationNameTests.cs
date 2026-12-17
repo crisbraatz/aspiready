@@ -48,6 +48,48 @@ public sealed class OrganizationNameTests
         Assert.Null(Validate(string.Join("  ", Enumerable.Repeat("a", 50))));
     }
 
+    [Theory]
+    [InlineData("Acme\u0000Ltd")]
+    [InlineData("Acme\u0007Ltd")]
+    [InlineData("Acme\tLtd")]
+    [InlineData("Acme\nLtd")]
+    [InlineData("Acme\rLtd")]
+    [InlineData("Acme\r\nLtd")]
+    [InlineData("Acme\u001BLtd")]
+    [InlineData("Acme\u007FLtd")]
+    [InlineData("Acme\u0085Ltd")]
+    [InlineData("Acme\u009FLtd")]
+    [InlineData("Acme\u061CLtd")]
+    [InlineData("Acme\u200ELtd")]
+    [InlineData("Acme\u200FLtd")]
+    [InlineData("Acme\u202ALtd")]
+    [InlineData("Acme\u202BLtd")]
+    [InlineData("Acme\u202CLtd")]
+    [InlineData("Acme\u202DLtd")]
+    [InlineData("Acme\u202ELtd")]
+    [InlineData("Acme\u2066Ltd")]
+    [InlineData("Acme\u2067Ltd")]
+    [InlineData("Acme\u2068Ltd")]
+    [InlineData("Acme\u2069Ltd")]
+    [InlineData("\u202E")]
+    public void NamesWithControlOrBidirectionalCharactersFailWithTheInvalidCode(string name)
+    {
+        Assert.True(OrganizationName.HasForbiddenCharacter(name));
+        Assert.Equal(OrganizationNameRules.InvalidCode, Validate(name));
+    }
+
+    [Theory]
+    [InlineData("Acme Learning")]
+    [InlineData("Escola Água — São Paulo")]
+    [InlineData("東京株式会社")]
+    [InlineData("שלום בע\"מ")]
+    [InlineData("شركة النور")]
+    public void ValidInternationalNamesPassWithoutForbiddenCharacters(string name)
+    {
+        Assert.False(OrganizationName.HasForbiddenCharacter(name));
+        Assert.Null(Validate(name));
+    }
+
     private static string? Validate(string name)
     {
         InlineValidator<Holder> validator = [];

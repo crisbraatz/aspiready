@@ -4819,7 +4819,7 @@
             "description": "The organization is configured and active."
           },
           "400": {
-            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`, `organization.name.invalid`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4941,7 +4941,7 @@
             "description": "The organization was renamed."
           },
           "400": {
-            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`, `organization.name.invalid`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6948,7 +6948,7 @@
             }
           },
           "400": {
-            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`), the e-mail address (code `invitation.email.format`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
+            "description": "The name (codes `organization.name.required`, `organization.name.tooLong`, `organization.name.invalid`), the e-mail address (code `invitation.email.format`) or the antiforgery token (code `antiforgery.invalid`) is not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -18,4 +18,11 @@ public static class OrganizationName
     {
         return Clean(name).Normalize(NormalizationForm.FormC).ToUpper(CultureInfo.InvariantCulture);
     }
+
+    public static bool HasForbiddenCharacter(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        return TextCharacters.HasControlCharacter(name, allowLineBreaks: false) || TextCharacters.HasBidirectionalCharacter(name);
+    }
 }

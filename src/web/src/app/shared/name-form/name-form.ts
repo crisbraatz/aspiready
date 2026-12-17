@@ -9,6 +9,7 @@ import { AttemptedErrorStateMatcher } from '../totp-code/totp-code';
 export interface NameProblemCodes {
   readonly required: ProblemCode;
   readonly tooLong: ProblemCode;
+  readonly invalid?: ProblemCode;
 }
 
 export interface NameFormOptions {
@@ -32,8 +33,14 @@ export interface NameForm {
   reset(name: string): void;
 }
 
+const forbiddenNameCharacters = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+
 export function cleanName(value: string): string {
   return value.trim().replaceAll(/\s+/gu, ' ');
+}
+
+export function hasForbiddenNameCharacter(value: string): boolean {
+  return forbiddenNameCharacters.test(value);
 }
 
 export function nameProblem(
@@ -47,7 +54,15 @@ export function nameProblem(
     return codes.required;
   }
 
-  return clean.length > maximumLength ? codes.tooLong : null;
+  if (clean.length > maximumLength) {
+    return codes.tooLong;
+  }
+
+  if (codes.invalid !== undefined && hasForbiddenNameCharacter(value)) {
+    return codes.invalid;
+  }
+
+  return null;
 }
 
 export function nameProblemOf(error: unknown, codes: readonly ProblemCode[]): ProblemCode | null {

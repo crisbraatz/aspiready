@@ -43,7 +43,7 @@ internal static class CreateOrganizationEndpoint
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="201">The organization was created and is preparing its database.</response>
-    /// <response code="400">The name (codes <c>organization.name.required</c>, <c>organization.name.tooLong</c>), the e-mail address (code <c>invitation.email.format</c>) or the antiforgery token (code <c>antiforgery.invalid</c>) is not valid.</response>
+    /// <response code="400">The name (codes <c>organization.name.required</c>, <c>organization.name.tooLong</c>, <c>organization.name.invalid</c>), the e-mail address (code <c>invitation.email.format</c>) or the antiforgery token (code <c>antiforgery.invalid</c>) is not valid.</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     /// <response code="403">The account is not a platform administrator (code <c>authorization.forbidden</c>).</response>
     /// <response code="409">The name is already in use (code <c>organization.name.taken</c>) or the installation allows a single organization (code <c>organization.multipleNotAllowed</c>).</response>

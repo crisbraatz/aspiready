@@ -25,11 +25,13 @@
    administrators can create more organizations (`organization.multipleNotAllowed` otherwise). Bootstrap
    rejects single-organization mode when more than one organization exists, counting suspended ones, with a
    diagnostic explaining the count and the developer action needed.
-6a. An organization name is trimmed, has internal whitespace collapsed, is 1 to 100 characters and is unique
-    case-insensitively across the platform (normalized name, unique index; a race has one winner). A platform
-    administrator names the organization at creation; the responsible person can adjust it at configuration;
-    afterwards only organization administrators rename it in Settings. Revealing a taken name is accepted
-    because only platform and organization administrators see names being chosen.
+6a. An organization name is trimmed, has internal whitespace collapsed, is 1 to 100 characters, rejects control
+    characters (checked before whitespace collapsing) and Unicode bidirectional characters
+    (`organization.name.invalid`), and is unique case-insensitively across the platform (normalized name, unique
+    index; a race has one winner). A platform administrator names the organization at creation; the responsible
+    person can adjust it at configuration; afterwards only organization administrators rename it in Settings.
+    Revealing a taken name is accepted because only platform and organization administrators see names being
+    chosen.
 6b. Organization status is `NeedsConfiguration`, `Active` or `Suspended`; platform administrators also see
     "preparing" while the database is not ready. A `Suspended` organization keeps its data, cannot be
     configured, renamed or have its logo changed, and is invisible to its members (rule 14o).

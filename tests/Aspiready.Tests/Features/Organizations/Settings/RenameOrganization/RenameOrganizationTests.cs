@@ -145,9 +145,13 @@ public sealed class RenameOrganizationTests : IAsyncLifetime
 
         using HttpResponseMessage empty = await administrator.Session.RequestAsync(HttpMethod.Put, Path(seeded.Organization.Id), new { name = "  " }, ifMatch: Header(version)).ConfigureAwait(true);
         using HttpResponseMessage tooLong = await administrator.Session.RequestAsync(HttpMethod.Put, Path(seeded.Organization.Id), new { name = new string('a', 101) }, ifMatch: Header(version)).ConfigureAwait(true);
+        using HttpResponseMessage controlCharacter = await administrator.Session.RequestAsync(HttpMethod.Put, Path(seeded.Organization.Id), new { name = "Acme\nGlobal" }, ifMatch: Header(version)).ConfigureAwait(true);
+        using HttpResponseMessage bidirectionalCharacter = await administrator.Session.RequestAsync(HttpMethod.Put, Path(seeded.Organization.Id), new { name = "Acme\u202EGlobal" }, ifMatch: Header(version)).ConfigureAwait(true);
 
         using JsonDocument required = await ProblemAssert.HoldsAsync(empty, HttpStatusCode.BadRequest, "organization.name.required").ConfigureAwait(true);
         using JsonDocument tooLongProblem = await ProblemAssert.HoldsAsync(tooLong, HttpStatusCode.BadRequest, "organization.name.tooLong").ConfigureAwait(true);
+        using JsonDocument controlProblem = await ProblemAssert.HoldsAsync(controlCharacter, HttpStatusCode.BadRequest, "organization.name.invalid").ConfigureAwait(true);
+        using JsonDocument bidirectionalProblem = await ProblemAssert.HoldsAsync(bidirectionalCharacter, HttpStatusCode.BadRequest, "organization.name.invalid").ConfigureAwait(true);
     }
 
     [Fact]

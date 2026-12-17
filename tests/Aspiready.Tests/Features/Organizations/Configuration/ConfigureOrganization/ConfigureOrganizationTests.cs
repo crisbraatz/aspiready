@@ -60,7 +60,11 @@ public sealed class ConfigureOrganizationTests : IAsyncLifetime
     [Theory]
     [InlineData("", "organization.name.required")]
     [InlineData("   ", "organization.name.required")]
-    public async Task AnEmptyNameAnswers400AndChangesNothing(string name, string code)
+    [InlineData("Acme\nLabs", "organization.name.invalid")]
+    [InlineData("Acme\u0000Labs", "organization.name.invalid")]
+    [InlineData("Acme\u202ELabs", "organization.name.invalid")]
+    [InlineData("Acme\u200FLabs", "organization.name.invalid")]
+    public async Task AnEmptyOrInvalidNameAnswers400AndChangesNothing(string name, string code)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         SeededOrganization seeded = await OrganizationSeed.SeedAsync(fixture, "Placeholder", Responsible, provisioned: true).ConfigureAwait(true);

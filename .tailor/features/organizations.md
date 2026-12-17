@@ -1,6 +1,6 @@
 # Organizations: configuration, creation and logo
 
-Delivered 2026-12-08 · `tailor-add-feature`
+Delivered 2026-12-08 · `tailor-add-feature` · changed 2026-12-17 · `tailor-change-feature`
 
 ## Problem
 
@@ -58,7 +58,7 @@ Test paths are relative to `tests/Aspiready.Tests/` (backend), `src/web/src/app/
 |---|---|---|
 | AC1 | After the installer invitation is accepted and the recovery key is confirmed saved, Continue opens the initial organization configuration (step 4 of 4, `/organizations/{organizationId}/configure`) instead of the account-created screen, which is removed. | `features/invitations/acceptance/recovery-key-page/recovery-key-page.spec.ts`; `features/organizations/configuration/organization-configuration-page/organization-configuration-page.spec.ts`; e2e `organizations/initial-organization.spec.ts` |
 | AC2 | A signed-in person who administers provisioned organizations in `NeedsConfiguration` lands on the oldest one's configuration (on sign-in and on any signed-in page); after completing it, the next; with none left, Account → Security with the notice "Organization configured". Configuring an `Active` one answers `409` `organization.alreadyConfigured`; one still preparing `409` `organization.preparing`. Enforced by a client guard backed by `GET /api/organizations`; the Api does not block other endpoints meanwhile. | `Features/Organizations/Configuration/ConfigureOrganization/ConfigureOrganizationTests.cs`; `Features/Organizations/Listing/ListMyOrganizations/ListMyOrganizationsTests.cs`; `features/organizations/organization-setup-guard.spec.ts`; e2e `organizations/initial-organization.spec.ts` |
-| AC3 | The name is trimmed, internal whitespace runs collapse to one space and it has 1–100 characters (`400` `organization.name.required` / `organization.name.tooLong` on field `name`); it is unique case-insensitively through a normalized form (`409` `organization.name.taken` on field `name`); the error shows localized on the field on creation, configuration and rename. | `Features/Organizations/OrganizationNameTests.cs`; `Features/Platform/Organizations/CreateOrganization/CreateOrganizationTests.cs`; `ConfigureOrganizationTests.cs`; `Features/Organizations/Settings/RenameOrganization/RenameOrganizationTests.cs`; `shared/organization-name/organization-name.spec.ts` |
+| AC3 | The name is trimmed, internal whitespace runs collapse to one space, has 1–100 characters, and contains no control characters (`char.IsControl`, checked before whitespace collapsing) or Unicode bidirectional characters (`U+061C`, `U+200E`, `U+200F`, `U+202A–U+202E`, `U+2066–U+2069`) (`400` `organization.name.required` / `organization.name.tooLong` / `organization.name.invalid` on field `name`); it is unique case-insensitively through a normalized form (`409` `organization.name.taken` on field `name`); the error shows localized (`en`, `pt-BR`, `es`) on the field on creation, configuration and rename. | `Common/Text/TextCharactersTests.cs`; `Features/Organizations/OrganizationNameTests.cs`; `Features/Platform/Organizations/CreateOrganization/CreateOrganizationTests.cs`; `ConfigureOrganizationTests.cs`; `Features/Organizations/Settings/RenameOrganization/RenameOrganizationTests.cs`; `shared/name-form/name-form.spec.ts`; `shared/organization-name/organization-name.spec.ts` |
 | AC4 | The logo is optional. The frontend accepts any image the browser opens; PNG, JPEG and WebP keep their format, SVG, GIF and BMP become PNG, HEIC, AVIF and others become JPEG; quality is fixed (0.92 for JPEG and WebP, PNG lossless); the image is always redrawn on a canvas (no metadata); aspect is kept; the result fits 1 MiB with the long side at most 4096 px, reached only by proportional downscaling; the preview shows the result; an undecodable file shows a localized message asking for JPEG or PNG. On WebKit, WebP input becomes PNG because WebKit cannot encode WebP. | `shared/image-funnel/image-funnel.spec.ts`; `shared/logo-picker/logo-picker.spec.ts`; e2e `organizations/organization-logo.spec.ts` |
 | AC5 | The backend accepts only PNG, JPEG and WebP up to 1 MiB, decided by leading bytes; anything else answers `400` `organization.logo.unsupported` or `organization.logo.tooLarge`; the object is stored in RustFS per organization; with RustFS down the UI shows initials, an upload answers `503` `storage.unavailable` with a localized failure and configuration without a logo still works. | `Features/Organizations/Logo/LogoFormatTests.cs`; `Features/Organizations/Logo/UploadOrganizationLogoTests.cs`; `Features/Organizations/Logo/GetOrganizationLogoTests.cs`; `organization-configuration-page.spec.ts`; e2e `organizations/organization-logo.spec.ts` |
 | AC6 | Without a logo (or when the image fails to load) an initials placeholder (first letters of the first two words) shows wherever the logo appears. | `shared/organization-logo/organization-logo.spec.ts`; e2e `organizations/organization-logo.spec.ts` |
@@ -100,7 +100,7 @@ Test paths are relative to `tests/Aspiready.Tests/` (backend), `src/web/src/app/
 | Denial of service: creation, invitation, upload or change floods | Per-account Valkey policies including `OrganizationChanges`; `503` when Valkey is down; body limit before buffering (AC22, AC24). |
 | Denial of service: provisioning storms | Creation limit, `AllowMultiple`, idempotent provisioning under an advisory lock, back-off retries (AC12, AC13, AC27). |
 | Elevation of privilege: SQL identifier injection | Database name only from the server GUID, pattern-checked and quoted (AC27). |
-| Elevation of privilege: duplicate names to impersonate an organization | Normalized unique index; the race maps to `409` (AC3, AC25). |
+| Elevation of privilege: duplicate names to impersonate an organization | Normalized unique index; the race maps to `409`; control and Unicode bidirectional characters (`U+061C`, `U+200E`, `U+200F`, `U+202A–U+202E`, `U+2066–U+2069`) are rejected on raw input before whitespace collapsing (`400` `organization.name.invalid`) (AC3, AC25). |
 | Elevation of privilege: organization invitation grants platform rights | Organization invitations never grant platform administrator; a suspended organization rejects configure, rename and logo (AC15, AC18, AC20). |
 
 ### Residual risks
@@ -110,7 +110,6 @@ Test paths are relative to `tests/Aspiready.Tests/` (backend), `src/web/src/app/
 - After a removal the logo stays in browser caches because of the immutable cache.
 - An invitation e-mail with a dead link is possible when a revoke wins the race against sending.
 - Name-taken enumeration among organization administrators, accepted in AC25 and now rate-limited.
-- No control or bidi character validation on names.
 - `Preparing` and the disabled create button are verified only through mocked captures and component tests.
 - The pt-BR and es copy has had no native-speaker review.
 - One intermittent backend test failure was seen once and not identified.
@@ -185,7 +184,7 @@ Logo objects live in RustFS under `orgs/{organizationId:N}/logo/{objectId:N}`.
   `Storage__ServiceUrl`, `Storage__AccessKey`, `Storage__SecretKey`, `Storage__Bucket` (deploy variable
   `STORAGE_BUCKET`), `RateLimiting__OrganizationCreation`, `OrganizationInvitations`, `LogoUploads`,
   `OrganizationChanges`. Documented in `docs/deploy.md`.
-- **Problem codes**: `organization.name.required`, `organization.name.tooLong`, `organization.name.taken`,
+- **Problem codes**: `organization.name.required`, `organization.name.tooLong`, `organization.name.invalid`, `organization.name.taken`,
   `organization.notFound`, `organization.preparing`, `organization.alreadyConfigured`,
   `organization.multipleNotAllowed`, `organization.versionMismatch`, `organization.logo.tooLarge`,
   `organization.logo.unsupported`, `storage.unavailable`, `invitation.email.format`, `invitation.notPending`,
@@ -233,3 +232,10 @@ Logo objects live in RustFS under `orgs/{organizationId:N}/logo/{objectId:N}`.
 ## Later changes
 
 - 2026-12-16, [landing and shells](landing-and-shells.md): platform pages are reached from the avatar menu (Platform administration) and the admin shell instead of Account → Security; after configuring an organization people land on its overview.
+- 2026-12-17, `tailor-change-feature`: `OrganizationName` and `OrganizationNameRules` now reject control characters (`char.IsControl`, before whitespace collapsing) and Unicode bidirectional characters (`U+061C`, `U+200E`, `U+200F`, `U+202A–U+202E`, `U+2066–U+2069`) via shared `TextCharacters` with `400` `organization.name.invalid`, reflected in OpenAPI and localized across `en`, `pt-BR`, and `es` in Angular (`name-form.ts`, `organization-name.ts`, `problem-messages.ts`).
+
+## Verification
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| AC3 | Verified | `src/Aspiready.Core/Common/Text/TextCharacters.cs`, `src/Aspiready.Core/Features/Organizations/OrganizationName.cs`, `src/Aspiready.Core/Features/Organizations/OrganizationNameRules.cs`, `CreateOrganizationEndpoint.cs`, `ConfigureOrganizationEndpoint.cs`, `RenameOrganizationEndpoint.cs`, `src/web/src/app/shared/name-form/name-form.ts`, `src/web/src/app/shared/organization-name/organization-name.ts`, `src/web/src/app/core/http/problem-messages.ts`, `messages.{xlf,pt-BR.xlf,es.xlf}`; `TextCharactersTests`, `OrganizationNameTests`, `NoteTextTests`, `CreateOrganizationTests`, `ConfigureOrganizationTests`, `RenameOrganizationTests`, `name-form.spec.ts`, `organization-name.spec.ts`. |

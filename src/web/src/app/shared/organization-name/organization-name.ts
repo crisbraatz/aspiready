@@ -6,11 +6,13 @@ export const maximumOrganizationNameLength = 100;
 const problemCodes: NameProblemCodes = {
   required: 'organization.name.required',
   tooLong: 'organization.name.tooLong',
+  invalid: 'organization.name.invalid',
 };
 
 const serverProblemCodes: readonly ProblemCode[] = [
   problemCodes.required,
   problemCodes.tooLong,
+  'organization.name.invalid',
   'organization.name.taken',
 ];
 

@@ -158,6 +158,7 @@ feature that first uses them adds them at this version.
 
 | Feature | Record | Delivered |
 |---|---|---|
+| Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-17 |
 | Bootstrap and installer invitation with passkey account | [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md) | 2026-12-17 |
 | Data Protection key ring encryption at rest | [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md) | 2026-12-17 |
 | Automated PostgreSQL and RustFS backups in Compose | [features/automated-backups.md](features/automated-backups.md) | 2026-12-17 |
@@ -168,7 +169,6 @@ feature that first uses them adds them at this version.
 | Profile and account: name, photo, preferences, e-mail change and account deletion | [features/profile-and-account.md](features/profile-and-account.md) | 2026-12-14 |
 | Platform administration: accounts, platform administrators and organization suspension | [features/platform-administration.md](features/platform-administration.md) | 2026-12-09 |
 | Members and roles: member invitations, roles, block and remove | [features/members-and-roles.md](features/members-and-roles.md) | 2026-12-09 |
-| Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
 | Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
 | Sign-in with passkey, TOTP and device sessions | [features/sign-in-totp-sessions.md](features/sign-in-totp-sessions.md) | 2026-12-02 |
 
@@ -203,7 +203,7 @@ None (`warningsBaseline` is null).
 9. The support link opens in a new tab without a visible cue; add one.
 10. Orphaned logo and photo objects (a failed commit after the upload, or a reset) stay in the bucket; add a
     periodic sweep of unreferenced `orgs/*/logo/` and `accounts/*/photo/` keys or a bucket lifecycle rule.
-11. Organization names accept control and bidirectional characters; reject them in `OrganizationName`.
+11. *(Delivered 2026-12-17, [features/organizations.md](features/organizations.md))* Organization names reject control characters (`char.IsControl`, before whitespace collapsing) and Unicode bidirectional characters (`U+061C`, `U+200E`, `U+200F`, `U+202A–U+202E`, `U+2066–U+2069`) with `400 organization.name.invalid` across backend, OpenAPI and Angular (`en`, `pt-BR`, `es`).
 12. One intermittent backend `Assert.Empty` failure was seen during features 4 and 5 and not identified (the
     e-mail leak between tests was fixed in `IntegrationFixture.ResetAsync`); find it if it recurs. The e2e
     spec `members/manage-members.spec.ts` (block and unblock) timed out about once per full run under load
@@ -250,7 +250,8 @@ None (`warningsBaseline` is null).
    [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md)), the installer
    invitation race (20, delivered 2026-12-17,
    [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md)), organization names
-   rejecting control and bidirectional characters (11), logo upload buffered in the endpoint (15).
+   rejecting control and bidirectional characters (11, delivered 2026-12-17,
+   [features/organizations.md](features/organizations.md)), logo upload buffered in the endpoint (15).
 3. **Release preparation**, the last feature before the tag, with these decisions already approved by the user:
    - Merge the open Dependabot PRs once CI is green (TypeScript 7 only if Angular supports it, otherwise close
      with the reason), then update everything else to the latest stable/LTS: .NET SDK and runtime, NuGet,
@@ -305,3 +306,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-17 · tailor-add-feature · automated PostgreSQL and RustFS backups in Compose with restic 0.20.0, rclone 1.76.1, supercronic v0.2.52, per-environment retention and verified restore (ADR 0029)
 - 2026-12-17 · tailor-add-feature · Data Protection key ring encryption at rest with AES-256-GCM, strict no-plaintext mode and key rotation (ADR 0030)
 - 2026-12-17 · tailor-change-feature · bootstrap and installer invitation: idempotent invitation e-mail delivery with per-invitation PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`)
+- 2026-12-17 · tailor-change-feature · organizations: reject control and Unicode bidirectional characters in `OrganizationName` (`organization.name.invalid`) across Core, OpenAPI and Angular (`en`, `pt-BR`, `es`)
