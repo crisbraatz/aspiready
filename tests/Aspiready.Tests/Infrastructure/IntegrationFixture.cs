@@ -123,6 +123,7 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         ["RateLimiting:General:ClientAddressCeiling"] = "1000000",
         ["RateLimiting:General:Account"] = "1000000",
         ["RateLimiting:General:Organization"] = "1000000",
+        ["Maintenance:PurgeInterval"] = "365.00:00:00",
     };
 
     public static async Task<IntegrationFixture> GetSharedAsync()

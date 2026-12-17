@@ -6,6 +6,7 @@ using Aspiready.Tests.Infrastructure;
 using Aspiready.Worker.Maintenance;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 
 namespace Aspiready.Tests.Worker.Maintenance;
 
@@ -15,7 +16,6 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(false);
-        _ = await fixture.GetWorkerAsync().ConfigureAwait(false);
 
         await fixture.ResetAsync().ConfigureAwait(false);
     }
@@ -35,11 +35,40 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
     public async Task TheServicePurgesExpiredStateWhenTheIntervalElapses()
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        (Guid sessionId, Guid recoveryId) = await SeedExpiredStateAsync(fixture).ConfigureAwait(true);
+
+        using IHost worker = await WorkerHostFactory.StartAsync(
+            fixture,
+            TestContext.Current.CancellationToken,
+            [new KeyValuePair<string, string?>("Maintenance:PurgeInterval", "00:15:00")]).ConfigureAwait(true);
+
+        try
+        {
+            fixture.Time.Advance(TimeSpan.FromMinutes(16));
+
+            await Eventually.HoldsAsync(async () =>
+            {
+                PlatformDbContext check = PlatformData.Open(fixture);
+                await using (check.ConfigureAwait(false))
+                {
+                    return !await check.DeviceSessions.AnyAsync(session => session.Id == sessionId, TestContext.Current.CancellationToken).ConfigureAwait(false)
+                        && !await check.AccountRecoveries.AnyAsync(recovery => recovery.Id == recoveryId, TestContext.Current.CancellationToken).ConfigureAwait(false);
+                }
+            }, "the purge service removes the expired session and the expired recovery").ConfigureAwait(true);
+        }
+        finally
+        {
+            await worker.StopAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+    }
+
+    private static async Task<(Guid SessionId, Guid RecoveryId)> SeedExpiredStateAsync(IntegrationFixture fixture)
+    {
         DateTimeOffset now = fixture.Time.GetUtcNow();
         Guid sessionId = Guid.CreateVersion7();
         Guid recoveryId = Guid.CreateVersion7();
         PlatformDbContext platform = PlatformData.Open(fixture);
-        await using (platform.ConfigureAwait(true))
+        await using (platform.ConfigureAwait(false))
         {
             Account account = new()
             {
@@ -76,19 +105,9 @@ public sealed class AuthenticationStatePurgeServiceTests : IAsyncLifetime
                 CreatedAt = now,
                 ExpiresAt = now + TimeSpan.FromMinutes(5),
             });
-            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+            _ = await platform.SaveChangesAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
         }
 
-        fixture.Time.Advance(TimeSpan.FromMinutes(16));
-
-        await Eventually.HoldsAsync(async () =>
-        {
-            PlatformDbContext check = PlatformData.Open(fixture);
-            await using (check.ConfigureAwait(false))
-            {
-                return !await check.DeviceSessions.AnyAsync(session => session.Id == sessionId, TestContext.Current.CancellationToken).ConfigureAwait(false)
-                    && !await check.AccountRecoveries.AnyAsync(recovery => recovery.Id == recoveryId, TestContext.Current.CancellationToken).ConfigureAwait(false);
-            }
-        }, "the purge service removes the expired session and the expired recovery").ConfigureAwait(true);
+        return (sessionId, recoveryId);
     }
 }

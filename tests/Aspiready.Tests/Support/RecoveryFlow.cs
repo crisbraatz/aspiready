@@ -39,8 +39,8 @@ internal static class RecoveryFlow
     {
         ArgumentNullException.ThrowIfNull(fixture);
 
-        await fixture.DiscardWorkerAsync().ConfigureAwait(false);
         await fixture.ResetAsync().ConfigureAwait(false);
+        await fixture.DiscardWorkerAsync().ConfigureAwait(false);
         _ = await fixture.TakeRabbitMqMessagesAsync(MessagingHostingExtensions.RecoveryCodeEmailQueue).ConfigureAwait(false);
     }
 

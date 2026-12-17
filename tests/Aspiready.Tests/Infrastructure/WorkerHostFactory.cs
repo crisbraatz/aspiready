@@ -33,11 +33,14 @@ internal static class WorkerHostFactory
         return builder;
     }
 
-    public static async Task<IHost> StartAsync(IntegrationFixture fixture, CancellationToken cancellationToken)
+    public static async Task<IHost> StartAsync(
+        IntegrationFixture fixture,
+        CancellationToken cancellationToken,
+        IEnumerable<KeyValuePair<string, string?>>? extraSettings = null)
     {
         await PlatformDatabase.EnsureAsync(fixture.ServerConnectionString, fixture.PlatformConnectionString, cancellationToken).ConfigureAwait(false);
 
-        HostApplicationBuilder builder = CreateBuilder(fixture);
+        HostApplicationBuilder builder = CreateBuilder(fixture, extraSettings);
 
         _ = builder.AddWorkerServices(listenForMessages: true);
         _ = builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(fixture.Time));
