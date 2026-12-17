@@ -1,7 +1,11 @@
+using System.Text.RegularExpressions;
+
+using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Organizations;
 using Aspiready.Core.Features.Platform.Bootstrap.RunBootstrap;
+using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Storage;
 using Aspiready.Core.Infrastructure.Tenancy;
@@ -20,7 +24,7 @@ using Npgsql;
 namespace Aspiready.Tests.Features.Platform.Bootstrap.RunBootstrap;
 
 [Trait("Category", "Integration")]
-public sealed class BootstrapRunnerTests : IAsyncLifetime
+public sealed partial class BootstrapRunnerTests : IAsyncLifetime
 {
     private const string InstallerEmail = "installer@example.test";
 
@@ -201,15 +205,52 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        TaskCompletionSource releaseFirstSend = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        BootstrapResult[] results = await Task.WhenAll(
-            BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken),
-            BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken)).ConfigureAwait(true);
+        fixture.Emails.OnBeforeSendAsync = async (attempt, sendCancellationToken) =>
+        {
+            if (attempt == 1)
+            {
+                await releaseFirstSend.Task.WaitAsync(TimeSpan.FromSeconds(30), sendCancellationToken).ConfigureAwait(false);
+            }
+        };
+
+        BootstrapResult[] results;
+
+        try
+        {
+            results = await Task.WhenAll(
+                BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken),
+                BootstrapTestSupport.CreateRunner(worker, fixture, new BootstrapOptions { InstallerEmail = InstallerEmail }).RunAsync(cancellationToken)).ConfigureAwait(true);
+        }
+        finally
+        {
+            _ = releaseFirstSend.TrySetResult();
+            fixture.Emails.OnBeforeSendAsync = null;
+        }
 
         Assert.All(results, result => Assert.True(result.Succeeded));
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "one e-mail is delivered").ConfigureAwait(true);
+        await Eventually.HoldsAsync(
+            async () => await PlatformData.OutgoingEnvelopesAsync(fixture, cancellationToken).ConfigureAwait(false) == 0
+                && await fixture.CountRabbitMqMessagesAsync(MessagingHostingExtensions.InvitationEmailQueue).ConfigureAwait(false) == 0
+                && await PlatformData.InFlightMessagesAsync(fixture, cancellationToken).ConfigureAwait(false) == 0,
+            "all invitation delivery messages settle").ConfigureAwait(true);
 
         await AssertSingleSetupAsync(fixture, expectedEmails: 1, cancellationToken).ConfigureAwait(true);
+        Assert.Equal(1, fixture.Emails.Attempts);
+        Assert.Equal(1, await BootstrapTestSupport.CountAuditEntriesAsync(fixture, AuditActions.InvitationSent, cancellationToken).ConfigureAwait(true));
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(true))
+        {
+            Invitation invitation = await platform.Invitations.SingleAsync(cancellationToken).ConfigureAwait(true);
+            string token = TokenPattern().Match(fixture.Emails.Delivered[0].TextBody).Groups["token"].Value;
+
+            _ = Assert.NotNull(invitation.SentAt);
+            Assert.False(string.IsNullOrEmpty(token));
+            Assert.True(TokenHasher.AreEqual(TokenHasher.Hash(token), invitation.TokenHash));
+        }
     }
 
     [Fact]
@@ -421,6 +462,9 @@ public sealed class BootstrapRunnerTests : IAsyncLifetime
 
         Assert.True(await Sql.ScalarAsync<long>(fixture.ServerConnectionString, OrganizationDatabasesSql, cancellationToken).ConfigureAwait(true) >= 1);
     }
+
+    [GeneratedRegex("token=(?<token>[A-Za-z0-9_-]+)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex TokenPattern();
 
     private static async Task AddOrganizationAsync(IntegrationFixture fixture, Guid organizationId, string databaseName, CancellationToken cancellationToken)
     {

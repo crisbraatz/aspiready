@@ -16,9 +16,18 @@ internal sealed class RecordingEmailSender : IEmailSender
 
     public Func<int, Exception?>? FailureForAttempt { get; set; }
 
-    public Task SendAsync(EmailContent content, CancellationToken cancellationToken)
+    public Func<int, CancellationToken, Task>? OnBeforeSendAsync { get; set; }
+
+    public async Task SendAsync(EmailContent content, CancellationToken cancellationToken)
     {
         int attempt = Interlocked.Increment(ref _attempts);
+        Func<int, CancellationToken, Task>? beforeSend = OnBeforeSendAsync;
+
+        if (beforeSend is not null)
+        {
+            await beforeSend(attempt, cancellationToken).ConfigureAwait(false);
+        }
+
         Exception? failure = FailureForAttempt?.Invoke(attempt);
 
         if (failure is not null)
@@ -27,8 +36,6 @@ internal sealed class RecordingEmailSender : IEmailSender
         }
 
         _delivered.Enqueue(content);
-
-        return Task.CompletedTask;
     }
 
     public void Clear()
@@ -36,5 +43,6 @@ internal sealed class RecordingEmailSender : IEmailSender
         _delivered.Clear();
         _ = Interlocked.Exchange(ref _attempts, 0);
         FailureForAttempt = null;
+        OnBeforeSendAsync = null;
     }
 }
