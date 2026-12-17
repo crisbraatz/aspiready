@@ -1,6 +1,6 @@
 # Bootstrap and installer invitation with passkey account
 
-Delivered 2026-12-02 · `tailor-add-feature` · project exemplar ([.tailor/exemplar.md](../exemplar.md))
+Delivered 2026-12-02 · `tailor-add-feature` · changed 2026-12-17 · `tailor-change-feature` · project exemplar ([.tailor/exemplar.md](../exemplar.md))
 
 ## Problem
 
@@ -39,7 +39,8 @@ administrator of the initial organization.
 |---|---|
 | AC1 | Given empty databases and a valid `Bootstrap:InstallerEmail`, when bootstrap runs, then the platform database and the initial organization database exist and are migrated, the initial organization is `NeedsConfiguration`, one installer invitation (platform administrator + initial organization administrator) is stored with a 24 h expiry, its e-mail is queued through the outbox, and the Api starts only after bootstrap succeeded. |
 | AC2 | Given no active platform administrator and an empty or invalid installer e-mail, when bootstrap runs, then it exits non-zero with a diagnostic naming the setting `Bootstrap__InstallerEmail` (never the value), and the Api is not released. |
-| AC3 | Given bootstrap already ran (or two runs start at once), when it runs again, then no duplicate organization, database, invitation or e-mail is created. |
+| AC3 | Given bootstrap already ran (or two runs start at once), or two `SendInvitationEmailCommand` deliveries for the same invitation run concurrently (installer, organization, or member), when delivery runs, then execution is serialized per `InvitationId` via a PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`) inside the active transaction, at most one e-mail and one `InvitationSent` audit entry are produced, the single delivered token matches the persisted `TokenHash`, and no duplicate organization, database, invitation or e-mail is created. |
+| AC3b | Given a valid pending installer invitation whose `SentAt` is still `null`, re-running bootstrap still recovers delivery; given a concurrent row update (e.g., language change) during delivery, optimistic concurrency retry continues to succeed without deadlock; given concurrent deliveries for distinct invitations, they run in parallel without blocking each other; calling `AcquireForTransactionAsync` without an active transaction fails closed. |
 | AC4 | Given SMTP or the broker is unavailable, when the invitation e-mail is due, then delivery is retried durably until it succeeds and the invitation stays valid; a permanent SMTP rejection moves the message to the dead-letter store without logging the address. |
 | AC5 | Given an active platform administrator exists, when bootstrap runs, then `Bootstrap:InstallerEmail` is ignored and no installer invitation is created; installer acceptance requests are rejected with the generic invalid response. |
 | AC6 | Given localization mode `single`, the e-mail uses `Localization:Language`; in `multi`, it uses `Bootstrap:InstallerLanguage` (`en`, `pt-BR`, `es`) or `en`; the link opens `/{locale}/invitation#token=…` in that language. |
@@ -69,6 +70,7 @@ administrator of the initial organization.
 | Information disclosure | Token in the URL fragment, POST exchange, URL cleaned, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`; no token, recovery key or e-mail in logs, traces or exceptions (AC19). |
 | Denial of service | Valkey atomic counters per trusted IP; 503 `rateLimit.unavailable` when Valkey is down (AC20). |
 | Elevation of privilege | Installer acceptance rejected once a platform administrator exists (AC5); concurrent acceptances produce exactly one account (AC12). |
+| Tampering / Availability: duplicate or orphaned invitation token under concurrent delivery | `SendInvitationEmailHandler.LoadAsync` acquires a PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`) keyed by domain-scoped `InvitationId` inside Wolverine's active EF Core transaction before reading `Invitations`; PostgreSQL releases the lock atomically on `COMMIT`/`ROLLBACK` (zero leak on crash), and `AcquireForTransactionAsync` fails closed without an active transaction (AC3, AC3b). |
 
 ## Modules
 
@@ -97,3 +99,10 @@ administrator of the initial organization.
   `InstallationSecrets` and `DataProtectionKeys` (ADR 0022). Wolverine creates its own inbox and outbox
   tables in each database.
 - **Organization database** (migration `Initial`): empty baseline of the common model lineage.
+
+## Verification
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| AC3 | Verified | `src/Aspiready.Core/Infrastructure/Tenancy/AdvisoryLock.cs` (`KeyFor(long, Guid)`, `AcquireForTransactionAsync`), `src/Aspiready.Core/Features/Invitations/Delivery/SendInvitationEmail/SendInvitationEmailHandler.cs` (`LoadAsync`), `SendInvitationEmailHandlerTests.ConcurrentDeliveriesForTheSameInvitationSendExactlyOneEmail`, `SendInvitationEmailHandlerTests.DuplicatePublishedCommandsForTheSameInvitationSendExactlyOneEmail`, `BootstrapRunnerTests.ConcurrentRunsCreateOneOrganizationOneDatabaseOneInvitationAndOneEmail`. |
+| AC3b | Verified | `AdvisoryLockTests` (`KeyForWithScopeIsDeterministicAndSeparatesScopesAndIdentifiers`, `AcquireForTransactionWithoutActiveTransactionThrowsInvalidOperationException`), `SendInvitationEmailHandlerTests.ConcurrentDeliveriesForDifferentInvitationsRunInParallel`, `SendInvitationEmailHandlerTests.AConcurrentChangeToTheInvitationIsRetriedOnceWithFreshData`, `PrepareInstallerInvitationHandlerTests.ValidPendingInvitationThatWasNeverSentIsSentOnTheNextRun`. |

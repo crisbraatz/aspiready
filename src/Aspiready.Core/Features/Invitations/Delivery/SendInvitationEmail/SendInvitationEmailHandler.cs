@@ -2,6 +2,7 @@ using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Infrastructure.Persistence;
+using Aspiready.Core.Infrastructure.Tenancy;
 
 using JasperFx.Core;
 
@@ -17,6 +18,8 @@ namespace Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
 
 public static partial class SendInvitationEmailHandler
 {
+    private const long DeliveryLockScope = 0x4153_5049_0003_0000;
+
     private const string InstallerTemplateName = "InvitationEmail";
 
     private const string OrganizationTemplateName = "OrganizationInvitationEmail";
@@ -34,6 +37,11 @@ public static partial class SendInvitationEmailHandler
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(platform);
+
+        await AdvisoryLock.AcquireForTransactionAsync(
+            platform,
+            AdvisoryLock.KeyFor(DeliveryLockScope, command.InvitationId),
+            cancellationToken).ConfigureAwait(false);
 
         return await platform.Invitations
             .SingleOrDefaultAsync(invitation => invitation.Id == command.InvitationId, cancellationToken)

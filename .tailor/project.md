@@ -158,6 +158,7 @@ feature that first uses them adds them at this version.
 
 | Feature | Record | Delivered |
 |---|---|---|
+| Bootstrap and installer invitation with passkey account | [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md) | 2026-12-17 |
 | Data Protection key ring encryption at rest | [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md) | 2026-12-17 |
 | Automated PostgreSQL and RustFS backups in Compose | [features/automated-backups.md](features/automated-backups.md) | 2026-12-17 |
 | CI and test tiers | [features/ci-and-test-tiers.md](features/ci-and-test-tiers.md) | 2026-12-17 |
@@ -170,7 +171,6 @@ feature that first uses them adds them at this version.
 | Organizations: creation, configuration, logo and organization invitations | [features/organizations.md](features/organizations.md) | 2026-12-08 |
 | Account recovery with e-mail code, recovery key and support contacts | [features/account-recovery.md](features/account-recovery.md) | 2026-12-07 |
 | Sign-in with passkey, TOTP and device sessions | [features/sign-in-totp-sessions.md](features/sign-in-totp-sessions.md) | 2026-12-02 |
-| Bootstrap and installer invitation with passkey account | [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md) | 2026-12-02 |
 
 ## Pending
 
@@ -221,13 +221,7 @@ None (`warningsBaseline` is null).
     is unblocked; consider a platform action to appoint an administrator.
 19. Member-invitation e-mails already queued when an organization is suspended still go out; their links are
     refused.
-20. The backend suite takes about 40 minutes and needs a clean Podman VM: leftover Testcontainers (Ryuk
-    disabled) can starve it and make whole-project runs look hung. `BootstrapRunnerTests.ConcurrentRuns…` fails in
-    filtered runs (also on the previous commit) and passes in the full run; `TotpEnrollmentTests` once answered 500
-    instead of 403 under load. Broad filtered runs can exhaust local ephemeral ports (`Can't assign requested
-    address`). `ConcurrentRuns…` is a real race, not only a filtered-run artifact: two concurrent bootstraps can both
-    resend the installer invitation (`SentAt` still null) and deliver two e-mails; it failed in the 2026-12-16 full
-    run and fails alone at the previous commit. Make the invitation send idempotent.
+20. *(Idempotent invitation send delivered 2026-12-17, [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md))* `SendInvitationEmailHandler` now serializes delivery per `InvitationId` using a PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`) inside the active EF Core transaction, eliminating duplicate e-mails under concurrent bootstrap runs or broker redeliveries while preserving optimistic-concurrency retries and parallel sends for distinct invitations. Remaining local Podman notes: keep Podman VM clean (Ryuk disabled) and avoid overly broad filtered runs that exhaust ephemeral ports; watch if `TotpEnrollmentTests` ever returns 500 instead of 403 under load.
 21. Flaky e2e under load, each passed on rerun: `shell/keyboard.spec.ts` (one race fixed) and an axe contrast
     failure on error text in `initial-organization`; find the causes if they recur.
 22. A pending invitation to an address without an account can be claimed through an e-mail change by whoever
@@ -250,12 +244,13 @@ None (`warningsBaseline` is null).
    (`scripts/test-tiers.mjs`, `scripts/test-tiers.config.json`), Playwright project routing (`a11y` 12-project
    matrix, `pt-BR`/`es` copy check), dynamic sharded CI with duration-derived timeouts, and grouped weekly
    Dependabot updates.
-2. One `tailor-add-feature` each, in this order: automated backups (Next steps 2, delivered 2026-12-17,
-   [features/automated-backups.md](features/automated-backups.md)), Data Protection key ring
+2. One `tailor-add-feature` / `tailor-change-feature` each, in this order: automated backups (Next steps 2,
+   delivered 2026-12-17, [features/automated-backups.md](features/automated-backups.md)), Data Protection key ring
    protection (3, delivered 2026-12-17,
    [features/data-protection-key-encryption.md](features/data-protection-key-encryption.md)), the installer
-   invitation race (20), organization names rejecting control and bidirectional characters (11), logo upload
-   buffered in the endpoint (15).
+   invitation race (20, delivered 2026-12-17,
+   [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md)), organization names
+   rejecting control and bidirectional characters (11), logo upload buffered in the endpoint (15).
 3. **Release preparation**, the last feature before the tag, with these decisions already approved by the user:
    - Merge the open Dependabot PRs once CI is green (TypeScript 7 only if Angular supports it, otherwise close
      with the reason), then update everything else to the latest stable/LTS: .NET SDK and runtime, NuGet,
@@ -309,3 +304,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-17 · tailor-add-feature · CI and test tiers: icon gitignore fix, fast/affected/full runner with duration-derived timeouts, Playwright project routing, sharded CI and grouped Dependabot
 - 2026-12-17 · tailor-add-feature · automated PostgreSQL and RustFS backups in Compose with restic 0.20.0, rclone 1.76.1, supercronic v0.2.52, per-environment retention and verified restore (ADR 0029)
 - 2026-12-17 · tailor-add-feature · Data Protection key ring encryption at rest with AES-256-GCM, strict no-plaintext mode and key rotation (ADR 0030)
+- 2026-12-17 · tailor-change-feature · bootstrap and installer invitation: idempotent invitation e-mail delivery with per-invitation PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`)

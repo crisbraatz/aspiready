@@ -5,6 +5,8 @@ using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Invitations;
 using Aspiready.Core.Features.Invitations.Delivery.SendInvitationEmail;
+using Aspiready.Core.Features.Organizations;
+using Aspiready.Core.Infrastructure.Messaging;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Tests.Infrastructure;
 using Aspiready.Tests.Support;
@@ -229,8 +231,185 @@ public sealed partial class SendInvitationEmailHandlerTests : IAsyncLifetime
         Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains("Acme", StringComparison.Ordinal) || message.Contains(Recipient, StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task ConcurrentDeliveriesForTheSameInvitationSendExactlyOneEmail()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        Invitation invitation = await BootstrapTestSupport.SeedPendingInvitationAsync(fixture, Recipient, "en", cancellationToken).ConfigureAwait(true);
+        TaskCompletionSource firstEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource secondEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource releaseSend = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        fixture.Emails.OnBeforeSendAsync = async (attempt, sendCancellationToken) =>
+        {
+            if (attempt == 1)
+            {
+                _ = firstEntered.TrySetResult();
+                await releaseSend.Task.WaitAsync(TimeSpan.FromSeconds(30), sendCancellationToken).ConfigureAwait(false);
+
+                return;
+            }
+
+            _ = secondEntered.TrySetResult();
+        };
+
+        Task first;
+        Task second;
+        Task completed;
+
+        try
+        {
+            first = InvokeAsync(new SendInvitationEmailCommand(invitation.Id));
+            await firstEntered.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken).ConfigureAwait(true);
+
+            second = InvokeAsync(new SendInvitationEmailCommand(invitation.Id));
+            completed = await Task.WhenAny(secondEntered.Task, second, Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken)).ConfigureAwait(true);
+        }
+        finally
+        {
+            _ = releaseSend.TrySetResult();
+            fixture.Emails.OnBeforeSendAsync = null;
+        }
+
+        await Task.WhenAll(first, second).ConfigureAwait(true);
+
+        Assert.False(secondEntered.Task.IsCompleted);
+        Assert.NotSame(second, completed);
+        Assert.Equal(1, fixture.Emails.Attempts);
+
+        await AssertSingleDeliveredEmailMatchesStoredInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(true);
+    }
+
+    [Fact]
+    public async Task ConcurrentDeliveriesForDifferentInvitationsRunInParallel()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        (Invitation firstInvitation, Invitation secondInvitation) = await SeedTwoPendingMemberInvitationsAsync(fixture, cancellationToken).ConfigureAwait(true);
+        int entered = 0;
+        TaskCompletionSource bothEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        fixture.Emails.OnBeforeSendAsync = async (attempt, sendCancellationToken) =>
+        {
+            _ = attempt;
+
+            if (Interlocked.Increment(ref entered) == 2)
+            {
+                _ = bothEntered.TrySetResult();
+            }
+
+            await bothEntered.Task.WaitAsync(TimeSpan.FromSeconds(15), sendCancellationToken).ConfigureAwait(false);
+        };
+
+        try
+        {
+            await Task.WhenAll(
+                InvokeAsync(new SendInvitationEmailCommand(firstInvitation.Id)),
+                InvokeAsync(new SendInvitationEmailCommand(secondInvitation.Id))).ConfigureAwait(true);
+        }
+        finally
+        {
+            _ = bothEntered.TrySetResult();
+            fixture.Emails.OnBeforeSendAsync = null;
+        }
+
+        Assert.True(bothEntered.Task.IsCompletedSuccessfully);
+        Assert.Equal(2, fixture.Emails.Attempts);
+        Assert.Equal(2, fixture.Emails.Delivered.Count);
+        Assert.Equal(2, await BootstrapTestSupport.CountAuditEntriesAsync(fixture, AuditActions.InvitationSent, cancellationToken).ConfigureAwait(true));
+    }
+
+    [Fact]
+    public async Task DuplicatePublishedCommandsForTheSameInvitationSendExactlyOneEmail()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
+        IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(true);
+        Invitation invitation = await BootstrapTestSupport.SeedPendingInvitationAsync(fixture, Recipient, "en", cancellationToken).ConfigureAwait(true);
+        TaskCompletionSource firstEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource releaseSend = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        fixture.Emails.OnBeforeSendAsync = async (attempt, sendCancellationToken) =>
+        {
+            if (attempt == 1)
+            {
+                _ = firstEntered.TrySetResult();
+                await releaseSend.Task.WaitAsync(TimeSpan.FromSeconds(30), sendCancellationToken).ConfigureAwait(false);
+            }
+        };
+
+        try
+        {
+            await worker.MessageBus().PublishAsync(new SendInvitationEmailCommand(invitation.Id)).ConfigureAwait(true);
+            await firstEntered.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken).ConfigureAwait(true);
+            await worker.MessageBus().PublishAsync(new SendInvitationEmailCommand(invitation.Id)).ConfigureAwait(true);
+
+            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(true);
+        }
+        finally
+        {
+            _ = releaseSend.TrySetResult();
+            fixture.Emails.OnBeforeSendAsync = null;
+        }
+
+        await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "one e-mail is delivered").ConfigureAwait(true);
+        await Eventually.HoldsAsync(
+            async () => (await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(false)).SentAt is not null
+                && await PlatformData.OutgoingEnvelopesAsync(fixture, cancellationToken).ConfigureAwait(false) == 0
+                && await fixture.CountRabbitMqMessagesAsync(MessagingHostingExtensions.InvitationEmailQueue).ConfigureAwait(false) == 0
+                && await PlatformData.InFlightMessagesAsync(fixture, cancellationToken).ConfigureAwait(false) == 0,
+            "all duplicate commands settle").ConfigureAwait(true);
+
+        Assert.Equal(1, fixture.Emails.Attempts);
+        await AssertSingleDeliveredEmailMatchesStoredInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(true);
+        Assert.Equal(0, await fixture.CountRabbitMqMessagesAsync(DeadLetterQueue).ConfigureAwait(true));
+    }
+
     [GeneratedRegex("token=(?<token>[A-Za-z0-9_-]+)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex TokenPattern();
+
+    private static async Task<(Invitation First, Invitation Second)> SeedTwoPendingMemberInvitationsAsync(IntegrationFixture fixture, CancellationToken cancellationToken)
+    {
+        DateTimeOffset now = fixture.Time.GetUtcNow();
+        Organization organization = new()
+        {
+            Id = Guid.CreateVersion7(now),
+            Name = "Parallel Co",
+            Status = OrganizationStatus.Active,
+            CreatedAt = now,
+        };
+        Invitation first = CreateMemberInvitation(organization.Id, "first@example.test", now);
+        Invitation second = CreateMemberInvitation(organization.Id, "second@example.test", now);
+
+        PlatformDbContext platform = PlatformData.Open(fixture);
+        await using (platform.ConfigureAwait(false))
+        {
+            _ = platform.Organizations.Add(organization);
+            platform.Invitations.AddRange(first, second);
+            _ = await platform.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return (first, second);
+    }
+
+    private static Invitation CreateMemberInvitation(Guid organizationId, string email, DateTimeOffset now)
+    {
+        return new Invitation
+        {
+            Id = Guid.CreateVersion7(now),
+            Kind = InvitationKind.Member,
+            Email = email,
+            NormalizedEmail = email.ToUpperInvariant(),
+            OrganizationId = organizationId,
+            GrantsPlatformAdministrator = false,
+            OrganizationRole = MembershipRole.Member,
+            State = InvitationState.Pending,
+            Language = "en",
+            CreatedAt = now,
+            ExpiresAt = now.AddDays(7),
+        };
+    }
 
     private static void ChangeLanguage(IntegrationFixture fixture, Guid invitationId, string language)
     {
@@ -247,6 +426,18 @@ public sealed partial class SendInvitationEmailHandlerTests : IAsyncLifetime
         IHost worker = await fixture.GetWorkerAsync().ConfigureAwait(false);
 
         await worker.MessageBus().InvokeAsync(command, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task AssertSingleDeliveredEmailMatchesStoredInvitationAsync(IntegrationFixture fixture, Guid invitationId, CancellationToken cancellationToken)
+    {
+        EmailContent delivered = Assert.Single(fixture.Emails.Delivered);
+        Invitation stored = await BootstrapTestSupport.ReadInvitationAsync(fixture, invitationId, cancellationToken).ConfigureAwait(false);
+        string token = TokenPattern().Match(delivered.TextBody).Groups["token"].Value;
+
+        _ = Assert.NotNull(stored.SentAt);
+        Assert.False(string.IsNullOrEmpty(token));
+        Assert.True(TokenHasher.AreEqual(TokenHasher.Hash(token), stored.TokenHash));
+        Assert.Equal(1, await BootstrapTestSupport.CountAuditEntriesAsync(fixture, AuditActions.InvitationSent, cancellationToken).ConfigureAwait(false));
     }
 
     private static async Task AssertNothingChangedAsync(IntegrationFixture fixture, CancellationToken cancellationToken)
