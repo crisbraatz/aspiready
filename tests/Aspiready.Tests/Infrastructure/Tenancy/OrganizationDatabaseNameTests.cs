@@ -2,6 +2,7 @@ using Aspiready.Core.Infrastructure.Tenancy;
 
 namespace Aspiready.Tests.Infrastructure.Tenancy;
 
+[Trait("Category", "Unit")]
 public sealed class OrganizationDatabaseNameTests
 {
     [Fact]

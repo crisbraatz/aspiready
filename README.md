@@ -229,6 +229,33 @@ export E2E_BASE_URL=https://localhost:8443 E2E_MAILPIT_URL=http://localhost:1802
 
 Playwright runs one worker: the specs share one installation, and the happy-path specs reset it.
 
+### Test tiers
+
+Aspiready uses three test tiers to keep local checks fast while ensuring thorough regression coverage in CI:
+
+- **Fast** (`node scripts/test-tiers.mjs fast`): Runs backend format verification, build, and the `Unit` trait test suite (`dotnet test --filter-trait "Category=Unit"`), plus script self-tests (`node --test scripts/test-tiers.test.mjs`), and frontend Prettier, ESLint, Vitest, and localized Angular build.
+- **Affected** (`node scripts/test-tiers.mjs affected`): Maps changed file paths since `main` (or a custom `--base <ref>` / `--files <paths>` list) to backend integration areas and E2E areas. Automatically expands to the whole layer on shared infrastructure changes, and always runs the smoke set (sign-in, shell, isolation) for non-documentation changes. Supports `--dry-run`, `--skip-fast`, `--skip-e2e`, and `--manage-stack`.
+- **Full** (`node scripts/test-tiers.mjs full`, optional `--visual`): Runs the `fast` tier, all 6 backend integration areas, and the complete E2E suite (functional specs on `en-light-desktop`, layout specs also on `en-light-mobile`, localized copy check on `pt-BR` and `es`, and WCAG 2.2 AA accessibility sweep across all 12 projects). Passing `--visual` or setting `E2E_VISUAL=1` runs visual specs across all 12 projects.
+
+#### Local vs CI Policy
+
+- **Local policy**: The **affected** tier (`node scripts/test-tiers.mjs affected`) must pass locally before saving or committing changes.
+- **CI policy**: The **full** tier runs in parallel jobs and sharded matrix runners in CI on version tags (`v*`) and manual `workflow_dispatch`.
+
+#### Timeouts and Configuration
+
+Every local runner and CI job timeout is derived dynamically from measured durations recorded in `scripts/test-tiers.config.json` (using short limits for single areas and sized shards for full runs). If suite durations shift, update `measuredMinutes` in `scripts/test-tiers.config.json`.
+
+#### Optional Nightly Schedule
+
+Adopters who want scheduled nightly full runs can add a `schedule:` block to `.github/workflows/ci.yml` (`scripts/test-tiers.mjs` automatically resolves `schedule` events to the `full` tier):
+
+```yaml
+on:
+  schedule:
+    - cron: '0 3 * * *'
+```
+
 ### Running tests
 
 Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.1 and Valkey 9.2.1 with Testcontainers and share them
@@ -377,9 +404,11 @@ Do this before you build the real product, in this order:
    - Worker: `AddNoteNotificationDelivery()` in `WorkerHostingExtensions`.
    - Web: the `notesNavigation` line in `src/web/src/app/app.config.ts`, the `:organizationId/notes` route in
      `organizations.routes.ts` and the `stickyNote` icon in `shared/icon/icon.ts` if nothing else uses it.
-   - Tests that name notes outside the folders above: `OrganizationModelTests`, `OrganizationNotesMigrationTests`
-     and `BootstrapRunnerTests.ExistingOrganizationDatabasesReceiveTheNotesMigration` (rewrite them for the tables
-     that remain).
+   - Tests and tier config that name notes outside the folders above: `OrganizationModelTests`,
+     `OrganizationNotesMigrationTests`, `BootstrapRunnerTests.ExistingOrganizationDatabasesReceiveTheNotesMigration`
+     (rewrite them for the tables that remain), `src/web/e2e/a11y/a11y.spec.ts`,
+     `src/web/e2e/localization/copy-check.spec.ts`, `scripts/test-tiers.config.json` (remove the `notes` area
+     rules and `notes-isolation` smoke entries), and `scripts/test-tiers.test.mjs`.
    - Docs: the "Organization notes" section and the "Note changes" row in `docs/deploy.md`.
 3. Add a new migration that drops the table. Never delete `20261216150902_OrganizationNotes` or edit it: it is
    already applied in every organization database, and the history of each database must stay consistent.

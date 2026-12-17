@@ -4,6 +4,7 @@ using FluentValidation;
 
 namespace Aspiready.Tests.Features.Organizations;
 
+[Trait("Category", "Unit")]
 public sealed class OrganizationNameTests
 {
     [Theory]

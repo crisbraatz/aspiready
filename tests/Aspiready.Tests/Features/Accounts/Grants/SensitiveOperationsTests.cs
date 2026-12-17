@@ -2,6 +2,7 @@ using Aspiready.Core.Features.Accounts.Grants;
 
 namespace Aspiready.Tests.Features.Accounts.Grants;
 
+[Trait("Category", "Unit")]
 public sealed class SensitiveOperationsTests
 {
     [Theory]

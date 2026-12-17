@@ -6,6 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Aspiready.Tests.Infrastructure.Health;
 
+[Trait("Category", "Unit")]
 public sealed class FileHealthProbeTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"aspiready-probe-{Guid.NewGuid():N}.json");

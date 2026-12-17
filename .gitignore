@@ -436,9 +436,7 @@ test-results/
 .LSOverride
 
 # Icon must end with two \r
-Icon
-
-
+Icon
 # Thumbnails
 ._*
 
@@ -499,3 +497,5 @@ coverage/
 aspire-output/
 blob-report/
 playwright-report/
+src/web/e2e/output/
+src/web/e2e/.auth/

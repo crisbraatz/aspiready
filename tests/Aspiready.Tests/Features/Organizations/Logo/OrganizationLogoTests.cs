@@ -2,6 +2,7 @@ using Aspiready.Core.Features.Organizations.Logo;
 
 namespace Aspiready.Tests.Features.Organizations.Logo;
 
+[Trait("Category", "Unit")]
 public sealed class OrganizationLogoTests
 {
     [Fact]

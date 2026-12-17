@@ -4,6 +4,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Aspiready.Tests.Common.Time;
 
+[Trait("Category", "Unit")]
 public sealed class TimeProviderExtensionsTests
 {
     [Fact]

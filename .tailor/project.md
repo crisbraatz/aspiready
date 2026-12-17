@@ -159,6 +159,7 @@ feature that first uses them adds them at this version.
 | Landing and the app, admin and account shells | [features/landing-and-shells.md](features/landing-and-shells.md) | 2026-12-16 |
 | Organization notes (example business feature, remove before building the product) | [features/organization-notes.md](features/organization-notes.md) | 2026-12-16 |
 | General API rate limits and connection sizing | [features/general-api-rate-limits.md](features/general-api-rate-limits.md) | 2026-12-16 |
+| CI and test tiers | [features/ci-and-test-tiers.md](features/ci-and-test-tiers.md) | 2026-12-17 |
 
 ## Pending
 
@@ -234,10 +235,11 @@ None (`warningsBaseline` is null).
 
 ### Road to v1.0.0 (decided 2026-12-16, in this order)
 
-1. **CI and test tiers** (in progress; `.tailor/session/` holds the confirmed interview, resume with
-   `tailor-resume-session`). CI on `main` has failed since 2026-12-02 for two reasons: `.gitignore` line 439
-   `Icon` lost its trailing `\r\r` and ignores `src/web/src/app/shared/icon/` (never committed, so the frontend
-   and e2e cannot build on GitHub), and the backend job times out at 30 minutes while the suite takes about 70.
+1. **CI and test tiers** (delivered 2026-12-17, [features/ci-and-test-tiers.md](features/ci-and-test-tiers.md)):
+   fixed `.gitignore` `Icon\r\r` and committed `src/web/src/app/shared/icon/`, added the three-tier runner
+   (`scripts/test-tiers.mjs`, `scripts/test-tiers.config.json`), Playwright project routing (`a11y` 12-project
+   matrix, `pt-BR`/`es` copy check), dynamic sharded CI with duration-derived timeouts, and grouped weekly
+   Dependabot updates.
 2. One `tailor-add-feature` each, in this order: automated backups (Next steps 2), Data Protection key ring
    protection (3), the installer invitation race (20), organization names rejecting control and bidirectional
    characters (11), logo upload buffered in the endpoint (15).
@@ -293,3 +295,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-16 · tailor-add-feature · landing and the app, admin and account shells (navigation registry, ADR 0026)
 - 2026-12-16 · tailor-add-feature · organization notes: example business feature proving the organization database, outbox and activity (ADR 0027)
 - 2026-12-16 · tailor-add-feature · general API rate limits and connection sizing; volume target 100k accounts, 100 organizations, 200 requests per second (ADR 0028)
+- 2026-12-17 · tailor-add-feature · CI and test tiers: icon gitignore fix, fast/affected/full runner with duration-derived timeouts, Playwright project routing, sharded CI and grouped Dependabot

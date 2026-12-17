@@ -13,20 +13,57 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844, isMobile: true },
 ] as const;
 
+const a11yPattern = '**/a11y/**/*.spec.ts';
+const localizationPattern = '**/localization/**/*.spec.ts';
+const visualPattern = '**/visual/**/*.spec.ts';
+const mobileLayoutPatterns = [
+  '**/landing/landing.spec.ts',
+  '**/shell/app-shell.spec.ts',
+  '**/shell/admin-shell.spec.ts',
+  '**/shell/keyboard.spec.ts',
+];
+
+function projectSpecFilter(
+  projectName: string,
+): Pick<Project<LocaleOptions>, 'testMatch' | 'testIgnore'> {
+  if (includeVisual) {
+    return { testMatch: visualPattern };
+  }
+
+  if (projectName === 'en-light-desktop') {
+    return { testIgnore: ['**/visual/**', '**/localization/**'] };
+  }
+
+  if (projectName === 'en-light-mobile') {
+    return { testMatch: [...mobileLayoutPatterns, a11yPattern] };
+  }
+
+  if (projectName === 'pt-BR-light-desktop' || projectName === 'es-light-desktop') {
+    return { testMatch: [localizationPattern, a11yPattern] };
+  }
+
+  return { testMatch: a11yPattern };
+}
+
 const projects: Project<LocaleOptions>[] = appLocales.flatMap((appLocale) =>
   colorSchemes.flatMap((colorScheme) =>
-    viewports.map((viewport) => ({
-      name: `${appLocale}-${colorScheme}-${viewport.name}`,
-      use: {
-        ...devices['Desktop Chrome'],
-        appLocale,
-        locale: appLocale,
-        colorScheme,
-        viewport: { width: viewport.width, height: viewport.height },
-        isMobile: viewport.isMobile,
-        hasTouch: viewport.isMobile,
-      },
-    })),
+    viewports.map((viewport) => {
+      const name = `${appLocale}-${colorScheme}-${viewport.name}`;
+
+      return {
+        name,
+        ...projectSpecFilter(name),
+        use: {
+          ...devices['Desktop Chrome'],
+          appLocale,
+          locale: appLocale,
+          colorScheme,
+          viewport: { width: viewport.width, height: viewport.height },
+          isMobile: viewport.isMobile,
+          hasTouch: viewport.isMobile,
+        },
+      };
+    }),
   ),
 );
 

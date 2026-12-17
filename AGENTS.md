@@ -11,3 +11,8 @@ Before changing anything:
 
 To add, change or remove functionality, use the Tailor commands (`tailor` shows the next step) so the
 project memory stays correct. Warnings are errors; never leave one behind.
+
+## Test-tier policy
+
+- Run the **affected** tier (`node scripts/test-tiers.mjs affected`) locally before saving or committing.
+- The **full** tier runs automatically in CI on version tags and manual dispatches.

@@ -4,6 +4,21 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Test tier to run
+        type: choice
+        default: full
+        options:
+          - auto
+          - affected
+          - full
+      visual:
+        description: Run the @visual screenshot sweep instead of functional E2E
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,10 +35,61 @@ env:
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 
 jobs:
-  backend:
-    name: backend
+  plan:
+    name: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      run_backend: ${{ steps.plan.outputs.run_backend }}
+      backend_matrix: ${{ steps.plan.outputs.backend_matrix }}
+      run_e2e: ${{ steps.plan.outputs.run_e2e }}
+      e2e_matrix: ${{ steps.plan.outputs.e2e_matrix }}
+      run_visual: ${{ steps.plan.outputs.run_visual }}
+      backend_fast_timeout: ${{ steps.plan.outputs.backend_fast_timeout }}
+      backend_unit_timeout: ${{ steps.plan.outputs.backend_unit_timeout }}
+      frontend_timeout: ${{ steps.plan.outputs.frontend_timeout }}
+    steps:
+      - name: Check out with full history (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - name: Run test-tiers unit tests
+        run: node --test scripts/test-tiers.test.mjs
+      - name: Compute CI test plan
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          INPUT_TIER: ${{ inputs.tier }}
+          INPUT_VISUAL: ${{ inputs.visual }}
+        run: |
+          args=(plan --github-output "$GITHUB_OUTPUT")
+          if [ "$EVENT_NAME" = 'pull_request' ] && [ -n "$PR_BASE_SHA" ]; then
+            args+=(--base "$PR_BASE_SHA" --head HEAD)
+          elif [ "$EVENT_NAME" = 'push' ] && [ -n "$PUSH_BEFORE_SHA" ] && [[ ! "$PUSH_BEFORE_SHA" =~ ^0+$ ]]; then
+            args+=(--base "$PUSH_BEFORE_SHA" --head HEAD)
+          elif [ "$EVENT_NAME" = 'workflow_dispatch' ]; then
+            if [ -n "$INPUT_TIER" ]; then
+              args+=(--tier "$INPUT_TIER")
+            fi
+            if [ "$INPUT_VISUAL" = 'true' ]; then
+              args+=(--visual)
+            fi
+          fi
+          node scripts/test-tiers.mjs "${args[@]}"
+
+  backend_fast:
+    name: backend (fast)
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.backend_fast_timeout) }}
     steps:
       - name: Check out (actions/checkout v7.0.1)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -41,8 +107,40 @@ jobs:
         run: dotnet format Aspiready.slnx --verify-no-changes --no-restore
       - name: Build
         run: dotnet build Aspiready.slnx -c Release --no-restore
-      - name: Test
-        run: dotnet test --solution Aspiready.slnx -c Release --no-build
+      - name: Unit tests
+        env:
+          BACKEND_UNIT_TIMEOUT: ${{ needs.plan.outputs.backend_unit_timeout }}
+        run: dotnet test --project tests/Aspiready.Tests/Aspiready.Tests.csproj -c Release --no-build --filter-trait "Category=Unit" --timeout "${BACKEND_UNIT_TIMEOUT}m"
+
+  backend_integration:
+    name: backend (${{ matrix.name }})
+    needs: [plan]
+    if: ${{ needs.plan.outputs.run_backend == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.backend_matrix) }}
+    steps:
+      - name: Check out (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up .NET from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - name: Restore in locked mode
+        run: dotnet restore Aspiready.slnx --locked-mode
+      - name: Build
+        run: dotnet build Aspiready.slnx -c Release --no-restore
+      - name: Integration tests
+        env:
+          TEST_FILTER: ${{ matrix.filter }}
+          TEST_TIMEOUT_MINUTES: ${{ matrix.testTimeoutMinutes }}
+        run: dotnet test --project tests/Aspiready.Tests/Aspiready.Tests.csproj -c Release --no-build --filter "$TEST_FILTER" --timeout "${TEST_TIMEOUT_MINUTES}m"
 
   contract:
     name: contract drift
@@ -85,8 +183,9 @@ jobs:
 
   frontend:
     name: frontend
+    needs: [plan]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.frontend_timeout) }}
     defaults:
       run:
         working-directory: src/web
@@ -113,9 +212,14 @@ jobs:
         run: npx ng build --localize
 
   e2e:
-    name: e2e
+    name: e2e (${{ matrix.name }})
+    needs: [plan]
+    if: ${{ needs.plan.outputs.run_e2e == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.e2e_matrix) }}
     env:
       E2E_BASE_URL: https://localhost
       E2E_MAILPIT_URL: http://localhost:8025
@@ -160,21 +264,84 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Playwright
         working-directory: src/web
-        run: npm run e2e
+        env:
+          E2E_SPECS_JSON: ${{ toJSON(matrix.specs) }}
+          E2E_SHARD: ${{ matrix.shard }}
+          E2E_GLOBAL_TIMEOUT_MS: ${{ matrix.globalTimeoutMs }}
+          E2E_VISUAL_MODE: ${{ matrix.visual }}
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const specs = JSON.parse(process.env.E2E_SPECS_JSON || "[]");
+            const args = ["playwright", "test", ...specs];
+            if (process.env.E2E_SHARD) {
+              args.push("--shard=" + process.env.E2E_SHARD);
+            }
+            if (process.env.E2E_GLOBAL_TIMEOUT_MS) {
+              args.push("--global-timeout=" + process.env.E2E_GLOBAL_TIMEOUT_MS);
+            }
+            const env = { ...process.env };
+            if (process.env.E2E_VISUAL_MODE === "true") {
+              env.E2E_VISUAL = "1";
+            }
+            const res = spawnSync("npx", args, { stdio: "inherit", env });
+            if (res.error) throw res.error;
+            process.exit(res.status ?? 1);
+          '
       - name: Print the stack logs
         if: ${{ failure() }}
         run: bash .github/e2e/stack.sh logs
-      - name: Upload the Playwright report (actions/upload-artifact v7.0.2)
+      - name: Upload the Playwright blob report (actions/upload-artifact v7.0.2)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: playwright-report
+          name: playwright-blob-${{ matrix.id }}
           path: src/web/blob-report
           retention-days: 7
           if-no-files-found: ignore
       - name: Stop the stack and delete its volumes
         if: ${{ always() }}
         run: bash .github/e2e/stack.sh down
+
+  e2e_report:
+    name: e2e report
+    needs: [plan, e2e]
+    if: ${{ !cancelled() && needs.plan.outputs.run_e2e == 'true' && (needs.e2e.result == 'success' || needs.e2e.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - name: Install dependencies
+        working-directory: src/web
+        run: npm ci
+      - name: Download Playwright blob reports (actions/download-artifact v8.0.2)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: playwright-blob-*
+          merge-multiple: true
+          path: src/web/all-blob-reports
+      - name: Merge Playwright blob reports
+        working-directory: src/web
+        run: |
+          if [ -d ./all-blob-reports ] && [ -n "$(find ./all-blob-reports -type f -print -quit)" ]; then
+            npx playwright merge-reports --reporter html ./all-blob-reports
+          fi
+      - name: Upload the Playwright HTML report (actions/upload-artifact v7.0.2)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: playwright-report
+          path: src/web/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
 
   proxy:
     name: proxy (${{ matrix.environment }})

@@ -13,8 +13,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /src/web
     schedule:
       interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]

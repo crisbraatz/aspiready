@@ -1,0 +1,342 @@
+{
+  "timeouts": {
+    "safetyMultiplier": 1.5,
+    "minimumRunMinutes": 5,
+    "backendCiOverheadMinutes": 8,
+    "e2eCiOverheadMinutes": 15,
+    "fast": {
+      "backendUnitMeasuredMinutes": 2,
+      "backendCiOverheadMinutes": 8,
+      "frontendMeasuredMinutes": 5,
+      "frontendCiOverheadMinutes": 5
+    },
+    "e2eTargetShardMinutes": 15
+  },
+  "backend": {
+    "areas": {
+      "accounts": {
+        "namespaces": ["Aspiready.Tests.Features.Accounts."],
+        "measuredMinutes": 28
+      },
+      "invitations": {
+        "namespaces": ["Aspiready.Tests.Features.Invitations."],
+        "measuredMinutes": 10
+      },
+      "notes": {
+        "namespaces": ["Aspiready.Tests.Features.Notes."],
+        "measuredMinutes": 5
+      },
+      "organizations": {
+        "namespaces": ["Aspiready.Tests.Features.Organizations."],
+        "measuredMinutes": 11
+      },
+      "platform": {
+        "namespaces": [
+          "Aspiready.Tests.Features.Platform.",
+          "Aspiready.Tests.Api.Features.Platform."
+        ],
+        "measuredMinutes": 12
+      },
+      "infrastructure": {
+        "namespaces": [
+          "Aspiready.Tests.Api.Infrastructure.",
+          "Aspiready.Tests.Common.",
+          "Aspiready.Tests.Infrastructure.",
+          "Aspiready.Tests.Worker."
+        ],
+        "measuredMinutes": 16
+      }
+    },
+    "smoke": {
+      "measuredMinutes": 3,
+      "classes": [
+        "Aspiready.Tests.Features.Accounts.SignIn.SignInWithPasskeyTests",
+        "Aspiready.Tests.Api.Infrastructure.Sessions.SessionAuthenticationTests",
+        "Aspiready.Tests.Api.Infrastructure.ApiReadinessTests",
+        "Aspiready.Tests.Features.Organizations.Workspace.OrganizationWorkspaceTests",
+        "Aspiready.Tests.Features.Notes.NoteIsolationTests"
+      ]
+    },
+    "sharedTriggers": [
+      "src/Aspiready.Api/Program.cs",
+      "src/Aspiready.Api/Aspiready.Api.csproj",
+      "src/Aspiready.Api/appsettings*.json",
+      "src/Aspiready.Api/Infrastructure/**",
+      "src/Aspiready.Core/Aspiready.Core.csproj",
+      "src/Aspiready.Core/Infrastructure/**",
+      "src/Aspiready.Core/Common/**",
+      "src/Aspiready.Core/Features/Audit/**",
+      "src/Aspiready.Worker/**",
+      "src/Aspiready.AppHost/**",
+      "tests/Aspiready.Tests/Aspiready.Tests.csproj",
+      "tests/Aspiready.Tests/Infrastructure/**",
+      "tests/Aspiready.Tests/Support/**",
+      "tests/Aspiready.Tests/Api/Infrastructure/RateLimiting/**",
+      "tests/Aspiready.Tests/xunit.runner.json",
+      "Aspiready.slnx",
+      "Directory.Build.props",
+      "Directory.Packages.props",
+      "global.json",
+      "nuget.config",
+      "**/packages.lock.json"
+    ],
+    "areaPathRules": [
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Accounts/**",
+          "src/Aspiready.Api/Features/Accounts/**",
+          "tests/Aspiready.Tests/Features/Accounts/**",
+          "tests/Aspiready.Tests/Api/Features/Accounts/**"
+        ],
+        "backend": ["accounts"],
+        "e2e": ["accounts"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Invitations/MemberInvitations/**",
+          "src/Aspiready.Api/Features/Invitations/MemberInvitations/**",
+          "tests/Aspiready.Tests/Features/Invitations/MemberInvitations/**"
+        ],
+        "backend": ["invitations"],
+        "e2e": ["invitations", "members"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Invitations/**",
+          "src/Aspiready.Api/Features/Invitations/**",
+          "tests/Aspiready.Tests/Features/Invitations/**"
+        ],
+        "backend": ["invitations"],
+        "e2e": ["invitations"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Notes/**",
+          "src/Aspiready.Api/Features/Notes/**",
+          "tests/Aspiready.Tests/Features/Notes/**"
+        ],
+        "backend": ["notes"],
+        "e2e": ["notes"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Organizations/Members/**",
+          "src/Aspiready.Api/Features/Organizations/Members/**",
+          "tests/Aspiready.Tests/Features/Organizations/Members/**"
+        ],
+        "backend": ["organizations"],
+        "e2e": ["organizations", "members"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Organizations/**",
+          "src/Aspiready.Api/Features/Organizations/**",
+          "tests/Aspiready.Tests/Features/Organizations/**"
+        ],
+        "backend": ["organizations"],
+        "e2e": ["organizations"]
+      },
+      {
+        "patterns": [
+          "src/Aspiready.Core/Features/Platform/**",
+          "src/Aspiready.Api/Features/Platform/**",
+          "tests/Aspiready.Tests/Features/Platform/**",
+          "tests/Aspiready.Tests/Api/Features/Platform/**"
+        ],
+        "backend": ["platform"],
+        "e2e": ["platform"]
+      },
+      {
+        "patterns": [
+          "tests/Aspiready.Tests/Api/Infrastructure/**",
+          "tests/Aspiready.Tests/Common/**",
+          "tests/Aspiready.Tests/Worker/**"
+        ],
+        "backend": ["infrastructure"],
+        "e2e": []
+      }
+    ]
+  },
+  "e2e": {
+    "shards": 5,
+    "fullMeasuredMinutes": 60,
+    "visualMeasuredMinutes": 120,
+    "layoutSpecs": [
+      "e2e/landing/landing.spec.ts",
+      "e2e/shell/app-shell.spec.ts",
+      "e2e/shell/admin-shell.spec.ts",
+      "e2e/shell/keyboard.spec.ts"
+    ],
+    "smoke": {
+      "measuredMinutes": 8,
+      "specs": [
+        "e2e/accounts/sign-in.spec.ts",
+        "e2e/shell/app-shell.spec.ts",
+        "e2e/notes/notes-isolation.spec.ts"
+      ]
+    },
+    "areas": {
+      "accounts": {
+        "specs": ["e2e/accounts"],
+        "measuredMinutes": 18
+      },
+      "invitations": {
+        "specs": ["e2e/invitations"],
+        "measuredMinutes": 6
+      },
+      "landing": {
+        "specs": ["e2e/landing"],
+        "measuredMinutes": 3
+      },
+      "members": {
+        "specs": ["e2e/members"],
+        "measuredMinutes": 7
+      },
+      "notes": {
+        "specs": ["e2e/notes"],
+        "measuredMinutes": 6
+      },
+      "organizations": {
+        "specs": ["e2e/organizations"],
+        "measuredMinutes": 5
+      },
+      "platform": {
+        "specs": ["e2e/platform"],
+        "measuredMinutes": 7
+      },
+      "shell": {
+        "specs": ["e2e/shell"],
+        "measuredMinutes": 10
+      },
+      "a11y": {
+        "specs": ["e2e/a11y"],
+        "measuredMinutes": 10
+      },
+      "localization": {
+        "specs": ["e2e/localization"],
+        "measuredMinutes": 3
+      },
+      "support": {
+        "specs": ["e2e/support/totp.spec.ts"],
+        "measuredMinutes": 1
+      }
+    },
+    "sharedTriggers": [
+      "src/web/src/app/core/**",
+      "src/web/src/app/shared/**",
+      "src/web/src/app/api/**",
+      "src/web/src/app/app.*",
+      "src/web/src/styles/**",
+      "src/web/src/styles.css",
+      "src/web/src/index.html",
+      "src/web/src/main.ts",
+      "src/web/public/**",
+      "src/web/.postcssrc.json",
+      "src/web/angular.json",
+      "src/web/package.json",
+      "src/web/package-lock.json",
+      "src/web/tsconfig*.json",
+      "src/web/playwright.config.ts",
+      "src/web/e2e/fixtures.ts",
+      "src/web/e2e/support/**",
+      "src/Aspiready.Api/Program.cs",
+      "src/Aspiready.Api/Infrastructure/**",
+      "src/Aspiready.Core/Infrastructure/**"
+    ],
+    "localizationTriggers": [
+      "src/web/src/locale/**",
+      "src/web/e2e/localization/**",
+      "src/Aspiready.Core/Common/Localization/**"
+    ],
+    "a11yTriggers": [
+      "src/web/e2e/a11y/**",
+      "src/web/e2e/support/accessibility.ts"
+    ],
+    "areaPathRules": [
+      {
+        "patterns": [
+          "src/web/src/app/features/accounts/**",
+          "src/web/e2e/accounts/**"
+        ],
+        "e2e": ["accounts"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/invitations/**",
+          "src/web/e2e/invitations/**"
+        ],
+        "e2e": ["invitations"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/landing/**",
+          "src/web/e2e/landing/**"
+        ],
+        "e2e": ["landing"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/organizations/members/**",
+          "src/web/e2e/members/**"
+        ],
+        "e2e": ["members"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/notes/**",
+          "src/web/e2e/notes/**"
+        ],
+        "e2e": ["notes"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/organizations/**",
+          "src/web/e2e/organizations/**"
+        ],
+        "e2e": ["organizations"]
+      },
+      {
+        "patterns": [
+          "src/web/src/app/features/platform/**",
+          "src/web/e2e/platform/**"
+        ],
+        "e2e": ["platform"]
+      },
+      {
+        "patterns": ["src/web/e2e/shell/**"],
+        "e2e": ["shell"]
+      },
+      {
+        "patterns": ["src/web/e2e/a11y/**"],
+        "e2e": ["a11y"]
+      },
+      {
+        "patterns": ["src/web/e2e/localization/**"],
+        "e2e": ["localization"]
+      },
+      {
+        "patterns": ["src/web/e2e/visual/**"],
+        "e2e": ["shell"]
+      }
+    ]
+  },
+  "stackAndCiTriggers": [
+    ".github/e2e/**",
+    ".github/workflows/**",
+    "src/proxy/**",
+    "scripts/test-tiers*",
+    ".gitignore",
+    ".gitattributes",
+    "src/.dockerignore",
+    "aspire.config.json",
+    ".config/**"
+  ],
+  "docsOnlyPatterns": [
+    "*.md",
+    "**/*.md",
+    "docs/**",
+    ".tailor/**",
+    "LICENSE",
+    ".github/dependabot.yml"
+  ]
+}
