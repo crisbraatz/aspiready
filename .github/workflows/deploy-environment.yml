@@ -81,6 +81,8 @@ jobs:
           RUSTFS_SECRET_KEY: ${{ secrets.RUSTFS_SECRET_KEY }}
           DASHBOARD_BROWSER_TOKEN: ${{ secrets.DASHBOARD_BROWSER_TOKEN }}
           DASHBOARD_OTLP_API_KEY: ${{ secrets.DASHBOARD_OTLP_API_KEY }}
+          DATA_PROTECTION_KEY: ${{ secrets.DATA_PROTECTION_KEY }}
+          DATA_PROTECTION_PREVIOUS_KEYS: ${{ secrets.DATA_PROTECTION_PREVIOUS_KEYS }}
           INSTALLER_EMAIL: ${{ secrets.BOOTSTRAP_INSTALLER_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
@@ -154,6 +156,47 @@ jobs:
               exit 1
             fi
           }
+          require_base64_32_bytes() {
+            local name="$1"
+            local label="${2:-$1}"
+            local value="${!name}"
+            local byte_count
+            local non_zero_count
+            if [[ ! "$value" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+              printf 'Invalid value for %s, expected a Base64-encoded 32-byte key\n' "$label" >&2
+              exit 1
+            fi
+            if ! byte_count="$(printf '%s' "$value" | base64 -d 2>/dev/null | wc -c)"; then
+              printf 'Invalid value for %s, expected a Base64-encoded 32-byte key\n' "$label" >&2
+              exit 1
+            fi
+            if [ "${byte_count//[[:space:]]/}" != "32" ]; then
+              printf 'Invalid value for %s, expected a Base64-encoded 32-byte key\n' "$label" >&2
+              exit 1
+            fi
+            non_zero_count="$(printf '%s' "$value" | base64 -d 2>/dev/null | LC_ALL=C tr -d '\0' | wc -c)"
+            if [ "${non_zero_count//[[:space:]]/}" = "0" ]; then
+              printf 'Invalid value for %s, key must not be all zeros\n' "$label" >&2
+              exit 1
+            fi
+          }
+          if [ -z "$DATA_PROTECTION_KEY" ]; then
+            printf 'Missing value for DATA_PROTECTION_KEY\n' >&2
+            exit 1
+          fi
+          require_plain_value DATA_PROTECTION_KEY
+          require_base64_32_bytes DATA_PROTECTION_KEY
+          if [ -n "$DATA_PROTECTION_PREVIOUS_KEYS" ]; then
+            require_plain_value DATA_PROTECTION_PREVIOUS_KEYS
+            if [[ "$DATA_PROTECTION_PREVIOUS_KEYS" == ,* || "$DATA_PROTECTION_PREVIOUS_KEYS" == *, || "$DATA_PROTECTION_PREVIOUS_KEYS" == *,,* ]]; then
+              printf 'Invalid value for DATA_PROTECTION_PREVIOUS_KEYS, expected a comma-separated list of Base64-encoded 32-byte keys\n' >&2
+              exit 1
+            fi
+            IFS=',' read -r -a previous_keys <<< "$DATA_PROTECTION_PREVIOUS_KEYS"
+            for previous_key in "${previous_keys[@]}"; do
+              require_base64_32_bytes previous_key DATA_PROTECTION_PREVIOUS_KEYS
+            done
+          fi
           require_one_of INSTALLER_LANGUAGE en pt-BR es
           require_one_of LOCALIZATION_LANGUAGE en pt-BR es
           require_one_of LOCALIZATION_MODE single multi
@@ -206,7 +249,7 @@ jobs:
               exit 1
             fi
           fi
-          for name in ENVIRONMENT API_PORT API_REFERENCE_ENABLED API_IMAGE WORKER_IMAGE BOOTSTRAP_IMAGE PROXY_IMAGE BACKUP_IMAGE SITE_ADDRESS DASHBOARD_ADDRESS ACME_EMAIL POSTGRES_PASSWORD RABBITMQ_PASSWORD VALKEY_PASSWORD RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY STORAGE_BUCKET ORGANIZATIONS_ALLOW_MULTIPLE DASHBOARD_BROWSER_TOKEN DASHBOARD_OTLP_API_KEY INSTALLER_EMAIL INSTALLER_LANGUAGE LOCALIZATION_MODE LOCALIZATION_LANGUAGE SMTP_HOST SMTP_PORT SMTP_SECURE_SOCKET_OPTIONS SMTP_FROM_ADDRESS SMTP_FROM_NAME BACKUP_S3_REGION BACKUP_SCHEDULE BACKUP_CHECK_SCHEDULE BACKUP_KEEP_DAILY BACKUP_KEEP_WEEKLY BACKUP_KEEP_MONTHLY; do
+          for name in ENVIRONMENT API_PORT API_REFERENCE_ENABLED API_IMAGE WORKER_IMAGE BOOTSTRAP_IMAGE PROXY_IMAGE BACKUP_IMAGE SITE_ADDRESS DASHBOARD_ADDRESS ACME_EMAIL POSTGRES_PASSWORD RABBITMQ_PASSWORD VALKEY_PASSWORD RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY STORAGE_BUCKET ORGANIZATIONS_ALLOW_MULTIPLE DASHBOARD_BROWSER_TOKEN DASHBOARD_OTLP_API_KEY DATA_PROTECTION_KEY INSTALLER_EMAIL INSTALLER_LANGUAGE LOCALIZATION_MODE LOCALIZATION_LANGUAGE SMTP_HOST SMTP_PORT SMTP_SECURE_SOCKET_OPTIONS SMTP_FROM_ADDRESS SMTP_FROM_NAME BACKUP_S3_REGION BACKUP_SCHEDULE BACKUP_CHECK_SCHEDULE BACKUP_KEEP_DAILY BACKUP_KEEP_WEEKLY BACKUP_KEEP_MONTHLY; do
             if [ -z "${!name}" ]; then
               printf 'Missing value for %s\n' "$name" >&2
               exit 1
@@ -214,7 +257,7 @@ jobs:
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}"
           done > "$RUNNER_TEMP/deploy.env"
-          for name in SMTP_USERNAME SMTP_PASSWORD SUPPORT_EMAIL SUPPORT_URL BACKUP_REPOSITORY BACKUP_ENCRYPTION_PASSWORD BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY BACKUP_HEALTHCHECK_URL; do
+          for name in DATA_PROTECTION_PREVIOUS_KEYS SMTP_USERNAME SMTP_PASSWORD SUPPORT_EMAIL SUPPORT_URL BACKUP_REPOSITORY BACKUP_ENCRYPTION_PASSWORD BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY BACKUP_HEALTHCHECK_URL; do
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}" >> "$RUNNER_TEMP/deploy.env"
           done

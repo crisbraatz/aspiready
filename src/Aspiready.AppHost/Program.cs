@@ -86,6 +86,12 @@ IResourceBuilder<ParameterResource> dashboardOtlpApiKey = builder.AddParameter(
     secret: true,
     persist: true);
 
+IResourceBuilder<ParameterResource> dataProtectionKey = builder.AddParameter(
+    "data-protection-key",
+    new Base64KeyParameterDefault(32),
+    secret: true,
+    persist: true);
+
 IResourceBuilder<DockerComposeEnvironmentResource> compose = builder.AddDockerComposeEnvironment("compose")
     .WithDashboard(dashboard => dashboard
         .WithImageRegistry(dashboardImageRegistry)
@@ -201,6 +207,7 @@ IResourceBuilder<DotnetProjectResource> api = builder.AddDotnetProject("api", ".
     .WithReference(rabbitMq)
     .WithReference(valkey)
     .WithEndpoint("http", endpoint => endpoint.Port = apiHostPort)
+    .WithEnvironment("DataProtection__KeyEncryptionKey", dataProtectionKey)
     .WaitFor(platformDatabase)
     .WaitFor(rabbitMq)
     .WaitFor(valkey)
@@ -246,6 +253,7 @@ if (builder.ExecutionContext.IsPublishMode)
     IResourceBuilder<ParameterResource> dashboardAddress = builder.AddParameter("dashboard-address");
     IResourceBuilder<ParameterResource> acmeEmail = builder.AddParameter("acme-email");
     IResourceBuilder<ParameterResource> apiReferenceEnabled = builder.AddParameter("api-reference-enabled");
+    IResourceBuilder<ParameterResource> dataProtectionPreviousKeys = builder.AddParameter("data-protection-previous-keys", secret: true);
 
     IResourceBuilder<ParameterResource> localizationMode = builder.AddParameter("localization-mode", "multi", publishValueAsDefault: true);
     IResourceBuilder<ParameterResource> localizationLanguage = builder.AddParameter("localization-language", "en", publishValueAsDefault: true);
@@ -302,6 +310,7 @@ if (builder.ExecutionContext.IsPublishMode)
     _ = api
         .WithEnvironment("Passkeys__ServerDomain", siteAddress)
         .WithEnvironment("ApiReference__Enabled", apiReferenceEnabled)
+        .WithEnvironment("DataProtection__PreviousKeyEncryptionKeys", dataProtectionPreviousKeys)
         .WithEnvironment("ForwardedHeaders__KnownNetworks__0", composeNetworkSubnet)
         .WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);
     _ = worker.WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);

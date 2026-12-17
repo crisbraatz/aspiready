@@ -1,6 +1,6 @@
 # 22. Keep Data Protection keys in the platform database
 
-Status: Accepted · 2026-12-01
+Status: Superseded by ADR 30 · 2026-12-17 (originally Accepted · 2026-12-01)
 
 ## Context
 The Api signs and encrypts cookies (the invitation acceptance cookie, the session cookie and the

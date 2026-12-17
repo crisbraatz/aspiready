@@ -31,6 +31,8 @@ random_value() {
   printf "ORGANIZATIONS_ALLOW_MULTIPLE='true'\n"
   printf "DASHBOARD_BROWSER_TOKEN='%s'\n" "$(random_value)"
   printf "DASHBOARD_OTLP_API_KEY='%s'\n" "$(random_value)"
+  printf "DATA_PROTECTION_KEY='%s'\n" "$(openssl rand -base64 32)"
+  printf "DATA_PROTECTION_PREVIOUS_KEYS=''\n"
   printf "INSTALLER_EMAIL='%s'\n" "${E2E_INSTALLER_EMAIL:-installer@example.test}"
   printf "INSTALLER_LANGUAGE='en'\n"
   printf "LOCALIZATION_MODE='multi'\n"

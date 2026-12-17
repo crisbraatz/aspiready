@@ -1,16 +1,15 @@
 using Aspiready.Api.Features.Accounts.Recovery;
 using Aspiready.Api.Features.Accounts.SignIn;
 using Aspiready.Api.Features.Invitations.Acceptance;
+using Aspiready.Api.Infrastructure.DataProtection;
 using Aspiready.Api.Infrastructure.RateLimiting;
 using Aspiready.Api.Infrastructure.Sessions;
 using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Sessions;
 using Aspiready.Core.Features.Accounts.Totp;
 using Aspiready.Core.Features.Invitations.Acceptance;
-using Aspiready.Core.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -38,9 +37,7 @@ internal static class IdentityExtensions
             .Validate(settings => !string.IsNullOrWhiteSpace(settings.ServerDomain), "Passkeys__ServerDomain must be set to the public site domain.")
             .ValidateOnStart();
 
-        _ = builder.Services.AddDataProtection()
-            .SetApplicationName(ApplicationName)
-            .PersistKeysToDbContext<PlatformDbContext>();
+        _ = builder.AddApiDataProtection();
 
         _ = builder.AddInvitationAcceptance().AddSignInManager();
         _ = builder.AddTotp();
