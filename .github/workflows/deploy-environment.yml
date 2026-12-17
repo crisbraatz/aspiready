@@ -49,6 +49,14 @@ jobs:
       SMTP_FROM_NAME: ${{ vars.SMTP_FROM_NAME }}
       SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
       SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+      BACKUP_REPOSITORY: ${{ vars.BACKUP_REPOSITORY }}
+      BACKUP_S3_REGION: ${{ vars.BACKUP_S3_REGION }}
+      BACKUP_SCHEDULE: ${{ vars.BACKUP_SCHEDULE }}
+      BACKUP_CHECK_SCHEDULE: ${{ vars.BACKUP_CHECK_SCHEDULE }}
+      BACKUP_KEEP_DAILY: ${{ vars.BACKUP_KEEP_DAILY }}
+      BACKUP_KEEP_WEEKLY: ${{ vars.BACKUP_KEEP_WEEKLY }}
+      BACKUP_KEEP_MONTHLY: ${{ vars.BACKUP_KEEP_MONTHLY }}
+      BACKUP_HEALTHCHECK_URL: ${{ vars.BACKUP_HEALTHCHECK_URL }}
     steps:
       - name: Download the Compose file (actions/download-artifact v8.0.2)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -75,6 +83,9 @@ jobs:
           DASHBOARD_OTLP_API_KEY: ${{ secrets.DASHBOARD_OTLP_API_KEY }}
           INSTALLER_EMAIL: ${{ secrets.BOOTSTRAP_INSTALLER_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+          BACKUP_S3_ACCESS_KEY: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+          BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
         run: |
           umask 077
           owner="$(printf '%s' "$REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
@@ -88,6 +99,7 @@ jobs:
           export WORKER_IMAGE="ghcr.io/$owner/aspiready-worker:$IMAGE_TAG"
           export BOOTSTRAP_IMAGE="$WORKER_IMAGE"
           export PROXY_IMAGE="ghcr.io/$owner/aspiready-proxy:$IMAGE_TAG"
+          export BACKUP_IMAGE="ghcr.io/$owner/aspiready-backup:$IMAGE_TAG"
           export INSTALLER_LANGUAGE="${INSTALLER_LANGUAGE:-en}"
           export LOCALIZATION_MODE="${LOCALIZATION_MODE:-multi}"
           export LOCALIZATION_LANGUAGE="${LOCALIZATION_LANGUAGE:-en}"
@@ -96,6 +108,12 @@ jobs:
           export SMTP_PORT="${SMTP_PORT:-587}"
           export SMTP_SECURE_SOCKET_OPTIONS="${SMTP_SECURE_SOCKET_OPTIONS:-StartTls}"
           export SMTP_FROM_NAME="${SMTP_FROM_NAME:-aspiready}"
+          export BACKUP_S3_REGION="${BACKUP_S3_REGION:-us-east-1}"
+          export BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
+          export BACKUP_CHECK_SCHEDULE="${BACKUP_CHECK_SCHEDULE:-0 4 * * 0}"
+          export BACKUP_KEEP_DAILY="${BACKUP_KEEP_DAILY:-14}"
+          export BACKUP_KEEP_WEEKLY="${BACKUP_KEEP_WEEKLY:-8}"
+          export BACKUP_KEEP_MONTHLY="${BACKUP_KEEP_MONTHLY:-6}"
           require_one_of() {
             local name="$1"
             local allowed
@@ -119,12 +137,76 @@ jobs:
               exit 1
             fi
           }
+          require_non_negative_integer() {
+            local name="$1"
+            local value="${!name}"
+            if [[ ! "$value" =~ ^[0-9]+$ ]]; then
+              printf 'Invalid value for %s, expected a non-negative integer\n' "$name" >&2
+              exit 1
+            fi
+          }
+          require_five_field_cron() {
+            local name="$1"
+            local value="${!name}"
+            require_plain_value "$name"
+            if [[ ! "$value" =~ ^[0-9*,/-]+([[:blank:]]+[0-9*,/-]+){4}$ ]]; then
+              printf 'Invalid value for %s, expected a five-field cron expression (minute hour day month weekday)\n' "$name" >&2
+              exit 1
+            fi
+          }
           require_one_of INSTALLER_LANGUAGE en pt-BR es
           require_one_of LOCALIZATION_LANGUAGE en pt-BR es
           require_one_of LOCALIZATION_MODE single multi
           require_one_of SMTP_SECURE_SOCKET_OPTIONS StartTls SslOnConnect
           require_one_of ORGANIZATIONS_ALLOW_MULTIPLE true false
-          for name in ENVIRONMENT API_PORT API_REFERENCE_ENABLED API_IMAGE WORKER_IMAGE BOOTSTRAP_IMAGE PROXY_IMAGE SITE_ADDRESS DASHBOARD_ADDRESS ACME_EMAIL POSTGRES_PASSWORD RABBITMQ_PASSWORD VALKEY_PASSWORD RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY STORAGE_BUCKET ORGANIZATIONS_ALLOW_MULTIPLE DASHBOARD_BROWSER_TOKEN DASHBOARD_OTLP_API_KEY INSTALLER_EMAIL INSTALLER_LANGUAGE LOCALIZATION_MODE LOCALIZATION_LANGUAGE SMTP_HOST SMTP_PORT SMTP_SECURE_SOCKET_OPTIONS SMTP_FROM_ADDRESS SMTP_FROM_NAME; do
+          require_five_field_cron BACKUP_SCHEDULE
+          require_five_field_cron BACKUP_CHECK_SCHEDULE
+          require_non_negative_integer BACKUP_KEEP_DAILY
+          require_non_negative_integer BACKUP_KEEP_WEEKLY
+          require_non_negative_integer BACKUP_KEEP_MONTHLY
+          if (( 10#$BACKUP_KEEP_DAILY + 10#$BACKUP_KEEP_WEEKLY + 10#$BACKUP_KEEP_MONTHLY < 1 )); then
+            printf 'At least one of BACKUP_KEEP_DAILY, BACKUP_KEEP_WEEKLY, or BACKUP_KEEP_MONTHLY must be greater than zero\n' >&2
+            exit 1
+          fi
+          if [ -n "$BACKUP_HEALTHCHECK_URL" ] && [[ ! "$BACKUP_HEALTHCHECK_URL" =~ ^https?://[^[:space:]]+$ ]]; then
+            printf 'Invalid value for BACKUP_HEALTHCHECK_URL, expected an http:// or https:// URL without whitespace\n' >&2
+            exit 1
+          fi
+          if [ "$APP_ENVIRONMENT" = "production" ]; then
+            if [ -z "$BACKUP_REPOSITORY" ]; then
+              printf 'Missing value for BACKUP_REPOSITORY\n' >&2
+              exit 1
+            fi
+            if [ -z "$BACKUP_ENCRYPTION_PASSWORD" ]; then
+              printf 'Missing value for BACKUP_ENCRYPTION_PASSWORD\n' >&2
+              exit 1
+            fi
+          fi
+          if [ -z "$BACKUP_REPOSITORY" ]; then
+            if [ -n "$BACKUP_ENCRYPTION_PASSWORD" ] || [ -n "$BACKUP_S3_ACCESS_KEY" ] || [ -n "$BACKUP_S3_SECRET_KEY" ] || [ -n "$BACKUP_HEALTHCHECK_URL" ]; then
+              printf 'BACKUP_REPOSITORY is empty, so BACKUP_ENCRYPTION_PASSWORD, BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY, and BACKUP_HEALTHCHECK_URL must also be empty\n' >&2
+              exit 1
+            fi
+          else
+            if [ -z "$BACKUP_ENCRYPTION_PASSWORD" ]; then
+              printf 'Missing value for BACKUP_ENCRYPTION_PASSWORD\n' >&2
+              exit 1
+            fi
+            if [[ "$BACKUP_REPOSITORY" == s3:* ]]; then
+              if [ -z "$BACKUP_S3_ACCESS_KEY" ]; then
+                printf 'Missing value for BACKUP_S3_ACCESS_KEY\n' >&2
+                exit 1
+              fi
+              if [ -z "$BACKUP_S3_SECRET_KEY" ]; then
+                printf 'Missing value for BACKUP_S3_SECRET_KEY\n' >&2
+                exit 1
+              fi
+            elif [ -n "$BACKUP_S3_ACCESS_KEY" ] || [ -n "$BACKUP_S3_SECRET_KEY" ]; then
+              printf 'BACKUP_S3_ACCESS_KEY and BACKUP_S3_SECRET_KEY are only valid for s3: BACKUP_REPOSITORY destinations\n' >&2
+              exit 1
+            fi
+          fi
+          for name in ENVIRONMENT API_PORT API_REFERENCE_ENABLED API_IMAGE WORKER_IMAGE BOOTSTRAP_IMAGE PROXY_IMAGE BACKUP_IMAGE SITE_ADDRESS DASHBOARD_ADDRESS ACME_EMAIL POSTGRES_PASSWORD RABBITMQ_PASSWORD VALKEY_PASSWORD RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY STORAGE_BUCKET ORGANIZATIONS_ALLOW_MULTIPLE DASHBOARD_BROWSER_TOKEN DASHBOARD_OTLP_API_KEY INSTALLER_EMAIL INSTALLER_LANGUAGE LOCALIZATION_MODE LOCALIZATION_LANGUAGE SMTP_HOST SMTP_PORT SMTP_SECURE_SOCKET_OPTIONS SMTP_FROM_ADDRESS SMTP_FROM_NAME BACKUP_S3_REGION BACKUP_SCHEDULE BACKUP_CHECK_SCHEDULE BACKUP_KEEP_DAILY BACKUP_KEEP_WEEKLY BACKUP_KEEP_MONTHLY; do
             if [ -z "${!name}" ]; then
               printf 'Missing value for %s\n' "$name" >&2
               exit 1
@@ -132,7 +214,7 @@ jobs:
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}"
           done > "$RUNNER_TEMP/deploy.env"
-          for name in SMTP_USERNAME SMTP_PASSWORD SUPPORT_EMAIL SUPPORT_URL; do
+          for name in SMTP_USERNAME SMTP_PASSWORD SUPPORT_EMAIL SUPPORT_URL BACKUP_REPOSITORY BACKUP_ENCRYPTION_PASSWORD BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY BACKUP_HEALTHCHECK_URL; do
             require_plain_value "$name"
             printf "%s='%s'\n" "$name" "${!name}" >> "$RUNNER_TEMP/deploy.env"
           done
@@ -145,6 +227,7 @@ jobs:
           ssh $ssh_options "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH' && if [ -f '$DEPLOY_PATH/.env' ]; then cp -p '$DEPLOY_PATH/.env' '$DEPLOY_PATH/.env.previous'; fi"
           scp $ssh_options aspire-output/docker-compose.yaml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/docker-compose.yaml"
           scp $ssh_options "$RUNNER_TEMP/deploy.env" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/.env"
+          ssh $ssh_options "$DEPLOY_USER@$DEPLOY_HOST" "chmod 600 '$DEPLOY_PATH/.env'"
       - name: Pull and start the services
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}

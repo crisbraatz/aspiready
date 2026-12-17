@@ -17,10 +17,10 @@
 
 - **Name**: aspiready.
 - **Mark**: an angular capital A whose crossbar is a check mark. The wordmark highlights "re" (aspi-re-ady).
-- **Files** (`brand/`): `logo.svg` and `icon.svg` (light variants, canonical names), and the originals
-  `aspiready-logo-light.svg|png`, `aspiready-logo-dark.svg|png`, `aspiready-icon-light.svg|png`,
-  `aspiready-icon-dark.svg|png`, `aspiready.png` (1920×1080 showcase on deep violet with a faint grid).
-  Platform icons are generated from the icon files (light on light surfaces, dark on dark surfaces).
+- **Files** (`brand/`): `aspiready-logo-light.svg|png`, `aspiready-logo-dark.svg|png`,
+  `aspiready-icon-light.svg|png`, `aspiready-icon-dark.svg|png`, and `aspiready.png` (1920×1080 Open Graph
+  showcase on deep violet with a faint grid). Theme modes: `light-dark`. Platform icons are generated from
+  the icon files (light on light surfaces, dark on dark surfaces).
 - **Colors from the brand**: light ink `#240D43`, primary `#7118D6`, secondary `#4A2393`; dark ink
   `#F4E9FF`, primary `#BE86FF`, secondary `#D5B8FA`, background `#1E0F36`.
 - **Typefaces**: Plus Jakarta Sans (UI, variable, SIL OFL) and JetBrains Mono (codes only, variable,

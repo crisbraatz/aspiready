@@ -430,7 +430,9 @@ Do this before you build the real product, in this order:
 
 ## Deploy
 
-See [docs/deploy.md](docs/deploy.md).
+See [docs/deploy.md](docs/deploy.md). The published Compose stack includes automated, client-side encrypted
+PostgreSQL and RustFS backups; see [Backups](docs/deploy.md#5-backups) for setup, monitoring and restore
+steps.
 
 ## License
 

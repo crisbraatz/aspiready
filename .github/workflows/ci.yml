@@ -246,7 +246,7 @@ jobs:
         run: |
           dotnet tool install --global Aspire.Cli --version "$ASPIRE_CLI_VERSION"
           printf '%s\n' "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
-      - name: Build the API, worker and proxy images
+      - name: Build the API, worker, proxy and backup images
         run: bash .github/e2e/stack.sh images
       - name: Start the stack with Docker Compose and Mailpit
         run: bash .github/e2e/stack.sh up
@@ -369,6 +369,26 @@ jobs:
             "$CADDY_IMAGE" \
             caddy validate --config /etc/caddy/Caddyfile
 
+  backup:
+    name: backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - name: Check backup script syntax
+        run: bash -n src/backup/scripts/aspiready-backup
+      - name: Verify backup and restore end-to-end
+        run: node scripts/verify-backup.mjs
+
   osv-scanner:
     name: osv-scanner v2.7.1
     permissions:
@@ -405,7 +425,7 @@ jobs:
   verify:
     name: verify
     if: ${{ always() }}
-    needs: [plan, backend_fast, backend_integration, contract, frontend, e2e, e2e_report, proxy, osv-scanner, gitleaks]
+    needs: [plan, backend_fast, backend_integration, contract, frontend, e2e, e2e_report, proxy, backup, osv-scanner, gitleaks]
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5

@@ -37,6 +37,7 @@ const string localSupportEmail = "support@aspiready.localhost";
 const string localSupportUrl = "https://localhost/support";
 const string composeRestartPolicy = "unless-stopped";
 const string composeNoRestartPolicy = "no";
+const string backupServiceName = "backup";
 const string bootstrapServiceName = "bootstrap";
 const string postgresServiceName = "postgres";
 const string rabbitMqServiceName = "rabbitmq";
@@ -127,6 +128,20 @@ _ = compose.ConfigureComposeFile(composeFile =>
         {
             bootstrapService.DependsOn[dependency] = new ServiceDependency { Condition = composeServiceHealthy };
         }
+    }
+
+    if (composeFile.Services.TryGetValue(backupServiceName, out Service? backupService))
+    {
+        backupService.DependsOn[postgresServiceName] = new ServiceDependency { Condition = composeServiceHealthy };
+        backupService.DependsOn[rustFsServiceName] = new ServiceDependency { Condition = composeServiceHealthy };
+        backupService.Healthcheck = new Healthcheck
+        {
+            Test = ["CMD", "/usr/local/bin/aspiready-backup", "health"],
+            Interval = "30s",
+            Timeout = "10s",
+            Retries = 3,
+            StartPeriod = "15s",
+        };
     }
 
     if (composeFile.Services.TryGetValue(composeDashboardServiceName, out Service? dashboardService))
@@ -243,6 +258,17 @@ if (builder.ExecutionContext.IsPublishMode)
     IResourceBuilder<ParameterResource> smtpFromName = builder.AddParameter("smtp-from-name", "aspiready", publishValueAsDefault: true);
     IResourceBuilder<ParameterResource> supportEmail = builder.AddParameter("support-email", string.Empty, publishValueAsDefault: true);
     IResourceBuilder<ParameterResource> supportUrl = builder.AddParameter("support-url", string.Empty, publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupRepository = builder.AddParameter("backup-repository", string.Empty, publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupEncryptionPassword = builder.AddParameter("backup-encryption-password", secret: true);
+    IResourceBuilder<ParameterResource> backupS3AccessKey = builder.AddParameter("backup-s3-access-key", secret: true);
+    IResourceBuilder<ParameterResource> backupS3SecretKey = builder.AddParameter("backup-s3-secret-key", secret: true);
+    IResourceBuilder<ParameterResource> backupS3Region = builder.AddParameter("backup-s3-region", "us-east-1", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupSchedule = builder.AddParameter("backup-schedule", "0 3 * * *", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupCheckSchedule = builder.AddParameter("backup-check-schedule", "0 4 * * 0", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupKeepDaily = builder.AddParameter("backup-keep-daily", "14", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupKeepWeekly = builder.AddParameter("backup-keep-weekly", "8", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupKeepMonthly = builder.AddParameter("backup-keep-monthly", "6", publishValueAsDefault: true);
+    IResourceBuilder<ParameterResource> backupHealthcheckUrl = builder.AddParameter("backup-healthcheck-url", string.Empty, publishValueAsDefault: true);
 
     ReferenceExpression publicUrl = ReferenceExpression.Create($"https://{siteAddress}");
 
@@ -292,6 +318,31 @@ if (builder.ExecutionContext.IsPublishMode)
         .WithExternalHttpEndpoints()
         .WithVolume("caddy-data", "/data")
         .WaitFor(api);
+
+    _ = builder.AddDockerfile(backupServiceName, "..", "backup/Dockerfile")
+        .WithEnvironment("POSTGRES_HOST", postgresServiceName)
+        .WithEnvironment("POSTGRES_PORT", "5432")
+        .WithEnvironment("POSTGRES_USER", "postgres")
+        .WithEnvironment("POSTGRES_PASSWORD", postgres.Resource.PasswordParameter)
+        .WithEnvironment("STORAGE_SERVICE_URL", rustFs.GetEndpoint("s3"))
+        .WithEnvironment("STORAGE_ACCESS_KEY", rustFsAccessKey)
+        .WithEnvironment("STORAGE_SECRET_KEY", rustFsSecretKey)
+        .WithEnvironment("STORAGE_BUCKET", storageBucket)
+        .WithEnvironment("BACKUP_REPOSITORY", backupRepository)
+        .WithEnvironment("BACKUP_ENCRYPTION_PASSWORD", backupEncryptionPassword)
+        .WithEnvironment("BACKUP_S3_ACCESS_KEY", backupS3AccessKey)
+        .WithEnvironment("BACKUP_S3_SECRET_KEY", backupS3SecretKey)
+        .WithEnvironment("BACKUP_S3_REGION", backupS3Region)
+        .WithEnvironment("BACKUP_SCHEDULE", backupSchedule)
+        .WithEnvironment("BACKUP_CHECK_SCHEDULE", backupCheckSchedule)
+        .WithEnvironment("BACKUP_KEEP_DAILY", backupKeepDaily)
+        .WithEnvironment("BACKUP_KEEP_WEEKLY", backupKeepWeekly)
+        .WithEnvironment("BACKUP_KEEP_MONTHLY", backupKeepMonthly)
+        .WithEnvironment("BACKUP_HEALTHCHECK_URL", backupHealthcheckUrl)
+        .WithVolume("backup-state", "/var/lib/backup")
+        .WaitFor(postgres)
+        .WaitFor(rustFs)
+        .WaitForCompletion(bootstrap);
 }
 else
 {

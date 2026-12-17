@@ -1,0 +1,586 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+POSTGRES_HOST="${POSTGRES_HOST:-postgres}"
+POSTGRES_PORT="${POSTGRES_PORT:-5432}"
+POSTGRES_USER="${POSTGRES_USER:-postgres}"
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-}"
+STORAGE_SERVICE_URL="${STORAGE_SERVICE_URL:-http://rustfs:9000}"
+STORAGE_ACCESS_KEY="${STORAGE_ACCESS_KEY:-}"
+STORAGE_SECRET_KEY="${STORAGE_SECRET_KEY:-}"
+STORAGE_BUCKET="${STORAGE_BUCKET:-aspiready}"
+BACKUP_REPOSITORY="${BACKUP_REPOSITORY:-}"
+BACKUP_ENCRYPTION_PASSWORD="${BACKUP_ENCRYPTION_PASSWORD:-}"
+BACKUP_S3_ACCESS_KEY="${BACKUP_S3_ACCESS_KEY:-}"
+BACKUP_S3_SECRET_KEY="${BACKUP_S3_SECRET_KEY:-}"
+BACKUP_S3_REGION="${BACKUP_S3_REGION:-us-east-1}"
+BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
+BACKUP_CHECK_SCHEDULE="${BACKUP_CHECK_SCHEDULE:-0 4 * * 0}"
+BACKUP_KEEP_DAILY="${BACKUP_KEEP_DAILY:-14}"
+BACKUP_KEEP_WEEKLY="${BACKUP_KEEP_WEEKLY:-8}"
+BACKUP_KEEP_MONTHLY="${BACKUP_KEEP_MONTHLY:-6}"
+BACKUP_HEALTHCHECK_URL="${BACKUP_HEALTHCHECK_URL:-}"
+BACKUP_STATE_DIR="${BACKUP_STATE_DIR:-/var/lib/backup}"
+BACKUP_TEMPORARY_DIR="${BACKUP_TEMPORARY_DIR:-/tmp/backup}"
+
+CLEANUP_DIRECTORY_PATH=""
+BACKUP_SUCCEEDED="false"
+
+escape_json_string() {
+  local value="$1"
+  value="${value//\\/\\\\}"
+  value="${value//\"/\\\"}"
+  value="${value//$'\n'/\\n}"
+  value="${value//$'\r'/\\r}"
+  value="${value//$'\t'/\\t}"
+  printf '%s' "$value"
+}
+
+log_event() {
+  local level="$1"
+  local event="$2"
+  local message="$3"
+  local timestamp
+  timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  local payload
+  payload="$(printf '{"timestamp":"%s","level":"%s","event":"%s","message":"%s"}' \
+    "$timestamp" \
+    "$(escape_json_string "$level")" \
+    "$(escape_json_string "$event")" \
+    "$(escape_json_string "$message")")"
+  if [ "$level" = "error" ]; then
+    printf '%s\n' "$payload" >&2
+  else
+    printf '%s\n' "$payload"
+  fi
+}
+
+write_status() {
+  local status="$1"
+  mkdir -p "$BACKUP_STATE_DIR"
+  local temporary_status_file="${BACKUP_STATE_DIR}/status.$$"
+  printf '%s\n' "$status" > "$temporary_status_file"
+  mv "$temporary_status_file" "${BACKUP_STATE_DIR}/status"
+}
+
+acquire_operation_lock() {
+  mkdir -p "$BACKUP_STATE_DIR"
+  exec 9>"${BACKUP_STATE_DIR}/operation.lock"
+  flock 9
+}
+
+cleanup_temporary_directory() {
+  if [ -n "$CLEANUP_DIRECTORY_PATH" ] && [ -e "$CLEANUP_DIRECTORY_PATH" ]; then
+    rm -rf -- "$CLEANUP_DIRECTORY_PATH" || true
+  fi
+}
+
+ping_healthcheck() {
+  local path_suffix="$1"
+  if [ -z "$BACKUP_HEALTHCHECK_URL" ]; then
+    return 0
+  fi
+  local base_url="$BACKUP_HEALTHCHECK_URL"
+  while [[ "$base_url" == */ ]]; do
+    base_url="${base_url%/}"
+  done
+  local target_url="${base_url}${path_suffix}"
+  if ! printf 'url = "%s"\n' "$target_url" | curl --fail --silent --show-error --proto =http,https --max-time 10 --config - >/dev/null 2>&1; then
+    log_event "warn" "backup.healthcheck.failed" "Healthcheck notification request failed"
+  fi
+}
+
+require_non_empty() {
+  local variable_name="$1"
+  local variable_value="$2"
+  if [ -z "$variable_value" ]; then
+    log_event "error" "backup.config.invalid" "Required environment variable ${variable_name} is empty"
+    return 1
+  fi
+}
+
+validate_non_negative_integer() {
+  local variable_name="$1"
+  local variable_value="$2"
+  if [[ ! "$variable_value" =~ ^[0-9]+$ ]]; then
+    log_event "error" "backup.config.invalid" "${variable_name} must be a non-negative integer"
+    return 1
+  fi
+}
+
+validate_healthcheck_url() {
+  if [ -z "$BACKUP_HEALTHCHECK_URL" ]; then
+    return 0
+  fi
+  local url_pattern='^https?://[^[:space:]"\\]+$'
+  if [[ ! "$BACKUP_HEALTHCHECK_URL" =~ $url_pattern ]]; then
+    log_event "error" "backup.config.invalid" "BACKUP_HEALTHCHECK_URL must be an http or https URL without whitespace"
+    return 1
+  fi
+}
+
+validate_cron_schedule() {
+  local variable_name="$1"
+  local variable_value="$2"
+  if [ -z "$variable_value" ] || [[ "$variable_value" == *$'\n'* ]] || [[ "$variable_value" == *$'\r'* ]]; then
+    log_event "error" "backup.daemon.invalid_schedule" "${variable_name} must be a single-line 5-field cron schedule"
+    return 1
+  fi
+  local cron_pattern='^[0-9*,/-]+([[:blank:]]+[0-9*,/-]+){4}$'
+  if [[ ! "$variable_value" =~ $cron_pattern ]]; then
+    log_event "error" "backup.daemon.invalid_schedule" "${variable_name} must be a strict 5-field cron schedule"
+    return 1
+  fi
+  mkdir -p "$BACKUP_TEMPORARY_DIR"
+  local validation_crontab
+  validation_crontab="$(mktemp "${BACKUP_TEMPORARY_DIR}/crontab-check.XXXXXX")"
+  printf '%s /usr/local/bin/aspiready-backup health\n' "$variable_value" > "$validation_crontab"
+  if ! supercronic -test "$validation_crontab" >/dev/null 2>&1; then
+    rm -f -- "$validation_crontab"
+    log_event "error" "backup.daemon.invalid_schedule" "${variable_name} failed cron schedule validation"
+    return 1
+  fi
+  rm -f -- "$validation_crontab"
+}
+
+validate_disabled_has_no_partial_secrets() {
+  if [ -n "$BACKUP_ENCRYPTION_PASSWORD" ] || [ -n "$BACKUP_S3_ACCESS_KEY" ] || [ -n "$BACKUP_S3_SECRET_KEY" ] || [ -n "$BACKUP_HEALTHCHECK_URL" ]; then
+    log_event "error" "backup.config.invalid" "Backup secrets or healthcheck URL are configured while BACKUP_REPOSITORY is empty"
+    return 1
+  fi
+}
+
+validate_repository_only_config() {
+  require_non_empty "BACKUP_REPOSITORY" "$BACKUP_REPOSITORY"
+  require_non_empty "BACKUP_ENCRYPTION_PASSWORD" "$BACKUP_ENCRYPTION_PASSWORD"
+  case "$BACKUP_REPOSITORY" in
+    s3:*)
+      require_non_empty "BACKUP_S3_ACCESS_KEY" "$BACKUP_S3_ACCESS_KEY"
+      require_non_empty "BACKUP_S3_SECRET_KEY" "$BACKUP_S3_SECRET_KEY"
+      ;;
+    *)
+      if [ -n "$BACKUP_S3_ACCESS_KEY" ] || [ -n "$BACKUP_S3_SECRET_KEY" ]; then
+        log_event "error" "backup.config.invalid" "BACKUP_S3_ACCESS_KEY and BACKUP_S3_SECRET_KEY must be empty for non-s3 repositories"
+        return 1
+      fi
+      ;;
+  esac
+  validate_healthcheck_url
+}
+
+validate_enabled_config() {
+  validate_repository_only_config
+  require_non_empty "POSTGRES_PASSWORD" "$POSTGRES_PASSWORD"
+  require_non_empty "STORAGE_ACCESS_KEY" "$STORAGE_ACCESS_KEY"
+  require_non_empty "STORAGE_SECRET_KEY" "$STORAGE_SECRET_KEY"
+  require_non_empty "STORAGE_BUCKET" "$STORAGE_BUCKET"
+  validate_non_negative_integer "BACKUP_KEEP_DAILY" "$BACKUP_KEEP_DAILY"
+  validate_non_negative_integer "BACKUP_KEEP_WEEKLY" "$BACKUP_KEEP_WEEKLY"
+  validate_non_negative_integer "BACKUP_KEEP_MONTHLY" "$BACKUP_KEEP_MONTHLY"
+  local retention_total
+  retention_total=$(( 10#$BACKUP_KEEP_DAILY + 10#$BACKUP_KEEP_WEEKLY + 10#$BACKUP_KEEP_MONTHLY ))
+  if [ "$retention_total" -lt 1 ]; then
+    log_event "error" "backup.config.invalid" "Retention policy must keep at least one snapshot across daily, weekly, and monthly counts"
+    return 1
+  fi
+  validate_cron_schedule "BACKUP_SCHEDULE" "$BACKUP_SCHEDULE"
+  validate_cron_schedule "BACKUP_CHECK_SCHEDULE" "$BACKUP_CHECK_SCHEDULE"
+}
+
+configure_restic_environment() {
+  export RESTIC_REPOSITORY="$BACKUP_REPOSITORY"
+  export RESTIC_PASSWORD="$BACKUP_ENCRYPTION_PASSWORD"
+  export RESTIC_CACHE_DIR="${BACKUP_STATE_DIR}/restic-cache"
+  mkdir -p "$RESTIC_CACHE_DIR"
+  case "$BACKUP_REPOSITORY" in
+    s3:*)
+      export AWS_ACCESS_KEY_ID="$BACKUP_S3_ACCESS_KEY"
+      export AWS_SECRET_ACCESS_KEY="$BACKUP_S3_SECRET_KEY"
+      export AWS_DEFAULT_REGION="$BACKUP_S3_REGION"
+      ;;
+  esac
+}
+
+configure_postgres_and_storage_environment() {
+  export PGPASSWORD="$POSTGRES_PASSWORD"
+  export RCLONE_CONFIG_RUSTFS_TYPE="s3"
+  export RCLONE_CONFIG_RUSTFS_PROVIDER="Other"
+  export RCLONE_CONFIG_RUSTFS_ENDPOINT="$STORAGE_SERVICE_URL"
+  export RCLONE_CONFIG_RUSTFS_ACCESS_KEY_ID="$STORAGE_ACCESS_KEY"
+  export RCLONE_CONFIG_RUSTFS_SECRET_ACCESS_KEY="$STORAGE_SECRET_KEY"
+  export RCLONE_CONFIG_RUSTFS_REGION="us-east-1"
+  export RCLONE_CONFIG_RUSTFS_FORCE_PATH_STYLE="true"
+  export RCLONE_CONFIG_RUSTFS_ENV_AUTH="false"
+}
+
+handle_backup_exit() {
+  local exit_code=$?
+  cleanup_temporary_directory
+  if [ "$BACKUP_SUCCEEDED" != "true" ]; then
+    write_status "failed" || true
+    ping_healthcheck "/fail" || true
+    log_event "error" "backup.failed" "Backup run failed"
+  fi
+  exit "$exit_code"
+}
+
+ensure_restic_repository_initialized() {
+  if ! restic cat config >/dev/null 2>&1; then
+    log_event "info" "backup.repository.initializing" "Initializing restic repository"
+    restic init
+  fi
+}
+
+dump_postgres_cluster() {
+  local staging_directory="$1"
+  pg_dumpall \
+    --host "$POSTGRES_HOST" \
+    --port "$POSTGRES_PORT" \
+    --username "$POSTGRES_USER" \
+    --globals-only \
+    > "${staging_directory}/postgres/globals.sql"
+
+  local database_list
+  database_list="$(psql \
+    --host "$POSTGRES_HOST" \
+    --port "$POSTGRES_PORT" \
+    --username "$POSTGRES_USER" \
+    --dbname postgres \
+    --tuples-only \
+    --no-align \
+    --command "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres' ORDER BY datname")"
+
+  local databases_manifest="${staging_directory}/postgres/databases.list"
+  : > "$databases_manifest"
+  local database_count=0
+  local database_name
+  while IFS= read -r database_name; do
+    if [ -z "$database_name" ]; then
+      continue
+    fi
+    pg_dump \
+      --host "$POSTGRES_HOST" \
+      --port "$POSTGRES_PORT" \
+      --username "$POSTGRES_USER" \
+      --format=custom \
+      --compress=0 \
+      --file="${staging_directory}/postgres/databases/${database_name}.dump" \
+      "$database_name"
+    printf '%s\n' "$database_name" >> "$databases_manifest"
+    database_count=$(( database_count + 1 ))
+  done <<< "$database_list"
+
+  if [ "$database_count" -lt 1 ]; then
+    log_event "error" "backup.postgres.no_databases" "No non-template user databases found to back up"
+    return 1
+  fi
+}
+
+run_daemon() {
+  if [ -z "$BACKUP_REPOSITORY" ]; then
+    validate_disabled_has_no_partial_secrets
+    write_status "disabled"
+    log_event "info" "backup.disabled" "Backup repository is not configured; sleeping in disabled mode"
+    local sleep_process_id=""
+    trap 'if [ -n "$sleep_process_id" ]; then kill "$sleep_process_id" 2>/dev/null || true; fi; exit 0' TERM INT
+    while true; do
+      sleep 3600 &
+      sleep_process_id=$!
+      wait "$sleep_process_id" || true
+    done
+  fi
+
+  validate_enabled_config
+  mkdir -p "$BACKUP_STATE_DIR"
+  local crontab_file="${BACKUP_STATE_DIR}/crontab"
+  printf '%s /usr/local/bin/aspiready-backup backup\n%s /usr/local/bin/aspiready-backup check\n' \
+    "$BACKUP_SCHEDULE" \
+    "$BACKUP_CHECK_SCHEDULE" \
+    > "$crontab_file"
+
+  if ! supercronic -test "$crontab_file"; then
+    log_event "error" "backup.daemon.invalid_schedule" "Cron schedule validation failed"
+    return 1
+  fi
+
+  local existing_status=""
+  if [ -f "${BACKUP_STATE_DIR}/status" ]; then
+    existing_status="$(tr -d '[:space:]' < "${BACKUP_STATE_DIR}/status")"
+  fi
+  if [ "$existing_status" != "ok" ] && [ "$existing_status" != "failed" ]; then
+    write_status "idle"
+  fi
+
+  log_event "info" "backup.daemon.started" "Starting backup scheduler daemon"
+  exec supercronic "$crontab_file"
+}
+
+run_backup() {
+  validate_enabled_config
+  acquire_operation_lock
+  configure_restic_environment
+  configure_postgres_and_storage_environment
+  ping_healthcheck "/start"
+  log_event "info" "backup.started" "Starting backup run"
+
+  local staging_directory="${BACKUP_TEMPORARY_DIR}/staging"
+  CLEANUP_DIRECTORY_PATH="$staging_directory"
+  BACKUP_SUCCEEDED="false"
+  trap 'handle_backup_exit' EXIT
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
+
+  mkdir -p "$BACKUP_TEMPORARY_DIR"
+  rm -rf -- "$staging_directory"
+  mkdir -p "$staging_directory" "${staging_directory}/postgres/databases" "${staging_directory}/rustfs"
+  chmod 0700 "$staging_directory"
+
+  ensure_restic_repository_initialized
+  dump_postgres_cluster "$staging_directory"
+  rclone copy --quiet "rustfs:${STORAGE_BUCKET}" "${staging_directory}/rustfs"
+  restic backup --tag aspiready --host aspiready "$staging_directory"
+  restic forget \
+    --tag aspiready \
+    --group-by host,tags \
+    --keep-daily "$BACKUP_KEEP_DAILY" \
+    --keep-weekly "$BACKUP_KEEP_WEEKLY" \
+    --keep-monthly "$BACKUP_KEEP_MONTHLY" \
+    --prune
+
+  write_status "ok"
+  BACKUP_SUCCEEDED="true"
+  ping_healthcheck ""
+  log_event "info" "backup.succeeded" "Backup and retention completed successfully"
+}
+
+run_check() {
+  validate_repository_only_config
+  acquire_operation_lock
+  configure_restic_environment
+  log_event "info" "backup.check.started" "Starting repository integrity check"
+
+  if restic check; then
+    write_status "ok"
+    log_event "info" "backup.check.succeeded" "Repository integrity check passed"
+  else
+    write_status "failed"
+    ping_healthcheck "/fail"
+    log_event "error" "backup.check.failed" "Repository integrity check failed"
+    return 1
+  fi
+}
+
+run_snapshots() {
+  validate_repository_only_config
+  configure_restic_environment
+  restic snapshots --tag aspiready
+}
+
+locate_restored_staging_root() {
+  local restore_directory="$1"
+  local manifest_path=""
+  local candidate_path
+  while IFS= read -r candidate_path; do
+    if [ -n "$candidate_path" ]; then
+      manifest_path="$candidate_path"
+      break
+    fi
+  done < <(find "$restore_directory" -type f -path '*/postgres/databases.list')
+
+  if [ -z "$manifest_path" ]; then
+    return 1
+  fi
+  dirname "$(dirname "$manifest_path")"
+}
+
+generate_dollar_quote_tag() {
+  local target_file="$1"
+  local attempt=0
+  local random_hex
+  local candidate_tag
+  while [ "$attempt" -lt 32 ]; do
+    attempt=$(( attempt + 1 ))
+    if [ -r /proc/sys/kernel/random/uuid ]; then
+      random_hex="$(tr -dc '0-9a-f' < /proc/sys/kernel/random/uuid)"
+    else
+      random_hex="$(head -c 12 /dev/urandom | od -An -tx1 | tr -dc '0-9a-f')"
+    fi
+    candidate_tag="\$aspiready_restore_${random_hex}\$"
+    if [ -n "$random_hex" ] && ! grep -Fq -- "$candidate_tag" "$target_file"; then
+      printf '%s' "$candidate_tag"
+      return 0
+    fi
+  done
+  log_event "error" "backup.restore.tag_generation_failed" "Failed to generate a unique dollar-quote tag for globals.sql"
+  return 1
+}
+
+restore_postgres_cluster() {
+  local restored_root="$1"
+  local globals_file="${restored_root}/postgres/globals.sql"
+  local databases_manifest="${restored_root}/postgres/databases.list"
+
+  if [ ! -f "$globals_file" ]; then
+    log_event "error" "backup.restore.missing_globals" "Restored snapshot is missing postgres/globals.sql"
+    return 1
+  fi
+
+  local dollar_quote_tag
+  dollar_quote_tag="$(generate_dollar_quote_tag "$globals_file")"
+  sed -E "s/^CREATE ROLE (.+);$/DO ${dollar_quote_tag} BEGIN CREATE ROLE \\1; EXCEPTION WHEN duplicate_object THEN NULL; END ${dollar_quote_tag};/" "$globals_file" \
+    | psql \
+      --quiet \
+      --host "$POSTGRES_HOST" \
+      --port "$POSTGRES_PORT" \
+      --username "$POSTGRES_USER" \
+      --dbname postgres \
+      --set ON_ERROR_STOP=1
+
+  local database_count=0
+  local database_name
+  while IFS= read -r database_name || [ -n "$database_name" ]; do
+    if [ -z "$database_name" ]; then
+      continue
+    fi
+    if [[ "$database_name" == */* || "$database_name" == *..* || "$database_name" == "." ]]; then
+      log_event "error" "backup.restore.invalid_database_name" "Restored snapshot contains an invalid database name"
+      return 1
+    fi
+    local dump_file="${restored_root}/postgres/databases/${database_name}.dump"
+    if [ ! -f "$dump_file" ]; then
+      log_event "error" "backup.restore.missing_dump" "Restored snapshot is missing a database dump file"
+      return 1
+    fi
+    psql \
+      --quiet \
+      --host "$POSTGRES_HOST" \
+      --port "$POSTGRES_PORT" \
+      --username "$POSTGRES_USER" \
+      --dbname postgres \
+      --set ON_ERROR_STOP=1 \
+      --set "database=${database_name}" \
+      <<'SQL'
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :'database' AND pid <> pg_backend_pid();
+DROP DATABASE IF EXISTS :"database" WITH (FORCE);
+SQL
+    pg_restore \
+      --host "$POSTGRES_HOST" \
+      --port "$POSTGRES_PORT" \
+      --username "$POSTGRES_USER" \
+      --dbname=postgres \
+      --create \
+      --exit-on-error \
+      "$dump_file"
+    database_count=$(( database_count + 1 ))
+  done < "$databases_manifest"
+
+  if [ "$database_count" -lt 1 ]; then
+    log_event "error" "backup.restore.no_databases" "Restored snapshot contains no databases in databases.list"
+    return 1
+  fi
+}
+
+run_restore() {
+  if [ "$#" -ne 2 ] || [ -z "$1" ] || [ "$2" != "--confirm-destructive" ]; then
+    log_event "error" "backup.restore.invalid_arguments" "Usage: aspiready-backup restore <snapshot-id> --confirm-destructive"
+    exit 2
+  fi
+  local snapshot_id="$1"
+  local snapshot_pattern='^[A-Za-z0-9][A-Za-z0-9._-]*$'
+  if [[ ! "$snapshot_id" =~ $snapshot_pattern ]]; then
+    log_event "error" "backup.restore.invalid_snapshot_id" "Snapshot identifier contains invalid characters"
+    exit 2
+  fi
+
+  validate_enabled_config
+  acquire_operation_lock
+  configure_restic_environment
+  configure_postgres_and_storage_environment
+  log_event "info" "backup.restore.started" "Starting destructive restore"
+
+  local restore_directory="${BACKUP_TEMPORARY_DIR}/restore"
+  CLEANUP_DIRECTORY_PATH="$restore_directory"
+  trap 'cleanup_temporary_directory' EXIT
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
+
+  mkdir -p "$BACKUP_TEMPORARY_DIR"
+  rm -rf -- "$restore_directory"
+  mkdir -p "$restore_directory"
+  chmod 0700 "$restore_directory"
+
+  restic restore --tag aspiready --target "$restore_directory" -- "$snapshot_id"
+
+  local restored_root
+  if ! restored_root="$(locate_restored_staging_root "$restore_directory")"; then
+    log_event "error" "backup.restore.missing_manifest" "Restored snapshot does not contain postgres/databases.list"
+    return 1
+  fi
+
+  restore_postgres_cluster "$restored_root"
+
+  local restored_rustfs_directory="${restored_root}/rustfs"
+  if [ ! -d "$restored_rustfs_directory" ]; then
+    log_event "error" "backup.restore.missing_storage" "Restored snapshot is missing rustfs directory"
+    return 1
+  fi
+  rclone mkdir --quiet "rustfs:${STORAGE_BUCKET}"
+  rclone sync --quiet "$restored_rustfs_directory" "rustfs:${STORAGE_BUCKET}"
+
+  log_event "info" "backup.restore.succeeded" "Restore completed successfully"
+}
+
+run_health() {
+  local status_file="${BACKUP_STATE_DIR}/status"
+  if [ ! -f "$status_file" ]; then
+    return 1
+  fi
+  local current_status
+  current_status="$(tr -d '[:space:]' < "$status_file")"
+  case "$current_status" in
+    disabled|idle|ok)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+main() {
+  if [ "$#" -lt 1 ]; then
+    log_event "error" "backup.command.missing" "Usage: aspiready-backup <daemon|backup|backup-now|check|snapshots|restore|health>"
+    exit 2
+  fi
+
+  local command="$1"
+  shift
+
+  case "$command" in
+    daemon)
+      run_daemon "$@"
+      ;;
+    backup|backup-now)
+      run_backup "$@"
+      ;;
+    check)
+      run_check "$@"
+      ;;
+    snapshots)
+      run_snapshots "$@"
+      ;;
+    restore)
+      run_restore "$@"
+      ;;
+    health)
+      run_health "$@"
+      ;;
+    *)
+      log_event "error" "backup.command.unknown" "Unknown command"
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"
