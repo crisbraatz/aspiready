@@ -6,7 +6,7 @@ These settings apply to [crisbraatz/aspiready](https://github.com/crisbraatz/asp
 
 Use a branch and a pull request. The sole maintainer can merge without a second reviewer. The active branch ruleset blocks deletion and force pushes and requires CI. GitHub deletes merged branches automatically.
 
-The `verify` job checks the results of the plan, backend, frontend, contract, proxy and security jobs. Integration tests and browser tests may be skipped only when the plan explicitly omits them. A failed or cancelled job blocks verification. Keep the required check name stable when changing CI.
+The `verify` job checks the results of the plan, backend, frontend, contract, proxy, backup and security jobs. Integration tests and browser tests may be skipped only when the plan explicitly omits them. A failed or cancelled job blocks verification. Keep the required check name stable when changing CI.
 
 ## Security and delivery
 

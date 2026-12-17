@@ -74,6 +74,10 @@ jobs:
         run: |
           docker build --file src/proxy/Dockerfile --tag "ghcr.io/$IMAGE_OWNER/aspiready-proxy:$IMAGE_TAG" src
           docker push "ghcr.io/$IMAGE_OWNER/aspiready-proxy:$IMAGE_TAG"
+      - name: Build and push the backup image
+        run: |
+          docker build --file src/backup/Dockerfile --tag "ghcr.io/$IMAGE_OWNER/aspiready-backup:$IMAGE_TAG" src
+          docker push "ghcr.io/$IMAGE_OWNER/aspiready-backup:$IMAGE_TAG"
       - name: Publish the Docker Compose file
         run: aspire publish --non-interactive --output-path aspire-output
       - name: Upload the Compose file (actions/upload-artifact v7.0.2)

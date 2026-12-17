@@ -569,7 +569,11 @@ test('parseArgs parses options strictly and rejects unknown or incomplete option
 
 test('mjs scripts contain zero code comments', () => {
   const commentPattern = new RegExp('(?:^|\\s)(?:' + '/' + '/|' + '/' + '\\*)', 'm');
-  for (const file of ['scripts/test-tiers.mjs', 'scripts/test-tiers.test.mjs']) {
+  for (const file of [
+    'scripts/test-tiers.mjs',
+    'scripts/test-tiers.test.mjs',
+    'scripts/verify-backup.mjs',
+  ]) {
     const content = readFileSync(resolve(repositoryRoot, file), 'utf8');
     assert.equal(commentPattern.test(content), false, `Found comment in ${file}`);
   }

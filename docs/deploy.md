@@ -11,11 +11,12 @@ handles credentials.
 2. When `ci` succeeds, the `deploy` workflow starts for the same commit.
 3. The `publish` job logs in to `ghcr.io` with the workflow token and builds the images:
    `dotnet publish /t:PublishContainer` for the API and the worker, and `docker build` plus `docker push` for
-   the proxy (Caddy with the Angular builds). The images are `ghcr.io/<owner>/aspiready-api`,
-   `aspiready-worker` and `aspiready-proxy`, tagged with the full commit SHA. It then runs `aspire publish`
-   to generate `docker-compose.yaml`, which takes the image references from the `API_IMAGE`,
-   `WORKER_IMAGE`, `BOOTSTRAP_IMAGE` and `PROXY_IMAGE` variables, and stores it as a workflow artifact.
-   `bootstrap` is the worker image started with the `bootstrap` argument, so no extra image is built.
+   the proxy (Caddy with the Angular builds) and the backup service. The four images are
+   `ghcr.io/<owner>/aspiready-api`, `aspiready-worker`, `aspiready-proxy` and `aspiready-backup`, tagged with
+   the full commit SHA. It then runs `aspire publish` to generate `docker-compose.yaml`, which takes the image
+   references from the `API_IMAGE`, `WORKER_IMAGE`, `BOOTSTRAP_IMAGE`, `PROXY_IMAGE` and `BACKUP_IMAGE`
+   variables, and stores it as a workflow artifact. `bootstrap` is the worker image started with the `bootstrap`
+   argument, so no extra image is built.
 4. If the repository variable `STAGING_ENABLED` is `true`, the `deploy staging` job runs first.
 5. The `deploy production` job runs after staging succeeded or was skipped. It waits for the approval
    rules of the `production` Environment.
@@ -25,8 +26,9 @@ handles credentials.
    answer over HTTPS.
 
 The stack on the server is: PostgreSQL, RabbitMQ, Valkey, RustFS, the Aspire Dashboard
-(`mcr.microsoft.com/aspire/dashboard:17.0.0`), the `bootstrap` step, the API, the worker and the proxy
-(Caddy with the Angular builds). Only the proxy publishes ports 80 and 443.
+(`mcr.microsoft.com/aspire/dashboard:17.0.0`), the `bootstrap` step, the API, the worker, the proxy
+(Caddy with the Angular builds) and the `backup` service (non-root, no exposed ports, no Docker socket).
+Only the proxy publishes ports 80 and 443.
 
 `bootstrap` runs to completion on every deploy that changes its image (every new commit), after PostgreSQL and RabbitMQ report healthy and before the
 API and the worker start (`docker compose up` waits for it to exit successfully). It creates the platform
@@ -70,7 +72,7 @@ You need a Linux VPS per environment, a domain, and a GitHub repository with Act
    docker login ghcr.io -u <github-user>
    ```
 
-   Alternatively, make the three packages public after the first publish (the repository is public) and skip
+   Alternatively, make the four packages public after the first publish (the repository is public) and skip
    the login.
 
 ## 2. Credentials and secrets
@@ -95,6 +97,9 @@ Environment secrets:
 | `DASHBOARD_OTLP_API_KEY` | API key for telemetry sent to the dashboard |
 | `BOOTSTRAP_INSTALLER_EMAIL` | E-mail address that receives the installer invitation (personal data, so a secret) |
 | `SMTP_PASSWORD` | Password of the SMTP account; leave it empty (but still create the secret) when the server needs no login |
+| `BACKUP_ENCRYPTION_PASSWORD` | Passphrase for client-side `restic` encryption. Required in `production` and whenever `BACKUP_REPOSITORY` is set; leave empty when `BACKUP_REPOSITORY` is empty. Keep a copy outside the VPS and outside the backup bucket |
+| `BACKUP_S3_ACCESS_KEY` | Access key for the off-host backup bucket. Required when `BACKUP_REPOSITORY` starts with `s3:`; leave empty when `BACKUP_REPOSITORY` is empty |
+| `BACKUP_S3_SECRET_KEY` | Secret key for the off-host backup bucket. Required when `BACKUP_REPOSITORY` starts with `s3:`; leave empty when `BACKUP_REPOSITORY` is empty |
 
 Environment variables:
 
@@ -117,19 +122,30 @@ Environment variables:
 | `SMTP_FROM_NAME` | Sender name. Default `aspiready` |
 | `SUPPORT_EMAIL` | Optional. Support e-mail address shown on the account recovery screen. Empty is allowed |
 | `SUPPORT_URL` | Optional. Absolute `http` or `https` address of a support page shown on the account recovery screen. Empty is allowed |
+| `BACKUP_REPOSITORY` | Off-host `restic` repository URL (for example `s3:https://<endpoint>/<bucket>`). Required in `production`; optional in `staging` (empty keeps `backup` healthy and idle/disabled). Partial backup settings fail the deploy in every environment |
+| `BACKUP_S3_REGION` | Region sent to the backup S3 endpoint. Default `us-east-1` |
+| `BACKUP_SCHEDULE` | Cron schedule (UTC) for automated backups. Default `0 3 * * *` |
+| `BACKUP_CHECK_SCHEDULE` | Cron schedule (UTC) for repository integrity checks (`restic check`). Default `0 4 * * 0` |
+| `BACKUP_KEEP_DAILY` | Daily snapshots retained (non-negative integer). Default `14` |
+| `BACKUP_KEEP_WEEKLY` | Weekly snapshots retained (non-negative integer). Default `8` |
+| `BACKUP_KEEP_MONTHLY` | Monthly snapshots retained (non-negative integer). Default `6`. At least one of daily, weekly or monthly must be greater than zero |
+| `BACKUP_HEALTHCHECK_URL` | Optional. Absolute `http://` or `https://` dead-man's-switch URL without whitespace. Default empty |
 
 The deploy job writes these names into `.env` (`BOOTSTRAP_INSTALLER_EMAIL` as `INSTALLER_EMAIL` and
 `BOOTSTRAP_INSTALLER_LANGUAGE` as `INSTALLER_LANGUAGE`, the others with the same name) and stops with
-an error when a required value is empty or an enumerated value is not one of the allowed ones. The compose file maps
-them to the .NET configuration keys read by the `bootstrap`, `worker` and `api` services:
+an error when a required value is empty, backup configuration is partial, or an enumerated value is not one of
+the allowed ones. The compose file maps them to the .NET configuration keys read by the `bootstrap`, `worker`
+and `api` services, and to the environment variables read by the `backup` service:
 
-| `.env` name | Configuration key | Service |
+| `.env` name | Configuration key / container variable | Service |
 |---|---|---|
 | `INSTALLER_EMAIL` | `Bootstrap__InstallerEmail` | bootstrap |
 | `INSTALLER_LANGUAGE` | `Bootstrap__InstallerLanguage` | bootstrap |
 | `LOCALIZATION_MODE`, `LOCALIZATION_LANGUAGE` | `Localization__Mode`, `Localization__Language` | api, bootstrap, worker |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE_SOCKET_OPTIONS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | `Smtp__Host`, `Smtp__Port`, `Smtp__SecureSocketOptions`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | bootstrap, worker |
 | `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET` | `Storage__AccessKey`, `Storage__SecretKey`, `Storage__Bucket` (and `Storage__ServiceUrl`, fixed to the `rustfs` service) | api, bootstrap, worker |
+| `POSTGRES_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, `STORAGE_BUCKET` | `POSTGRES_PASSWORD`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_BUCKET` (plus fixed `POSTGRES_HOST=postgres`, `POSTGRES_PORT=5432`, `POSTGRES_USER=postgres` and `STORAGE_SERVICE_URL` for `rustfs`) | backup |
+| `BACKUP_REPOSITORY`, `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`, `BACKUP_S3_REGION`, `BACKUP_SCHEDULE`, `BACKUP_CHECK_SCHEDULE`, `BACKUP_KEEP_DAILY`, `BACKUP_KEEP_WEEKLY`, `BACKUP_KEEP_MONTHLY`, `BACKUP_HEALTHCHECK_URL` | Same environment variable names | backup |
 | `ORGANIZATIONS_ALLOW_MULTIPLE` | `Organizations__AllowMultiple` | api, bootstrap, worker |
 | `SITE_ADDRESS` | `Site__PublicUrl` (`https://<site address>`), `Passkeys__ServerDomain` | bootstrap, worker, api |
 | `SUPPORT_EMAIL`, `SUPPORT_URL` | `Support__Email`, `Support__Url` | api, worker |
@@ -168,9 +184,8 @@ If you want approval only when staging is on, use one of these options.
 1. Settings, Actions, General: allow GitHub Actions, and keep the default workflow permissions read-only;
    the workflows request the permissions they need.
 2. Protect `main` (Settings, Branches, add a branch protection rule or ruleset): require a pull request and
-   require these status checks before merging: `backend`, `contract drift`, `frontend`,
-   `e2e`, `proxy (local)`, `proxy (staging)`, `proxy (production)`,
-   `osv-scanner v2.7.1 / osv-scan` and `gitleaks`.
+   require the `verify` status check before merging (which gates on all planned CI jobs: `backend`, `contract drift`,
+   `frontend`, `e2e`, `proxy`, `backup`, `osv-scanner`, and `gitleaks`).
 3. Optional: add a CODEOWNERS entry for `.github/workflows/` so workflow changes need your approval.
 4. Enable Dependabot alerts. `.github/dependabot.yml` already schedules weekly updates for GitHub Actions,
    NuGet and npm.
@@ -290,7 +305,7 @@ public: the API reads the object and serves it only to members of the organizati
   logo upload answers `503 storage.unavailable`, and an organization can still be configured without a logo.
 - Replaced and removed logos are deleted by the worker (queue `object-storage-cleanup`); a failed deletion is
   retried. Objects of an organization whose database you removed by hand stay in the bucket.
-- Back up the `rustfs-data` volume together with PostgreSQL (section 5).
+- The `backup` service backs up the private RustFS bucket over S3 together with PostgreSQL (section 5).
 
 The first start of the proxy requests certificates; the final workflow step retries for about two minutes.
 If it fails, check `docker compose logs proxy` for ACME errors (DNS, ports 80 and 443, or rate limits).
@@ -496,44 +511,155 @@ Requirements and risks:
 
 ## 5. Backups
 
-Automated backup routines are a next step. Until they arrive, take backups manually on the VPS from the
-deployment directory, and copy them off the host to storage you choose, with a retention you set per
-environment (for example daily for 14 days and weekly for 8 weeks in production).
+The Compose stack runs a dedicated `backup` service built on `postgres:19.0-alpine` with `restic 0.20.0`,
+`rclone 1.76.1` and `supercronic v0.2.52`. It runs as a non-root user (`UID/GID 10001`), mounts no Docker
+socket, exposes no host ports, and stores its cache and health status in the `backup-state` named volume.
 
-PostgreSQL holds the platform database and, as organizations are added, one database per organization.
-Dump each database in custom format, plus the cluster-wide roles and grants:
+### How automated backups work
+
+Each scheduled or on-demand backup acquires an exclusive file lock (`flock`) so runs never overlap, initializes
+the `restic` repository automatically on first use, and captures all persistent state with zero downtime:
+
+- **PostgreSQL cluster globals**: `pg_dumpall --globals-only`.
+- **Every application database**: discovers every non-template user database automatically (`platform` and every
+  `org_*` database) and dumps each one with `pg_dump --format=custom --compress=0` so `restic` deduplicates
+  blocks across snapshots.
+- **Private RustFS bucket**: copies `STORAGE_BUCKET` over the internal S3 API with `rclone`, without stopping
+  RustFS.
+
+The staged files are uploaded as a single client-side encrypted `restic` snapshot (`--tag aspiready --host aspiready`),
+and older snapshots are pruned with `restic forget --prune` using the configured daily, weekly and monthly
+retention counts (default `14` daily, `8` weekly, `6` monthly). By default, `supercronic` runs backups at
+`0 3 * * *` (03:00 UTC daily) and runs `restic check` at `0 4 * * 0` (04:00 UTC every Sunday).
+
+Keep `BACKUP_ENCRYPTION_PASSWORD` outside the VPS and outside the backup bucket (for example in a password
+manager). Without it, no snapshot can be decrypted.
+
+### Per-environment configuration
+
+Configure the backup secrets and variables in each GitHub Environment (section 2):
+
+- **Production (required)**: provision a dedicated off-host S3-compatible bucket and set `BACKUP_REPOSITORY`,
+  `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_ACCESS_KEY` and `BACKUP_S3_SECRET_KEY`. Examples of `BACKUP_REPOSITORY`:
+  - Cloudflare R2: `s3:https://<account-id>.r2.cloudflarestorage.com/<bucket>` (keep `BACKUP_S3_REGION=us-east-1`
+    or set `auto`)
+  - AWS S3: `s3:https://s3.<region>.amazonaws.com/<bucket>` (set `BACKUP_S3_REGION=<region>`)
+  - Backblaze B2: `s3:https://s3.<region>.backblazeb2.com/<bucket>` (set `BACKUP_S3_REGION=<region>`)
+- **Staging (optional)**:
+  - *Disabled*: leave `BACKUP_REPOSITORY`, `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_ACCESS_KEY` and
+    `BACKUP_S3_SECRET_KEY` empty. The `backup` container enters a healthy idle state and logs once that backups
+    are disabled.
+  - *Enabled with shorter retention*: point `BACKUP_REPOSITORY` at a separate staging bucket with its own
+    password and credentials, and override retention — for example `BACKUP_KEEP_DAILY=3`,
+    `BACKUP_KEEP_WEEKLY=0` and `BACKUP_KEEP_MONTHLY=0`.
+
+Partial configuration (such as setting backup secrets while `BACKUP_REPOSITORY` is empty, or configuring an
+`s3:` repository without both S3 keys) fails the deploy before SSH in every environment.
+
+### Monitoring and failure alerts
+
+- **Container healthcheck**: `docker compose ps` reports `backup` as `healthy` while disabled, idle, or after a
+  successful backup or integrity check, and switches to `unhealthy` if the latest backup or `restic check` fails.
+- **Structured logs**: run `docker compose logs backup` to read JSON log events (secrets and personal data are
+  never logged).
+- **Dead-man's-switch alerts**: set `BACKUP_HEALTHCHECK_URL` to a check URL from a service such as
+  Healthchecks.io or Uptime Kuma. Each backup pings `<url>/start` when it begins, `<url>` when it succeeds, and
+  `<url>/fail` if a backup or scheduled integrity check fails — alerting you both on explicit errors and when
+  scheduled runs stop arriving.
+
+### On-demand operator commands
+
+Run these from the deployment directory on the VPS:
 
 ```bash
-backup_dir="backup-$(date +%Y%m%d-%H%M%S)"
-mkdir "$backup_dir"
-databases="$(docker compose exec -T postgres psql -U postgres -Atc "select datname from pg_database where not datistemplate and datname <> 'postgres'")"
-for database in $databases; do
-  docker compose exec -T postgres pg_dump -U postgres -Fc "$database" > "$backup_dir/$database.dump"
-done
-docker compose exec -T postgres pg_dumpall -U postgres --globals-only > "$backup_dir/globals.sql"
+# Run a backup and retention prune immediately
+docker compose exec backup aspiready-backup backup-now
+
+# List retained snapshots
+docker compose exec backup aspiready-backup snapshots
+
+# Run a repository integrity check
+docker compose exec backup aspiready-backup check
 ```
 
-RustFS stores objects in the `rustfs-data` volume. Stop the service for a consistent copy, archive the
-volume, and start it again (find the exact volume name with `docker volume ls`; Compose prefixes it with the
-project name, which is the deployment directory name):
+### Restore runbook
 
-```bash
-docker compose stop rustfs
-docker run --rm -v <project>_rustfs-data:/data:ro -v "$PWD/$backup_dir:/backup" docker.io/library/alpine tar czf /backup/rustfs-data.tgz -C /data .
-docker compose start rustfs
-```
+Restoring is destructive: it terminates active PostgreSQL sessions, drops and recreates every database recorded
+in the snapshot, and synchronizes `STORAGE_BUCKET` in RustFS to match the snapshot (`rclone sync`). The
+`restore` command requires `--confirm-destructive` and refuses to run without it.
 
-Optionally archive the `caddy-data` volume the same way, to keep issued certificates and avoid re-issuing
-them after a restore.
+#### Restore in place on an existing VPS
 
-Restore a database into an empty or existing PostgreSQL instance:
+From the deployment directory:
 
-```bash
-docker compose exec -T postgres pg_restore -U postgres --clean --if-exists --create -d postgres < "$backup_dir/<database>.dump"
-```
+1. List snapshots and note the target snapshot ID (or use `latest`):
 
-Restore RustFS by stopping the service, extracting the archive into the volume and starting it again. Test a
-restore on a scratch host before you rely on a backup.
+   ```bash
+   docker compose exec backup aspiready-backup snapshots
+   ```
+
+2. Stop `api` and `worker` so nothing writes to PostgreSQL or RustFS during the restore (`postgres`, `rustfs`
+   and `backup` stay up):
+
+   ```bash
+   docker compose stop api worker
+   ```
+
+3. Restore `latest` (or replace `latest` with a specific snapshot ID):
+
+   ```bash
+   docker compose exec backup aspiready-backup restore latest --confirm-destructive
+   ```
+
+4. Start `api` and `worker` again:
+
+   ```bash
+   docker compose start api worker
+   ```
+
+5. Check `docker compose ps` and verify that the site loads with the restored organizations, data and logos.
+
+#### Restore onto a brand-new VPS
+
+1. Prepare the VPS and deployment directory (section 1) with `docker-compose.yaml` and `.env` containing the
+   same `BACKUP_REPOSITORY`, `BACKUP_ENCRYPTION_PASSWORD`, S3 credentials, `POSTGRES_PASSWORD`,
+   `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` and `STORAGE_BUCKET`.
+2. Pull the images and start only `postgres` and `rustfs` until both are healthy:
+
+   ```bash
+   docker compose pull
+   docker compose up -d --wait postgres rustfs
+   ```
+
+3. Run a one-off restore container with `--no-deps` so `bootstrap` does not run before the restore:
+
+   ```bash
+   docker compose run --rm --no-deps backup restore latest --confirm-destructive
+   ```
+
+4. Start the full stack:
+
+   ```bash
+   docker compose up -d --remove-orphans
+   ```
+
+   `bootstrap` runs against the restored databases, confirms migrations are up to date, and skips the installer
+   invitation because the installer account already exists.
+
+Test a full restore onto a scratch host before relying on backups for recovery.
+
+### Residual risks and optional volumes
+
+- **Compromised VPS and pruning permissions**: because `restic forget --prune` deletes obsolete pack files using
+  the configured S3 credentials, a compromised host could attempt to delete backup data. Use a dedicated,
+  least-privilege S3 credential scoped only to the backup bucket, and enable provider-side bucket versioning or
+  Object Lock so deleted or overwritten pack files remain recoverable at the storage provider.
+- **TOTP secrets inside database backups**: as noted in Account recovery, the `platform` database holds both
+  encrypted TOTP secrets and the Data Protection key ring. Client-side `restic` encryption protects snapshots in
+  transit and at rest in the bucket, so treat `BACKUP_ENCRYPTION_PASSWORD` with the same care as root secrets.
+- **`caddy-data` volume**: automated backups cover PostgreSQL and RustFS only. Archiving the `caddy-data` volume
+  remains optional if you want to keep issued ACME certificates across a VPS rebuild; otherwise Caddy requests
+  fresh certificates automatically once DNS points to the host.
 
 ## 6. Rollback
 

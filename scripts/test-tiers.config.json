@@ -324,6 +324,7 @@
     ".github/e2e/**",
     ".github/workflows/**",
     "src/proxy/**",
+    "src/backup/**",
     "scripts/test-tiers*",
     ".gitignore",
     ".gitattributes",

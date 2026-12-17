@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "tailorVersion": "v1.0.0",
+  "tailorVersion": "v2.0.0",
   "initialized": true,
   "initializedBy": "tailor-new-project",
   "profile": "professional",
+  "readmeAudience": "developer",
   "saveMode": "branch",
   "platforms": [
     "web",
@@ -32,6 +33,22 @@
       "releasePermissions": true
     }
   },
+  "brand": {
+    "slug": "aspiready",
+    "source": "existing",
+    "themeModes": "light-dark",
+    "logo": {
+      "single": null,
+      "light": "brand/aspiready-logo-light.svg",
+      "dark": "brand/aspiready-logo-dark.svg"
+    },
+    "icon": {
+      "single": null,
+      "light": "brand/aspiready-icon-light.svg",
+      "dark": "brand/aspiready-icon-dark.svg"
+    },
+    "openGraph": "brand/aspiready.png"
+  },
   "exemplar": ".tailor/exemplar.md",
   "pending": {
     "warningsBaseline": null,
@@ -39,6 +56,6 @@
   },
   "lastCommand": {
     "name": "tailor-add-feature",
-    "finishedAt": "2026-12-17T02:51:00Z"
+    "finishedAt": "2026-12-17T15:46:00Z"
   }
 }
