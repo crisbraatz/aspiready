@@ -1,10 +1,14 @@
-name: Template release
+name: release
 
 on:
   workflow_call:
 
 permissions:
   contents: read
+
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -20,34 +24,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the version, main ancestry and changelog
-        shell: bash
+      - name: Check the stable version and published history
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          version='(0|[1-9][0-9]*)'
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v$version\.$version\.$version$ ]]; then
-            echo "Expected a stable tag such as v1.2.3" >&2
-            exit 1
-          fi
-          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$(git rev-parse HEAD)"
-          git merge-base --is-ancestor HEAD refs/remotes/origin/main
-          awk -v version="${GITHUB_REF_NAME#v}" '
-            /^## / {
-              active = ($2 == "[" version "]" || $2 == version)
-              if (active) matches++
-              next
-            }
-            active {
-              print
-              if ($0 ~ /[^[:space:]]/ && $0 !~ /^#/) content = 1
-            }
-            END {
-              if (matches != 1 || !content) {
-                print "Expected one nonempty changelog section for " version > "/dev/stderr"
-                exit 1
-              }
-            }
-          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          python3 -B .github/test_release.py
+          python3 -B .github/check_release.py
       - name: Publish the tagged source on GitHub
         env:
           GH_TOKEN: ${{ github.token }}

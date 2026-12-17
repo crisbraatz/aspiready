@@ -24,3 +24,13 @@ Only repository administrators may create `v*` tags. A separate ruleset blocks c
 4. If a transient failure occurs, confirm no release exists before rerunning the failed jobs. If the source or notes need correction, use a new version. Never move an existing tag.
 
 Dependabot checks GitHub Actions, NuGet and the web app's npm dependencies weekly. Minor and patch updates share a group per ecosystem. Major updates stay separate.
+
+## Preparing a stable release
+
+Before tagging, fetch remote tags and identify the highest stable version for this
+product by numeric version order. Compare it with published GitHub Releases.
+Stop on discrepancies. Review the diff since that tag and explain the proposed
+major (incompatible), minor (compatible feature), patch (compatible fix) or no
+release decision. Ask the maintainer to confirm the version, including the first
+release. Recheck the baseline before creating the tag. Use one nonempty changelog
+section for the approved version. Never move an existing tag.
