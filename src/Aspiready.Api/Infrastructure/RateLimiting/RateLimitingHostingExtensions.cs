@@ -1,3 +1,5 @@
+using Aspiready.Api.Features.Accounts.Recovery;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Infrastructure.Hosting;
 
 using Microsoft.Extensions.Options;
@@ -36,6 +38,7 @@ internal static class RateLimitingHostingExtensions
             return ConnectionMultiplexer.Connect(configuration);
         });
         _ = builder.Services.AddSingleton<ValkeyRateLimiter>();
+        _ = builder.Services.AddSingleton<IRecoveryDeliveryLimiter, RecoveryDeliveryLimit>();
         _ = builder.Services.AddSingleton<LocalGeneralRateLimiter>();
         _ = builder.Services.AddSingleton<SessionRateLimitAccountSource>();
         _ = builder.Services.AddSingleton<IRateLimitAccountSource>(serviceProvider => serviceProvider.GetRequiredService<SessionRateLimitAccountSource>());

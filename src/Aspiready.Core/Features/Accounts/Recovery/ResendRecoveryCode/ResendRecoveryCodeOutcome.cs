@@ -5,4 +5,5 @@ public enum ResendRecoveryCodeOutcome
     Resent,
     TooSoon,
     Invalid,
+    RateLimitUnavailable,
 }

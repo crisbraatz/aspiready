@@ -1,8 +1,6 @@
 using System.Globalization;
 
 using Aspiready.Api.Infrastructure;
-using Aspiready.Api.Infrastructure.RateLimiting;
-using Aspiready.Core.Features.Accounts.Recovery.CheckRecoveryResend;
 using Aspiready.Core.Features.Accounts.Recovery.ResendRecoveryCode;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -36,7 +34,6 @@ internal static class ResendRecoveryCodeEndpoint
     /// </remarks>
     /// <param name="bus">The message bus.</param>
     /// <param name="recoveryCookie">The recovery cookie.</param>
-    /// <param name="limiter">The request limiter.</param>
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="202">The request was accepted and the recovery cookie is issued again.</response>
@@ -46,13 +43,11 @@ internal static class ResendRecoveryCodeEndpoint
     internal static async Task<Results<Accepted<RecoveryCodeRequestResponse>, ProblemHttpResult>> Handle(
         IMessageBus bus,
         RecoveryCookie recoveryCookie,
-        ValkeyRateLimiter limiter,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(bus);
         ArgumentNullException.ThrowIfNull(recoveryCookie);
-        ArgumentNullException.ThrowIfNull(limiter);
         ArgumentNullException.ThrowIfNull(httpContext);
 
         RecoveryCookieState? state = recoveryCookie.Read(httpContext.Request);
@@ -62,25 +57,7 @@ internal static class ResendRecoveryCodeEndpoint
             return RecoveryCookie.Refuse(httpContext.Response);
         }
 
-        CheckRecoveryResendResult check = await bus
-            .InvokeAsync<CheckRecoveryResendResult>(new CheckRecoveryResendQuery(state.RecoveryId, state.StateVersion), cancellationToken)
-            .ConfigureAwait(false);
-
-        if (check.Outcome != CheckRecoveryResendOutcome.Allowed)
-        {
-            return check.Outcome == CheckRecoveryResendOutcome.TooSoon
-                ? RefuseTooSoon(httpContext, check.RetryAfterSeconds)
-                : RecoveryCookie.Refuse(httpContext.Response);
-        }
-
-        RecoveryDeliveryDecision delivery = await RecoveryDeliveryLimit.DecideAsync(limiter, check.EmailHash, cancellationToken).ConfigureAwait(false);
-
-        if (delivery == RecoveryDeliveryDecision.Unavailable)
-        {
-            return ApiProblems.RateLimitUnavailable();
-        }
-
-        ResendRecoveryCodeCommand command = new(state.RecoveryId, state.StateVersion, delivery == RecoveryDeliveryDecision.Allowed);
+        ResendRecoveryCodeCommand command = new(state.RecoveryId, state.StateVersion);
         ResendRecoveryCodeResult result = await bus.InvokeAsync<ResendRecoveryCodeResult>(command, cancellationToken).ConfigureAwait(false);
 
         return ToResponse(result, recoveryCookie, state, httpContext);
@@ -93,6 +70,7 @@ internal static class ResendRecoveryCodeEndpoint
             ResendRecoveryCodeOutcome.Resent => Accept(recoveryCookie, state, result, httpContext),
             ResendRecoveryCodeOutcome.TooSoon => RefuseTooSoon(httpContext, result.RetryAfterSeconds),
             ResendRecoveryCodeOutcome.Invalid => RecoveryCookie.Refuse(httpContext.Response),
+            ResendRecoveryCodeOutcome.RateLimitUnavailable => ApiProblems.RateLimitUnavailable(),
             _ => throw new ArgumentOutOfRangeException(nameof(result), result.Outcome, "Unknown resend outcome."),
         };
     }

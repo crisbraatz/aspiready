@@ -119,6 +119,12 @@ public sealed class ResendRecoveryCodeTests : IAsyncLifetime
         Assert.Equal(1, statuses.Count(status => status == HttpStatusCode.Accepted));
         Assert.Equal(4, statuses.Count(status => status == HttpStatusCode.TooManyRequests));
         await RecoveryFlow.AssertQueuedCodeEmailsAsync(fixture, 2).ConfigureAwait(true);
+
+        fixture.Time.Advance(TimeSpan.FromSeconds(60));
+        using HttpResponseMessage followUp = await RecoveryFlow.ResendAsync(session).ConfigureAwait(true);
+
+        Assert.Equal(HttpStatusCode.Accepted, followUp.StatusCode);
+        await RecoveryFlow.AssertQueuedCodeEmailsAsync(fixture, 1).ConfigureAwait(true);
     }
 
     [Fact]

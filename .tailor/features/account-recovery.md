@@ -109,9 +109,10 @@ Test paths are relative to `tests/Aspiready.Tests/` (backend), `src/web/src/app/
 
 ## Modules
 
-- **Core** `Features/Accounts/Recovery`: `AccountRecovery`, `AccountRecoveryConfiguration`, `RecoveryStage`,
+- **Core** `Features/Accounts/Recovery`: `AccountRecovery`, `AccountRecoveryConfiguration`, `AccountRecoveryRowLock`,
+  `IRecoveryDeliveryLimiter`, `RecoveryDeliveryDecision`, `RecoveryStage`,
   `RecoveryCode`, `PendingRecoveryPasskey`, `RecoveryPendingTotpKey`, `RecoveryAccess`, and the operations
-  `StartRecovery`, `GetRecovery`, `CancelRecovery`, `CheckRecoveryResend`, `ResendRecoveryCode`,
+  `StartRecovery`, `GetRecovery`, `CancelRecovery`, `ResendRecoveryCode`,
   `SendRecoveryCodeEmail`, `VerifyRecoveryProof`, `IssueRecoveryPasskeyChallenge`, `GetRecoveryPasskeySubject`,
   `RegisterRecoveryPasskey`, `StartRecoveryTotp`, `ConfirmRecoveryTotp`, `CompleteRecovery`.
   `Features/Accounts/RecoveryKey` (`Normalize`, `RegenerateRecoveryKey`), `Features/Accounts/AccountRowLock`,

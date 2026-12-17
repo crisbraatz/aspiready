@@ -1,11 +1,17 @@
 using Aspiready.Api.Infrastructure.RateLimiting;
+using Aspiready.Core.Features.Accounts.Recovery;
 
 using StackExchange.Redis;
 
 namespace Aspiready.Api.Features.Accounts.Recovery;
 
-internal static class RecoveryDeliveryLimit
+internal sealed class RecoveryDeliveryLimit(ValkeyRateLimiter limiter) : IRecoveryDeliveryLimiter
 {
+    public Task<RecoveryDeliveryDecision> DecideAsync(string emailHash, CancellationToken cancellationToken)
+    {
+        return DecideAsync(limiter, emailHash, cancellationToken);
+    }
+
     public static async Task<RecoveryDeliveryDecision> DecideAsync(ValkeyRateLimiter limiter, string emailHash, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(limiter);

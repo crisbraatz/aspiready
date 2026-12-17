@@ -1,6 +1,7 @@
 using Aspiready.Api.Infrastructure;
 using Aspiready.Api.Infrastructure.RateLimiting;
 using Aspiready.Core.Common.Security;
+using Aspiready.Core.Features.Accounts.Recovery;
 using Aspiready.Core.Features.Accounts.Recovery.StartRecovery;
 
 using Microsoft.AspNetCore.Http.HttpResults;
