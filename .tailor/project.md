@@ -226,6 +226,11 @@ None (`warningsBaseline` is null).
 24. Local e2e on Podman: `E2E_ENGINE=podman E2E_COMPOSE="podman compose" E2E_HTTPS_PORT=8443
     E2E_MAILPIT_PORT=18025` (the local Aspire stack holds 443), with `E2E_BASE_URL=https://localhost:8443` and
     `E2E_MAILPIT_URL=http://localhost:18025` for Playwright.
+25. Decided 2026-12-16: this repository stays the corporate template (organizations with staff, invitation-only
+    accounts). An end-customer template (open self sign-up, a customer role, organizations as data partitions,
+    staff working from the platform panel) will be a separate repository forked from this template's `v1.0.0`,
+    adopted with `tailor-adopt-project`, with this repository as its upstream for security and foundation fixes.
+    No self sign-up mode is added here.
 
 The foundation capabilities are delivered; the next features are product features built on the shells.
 
