@@ -211,8 +211,7 @@ None (`warningsBaseline` is null).
 13. The platform "Preparing" state and the disabled create button (`Organizations:AllowMultiple=false`)
     are verified only with mocked responses and component tests, not end to end.
 14. Custom roles beyond the built-in Administrator and Member.
-15. The organization logo upload still reads the request body inside its handler transaction; buffer it in the
-    endpoint like the profile photo (`ImageContent.ReadBoundedAsync`).
+15. *(Delivered 2026-12-17, [features/organizations.md](features/organizations.md))* Organization logo upload now validates missing/malformed `If-Match` (`412`) and buffers the bounded request body in `UploadOrganizationLogoEndpoint` via `ImageContent.ReadBoundedAsync` (`ReadOnlyMemory<byte>`), removing HTTP stream I/O from the handler transaction (matching `UploadAccountPhotoEndpoint`).
 16. Members get more detail and colleague features later (only administrators see invitations and blocked
     members today).
 17. The last-administrator refusal is reachable only through a race and is covered by backend concurrency
@@ -251,7 +250,8 @@ None (`warningsBaseline` is null).
    invitation race (20, delivered 2026-12-17,
    [features/bootstrap-installer-invitation.md](features/bootstrap-installer-invitation.md)), organization names
    rejecting control and bidirectional characters (11, delivered 2026-12-17,
-   [features/organizations.md](features/organizations.md)), logo upload buffered in the endpoint (15).
+   [features/organizations.md](features/organizations.md)), logo upload buffered in the endpoint (15, delivered
+   2026-12-17, [features/organizations.md](features/organizations.md)).
 3. **Release preparation**, the last feature before the tag, with these decisions already approved by the user:
    - Merge the open Dependabot PRs once CI is green (TypeScript 7 only if Angular supports it, otherwise close
      with the reason), then update everything else to the latest stable/LTS: .NET SDK and runtime, NuGet,
@@ -307,3 +307,4 @@ The foundation capabilities are delivered; the next features are product feature
 - 2026-12-17 · tailor-add-feature · Data Protection key ring encryption at rest with AES-256-GCM, strict no-plaintext mode and key rotation (ADR 0030)
 - 2026-12-17 · tailor-change-feature · bootstrap and installer invitation: idempotent invitation e-mail delivery with per-invitation PostgreSQL transaction-scoped advisory lock (`pg_advisory_xact_lock`)
 - 2026-12-17 · tailor-change-feature · organizations: reject control and Unicode bidirectional characters in `OrganizationName` (`organization.name.invalid`) across Core, OpenAPI and Angular (`en`, `pt-BR`, `es`)
+- 2026-12-17 · tailor-change-feature · organizations: buffer organization logo upload in `UploadOrganizationLogoEndpoint` via `ImageContent.ReadBoundedAsync` before invoking the transactional handler

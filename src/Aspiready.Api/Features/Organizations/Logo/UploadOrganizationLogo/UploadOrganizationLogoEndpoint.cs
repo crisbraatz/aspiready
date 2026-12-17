@@ -37,7 +37,7 @@ internal static class UploadOrganizationLogoEndpoint
     /// </summary>
     /// <remarks>
     /// The body is the raw image: PNG, JPEG or WebP of at most 1 MB (1,048,576 bytes). The real format comes from the leading bytes of the file, whatever <c>Content-Type</c> says.
-    /// Only administrators of the organization can upload, and the request carries the organization <c>version</c> in the <c>If-Match</c> header. The check happens before the body is read.
+    /// Only administrators of the organization can upload, and the request carries the organization <c>version</c> in the <c>If-Match</c> header: a missing or malformed value is refused before the body is read, and a stale one before the logo is stored.
     /// The previous logo is removed from the storage afterwards. The new logo version changes the image address, so caches never show an old logo.
     /// </remarks>
     /// <param name="organizationId">The identifier of the organization.</param>
@@ -70,7 +70,15 @@ internal static class UploadOrganizationLogoEndpoint
             return ApiProblems.AuthenticationRequired();
         }
 
-        UploadOrganizationLogoCommand command = new(session.AccountId, organizationId, IfMatchHeader.ParseVersion(ifMatch), httpContext.Request.Body, httpContext.Connection.RemoteIpAddress?.ToString());
+        uint? expectedVersion = IfMatchHeader.ParseVersion(ifMatch);
+
+        if (expectedVersion is null)
+        {
+            return ApiProblems.OrganizationVersionMismatch();
+        }
+
+        byte[] content = await ImageContent.ReadBoundedAsync(httpContext.Request.Body, cancellationToken).ConfigureAwait(false);
+        UploadOrganizationLogoCommand command = new(session.AccountId, organizationId, expectedVersion, content, httpContext.Connection.RemoteIpAddress?.ToString());
         UploadOrganizationLogoResult result = await bus.InvokeAsync<UploadOrganizationLogoResult>(command, cancellationToken).ConfigureAwait(false);
 
         return result.Outcome switch

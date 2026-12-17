@@ -303,7 +303,7 @@ export class OrganizationsService {
   }
   /**
    * The body is the raw image: PNG, JPEG or WebP of at most 1 MB (1,048,576 bytes). The real format comes from the leading bytes of the file, whatever `Content-Type` says.
-   * Only administrators of the organization can upload, and the request carries the organization `version` in the `If-Match` header. The check happens before the body is read.
+   * Only administrators of the organization can upload, and the request carries the organization `version` in the `If-Match` header: a missing or malformed value is refused before the body is read, and a stale one before the logo is stored.
    * The previous logo is removed from the storage afterwards. The new logo version changes the image address, so caches never show an old logo.
    * @summary Stores the logo of an organization.
    */
