@@ -3,24 +3,24 @@
     "safetyMultiplier": 1.5,
     "minimumRunMinutes": 5,
     "backendCiOverheadMinutes": 8,
-    "e2eCiOverheadMinutes": 15,
+    "e2eCiOverheadMinutes": 10,
     "fast": {
       "backendUnitMeasuredMinutes": 2,
       "backendCiOverheadMinutes": 8,
-      "frontendMeasuredMinutes": 5,
+      "frontendMeasuredMinutes": 3,
       "frontendCiOverheadMinutes": 5
     },
-    "e2eTargetShardMinutes": 15
+    "e2eTargetShardMinutes": 20
   },
   "backend": {
     "areas": {
       "accounts": {
         "namespaces": ["Aspiready.Tests.Features.Accounts."],
-        "measuredMinutes": 28
+        "measuredMinutes": 10
       },
       "invitations": {
         "namespaces": ["Aspiready.Tests.Features.Invitations."],
-        "measuredMinutes": 10
+        "measuredMinutes": 8
       },
       "notes": {
         "namespaces": ["Aspiready.Tests.Features.Notes."],
@@ -28,14 +28,14 @@
       },
       "organizations": {
         "namespaces": ["Aspiready.Tests.Features.Organizations."],
-        "measuredMinutes": 11
+        "measuredMinutes": 13
       },
       "platform": {
         "namespaces": [
           "Aspiready.Tests.Features.Platform.",
           "Aspiready.Tests.Api.Features.Platform."
         ],
-        "measuredMinutes": 12
+        "measuredMinutes": 10
       },
       "infrastructure": {
         "namespaces": [
@@ -44,7 +44,7 @@
           "Aspiready.Tests.Infrastructure.",
           "Aspiready.Tests.Worker."
         ],
-        "measuredMinutes": 16
+        "measuredMinutes": 6
       }
     },
     "smoke": {
@@ -158,9 +158,9 @@
     ]
   },
   "e2e": {
-    "shards": 5,
-    "fullMeasuredMinutes": 60,
-    "visualMeasuredMinutes": 120,
+    "shards": 6,
+    "fullMeasuredMinutes": 120,
+    "visualMeasuredMinutes": 180,
     "layoutSpecs": [
       "e2e/landing/landing.spec.ts",
       "e2e/shell/app-shell.spec.ts",
@@ -178,11 +178,11 @@
     "areas": {
       "accounts": {
         "specs": ["e2e/accounts"],
-        "measuredMinutes": 18
+        "measuredMinutes": 28
       },
       "invitations": {
         "specs": ["e2e/invitations"],
-        "measuredMinutes": 6
+        "measuredMinutes": 10
       },
       "landing": {
         "specs": ["e2e/landing"],
@@ -190,27 +190,27 @@
       },
       "members": {
         "specs": ["e2e/members"],
-        "measuredMinutes": 7
+        "measuredMinutes": 10
       },
       "notes": {
         "specs": ["e2e/notes"],
-        "measuredMinutes": 6
+        "measuredMinutes": 8
       },
       "organizations": {
         "specs": ["e2e/organizations"],
-        "measuredMinutes": 5
+        "measuredMinutes": 8
       },
       "platform": {
         "specs": ["e2e/platform"],
-        "measuredMinutes": 7
+        "measuredMinutes": 12
       },
       "shell": {
         "specs": ["e2e/shell"],
-        "measuredMinutes": 10
+        "measuredMinutes": 12
       },
       "a11y": {
         "specs": ["e2e/a11y"],
-        "measuredMinutes": 10
+        "measuredMinutes": 12
       },
       "localization": {
         "specs": ["e2e/localization"],

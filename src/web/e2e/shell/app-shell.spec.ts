@@ -444,6 +444,7 @@ test.describe('app shell', () => {
 
       await menuButton.click();
       await expect(drawer).toHaveClass(/mat-drawer-opened/u);
+      await expect(drawer.locator(':focus')).toHaveCount(1);
       await page.locator('.mat-drawer-backdrop').click({ position: { x: 370, y: 400 } });
       await expect(drawer).not.toHaveClass(/mat-drawer-opened/u);
       await expect(menuButton).toBeFocused();

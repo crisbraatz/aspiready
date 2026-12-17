@@ -335,7 +335,7 @@ test('localization and accessibility changes include their targeted E2E suites p
   assert.ok(accessibilityPlan.e2eJobs[0].specs.includes('e2e/shell/app-shell.spec.ts'));
 });
 
-test('full tier emits 6 parallel backend jobs and 5 E2E shards with derived timeouts', () => {
+test('full tier emits 6 parallel backend jobs and configured E2E shards with derived timeouts', () => {
   const plan = buildPlan({ tier: 'full', config });
 
   assert.equal(plan.tier, 'full');
@@ -347,9 +347,9 @@ test('full tier emits 6 parallel backend jobs and 5 E2E shards with derived time
   }
 
   assert.equal(plan.runE2e, true);
-  assert.equal(plan.e2eJobs.length, 5);
+  assert.equal(plan.e2eJobs.length, config.e2e.shards);
   plan.e2eJobs.forEach((job, index) => {
-    assert.equal(job.shard, `${index + 1}/5`);
+    assert.equal(job.shard, `${index + 1}/${config.e2e.shards}`);
     assert.deepEqual(job.specs, []);
     assert.ok(job.globalTimeoutMs >= config.timeouts.minimumRunMinutes * 60_000);
     assert.equal(job.timeout, job.globalTimeoutMs / 60_000 + config.timeouts.e2eCiOverheadMinutes);
@@ -524,7 +524,7 @@ test('CI workflow_dispatch tier=affected on main diffs HEAD~1..HEAD and falls ba
   }
 });
 
-test('forceFullLayer expands affected plan to all 6 backend areas and 5 E2E shards', () => {
+test('forceFullLayer expands affected plan to all 6 backend areas and configured E2E shards', () => {
   const plan = buildPlan({
     tier: 'affected',
     changedFiles: [],
@@ -540,7 +540,7 @@ test('forceFullLayer expands affected plan to all 6 backend areas and 5 E2E shar
     Object.keys(config.backend.areas),
   );
   assert.equal(plan.runE2e, true);
-  assert.equal(plan.e2eJobs.length, 5);
+  assert.equal(plan.e2eJobs.length, config.e2e.shards);
 });
 
 test('parseArgs parses options strictly and rejects unknown or incomplete options', () => {
