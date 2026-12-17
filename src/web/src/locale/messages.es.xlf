@@ -362,6 +362,15 @@
         <target>Usa 100 caracteres como máximo.</target>
       </segment>
     </unit>
+    <unit id="problem.organization.name.invalid">
+      <notes>
+        <note category="location">src/app/core/http/problem-messages.ts:41</note>
+      </notes>
+      <segment>
+        <source>Remove the control or hidden characters from the name.</source>
+        <target>Quita los caracteres de control u ocultos del nombre.</target>
+      </segment>
+    </unit>
     <unit id="problem.organization.name.taken">
       <notes>
         <note category="location">src/app/core/http/problem-messages.ts:40</note>

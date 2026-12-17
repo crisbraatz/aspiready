@@ -31,7 +31,7 @@ public static class NoteText
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        return value.Any(character => IsBidirectionalOverride(character) || (char.IsControl(character) && !(allowLineBreaks && character is '\n' or '\t')));
+        return TextCharacters.HasControlCharacter(value, allowLineBreaks) || TextCharacters.HasBidirectionalControl(value);
     }
 
     public static string Excerpt(string body)
@@ -48,10 +48,5 @@ public static class NoteText
         int length = char.IsHighSurrogate(collapsed[ExcerptLength - 1]) ? ExcerptLength - 1 : ExcerptLength;
 
         return collapsed[..length].TrimEnd() + Ellipsis;
-    }
-
-    private static bool IsBidirectionalOverride(char character)
-    {
-        return character is (>= '‪' and <= '‮') or (>= '⁦' and <= '⁩');
     }
 }

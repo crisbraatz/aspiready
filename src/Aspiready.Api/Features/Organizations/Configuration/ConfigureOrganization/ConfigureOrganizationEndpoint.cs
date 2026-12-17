@@ -41,7 +41,7 @@ internal static class ConfigureOrganizationEndpoint
     /// <param name="httpContext">The current request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <response code="204">The organization is configured and active.</response>
-    /// <response code="400">The name (codes <c>organization.name.required</c>, <c>organization.name.tooLong</c>) or the antiforgery token (code <c>antiforgery.invalid</c>) is not valid.</response>
+    /// <response code="400">The name (codes <c>organization.name.required</c>, <c>organization.name.tooLong</c>, <c>organization.name.invalid</c>) or the antiforgery token (code <c>antiforgery.invalid</c>) is not valid.</response>
     /// <response code="401">There is no signed-in account (code <c>authentication.required</c>).</response>
     /// <response code="403">The account is a member but not an administrator of the organization (code <c>authorization.forbidden</c>).</response>
     /// <response code="404">The organization does not exist, is suspended or the account is not a member (code <c>organization.notFound</c>).</response>

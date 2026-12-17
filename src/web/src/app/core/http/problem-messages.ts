@@ -38,6 +38,7 @@ export const problemMessages = {
   'emailChange.unavailable': $localize`:@@problem.emailChange.unavailable:That address is no longer available. Start again with a different one.`,
   'organization.name.required': $localize`:@@problem.organization.name.required:Enter the organization's name.`,
   'organization.name.tooLong': $localize`:@@problem.organization.name.tooLong:Use 100 characters or fewer.`,
+  'organization.name.invalid': $localize`:@@problem.organization.name.invalid:Remove the control or hidden characters from the name.`,
   'organization.name.taken': $localize`:@@problem.organization.name.taken:That name is already in use. Choose another one.`,
   'organization.notFound': $localize`:@@problem.organization.notFound:We couldn't find that organization.`,
   'organization.preparing': $localize`:@@problem.organization.preparing:This organization is still being prepared. Try again in a moment.`,

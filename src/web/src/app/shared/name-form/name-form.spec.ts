@@ -3,11 +3,19 @@ import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ProblemDetailsError } from '../../core/http/problem-details-error';
-import { cleanName, nameForm, NameForm, nameProblem, nameProblemOf } from './name-form';
+import {
+  cleanName,
+  hasForbiddenNameCharacter,
+  nameForm,
+  NameForm,
+  nameProblem,
+  nameProblemOf,
+} from './name-form';
 
 const codes = {
   required: 'organization.name.required',
   tooLong: 'organization.name.tooLong',
+  invalid: 'organization.name.invalid',
 } as const;
 
 function problem(
@@ -40,6 +48,37 @@ describe('nameProblem', () => {
     expect(
       nameProblem(`${'a'.repeat(50)}${' '.repeat(80)}${'b'.repeat(49)}`, codes, 100),
     ).toBeNull();
+  });
+
+  it.each([
+    'Acme\u0000Ltd',
+    'Acme\tLtd',
+    'Acme\nLtd',
+    'Acme\rLtd',
+    'Acme\u001BLtd',
+    'Acme\u007FLtd',
+    'Acme\u0085Ltd',
+    'Acme\u061CLtd',
+    'Acme\u200ELtd',
+    'Acme\u200FLtd',
+    'Acme\u202ELtd',
+    'Acme\u2066Ltd',
+    '\u202E',
+  ])(
+    'rejects control and bidirectional characters for %j when an invalid code is configured',
+    (value) => {
+      expect(hasForbiddenNameCharacter(value)).toBe(true);
+      expect(nameProblem(value, codes, 100)).toBe(codes.invalid);
+    },
+  );
+
+  it('skips the invalid check when no invalid code is configured', () => {
+    const accountCodes = {
+      required: 'account.name.required',
+      tooLong: 'account.name.tooLong',
+    } as const;
+
+    expect(nameProblem('Acme\u202ELtd', accountCodes, 100)).toBeNull();
   });
 });
 
