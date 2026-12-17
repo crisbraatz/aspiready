@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Aspiready.Core.Infrastructure.Persistence.OrganizationDatabase.Migrations
 {
     /// <inheritdoc />
-    public partial class OrganizationNotes : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

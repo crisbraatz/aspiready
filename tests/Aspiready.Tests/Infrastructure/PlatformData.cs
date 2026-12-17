@@ -12,6 +12,8 @@ internal static class PlatformData
 
     private const string InFlightIncomingSql = "SELECT count(*) FROM wolverine.wolverine_incoming_envelopes WHERE status = 'Incoming'";
 
+    private const string ScheduledIncomingSql = "SELECT count(*) FROM wolverine.wolverine_incoming_envelopes WHERE status = 'Scheduled'";
+
     public static PlatformDbContext Open(IntegrationFixture fixture)
     {
         ArgumentNullException.ThrowIfNull(fixture);
@@ -31,6 +33,13 @@ internal static class PlatformData
         ArgumentNullException.ThrowIfNull(fixture);
 
         return await Sql.ScalarAsync<long>(fixture.PlatformConnectionString, IncomingSql, cancellationToken).ConfigureAwait(false);
+    }
+
+    public static async Task<long> ScheduledIncomingEnvelopesAsync(IntegrationFixture fixture, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(fixture);
+
+        return await Sql.ScalarAsync<long>(fixture.PlatformConnectionString, ScheduledIncomingSql, cancellationToken).ConfigureAwait(false);
     }
 
     public static async Task<long> InFlightMessagesAsync(IntegrationFixture fixture, CancellationToken cancellationToken)

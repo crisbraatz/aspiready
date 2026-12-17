@@ -59,9 +59,9 @@ internal sealed class IntegrationFixture : IAsyncDisposable
         .WithCommand("-c", "max_connections=1000")
         .Build();
 
-    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("docker.io/library/rabbitmq:4.4.1-management").Build();
+    private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("docker.io/library/rabbitmq:4.4.2-management").Build();
 
-    private readonly RedisContainer _valkey = new RedisBuilder("docker.io/valkey/valkey:9.2.1").Build();
+    private readonly RedisContainer _valkey = new RedisBuilder("docker.io/valkey/valkey:9.2.2").Build();
 
     private readonly IContainer _rustFs = new ContainerBuilder("docker.io/rustfs/rustfs:1.0.7")
         .WithPortBinding(StoragePort, assignRandomHostPort: true)

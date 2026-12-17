@@ -12,14 +12,12 @@ namespace Aspiready.Tests.Infrastructure.Persistence;
 [Trait("Category", "Integration")]
 public sealed class OrganizationNotesMigrationTests
 {
-    private const string PreviousMigration = "20261201193246_Initial";
-
     private const string TableCountSql = "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('Notes', 'OrganizationActivities')";
 
     private const string IndexCountSql = "SELECT count(*) FROM pg_indexes WHERE indexname IN ('IX_Notes_EditedAt_Id', 'IX_OrganizationActivities_SubjectId_OccurredAt')";
 
     [Fact]
-    public async Task MigrationAddsTheNotesAndActivityTablesAndRevertsToInitial()
+    public async Task InitialMigrationCreatesTheNotesAndActivityTablesAndRevertsCleanly()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
@@ -30,8 +28,6 @@ public sealed class OrganizationNotesMigrationTests
         {
             IMigrator migrator = organization.GetService<IMigrator>();
 
-            await migrator.MigrateAsync(PreviousMigration, cancellationToken).ConfigureAwait(true);
-
             Assert.Equal(0, await Sql.ScalarAsync<long>(connectionString, TableCountSql, cancellationToken).ConfigureAwait(true));
 
             await organization.Database.MigrateAsync(cancellationToken).ConfigureAwait(true);
@@ -39,7 +35,7 @@ public sealed class OrganizationNotesMigrationTests
             Assert.Equal(2, await Sql.ScalarAsync<long>(connectionString, TableCountSql, cancellationToken).ConfigureAwait(true));
             Assert.Equal(2, await Sql.ScalarAsync<long>(connectionString, IndexCountSql, cancellationToken).ConfigureAwait(true));
 
-            await migrator.MigrateAsync(PreviousMigration, cancellationToken).ConfigureAwait(true);
+            await migrator.MigrateAsync("0", cancellationToken).ConfigureAwait(true);
 
             Assert.Equal(0, await Sql.ScalarAsync<long>(connectionString, TableCountSql, cancellationToken).ConfigureAwait(true));
         }

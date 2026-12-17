@@ -26,7 +26,7 @@ handles credentials.
    answer over HTTPS.
 
 The stack on the server is: PostgreSQL, RabbitMQ, Valkey, RustFS, the Aspire Dashboard
-(`mcr.microsoft.com/aspire/dashboard:17.0.0`), the `bootstrap` step, the API, the worker, the proxy
+(`mcr.microsoft.com/aspire/dashboard:17.0.1`), the `bootstrap` step, the API, the worker, the proxy
 (Caddy with the Angular builds) and the `backup` service (non-root, no exposed ports, no Docker socket).
 Only the proxy publishes ports 80 and 443.
 

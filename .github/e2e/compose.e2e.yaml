@@ -1,6 +1,6 @@
 services:
   mailpit:
-    image: docker.io/axllent/mailpit:v1.34.1
+    image: docker.io/axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:${E2E_MAILPIT_PORT:-8025}:8025"
     healthcheck:

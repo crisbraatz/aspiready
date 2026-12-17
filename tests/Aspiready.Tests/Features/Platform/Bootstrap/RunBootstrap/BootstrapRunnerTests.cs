@@ -14,8 +14,6 @@ using Aspiready.Tests.Infrastructure.Storage;
 using Aspiready.Tests.Support;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -31,8 +29,6 @@ public sealed partial class BootstrapRunnerTests : IAsyncLifetime
     private const string OrganizationDatabasesSql = "SELECT count(*) FROM pg_database WHERE datname LIKE 'org\\_%'";
 
     private const string MigrationHistorySql = "SELECT count(*) FROM public.\"__EFMigrationsHistory\"";
-
-    private const string InitialOrganizationMigration = "20261201193246_Initial";
 
     private const string NotesTablesSql = "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('Notes', 'OrganizationActivities')";
 
@@ -353,7 +349,7 @@ public sealed partial class BootstrapRunnerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ExistingOrganizationDatabasesReceiveTheNotesMigration()
+    public async Task ExistingOrganizationDatabasesReceivePendingMigrations()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
@@ -364,12 +360,6 @@ public sealed partial class BootstrapRunnerTests : IAsyncLifetime
         OrganizationConnectionFactory connections = worker.Services.GetRequiredService<OrganizationConnectionFactory>();
         await PostgresDatabaseCreator.EnsureExistsAsync(connections.Maintenance, databaseName, cancellationToken).ConfigureAwait(true);
         NpgsqlConnectionStringBuilder organizationConnection = new(fixture.ServerConnectionString) { Database = databaseName };
-
-        OrganizationDbContext organization = OrganizationData.Open(organizationConnection.ConnectionString);
-        await using (organization.ConfigureAwait(true))
-        {
-            await organization.GetService<IMigrator>().MigrateAsync(InitialOrganizationMigration, cancellationToken).ConfigureAwait(true);
-        }
 
         await AddOrganizationAsync(fixture, organizationId, databaseName, cancellationToken).ConfigureAwait(true);
 

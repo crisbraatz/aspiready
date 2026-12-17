@@ -133,6 +133,17 @@ function filterParams(
   return filteredParams;
 }
 
+function paramsToObject(params: object | undefined): object {
+  if (params === undefined) {
+    return {};
+  }
+  if (!('getAll' in params) || typeof params.getAll !== 'function') {
+    return params;
+  }
+  const httpParams = params as HttpParams;
+  return Object.fromEntries(httpParams.keys().map((key) => [key, httpParams.getAll(key) ?? []]));
+}
+
 @Injectable({ providedIn: 'root' })
 export class OrganizationsService {
   private readonly http = inject(HttpClient);
@@ -277,7 +288,10 @@ export class OrganizationsService {
     params?: GetOrganizationLogoParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/organizations/${organizationId}/logo`, {
@@ -383,7 +397,10 @@ export class OrganizationsService {
     params?: ListMembersParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/organizations/${organizationId}/members`, {
@@ -519,7 +536,10 @@ export class OrganizationsService {
     params?: ListBlockedMembersParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/organizations/${organizationId}/blocked-members`, {
@@ -568,7 +588,10 @@ export class OrganizationsService {
     params?: ListPendingMemberInvitationsParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/organizations/${organizationId}/invitations`, {
