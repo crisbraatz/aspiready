@@ -1,0 +1,56 @@
+name: Template release
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'crisbraatz/aspiready' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tagged commit (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the version, main ancestry and changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          version='(0|[1-9][0-9]*)'
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v$version\.$version\.$version$ ]]; then
+            echo "Expected a stable tag such as v1.2.3" >&2
+            exit 1
+          fi
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          awk -v version="${GITHUB_REF_NAME#v}" '
+            /^## / {
+              active = ($2 == "[" version "]" || $2 == version)
+              if (active) matches++
+              next
+            }
+            active {
+              print
+              if ($0 ~ /[^[:space:]]/ && $0 !~ /^#/) content = 1
+            }
+            END {
+              if (matches != 1 || !content) {
+                print "Expected one nonempty changelog section for " version > "/dev/stderr"
+                exit 1
+              }
+            }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+      - name: Publish the tagged source on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Aspiready $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"

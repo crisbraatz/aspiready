@@ -16,6 +16,11 @@ This upstream template has no production deployment. The maintainer disabled `de
 
 ## Versions and updates
 
-Only repository administrators may create `v*` tags. A separate ruleset blocks changes, force pushes and deletion without exceptions. The `release` environment accepts only `v*` tags. Future GitHub Releases are immutable. A version tag triggers the full CI suite. Publishing a GitHub Release remains a separate step.
+Only repository administrators may create `v*` tags. A separate ruleset blocks changes, force pushes and deletion without exceptions. The `release` environment accepts only `v*` tags. Future GitHub Releases are immutable. A new stable tag triggers the full CI suite and [release workflow](../.github/workflows/release.yml) in the upstream repository only.
+
+1. Prepare the release on a branch. Move the approved notes from Unreleased into a single nonempty changelog section such as `## [1.2.3] - YYYY-MM-DD`. Review the notes and merge via PR.
+2. After CI passes on the intended commit on `main`, push a new annotated stable tag matching that version. A PR, a push to `main` or a manual CI run cannot publish.
+3. The tag run must pass the full test plan and `verify`. The publisher checks the tag, commit ancestry and changelog before creating a GitHub Release with the tagged source and matching notes. It does not publish container images or deploy a product.
+4. If a transient failure occurs, confirm no release exists before rerunning the failed jobs. If the source or notes need correction, use a new version. Never move an existing tag.
 
 Dependabot checks GitHub Actions, NuGet and the web app's npm dependencies weekly. Minor and patch updates share a group per ecosystem. Major updates stay separate.
