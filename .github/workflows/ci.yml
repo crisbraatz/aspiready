@@ -401,3 +401,28 @@ jobs:
             -e GIT_CONFIG_VALUE_0=/repo \
             "$GITLEAKS_IMAGE" \
             git --redact --no-banner --verbose /repo
+
+  verify:
+    name: verify
+    if: ${{ always() }}
+    needs: [plan, backend_fast, backend_integration, contract, frontend, e2e, e2e_report, proxy, osv-scanner, gitleaks]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require all planned checks to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            def expected($flag):
+              if $flag == "true" then "success"
+              elif $flag == "false" then "skipped"
+              else error("Missing test plan") end;
+            .plan.outputs as $plan |
+            all(to_entries[];
+              .value.result == (
+                if .key == "backend_integration" then expected($plan.run_backend)
+                elif .key == "e2e" or .key == "e2e_report" then expected($plan.run_e2e)
+                else "success" end))
+          ' <<< "$RESULTS"

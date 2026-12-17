@@ -4,7 +4,7 @@
   "initialized": true,
   "initializedBy": "tailor-new-project",
   "profile": "professional",
-  "saveMode": "main",
+  "saveMode": "branch",
   "platforms": [
     "web",
     "api"
@@ -16,7 +16,21 @@
   ],
   "repository": {
     "remote": "origin",
-    "host": "github"
+    "host": "github",
+    "provider": "github",
+    "defaultBranch": "main",
+    "visibility": "public",
+    "collaboration": "solo",
+    "protection": {
+      "branchProtected": true,
+      "requirePullRequest": true,
+      "requireReviews": false,
+      "requiredChecks": [
+        "verify"
+      ],
+      "blockForcePushAndDeletion": true,
+      "releasePermissions": false
+    }
   },
   "exemplar": ".tailor/exemplar.md",
   "pending": {
