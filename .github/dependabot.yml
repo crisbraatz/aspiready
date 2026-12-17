@@ -6,21 +6,24 @@ updates:
     schedule:
       interval: weekly
     groups:
-      github-actions:
+      github-actions-compatible:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
     groups:
-      nuget:
+      nuget-compatible:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: npm
     directory: /src/web
     schedule:
       interval: weekly
     groups:
-      npm:
+      npm-compatible:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
