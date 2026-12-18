@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Time;
@@ -52,7 +55,7 @@ public sealed class SendRecoveryCodeEmailTests : IAsyncLifetime
         string code = CodeIn(content);
         AccountRecovery stored = await ReadAsync(fixture, recovery.Id).ConfigureAwait(true);
 
-        Assert.Equal("Seu código de recuperação do aspiready", content.Subject);
+        Assert.Equal($"Seu código de recuperação do {ProductIdentity.Current.Display}", content.Subject);
         Assert.Equal(Recipient, content.RecipientAddress);
         Assert.Equal(RecoveryCode.Hash(recovery.Id, code), stored.CodeHash);
         Assert.Equal(fixture.Time.GetStorableUtcNow(), stored.CodeIssuedAt);
@@ -252,7 +255,7 @@ public sealed class SendRecoveryCodeEmailTests : IAsyncLifetime
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the code e-mail is delivered").ConfigureAwait(true);
 
-        Assert.Equal("Tu código de recuperación de aspiready", fixture.Emails.Delivered[0].Subject);
+        Assert.Equal($"Tu código de recuperación de {ProductIdentity.Current.Display}", fixture.Emails.Delivered[0].Subject);
     }
 
     [Fact]
@@ -275,9 +278,9 @@ public sealed class SendRecoveryCodeEmailTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Tu código de recuperación de aspiready")]
-    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "Seu código de recuperação do aspiready")]
-    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subject)
+    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Tu código de recuperación de {0}")]
+    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "Seu código de recuperação do {0}")]
+    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subjectTemplate)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         Guid accountId = await SeedAccountAsync(fixture, accountLanguage).ConfigureAwait(true);
@@ -301,7 +304,7 @@ public sealed class SendRecoveryCodeEmailTests : IAsyncLifetime
                 TestContext.Current.CancellationToken).ConfigureAwait(true);
         }
 
-        Assert.Equal(subject, Assert.Single(fixture.Emails.Delivered).Subject);
+        Assert.Equal(string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display), Assert.Single(fixture.Emails.Delivered).Subject);
     }
 
     private static async Task InvokeAsync(SendRecoveryCodeEmailCommand command)

@@ -44,7 +44,7 @@ build_images() {
   $E2E_ENGINE build \
     --file "$repo_root/src/proxy/Dockerfile" \
     --tag "aspiready-proxy:$E2E_IMAGE_TAG" \
-    "$repo_root/src"
+    "$repo_root"
   $E2E_ENGINE build \
     --file "$repo_root/src/backup/Dockerfile" \
     --tag "aspiready-backup:$E2E_IMAGE_TAG" \

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface LandingStrings {
@@ -13,7 +14,7 @@ export interface LandingStrings {
 
 export const landingStrings: Readonly<Record<AppLocale, LandingStrings>> = {
   en: {
-    pageTitle: 'aspiready – the SaaS foundation',
+    pageTitle: `${PRODUCT_NAME.display} – the SaaS foundation`,
     headline: 'Start your SaaS on a ready foundation',
     signIn: 'Sign in',
     invitationNote: 'Accounts are created by invitation.',
@@ -23,7 +24,7 @@ export const landingStrings: Readonly<Record<AppLocale, LandingStrings>> = {
     appearance: 'Appearance',
   },
   'pt-BR': {
-    pageTitle: 'aspiready – a base para o seu SaaS',
+    pageTitle: `${PRODUCT_NAME.display} – a base para o seu SaaS`,
     headline: 'Comece seu SaaS com uma base pronta',
     signIn: 'Entrar',
     invitationNote: 'As contas são criadas por convite.',
@@ -33,7 +34,7 @@ export const landingStrings: Readonly<Record<AppLocale, LandingStrings>> = {
     appearance: 'Aparência',
   },
   es: {
-    pageTitle: 'aspiready – la base para tu SaaS',
+    pageTitle: `${PRODUCT_NAME.display} – la base para tu SaaS`,
     headline: 'Empieza tu SaaS con una base lista',
     signIn: 'Iniciar sesión',
     invitationNote: 'Las cuentas se crean por invitación.',

@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Platform.Accounts.Notifications.SendAccountAdministrationNotificationEmail;
@@ -55,7 +56,7 @@ public sealed class SendAccountAdministrationNotificationEmailHandlerTests : IAs
         EmailContent content = Assert.Single(fixture.Emails.Delivered);
 
         Assert.Equal(Recipient, content.RecipientAddress);
-        Assert.Equal("Sua conta do aspiready agora é administradora da plataforma", content.Subject);
+        Assert.Equal($"Sua conta do {ProductIdentity.Current.Display} agora é administradora da plataforma", content.Subject);
         Assert.Contains("/pt-BR/", content.TextBody, StringComparison.Ordinal);
         Assert.Contains(fixture.Logs.Messages, message => message.Contains(accountId.ToString(), StringComparison.Ordinal));
         Assert.DoesNotContain(fixture.Logs.Messages, message => message.Contains(Recipient, StringComparison.OrdinalIgnoreCase) || message.Contains(RecipientName, StringComparison.Ordinal));
@@ -72,7 +73,7 @@ public sealed class SendAccountAdministrationNotificationEmailHandlerTests : IAs
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the notification is delivered").ConfigureAwait(true);
 
-        Assert.Equal("Tu cuenta de aspiready fue bloqueada", fixture.Emails.Delivered[0].Subject);
+        Assert.Equal($"Tu cuenta de {ProductIdentity.Current.Display} fue bloqueada", fixture.Emails.Delivered[0].Subject);
     }
 
     private static async Task<Guid> SeedAccountAsync(IntegrationFixture fixture, string language, AccountStatus status)

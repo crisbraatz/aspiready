@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Audit;
 using Aspiready.Core.Features.Organizations;
@@ -53,7 +54,7 @@ public sealed class ReactivateOrganizationTests : IAsyncLifetime
         Assert.Equal(scenario.OrganizationId, entry.OrganizationId);
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 2, "both notices are delivered").ConfigureAwait(true);
         Assert.Equal(["administrator@example.test", "second@example.test"], fixture.Emails.Delivered.Select(email => email.RecipientAddress).Order(StringComparer.Ordinal), StringComparer.Ordinal);
-        Assert.All(fixture.Emails.Delivered, email => Assert.Equal("Your organization on aspiready was reactivated", email.Subject));
+        Assert.All(fixture.Emails.Delivered, email => Assert.Equal($"Your organization on {ProductIdentity.Current.Display} was reactivated", email.Subject));
         Assert.All(fixture.Emails.Delivered, email => Assert.DoesNotContain("Zed Platform", email.TextBody, StringComparison.Ordinal));
     }
 

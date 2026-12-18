@@ -11,6 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { MyOrganizationResponse } from '../../../../api/generated/model';
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { OrganizationLogo } from '../../../../shared/organization-logo/organization-logo';
 import { ShellPage } from '../../../../shared/shell-page/shell-page';
@@ -54,7 +55,7 @@ export class OrganizationOverviewPage implements OnInit {
   protected readonly body = computed(() => {
     const name = this.name();
 
-    return $localize`:@@organization.overview.body:This is the home of ${name}:name:. Features built on aspiready add their pages here and in the sidebar.`;
+    return $localize`:@@organization.overview.body:This is the home of ${name}:name:. Features built on ${PRODUCT_NAME.display}:productName: add their pages here and in the sidebar.`;
   });
 
   ngOnInit(): void {

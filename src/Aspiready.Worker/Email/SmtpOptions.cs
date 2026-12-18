@@ -1,3 +1,5 @@
+using Aspiready.Core.Common.Branding;
+
 using MailKit.Security;
 
 namespace Aspiready.Worker.Email;
@@ -18,7 +20,7 @@ internal sealed class SmtpOptions
 
     public string FromAddress { get; set; } = string.Empty;
 
-    public string FromName { get; set; } = "aspiready";
+    public string FromName { get; set; } = ProductIdentity.Current.Display;
 
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 }

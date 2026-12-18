@@ -12,6 +12,18 @@ web app, orchestrated locally by .NET Aspire behind a Caddy reverse proxy with H
 - Node.js 26.15.1 (pinned in `.nvmrc`; `nvm use`)
 - A container runtime: Podman or Docker
 
+<!-- rename-script:start -->
+## Rename the template for your product
+
+Run the cross-platform rename script once from the repository root after creating your repository from this template:
+
+```bash
+dotnet run rename.cs "Acme Portal"
+```
+
+The script updates `brand/product.json`, derives all casing variants (`display`, `lower`, `UPPER`, `Title`, `snake_case`, `kebab-case`, `PascalCase`), renames files, folders, projects, namespaces, cookies, storage keys, container images, backup CLI names, and local domains, syncs the web brand assets and OpenAPI client, and verifies formatting, build, and the fast test tier. On success it removes itself, this section, and its CI check; on failure it keeps itself and explains what failed.
+<!-- rename-script:end -->
+
 ## Run locally
 
 Enable the repository git hooks once (gitleaks on commit, OSV-Scanner on push; both tools must be

@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Time;
@@ -52,7 +55,7 @@ public sealed class SendEmailChangeCodeHandlerTests : IAsyncLifetime
         string code = CodeIn(content);
         AccountEmailChange stored = await ReadAsync(fixture, change.Id).ConfigureAwait(true);
 
-        Assert.Equal("Confirme seu novo e-mail do aspiready", content.Subject);
+        Assert.Equal($"Confirme seu novo e-mail do {ProductIdentity.Current.Display}", content.Subject);
         Assert.Equal(NewAddress, content.RecipientAddress);
         Assert.Equal(EmailChangeCode.Hash(change.Id, code), stored.CodeHash);
         Assert.Equal(fixture.Time.GetStorableUtcNow(), stored.CodeIssuedAt);
@@ -96,7 +99,7 @@ public sealed class SendEmailChangeCodeHandlerTests : IAsyncLifetime
         EmailContent content = Assert.Single(fixture.Emails.Delivered);
         AccountEmailChange stored = await ReadAsync(fixture, change.Id).ConfigureAwait(true);
 
-        Assert.Equal("About your request to use this e-mail address on aspiready", content.Subject);
+        Assert.Equal($"About your request to use this e-mail address on {ProductIdentity.Current.Display}", content.Subject);
         Assert.Equal(NewAddress, content.RecipientAddress);
         Assert.DoesNotContain(content.TextBody.Split([' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries), word => word.Length == EmailChangeCode.Length && word.All(char.IsAsciiDigit));
         Assert.Null(stored.CodeHash);
@@ -222,7 +225,7 @@ public sealed class SendEmailChangeCodeHandlerTests : IAsyncLifetime
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the code e-mail is delivered").ConfigureAwait(true);
 
-        Assert.Equal("Confirma tu nuevo correo electrónico de aspiready", fixture.Emails.Delivered[0].Subject);
+        Assert.Equal($"Confirma tu nuevo correo electrónico de {ProductIdentity.Current.Display}", fixture.Emails.Delivered[0].Subject);
     }
 
     [Fact]
@@ -245,9 +248,9 @@ public sealed class SendEmailChangeCodeHandlerTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Confirma tu nuevo correo electrónico de aspiready")]
-    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "Confirme seu novo e-mail do aspiready")]
-    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subject)
+    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Confirma tu nuevo correo electrónico de {0}")]
+    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "Confirme seu novo e-mail do {0}")]
+    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subjectTemplate)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         Guid accountId = await SeedAccountAsync(fixture).ConfigureAwait(true);
@@ -271,7 +274,7 @@ public sealed class SendEmailChangeCodeHandlerTests : IAsyncLifetime
                 TestContext.Current.CancellationToken).ConfigureAwait(true);
         }
 
-        Assert.Equal(subject, Assert.Single(fixture.Emails.Delivered).Subject);
+        Assert.Equal(string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display), Assert.Single(fixture.Emails.Delivered).Subject);
     }
 
     private static async Task InvokeAsync(SendEmailChangeCodeCommand command)

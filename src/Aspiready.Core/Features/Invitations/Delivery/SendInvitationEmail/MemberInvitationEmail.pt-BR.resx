@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MemberInvitationEmail.Subject" xml:space="preserve">
-    <value>Você foi convidado(a) para participar de uma organização no aspiready</value>
+    <value>Você foi convidado(a) para participar de uma organização no {0}</value>
   </data>
   <data name="MemberInvitationEmail.Greeting" xml:space="preserve">
     <value>Olá,</value>
   </data>
   <data name="MemberInvitationEmail.Body" xml:space="preserve">
-    <value>Você foi convidado(a) para participar de {0} no aspiready como {1}. Aceite o convite para criar sua conta ou para entrar e participar da organização.</value>
+    <value>Você foi convidado(a) para participar de {0} no {2} como {1}. Aceite o convite para criar sua conta ou para entrar e participar da organização.</value>
   </data>
   <data name="MemberInvitationEmail.Action" xml:space="preserve">
     <value>Aceitar o convite</value>
@@ -49,7 +49,7 @@
     <value>Se você não esperava este e-mail, pode ignorá-lo.</value>
   </data>
   <data name="MemberInvitationEmail.Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
   <data name="MemberInvitationEmail.Role.Administrator" xml:space="preserve">
     <value>administrador(a)</value>

@@ -30,6 +30,11 @@
                 "input": "public"
               },
               {
+                "glob": "*.svg",
+                "input": ".brand",
+                "output": "brand"
+              },
+              {
                 "glob": "LICENSE",
                 "input": "node_modules/@fontsource-variable/plus-jakarta-sans",
                 "output": "licenses/plus-jakarta-sans"

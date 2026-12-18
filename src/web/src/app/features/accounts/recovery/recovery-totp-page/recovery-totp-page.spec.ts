@@ -10,6 +10,7 @@ import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { TotpEnrollmentResponse } from '../../../../api/generated/model';
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
@@ -20,7 +21,7 @@ import { RecoveryTotpPage } from './recovery-totp-page';
 const enrollment: TotpEnrollmentResponse = {
   qrCode: 'data:image/svg+xml;base64,AAAA',
   manualKey: 'ABCD EFGH IJKL MNOP',
-  issuer: 'aspiready',
+  issuer: PRODUCT_NAME.display,
   accountLabel: 'ana@example.org',
 };
 

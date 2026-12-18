@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { FocusOnRender } from '../../../../shared/focus-on-render/focus-on-render';
 import { InvitationLinkState } from '../invitation-acceptance';
 
@@ -19,6 +20,7 @@ export class InvitationState {
   readonly retryAfterSeconds = input<number | null>(null);
   readonly retry = output();
 
+  protected readonly productName = PRODUCT_NAME.display;
   protected readonly busy = computed(() => this.kind() === 'loading');
   protected readonly retryMinutes = computed(() =>
     Math.max(1, Math.ceil((this.retryAfterSeconds() ?? 0) / 60)),

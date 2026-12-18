@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { ProblemCode, problemMessage } from '../../../../core/http/problem-messages';
 import { LanguageCode } from '../../../../core/language/language-code';
 import { LanguagePreference } from '../../../../core/language/language-preference';
@@ -47,6 +48,7 @@ export class AcceptInvitationPage {
 
   protected readonly acceptance = inject(InvitationAcceptance);
   protected readonly localization = inject(LocalizationSettings);
+  protected readonly productName = PRODUCT_NAME.display;
   protected readonly roleText = computed(() => roleLabel(this.acceptance.organizationRole()));
 
   private readonly model = signal({ name: this.acceptance.name() });

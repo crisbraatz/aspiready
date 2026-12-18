@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Resources;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Site;
 
@@ -24,13 +25,14 @@ public sealed class NoteDeletedEmailComposer(IOptions<SiteOptions> site)
 
         CultureInfo culture = CultureInfo.GetCultureInfo(language);
         string link = BuildLink(language);
+        string productName = ProductIdentity.Current.Display;
 
         string subject = Resource("Subject", culture);
         string greeting = string.Format(culture, Resource("Greeting", culture), recipientName);
-        string body = string.Format(culture, Resource("Body", culture), organizationName);
+        string body = string.Format(culture, Resource("Body", culture), organizationName, productName);
         string time = string.Format(culture, Resource("Time", culture), occurredAt.UtcDateTime);
-        string action = Resource("Action", culture);
-        string footer = Resource("Footer", culture);
+        string action = string.Format(culture, Resource("Action", culture), productName);
+        string footer = string.Format(culture, Resource("Footer", culture), productName);
 
         string text = string.Join(
             Environment.NewLine + Environment.NewLine,

@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Time;
@@ -51,7 +54,7 @@ public sealed class SendEmailChangedNoticeHandlerTests : IAsyncLifetime
 
         EmailContent content = Assert.Single(fixture.Emails.Delivered);
 
-        Assert.Equal("O e-mail da sua conta do aspiready foi alterado", content.Subject);
+        Assert.Equal($"O e-mail da sua conta do {ProductIdentity.Current.Display} foi alterado", content.Subject);
         Assert.Equal(OldAddress, content.RecipientAddress);
         Assert.DoesNotContain(NewAddress, content.TextBody, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(NewAddress, content.HtmlBody, StringComparison.OrdinalIgnoreCase);
@@ -118,7 +121,7 @@ public sealed class SendEmailChangedNoticeHandlerTests : IAsyncLifetime
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the notice is delivered").ConfigureAwait(true);
 
-        Assert.Equal("Se cambió el correo electrónico de tu cuenta de aspiready", fixture.Emails.Delivered[0].Subject);
+        Assert.Equal($"Se cambió el correo electrónico de tu cuenta de {ProductIdentity.Current.Display}", fixture.Emails.Delivered[0].Subject);
         Assert.Equal(OldAddress, fixture.Emails.Delivered[0].RecipientAddress);
     }
 
@@ -140,9 +143,9 @@ public sealed class SendEmailChangedNoticeHandlerTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Se cambió el correo electrónico de tu cuenta de aspiready")]
-    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "O e-mail da sua conta do aspiready foi alterado")]
-    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subject)
+    [InlineData(LocalizationMode.SingleLanguage, "es", "pt-BR", "Se cambió el correo electrónico de tu cuenta de {0}")]
+    [InlineData(LocalizationMode.MultiLanguage, "es", "pt-BR", "O e-mail da sua conta do {0} foi alterado")]
+    public async Task SingleLanguageInstallationsUseTheConfiguredLanguageAndMultiUsesTheAccountLanguage(string mode, string configuredLanguage, string accountLanguage, string subjectTemplate)
     {
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
         Guid accountId = await SeedAccountAsync(fixture, accountLanguage).ConfigureAwait(true);
@@ -168,7 +171,7 @@ public sealed class SendEmailChangedNoticeHandlerTests : IAsyncLifetime
 
         EmailContent content = Assert.Single(fixture.Emails.Delivered);
 
-        Assert.Equal(subject, content.Subject);
+        Assert.Equal(string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display), content.Subject);
         Assert.Contains("help@example.test", content.TextBody, StringComparison.Ordinal);
     }
 

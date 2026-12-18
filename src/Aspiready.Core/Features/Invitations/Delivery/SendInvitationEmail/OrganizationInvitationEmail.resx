@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="OrganizationInvitationEmail.Subject" xml:space="preserve">
-    <value>You have been invited to administer an organization on aspiready</value>
+    <value>You have been invited to administer an organization on {0}</value>
   </data>
   <data name="OrganizationInvitationEmail.Greeting" xml:space="preserve">
     <value>Hello,</value>
   </data>
   <data name="OrganizationInvitationEmail.Body" xml:space="preserve">
-    <value>You have been invited to administer {0} on aspiready. Accept the invitation to create your account or to sign in and join the organization.</value>
+    <value>You have been invited to administer {0} on {1}. Accept the invitation to create your account or to sign in and join the organization.</value>
   </data>
   <data name="OrganizationInvitationEmail.Action" xml:space="preserve">
     <value>Accept the invitation</value>
@@ -49,6 +49,6 @@
     <value>If you were not expecting this e-mail, you can ignore it.</value>
   </data>
   <data name="OrganizationInvitationEmail.Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

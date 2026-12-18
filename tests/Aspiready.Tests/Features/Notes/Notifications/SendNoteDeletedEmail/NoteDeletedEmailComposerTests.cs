@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -17,12 +19,13 @@ public sealed class NoteDeletedEmailComposerTests
     private static NoteDeletedEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", "An administrator of Acme Learning on aspiready deleted a note you wrote.", "An administrator deleted a note you wrote")]
-    [InlineData("pt-BR", "Um administrador de Acme Learning no aspiready excluiu uma nota que você escreveu.", "Um administrador excluiu uma nota sua")]
-    [InlineData("es", "Un administrador de Acme Learning en aspiready eliminó una nota que escribiste.", "Un administrador eliminó una nota tuya")]
-    public void NamesTheOrganizationAndWhatHappenedInEveryLanguage(string language, string notice, string subject)
+    [InlineData("en", "An administrator of Acme Learning on {0} deleted a note you wrote.", "An administrator deleted a note you wrote")]
+    [InlineData("pt-BR", "Um administrador de Acme Learning no {0} excluiu uma nota que você escreveu.", "Um administrador excluiu uma nota sua")]
+    [InlineData("es", "Un administrador de Acme Learning en {0} eliminó una nota que escribiste.", "Un administrador eliminó una nota tuya")]
+    public void NamesTheOrganizationAndWhatHappenedInEveryLanguage(string language, string noticeTemplate, string subject)
     {
         EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, "Acme Learning", OccurredAt);
+        string notice = string.Format(CultureInfo.InvariantCulture, noticeTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(notice, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(WebUtility.HtmlEncode(notice), content.HtmlBody, StringComparison.Ordinal);

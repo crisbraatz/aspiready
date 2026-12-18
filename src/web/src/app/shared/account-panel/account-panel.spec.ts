@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { Appearance } from '../../core/appearance/appearance';
+import { PRODUCT_NAME } from '../../core/brand/product-name';
 import { GeneralRateLimit } from '../../core/http/general-rate-limit';
 import { StepProgress } from '../step-progress/step-progress';
 import { AccountPanel } from './account-panel';
@@ -79,7 +80,7 @@ describe('AccountPanel', () => {
 
     const logo = (fixture.nativeElement as HTMLElement).querySelector('img');
 
-    expect(logo?.getAttribute('alt')).toBe('aspiready');
+    expect(logo?.getAttribute('alt')).toBe(PRODUCT_NAME.display);
   });
 
   it.each([

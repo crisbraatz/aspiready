@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts.Email.SendEmailChangedNotice;
@@ -13,15 +15,16 @@ public sealed class EmailChangedNoticeComposerTests
     private static readonly DateTimeOffset OccurredAt = new(2026, 12, 14, 9, 5, 0, TimeSpan.FromHours(-3));
 
     [Theory]
-    [InlineData("en", "The e-mail address of your aspiready account was changed", "Changed on 2026-12-14 12:05 UTC.", "If you did not make this change, contact support right away.", "Support e-mail: help@example.test")]
-    [InlineData("pt-BR", "O e-mail da sua conta do aspiready foi alterado", "Alterado em 14/12/2026 12:05 UTC.", "Se você não fez esta alteração, entre em contato com o suporte imediatamente.", "E-mail do suporte: help@example.test")]
-    [InlineData("es", "Se cambió el correo electrónico de tu cuenta de aspiready", "Cambiado el 14/12/2026 12:05 UTC.", "Si no hiciste este cambio, ponte en contacto con el soporte de inmediato.", "Correo electrónico de soporte: help@example.test")]
-    public void ComposesTheLocalizedNoticeWithTheUtcTimeAndTheSupportContacts(string language, string subject, string time, string notYou, string supportEmail)
+    [InlineData("en", "The e-mail address of your {0} account was changed", "Changed on 2026-12-14 12:05 UTC.", "If you did not make this change, contact support right away.", "Support e-mail: help@example.test")]
+    [InlineData("pt-BR", "O e-mail da sua conta do {0} foi alterado", "Alterado em 14/12/2026 12:05 UTC.", "Se você não fez esta alteração, entre em contato com o suporte imediatamente.", "E-mail do suporte: help@example.test")]
+    [InlineData("es", "Se cambió el correo electrónico de tu cuenta de {0}", "Cambiado el 14/12/2026 12:05 UTC.", "Si no hiciste este cambio, ponte en contacto con el soporte de inmediato.", "Correo electrónico de soporte: help@example.test")]
+    public void ComposesTheLocalizedNoticeWithTheUtcTimeAndTheSupportContacts(string language, string subjectTemplate, string time, string notYou, string supportEmail)
     {
         SupportOptions support = new() { Email = "help@example.test", Link = "https://help.example.test/contact" };
         support.Message[language] = "We answer on weekdays.";
 
         EmailContent content = EmailChangedNoticeComposer.Compose("old@example.test", language, OccurredAt, support);
+        string subject = string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display);
 
         Assert.Equal(subject, content.Subject);
         Assert.Equal("old@example.test", content.RecipientAddress);

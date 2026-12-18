@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
 import { Appearance } from '../../appearance/appearance';
+import { PRODUCT_NAME } from '../../brand/product-name';
 import { CurrentUrl } from '../../navigation/current-url';
 import type { NavigationContext } from '../../navigation/navigation-context';
 import { OrganizationContext } from '../../navigation/organization-context';
@@ -140,7 +141,7 @@ describe('Sidebar', () => {
     ]);
     expect(links(element).map((link) => link.textContent.trim())).toEqual(['', '']);
     expect(element.querySelector('img, svg[role="img"]')?.getAttribute('aria-label')).toBe(
-      'aspiready',
+      PRODUCT_NAME.display,
     );
   });
 

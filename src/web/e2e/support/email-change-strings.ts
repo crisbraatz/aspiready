@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface EmailChangeStrings {
@@ -42,10 +43,10 @@ export const emailChangeStrings: Readonly<Record<AppLocale, EmailChangeStrings>>
     cancelChange: 'Cancel change',
     resendIn: /Send a new code in \d:\d\d/u,
     changed: 'E-mail changed.',
-    codeSubject: 'Confirm your new aspiready e-mail address',
-    inUseSubject: 'About your request to use this e-mail address on aspiready',
-    noticeSubject: 'The e-mail address of your aspiready account was changed',
-    noticeBody: 'The e-mail address of your aspiready account was changed',
+    codeSubject: `Confirm your new ${PRODUCT_NAME.display} e-mail address`,
+    inUseSubject: `About your request to use this e-mail address on ${PRODUCT_NAME.display}`,
+    noticeSubject: `The e-mail address of your ${PRODUCT_NAME.display} account was changed`,
+    noticeBody: `The e-mail address of your ${PRODUCT_NAME.display} account was changed`,
   },
   'pt-BR': {
     confirmTitle: 'Confirme que é você',
@@ -65,10 +66,10 @@ export const emailChangeStrings: Readonly<Record<AppLocale, EmailChangeStrings>>
     cancelChange: 'Cancelar alteração',
     resendIn: /Enviar um novo código em \d:\d\d/u,
     changed: 'E-mail alterado.',
-    codeSubject: 'Confirme seu novo e-mail do aspiready',
-    inUseSubject: 'Sobre o pedido para usar este e-mail no aspiready',
-    noticeSubject: 'O e-mail da sua conta do aspiready foi alterado',
-    noticeBody: 'O e-mail da sua conta do aspiready foi alterado',
+    codeSubject: `Confirme seu novo e-mail do ${PRODUCT_NAME.display}`,
+    inUseSubject: `Sobre o pedido para usar este e-mail no ${PRODUCT_NAME.display}`,
+    noticeSubject: `O e-mail da sua conta do ${PRODUCT_NAME.display} foi alterado`,
+    noticeBody: `O e-mail da sua conta do ${PRODUCT_NAME.display} foi alterado`,
   },
   es: {
     confirmTitle: 'Confirma que eres tú',
@@ -88,9 +89,9 @@ export const emailChangeStrings: Readonly<Record<AppLocale, EmailChangeStrings>>
     cancelChange: 'Cancelar cambio',
     resendIn: /Enviar un código nuevo en \d:\d\d/u,
     changed: 'Correo electrónico cambiado.',
-    codeSubject: 'Confirma tu nuevo correo electrónico de aspiready',
-    inUseSubject: 'Sobre la solicitud de usar este correo electrónico en aspiready',
-    noticeSubject: 'Se cambió el correo electrónico de tu cuenta de aspiready',
-    noticeBody: 'Se cambió el correo electrónico de tu cuenta de aspiready',
+    codeSubject: `Confirma tu nuevo correo electrónico de ${PRODUCT_NAME.display}`,
+    inUseSubject: `Sobre la solicitud de usar este correo electrónico en ${PRODUCT_NAME.display}`,
+    noticeSubject: `Se cambió el correo electrónico de tu cuenta de ${PRODUCT_NAME.display}`,
+    noticeBody: `Se cambió el correo electrónico de tu cuenta de ${PRODUCT_NAME.display}`,
   },
 };

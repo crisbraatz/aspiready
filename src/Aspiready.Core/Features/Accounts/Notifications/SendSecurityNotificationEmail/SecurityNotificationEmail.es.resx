@@ -46,16 +46,16 @@
     <value>Hola {0},</value>
   </data>
   <data name="Body.TotpEnabled" xml:space="preserve">
-    <value>La verificación en dos pasos con una aplicación de autenticación se activó en tu cuenta de aspiready.</value>
+    <value>La verificación en dos pasos con una aplicación de autenticación se activó en tu cuenta de {0}.</value>
   </data>
   <data name="Body.TotpDisabled" xml:space="preserve">
-    <value>La verificación en dos pasos con una aplicación de autenticación se desactivó en tu cuenta de aspiready.</value>
+    <value>La verificación en dos pasos con una aplicación de autenticación se desactivó en tu cuenta de {0}.</value>
   </data>
   <data name="Body.AccountRecovered" xml:space="preserve">
-    <value>Tu cuenta de aspiready fue recuperada con un código por correo electrónico y tu clave de recuperación. Tus passkeys y sesiones anteriores ya no funcionan.</value>
+    <value>Tu cuenta de {0} fue recuperada con un código por correo electrónico y tu clave de recuperación. Tus passkeys y sesiones anteriores ya no funcionan.</value>
   </data>
   <data name="Body.RecoveryKeyRegenerated" xml:space="preserve">
-    <value>La clave de recuperación de tu cuenta de aspiready fue reemplazada. La clave anterior ya no funciona.</value>
+    <value>La clave de recuperación de tu cuenta de {0} fue reemplazada. La clave anterior ya no funciona.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Cuándo: {0:f} UTC</value>
@@ -67,6 +67,6 @@
     <value>Si no fuiste tú, contacta a tu administrador.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

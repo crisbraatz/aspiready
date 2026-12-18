@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface MemberStrings {
@@ -151,7 +152,7 @@ export const memberStrings: Readonly<Record<AppLocale, MemberStrings>> = {
     securityMembersLink: 'Members',
     manageLabelPrefix: 'Manage the invitation for',
     organizationMembersLabelPrefix: 'Members of',
-    emailSubject: 'You have been invited to join an organization on aspiready',
+    emailSubject: `You have been invited to join an organization on ${PRODUCT_NAME.display}`,
     roleChangedSubject: 'Your role in an organization has changed',
     blockedSubject: 'Your access to an organization was blocked',
     unblockedSubject: 'Your access to an organization was restored',
@@ -230,7 +231,7 @@ export const memberStrings: Readonly<Record<AppLocale, MemberStrings>> = {
     securityMembersLink: 'Membros',
     manageLabelPrefix: 'Gerenciar o convite de',
     organizationMembersLabelPrefix: 'Membros de',
-    emailSubject: 'Você foi convidado(a) para participar de uma organização no aspiready',
+    emailSubject: `Você foi convidado(a) para participar de uma organização no ${PRODUCT_NAME.display}`,
     roleChangedSubject: 'Seu papel em uma organização foi alterado',
     blockedSubject: 'Seu acesso a uma organização foi bloqueado',
     unblockedSubject: 'Seu acesso a uma organização foi restaurado',
@@ -310,7 +311,7 @@ export const memberStrings: Readonly<Record<AppLocale, MemberStrings>> = {
     securityMembersLink: 'Miembros',
     manageLabelPrefix: 'Gestionar la invitación de',
     organizationMembersLabelPrefix: 'Miembros de',
-    emailSubject: 'Te han invitado a unirte a una organización en aspiready',
+    emailSubject: `Te han invitado a unirte a una organización en ${PRODUCT_NAME.display}`,
     roleChangedSubject: 'Tu rol en una organización ha cambiado',
     blockedSubject: 'Tu acceso a una organización fue bloqueado',
     unblockedSubject: 'Tu acceso a una organización fue restablecido',

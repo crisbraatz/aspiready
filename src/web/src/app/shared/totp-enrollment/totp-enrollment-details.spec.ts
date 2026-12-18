@@ -5,12 +5,13 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TotpEnrollmentResponse } from '../../api/generated/model';
+import { PRODUCT_NAME } from '../../core/brand/product-name';
 import { TotpEnrollmentDetails } from './totp-enrollment-details';
 
 const enrollment: TotpEnrollmentResponse = {
   qrCode: 'data:image/svg+xml;base64,AAAA',
   manualKey: 'ABCD EFGH IJKL MNOP',
-  issuer: 'aspiready',
+  issuer: PRODUCT_NAME.display,
   accountLabel: 'ana@example.org',
 };
 

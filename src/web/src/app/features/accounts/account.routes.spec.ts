@@ -3,6 +3,7 @@ import { provideRouter, Route, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it } from 'vitest';
 
+import { PRODUCT_NAME } from '../../core/brand/product-name';
 import { accountRoutes } from './account.routes';
 
 function child(path: string): Route {
@@ -22,9 +23,9 @@ describe('accountRoutes', () => {
   });
 
   it.each([
-    ['profile', 'Profile – aspiready'],
-    ['preferences', 'Preferences – aspiready'],
-    ['security', 'Security – aspiready'],
+    ['profile', `Profile – ${PRODUCT_NAME.display}`],
+    ['preferences', `Preferences – ${PRODUCT_NAME.display}`],
+    ['security', `Security – ${PRODUCT_NAME.display}`],
   ])('titles the %s tab', (path, title) => {
     expect(child(path).title).toBe(title);
   });

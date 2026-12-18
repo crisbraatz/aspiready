@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="InvitationEmail.Subject" xml:space="preserve">
-    <value>Set up your aspiready installation</value>
+    <value>Set up your {0} installation</value>
   </data>
   <data name="InvitationEmail.Greeting" xml:space="preserve">
     <value>Hello,</value>
   </data>
   <data name="InvitationEmail.Body" xml:space="preserve">
-    <value>You have been invited to set up aspiready and become its first administrator. Accept the invitation to create your account.</value>
+    <value>You have been invited to set up {0} and become its first administrator. Accept the invitation to create your account.</value>
   </data>
   <data name="InvitationEmail.Action" xml:space="preserve">
     <value>Accept the invitation</value>
@@ -49,6 +49,6 @@
     <value>If you were not expecting this e-mail, you can ignore it.</value>
   </data>
   <data name="InvitationEmail.Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

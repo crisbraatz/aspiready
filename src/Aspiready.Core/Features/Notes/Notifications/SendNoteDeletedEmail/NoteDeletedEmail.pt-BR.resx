@@ -37,15 +37,15 @@
     <value>Olá, {0},</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Um administrador de {0} no aspiready excluiu uma nota que você escreveu.</value>
+    <value>Um administrador de {0} no {1} excluiu uma nota que você escreveu.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Quando: {0:f} UTC</value>
   </data>
   <data name="Action" xml:space="preserve">
-    <value>Abrir o aspiready</value>
+    <value>Abrir o {0}</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

@@ -315,7 +315,7 @@ if (builder.ExecutionContext.IsPublishMode)
         .WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);
     _ = worker.WithEnvironment("OTEL_EXPORTER_OTLP_HEADERS", otlpApiKeyHeader);
 
-    IResourceBuilder<ContainerResource> proxy = builder.AddDockerfile("proxy", "..", "proxy/Dockerfile")
+    IResourceBuilder<ContainerResource> proxy = builder.AddDockerfile("proxy", "../..", "src/proxy/Dockerfile")
         .WithHttpEndpoint(port: 80, targetPort: 80, name: "http", isProxied: false)
         .WithHttpsEndpoint(port: 443, targetPort: 443, name: "https", isProxied: false)
         .WithEnvironment("ENVIRONMENT", environmentName)

@@ -49,19 +49,19 @@
     <value>Olá, {0},</value>
   </data>
   <data name="Body.RoleChanged" xml:space="preserve">
-    <value>Seu papel em {0} no aspiready agora é {1}.</value>
+    <value>Seu papel em {0} no {2} agora é {1}.</value>
   </data>
   <data name="Body.Blocked" xml:space="preserve">
-    <value>Seu acesso a {0} no aspiready foi bloqueado. Sua conta não mudou, mas você não pode abrir a organização até que um administrador a desbloqueie.</value>
+    <value>Seu acesso a {0} no {2} foi bloqueado. Sua conta não mudou, mas você não pode abrir a organização até que um administrador a desbloqueie.</value>
   </data>
   <data name="Body.Unblocked" xml:space="preserve">
-    <value>Seu acesso a {0} no aspiready foi restaurado.</value>
+    <value>Seu acesso a {0} no {2} foi restaurado.</value>
   </data>
   <data name="Body.Removed" xml:space="preserve">
-    <value>Você foi removido de {0} no aspiready. Sua conta não mudou.</value>
+    <value>Você foi removido de {0} no {2}. Sua conta não mudou.</value>
   </data>
   <data name="Body.MemberAccountDeleted" xml:space="preserve">
-    <value>Um membro de {0} no aspiready excluiu a conta e não faz mais parte da organização.</value>
+    <value>Um membro de {0} no {2} excluiu a conta e não faz mais parte da organização.</value>
   </data>
   <data name="Role.Administrator" xml:space="preserve">
     <value>administrador(a)</value>
@@ -73,9 +73,9 @@
     <value>Quando: {0:f} UTC</value>
   </data>
   <data name="Action" xml:space="preserve">
-    <value>Abrir o aspiready</value>
+    <value>Abrir o {0}</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface OrganizationStrings {
@@ -116,7 +117,7 @@ export const organizationStrings: Readonly<Record<AppLocale, OrganizationStrings
     joinSubmit: 'Join organization',
     wrongAccountTitle: 'This invitation is for a different account',
     signOut: 'Sign out',
-    emailSubject: 'You have been invited to administer an organization on aspiready',
+    emailSubject: `You have been invited to administer an organization on ${PRODUCT_NAME.display}`,
     invitedTitle: (organization) => `You're invited to administer ${organization}`,
     joinTitle: (organization) => `Join ${organization}`,
   },
@@ -177,7 +178,7 @@ export const organizationStrings: Readonly<Record<AppLocale, OrganizationStrings
     joinSubmit: 'Entrar na organização',
     wrongAccountTitle: 'Este convite é para outra conta',
     signOut: 'Sair',
-    emailSubject: 'Você foi convidado(a) para administrar uma organização no aspiready',
+    emailSubject: `Você foi convidado(a) para administrar uma organização no ${PRODUCT_NAME.display}`,
     invitedTitle: (organization) => `Você foi convidado para administrar ${organization}`,
     joinTitle: (organization) => `Entrar em ${organization}`,
   },
@@ -238,7 +239,7 @@ export const organizationStrings: Readonly<Record<AppLocale, OrganizationStrings
     joinSubmit: 'Unirte a la organización',
     wrongAccountTitle: 'Esta invitación es para otra cuenta',
     signOut: 'Cerrar sesión',
-    emailSubject: 'Te han invitado a administrar una organización en aspiready',
+    emailSubject: `Te han invitado a administrar una organización en ${PRODUCT_NAME.display}`,
     invitedTitle: (organization) => `Te invitaron a administrar ${organization}`,
     joinTitle: (organization) => `Unirte a ${organization}`,
   },

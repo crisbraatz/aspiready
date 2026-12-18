@@ -1047,8 +1047,8 @@
         <note category="location">src/app/features/accounts/account.routes.ts:16</note>
       </notes>
       <segment>
-        <source>Profile – aspiready</source>
-        <target>Perfil – aspiready</target>
+        <source>Profile – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Perfil – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="account.preferences.pageTitle">
@@ -1056,8 +1056,8 @@
         <note category="location">src/app/features/accounts/account.routes.ts:22</note>
       </notes>
       <segment>
-        <source>Preferences – aspiready</source>
-        <target>Preferências – aspiready</target>
+        <source>Preferences – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Preferências – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="security.pageTitle">
@@ -1065,8 +1065,8 @@
         <note category="location">src/app/features/accounts/account.routes.ts:28</note>
       </notes>
       <segment>
-        <source>Security – aspiready</source>
-        <target>Segurança – aspiready</target>
+        <source>Security – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Segurança – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="account.preferences.title">
@@ -2265,8 +2265,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:9</note>
       </notes>
       <segment>
-        <source>Recover your account – aspiready</source>
-        <target>Recupere sua conta – aspiready</target>
+        <source>Recover your account – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Recupere sua conta – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.proof">
@@ -2274,8 +2274,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:15</note>
       </notes>
       <segment>
-        <source>Enter your code and key – aspiready</source>
-        <target>Informe seu código e sua chave – aspiready</target>
+        <source>Enter your code and key – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Informe seu código e sua chave – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.support">
@@ -2283,8 +2283,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:22</note>
       </notes>
       <segment>
-        <source>Contact support – aspiready</source>
-        <target>Fale com o suporte – aspiready</target>
+        <source>Contact support – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Fale com o suporte – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.passkey">
@@ -2292,8 +2292,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:28</note>
       </notes>
       <segment>
-        <source>Create a new passkey – aspiready</source>
-        <target>Crie uma nova chave de acesso – aspiready</target>
+        <source>Create a new passkey – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Crie uma nova chave de acesso – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.totp">
@@ -2301,8 +2301,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:35</note>
       </notes>
       <segment>
-        <source>Set up two-step verification – aspiready</source>
-        <target>Configure a verificação em duas etapas – aspiready</target>
+        <source>Set up two-step verification – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Configure a verificação em duas etapas – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.key">
@@ -2310,8 +2310,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:42</note>
       </notes>
       <segment>
-        <source>Save your new recovery key – aspiready</source>
-        <target>Guarde sua nova chave de recuperação – aspiready</target>
+        <source>Save your new recovery key – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Guarde sua nova chave de recuperação – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="recovery.pageTitle.done">
@@ -2319,8 +2319,8 @@
         <note category="location">src/app/features/accounts/recovery/recovery.routes.ts:48</note>
       </notes>
       <segment>
-        <source>You&apos;re back in – aspiready</source>
-        <target>Você voltou – aspiready</target>
+        <source>You&apos;re back in – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Você voltou – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="totp.disable.passkey.body">
@@ -3114,8 +3114,8 @@
         <note category="location">src/app/features/accounts/sign-in/sign-in.routes.ts:7</note>
       </notes>
       <segment>
-        <source>Sign in – aspiready</source>
-        <target>Entrar – aspiready</target>
+        <source>Sign in – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Entrar – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="signIn.code.pageTitle">
@@ -3123,8 +3123,8 @@
         <note category="location">src/app/features/accounts/sign-in/sign-in.routes.ts:12</note>
       </notes>
       <segment>
-        <source>Enter your code – aspiready</source>
-        <target>Digite seu código – aspiready</target>
+        <source>Enter your code – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Digite seu código – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.accept.member.title">
@@ -3150,8 +3150,8 @@
         <note category="location">src/app/features/invitations/acceptance/accept-invitation-page/accept-invitation-page.html:15,18</note>
       </notes>
       <segment>
-        <source> You&apos;re invited to set up aspiready </source>
-        <target>Você foi convidado para configurar o aspiready</target>
+        <source> You&apos;re invited to set up <ph id="0" equiv="INTERPOLATION" disp="{{ productName }}"/> </source>
+        <target>Você foi convidado para configurar o <ph id="0" equiv="INTERPOLATION" disp="{{ productName }}"/></target>
       </segment>
     </unit>
     <unit id="invitation.accept.member.body">
@@ -3222,8 +3222,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:14</note>
       </notes>
       <segment>
-        <source>Your invitation – aspiready</source>
-        <target>Seu convite – aspiready</target>
+        <source>Your invitation – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Seu convite – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.pageTitle.name">
@@ -3231,8 +3231,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:20</note>
       </notes>
       <segment>
-        <source>Accept your invitation – aspiready</source>
-        <target>Aceitar seu convite – aspiready</target>
+        <source>Accept your invitation – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Aceitar seu convite – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.pageTitle.join">
@@ -3240,8 +3240,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:27</note>
       </notes>
       <segment>
-        <source>Join your organization – aspiready</source>
-        <target>Entrar na sua organização – aspiready</target>
+        <source>Join your organization – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Entrar na sua organização – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.pageTitle.passkey">
@@ -3249,8 +3249,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:34</note>
       </notes>
       <segment>
-        <source>Create your passkey – aspiready</source>
-        <target>Criar sua chave de acesso – aspiready</target>
+        <source>Create your passkey – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Criar sua chave de acesso – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.pageTitle.recoveryKey">
@@ -3258,8 +3258,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-acceptance.routes.ts:41</note>
       </notes>
       <segment>
-        <source>Save your recovery key – aspiready</source>
-        <target>Salvar sua chave de recuperação – aspiready</target>
+        <source>Save your recovery key – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Salvar sua chave de recuperação – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="invitation.state.loading">
@@ -3303,8 +3303,8 @@
         <note category="location">src/app/features/invitations/acceptance/invitation-state/invitation-state.html:36,39</note>
       </notes>
       <segment>
-        <source> Installer invitations last 24 hours. A new one is sent the next time aspiready starts. </source>
-        <target>Os convites de instalação duram 24 horas. Um novo é enviado na próxima vez que o aspiready for iniciado.</target>
+        <source> Installer invitations last 24 hours. A new one is sent the next time <ph id="0" equiv="INTERPOLATION" disp="{{ productName }}"/> starts. </source>
+        <target>Os convites de instalação duram 24 horas. Um novo é enviado na próxima vez que o <ph id="0" equiv="INTERPOLATION" disp="{{ productName }}"/> for iniciado.</target>
       </segment>
     </unit>
     <unit id="invitation.state.rateLimited.title">
@@ -3736,8 +3736,8 @@
         <note category="location">src/app/features/landing/landing.routes.ts:9</note>
       </notes>
       <segment>
-        <source>aspiready – the SaaS foundation</source>
-        <target>aspiready – a base para o seu SaaS</target>
+        <source><ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/> – the SaaS foundation</source>
+        <target><ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/> – a base para o seu SaaS</target>
       </segment>
     </unit>
     <unit id="notes.delete.title">
@@ -4430,8 +4430,8 @@
         <note category="location">src/app/features/notes/notes.routes.ts:12</note>
       </notes>
       <segment>
-        <source>Notes – aspiready</source>
-        <target>Notas – aspiready</target>
+        <source>Notes – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Notas – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="notes.new.pageTitle">
@@ -4439,8 +4439,8 @@
         <note category="location">src/app/features/notes/notes.routes.ts:18</note>
       </notes>
       <segment>
-        <source>New note – aspiready</source>
-        <target>Nova nota – aspiready</target>
+        <source>New note – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Nova nota – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="notes.detail.pageTitle">
@@ -4448,8 +4448,8 @@
         <note category="location">src/app/features/notes/notes.routes.ts:26</note>
       </notes>
       <segment>
-        <source>Note – aspiready</source>
-        <target>Nota – aspiready</target>
+        <source>Note – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Nota – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="notes.edit.pageTitle">
@@ -4457,8 +4457,8 @@
         <note category="location">src/app/features/notes/notes.routes.ts:33</note>
       </notes>
       <segment>
-        <source>Edit note – aspiready</source>
-        <target>Editar nota – aspiready</target>
+        <source>Edit note – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Editar nota – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="organization.configure.loading">
@@ -4610,8 +4610,8 @@
         <note category="location">src/app/features/organizations/configuration/organization-configuration.routes.ts:9</note>
       </notes>
       <segment>
-        <source>Set up your organization – aspiready</source>
-        <target>Configure sua organização – aspiready</target>
+        <source>Set up your organization – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Configure sua organização – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="members.unblock.title">
@@ -5757,8 +5757,8 @@
         <note category="location">src/app/features/organizations/organizations.routes.ts:10</note>
       </notes>
       <segment>
-        <source>Organizations – aspiready</source>
-        <target>Organizações – aspiready</target>
+        <source>Organizations – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Organizações – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="organization.pageTitle.overview">
@@ -5766,8 +5766,8 @@
         <note category="location">src/app/features/organizations/organizations.routes.ts:18</note>
       </notes>
       <segment>
-        <source>Overview – aspiready</source>
-        <target>Visão geral – aspiready</target>
+        <source>Overview – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Visão geral – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="organization.pageTitle.settings">
@@ -5775,8 +5775,8 @@
         <note category="location">src/app/features/organizations/organizations.routes.ts:27</note>
       </notes>
       <segment>
-        <source>Organization settings – aspiready</source>
-        <target>Configurações da organização – aspiready</target>
+        <source>Organization settings – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Configurações da organização – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="members.pageTitle">
@@ -5784,8 +5784,8 @@
         <note category="location">src/app/features/organizations/organizations.routes.ts:37</note>
       </notes>
       <segment>
-        <source>Members – aspiready</source>
-        <target>Membros – aspiready</target>
+        <source>Members – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Membros – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="members.detail.pageTitle">
@@ -5793,8 +5793,8 @@
         <note category="location">src/app/features/organizations/organizations.routes.ts:43</note>
       </notes>
       <segment>
-        <source>Member – aspiready</source>
-        <target>Membro – aspiready</target>
+        <source>Member – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Membro – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="organization.overview.loadingLabel">
@@ -5874,8 +5874,8 @@
         <note category="location">src/app/features/organizations/overview/organization-overview-page/organization-overview-page.ts:57</note>
       </notes>
       <segment>
-        <source>This is the home of <ph id="0" equiv="name" disp="name"/>. Features built on aspiready add their pages here and in the sidebar.</source>
-        <target>Esta é a página inicial de <ph id="0" equiv="name" disp="name"/>. Os recursos criados sobre o aspiready adicionam suas páginas aqui e na barra lateral.</target>
+        <source>This is the home of <ph id="0" equiv="name" disp="name"/>. Features built on <ph id="1" equiv="productName" disp="PRODUCT_NAME.display"/> add their pages here and in the sidebar.</source>
+        <target>Esta é a página inicial de <ph id="0" equiv="name" disp="name"/>. Os recursos criados sobre o <ph id="1" equiv="productName" disp="PRODUCT_NAME.display"/> adicionam suas páginas aqui e na barra lateral.</target>
       </segment>
     </unit>
     <unit id="organization.settings.title">
@@ -7718,8 +7718,8 @@
         <note category="location">src/app/features/platform/platform.routes.ts:9</note>
       </notes>
       <segment>
-        <source>Organizations (Platform admin) – aspiready</source>
-        <target>Organizações (administração da plataforma) – aspiready</target>
+        <source>Organizations (Platform admin) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Organizações (administração da plataforma) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="platform.organization.pageTitle">
@@ -7727,8 +7727,8 @@
         <note category="location">src/app/features/platform/platform.routes.ts:18</note>
       </notes>
       <segment>
-        <source>Organization (Platform admin) – aspiready</source>
-        <target>Organização (administração da plataforma) – aspiready</target>
+        <source>Organization (Platform admin) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Organização (administração da plataforma) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="platform.accounts.pageTitle">
@@ -7736,8 +7736,8 @@
         <note category="location">src/app/features/platform/platform.routes.ts:27</note>
       </notes>
       <segment>
-        <source>Accounts (Platform admin) – aspiready</source>
-        <target>Contas (administração da plataforma) – aspiready</target>
+        <source>Accounts (Platform admin) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Contas (administração da plataforma) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="platform.account.pageTitle">
@@ -7745,8 +7745,8 @@
         <note category="location">src/app/features/platform/platform.routes.ts:36</note>
       </notes>
       <segment>
-        <source>Account (Platform admin) – aspiready</source>
-        <target>Conta (administração da plataforma) – aspiready</target>
+        <source>Account (Platform admin) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></source>
+        <target>Conta (administração da plataforma) – <ph id="0" equiv="productName" disp="PRODUCT_NAME.display"/></target>
       </segment>
     </unit>
     <unit id="appearanceToggle.system">
@@ -7783,16 +7783,6 @@
       <segment>
         <source>Appearance: <ph id="0" equiv="current" disp="current"/>. Switch to <ph id="1" equiv="next" disp="next"/>.</source>
         <target>Aparência: <ph id="0" equiv="current" disp="current"/>. Mudar para <ph id="1" equiv="next" disp="next"/>.</target>
-      </segment>
-    </unit>
-    <unit id="common.brand.logoAlt">
-      <notes>
-        <note category="location">src/app/shared/brand-logo/brand-logo.html:1,2</note>
-        <note category="location">src/app/shared/brand-mark/brand-mark.html:6,8</note>
-      </notes>
-      <segment>
-        <source>aspiready</source>
-        <target>aspiready</target>
       </segment>
     </unit>
     <unit id="common.generalRateLimit.notice">

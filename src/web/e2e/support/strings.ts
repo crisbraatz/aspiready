@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
+
 export const appLocales = ['en', 'pt-BR', 'es'] as const;
 
 export type AppLocale = (typeof appLocales)[number];
@@ -32,7 +34,7 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
   en: {
     languageName: 'English',
     languageLabel: 'Language',
-    nameTitle: "You're invited to set up aspiready",
+    nameTitle: `You're invited to set up ${PRODUCT_NAME.display}`,
     nameLabel: 'Your name',
     nameContinue: 'Continue',
     nameTooLong: 'Use 100 characters or fewer.',
@@ -54,7 +56,7 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
   'pt-BR': {
     languageName: 'Português (Brasil)',
     languageLabel: 'Idioma',
-    nameTitle: 'Você foi convidado para configurar o aspiready',
+    nameTitle: `Você foi convidado para configurar o ${PRODUCT_NAME.display}`,
     nameLabel: 'Seu nome',
     nameContinue: 'Continuar',
     nameTooLong: 'Use no máximo 100 caracteres.',
@@ -77,7 +79,7 @@ export const strings: Readonly<Record<AppLocale, InvitationStrings>> = {
   es: {
     languageName: 'Español',
     languageLabel: 'Idioma',
-    nameTitle: 'Te invitaron a configurar aspiready',
+    nameTitle: `Te invitaron a configurar ${PRODUCT_NAME.display}`,
     nameLabel: 'Tu nombre',
     nameContinue: 'Continuar',
     nameTooLong: 'Usa 100 caracteres como máximo.',
@@ -391,7 +393,7 @@ export const recoveryStrings: Readonly<Record<AppLocale, RecoveryStrings>> = {
     keyContinue: 'Continue',
     doneTitle: "You're back in",
     doneGoToSecurity: 'Go to Security',
-    emailSubject: 'Your aspiready recovery code',
+    emailSubject: `Your ${PRODUCT_NAME.display} recovery code`,
     codeLine: /Your code: (\d{6})/u,
     recoveredSubject: 'Your account was recovered',
     replacedSubject: 'Your recovery key was replaced',
@@ -447,7 +449,7 @@ export const recoveryStrings: Readonly<Record<AppLocale, RecoveryStrings>> = {
     keyContinue: 'Continuar',
     doneTitle: 'Você voltou',
     doneGoToSecurity: 'Ir para Segurança',
-    emailSubject: 'Seu código de recuperação do aspiready',
+    emailSubject: `Seu código de recuperação do ${PRODUCT_NAME.display}`,
     codeLine: /Seu código: (\d{6})/u,
     recoveredSubject: 'Sua conta foi recuperada',
     replacedSubject: 'Sua chave de recuperação foi substituída',
@@ -504,7 +506,7 @@ export const recoveryStrings: Readonly<Record<AppLocale, RecoveryStrings>> = {
     keyContinue: 'Continuar',
     doneTitle: 'Ya estás de vuelta',
     doneGoToSecurity: 'Ir a Seguridad',
-    emailSubject: 'Tu código de recuperación de aspiready',
+    emailSubject: `Tu código de recuperación de ${PRODUCT_NAME.display}`,
     codeLine: /Tu código: (\d{6})/u,
     recoveredSubject: 'Tu cuenta fue recuperada',
     replacedSubject: 'Tu clave de recuperación fue reemplazada',

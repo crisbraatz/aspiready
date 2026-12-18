@@ -10,6 +10,7 @@ import { MatInputHarness } from '@angular/material/input/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TotpEnrollmentResponse } from '../../../../api/generated/model';
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import {
   GrantCeremony,
@@ -22,7 +23,7 @@ const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
 const enrollment: TotpEnrollmentResponse = {
   qrCode: `data:image/svg+xml;base64,${btoa(svg)}`,
   manualKey: 'ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567',
-  issuer: 'aspiready',
+  issuer: PRODUCT_NAME.display,
   accountLabel: 'installer@example.test',
 };
 

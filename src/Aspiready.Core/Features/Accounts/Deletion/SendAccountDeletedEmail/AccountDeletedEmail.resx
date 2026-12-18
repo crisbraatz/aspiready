@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject" xml:space="preserve">
-    <value>Your aspiready account was deleted</value>
+    <value>Your {0} account was deleted</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hello,</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Your aspiready account was deleted. Your name, e-mail address, photo, passkeys, authenticator and recovery key were erased, and you were removed from your organizations. This cannot be undone.</value>
+    <value>Your {0} account was deleted. Your name, e-mail address, photo, passkeys, authenticator and recovery key were erased, and you were removed from your organizations. This cannot be undone.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Deleted on {0:yyyy-MM-dd HH:mm} UTC.</value>
@@ -55,6 +55,6 @@
     <value>Contact the administrator of this installation.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

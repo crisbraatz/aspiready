@@ -31,39 +31,39 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject.Blocked" xml:space="preserve">
-    <value>Tu cuenta de aspiready fue bloqueada</value>
+    <value>Tu cuenta de {0} fue bloqueada</value>
   </data>
   <data name="Subject.Unblocked" xml:space="preserve">
-    <value>Tu cuenta de aspiready fue desbloqueada</value>
+    <value>Tu cuenta de {0} fue desbloqueada</value>
   </data>
   <data name="Subject.PlatformAdministratorGranted" xml:space="preserve">
-    <value>Tu cuenta de aspiready ahora es administradora de la plataforma</value>
+    <value>Tu cuenta de {0} ahora es administradora de la plataforma</value>
   </data>
   <data name="Subject.PlatformAdministratorRevoked" xml:space="preserve">
-    <value>Tu cuenta de aspiready ya no es administradora de la plataforma</value>
+    <value>Tu cuenta de {0} ya no es administradora de la plataforma</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hola, {0},</value>
   </data>
   <data name="Body.Blocked" xml:space="preserve">
-    <value>Tu cuenta de aspiready fue bloqueada. No puedes iniciar sesión ni recuperar la cuenta hasta que se desbloquee. Tus organizaciones y tus roles se mantienen.</value>
+    <value>Tu cuenta de {0} fue bloqueada. No puedes iniciar sesión ni recuperar la cuenta hasta que se desbloquee. Tus organizaciones y tus roles se mantienen.</value>
   </data>
   <data name="Body.Unblocked" xml:space="preserve">
-    <value>Tu cuenta de aspiready fue desbloqueada. Puedes iniciar sesión de nuevo. Las sesiones que terminaron cuando se bloqueó la cuenta no vuelven.</value>
+    <value>Tu cuenta de {0} fue desbloqueada. Puedes iniciar sesión de nuevo. Las sesiones que terminaron cuando se bloqueó la cuenta no vuelven.</value>
   </data>
   <data name="Body.PlatformAdministratorGranted" xml:space="preserve">
-    <value>Tu cuenta de aspiready ahora tiene acceso de administrador de la plataforma.</value>
+    <value>Tu cuenta de {0} ahora tiene acceso de administrador de la plataforma.</value>
   </data>
   <data name="Body.PlatformAdministratorRevoked" xml:space="preserve">
-    <value>Tu cuenta de aspiready ya no tiene acceso de administrador de la plataforma.</value>
+    <value>Tu cuenta de {0} ya no tiene acceso de administrador de la plataforma.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Cuándo: {0:f} UTC</value>
   </data>
   <data name="Action" xml:space="preserve">
-    <value>Abrir aspiready</value>
+    <value>Abrir {0}</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>
