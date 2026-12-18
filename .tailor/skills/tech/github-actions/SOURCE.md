@@ -17,8 +17,8 @@
   - https://github.com/docker/login-action
 - Owner: GitHub, Inc. (docs and actions/*); Docker, Inc. (docker/*)
 - License of generated text: MIT (generated for this project from public docs)
-- Documentation version: GitHub Docs as served 2026-12-01; actions majors as shown in each README that day (checkout v7, setup-dotnet v6, setup-node v7, upload-artifact v7, download-artifact v8, docker/login-action v4)
-- Date: 2026-12-01
+- Documentation version: GitHub Docs (2026-12-01); actions verified 2026-12-18 (`checkout` v7, `setup-dotnet` v6, `setup-node` v7.2.0, `upload-artifact` v7, `download-artifact` v8, `docker/login-action` v4, `osv-scanner` v2.8.0)
+- Date: 2026-12-18
 - Generated: true
 - generatedFrom: the URLs above
 - Not confirmed by the pages read (marked UNVERIFIED): commit SHAs of any action (must be resolved at pin time), Docker on ubuntu runners, `needs.<job>.result == 'skipped'`, expression in `environment:` for conditional environment, SSH deploy pattern, Aspire publish/push, OSV-Scanner and gitleaks actions, multi-line secret handling, one conflict: GitHub docs examples show checkout@v6 while the README shows v7.

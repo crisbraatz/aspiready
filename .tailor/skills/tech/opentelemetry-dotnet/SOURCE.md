@@ -24,13 +24,14 @@
   - https://aspire.dev/dashboard/configuration/
   - https://www.npgsql.org/doc/diagnostics/tracing.html
   - https://www.npgsql.org/doc/diagnostics/metrics.html
+  - https://github.com/open-telemetry/opentelemetry-dotnet/releases (1.21.0 and 1.22.0 release notes, verified 2026-12-18)
   - Not readable: https://github.com/open-telemetry/opentelemetry-dotnet/blob/main/docs/trace/customizing-the-sdk/README.md (HTTP 503)
   - Project cross-reference (local): `.tailor/skills/tech/wolverine/references/observability.md`
 - **Owner**: OpenTelemetry project (CNCF); Microsoft (.NET, ASP.NET Core, Aspire); Npgsql project
 - **License of the generated text**: MIT (generated for this project from public docs)
-- **Documentation version**: OpenTelemetry .NET 1.19.x (versions from the Microsoft Learn sample), .NET 10 /
-  ASP.NET Core 10 docs, Aspire Dashboard docs as of 2026-12-01
-- **Date**: 2026-12-01
+- **Documentation version**: OpenTelemetry .NET 1.22.0 (Exporter, Hosting) and 1.21.0 (Instrumentation.*), .NET 10 /
+  ASP.NET Core 10 docs, Aspire Dashboard 17.0.1 docs
+- **Date**: 2026-12-18
 - **Generated**: true
 - **generatedFrom**: the URLs listed under Origin URLs read
 

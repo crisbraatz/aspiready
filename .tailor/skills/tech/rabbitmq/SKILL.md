@@ -3,9 +3,9 @@ name: rabbitmq
 description: Use when designing, operating or reviewing RabbitMQ 4.4 for this project - quorum vs classic queues, publisher confirms, consumer acknowledgements, prefetch (QoS) sizing, dead lettering and delivery limits, TTL, connection and channel practices, users/vhosts/permissions, memory and disk alarms, the management plugin, the Prometheus endpoint, running the broker in Docker with a persistent volume and what happens on broker restart. RabbitMQ is used only through Wolverine (WolverineFx.RabbitMQ); read references/wolverine-mapping.md to know which concepts Wolverine configures. Facts come from rabbitmq.com/docs; unconfirmed items are marked UNVERIFIED.
 ---
 
-# RabbitMQ 4.4
+# RabbitMQ 4.4 (4.4.2)
 
-Official docs: https://www.rabbitmq.com/docs (version covered: 4.4). Depth lives in `references/`.
+Official docs: https://www.rabbitmq.com/docs (version covered: 4.4.2; container `rabbitmq:4.4.2-management`). Depth lives in `references/`.
 
 | Topic | Reference |
 |---|---|
@@ -126,3 +126,14 @@ These are the broker-level meanings of what Wolverine applies for you (see `refe
 - Leaving `guest/guest` reachable (it is loopback-only by default; keep `loopback_users` default).
 - Requeue loops on transient faults: use delayed retry, delivery limit and dead letters instead of endless
   `requeue = true`.
+
+## Release notes (4.4.2)
+
+- Minimum Erlang/OTP version is `27.0`.
+- Fixes auto-delete exchange metadata recovery on virtual host boot, parallelized quorum queue leader health checks (reducing false positives under large quorum queue counts), CLI/replica handling for vhost + queue names over 255 bytes, and `definitions.skip_if_unchanged` failing properly instead of caching failed imports.
+
+## References
+
+- [RabbitMQ Documentation](https://www.rabbitmq.com/docs) — Version: RabbitMQ 4.4.2 — Verified: 2026-12-18
+- [RabbitMQ Quorum Queues, Confirms, DLX & Production Checklist](https://www.rabbitmq.com/docs/quorum-queues) — Version: RabbitMQ 4.4.2 — Verified: 2026-12-18
+- [rabbitmq/rabbitmq-server Releases (v4.4.2)](https://github.com/rabbitmq/rabbitmq-server/releases) — Version: 4.4.2 — Verified: 2026-12-18

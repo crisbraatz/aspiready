@@ -26,8 +26,10 @@ business features on top of it, while the code stays readable and maintainable a
 
 ## Reference volume
 
-Small to medium SaaS on a single VPS: up to a few hundred organizations, about 10,000 accounts and about
-50 requests per second at peak. Defaults: one replica of Api and Worker, configurable.
+Small to medium SaaS on a single VPS or a starter AKS cluster: up to 100,000 accounts, 100 organizations,
+and 200 requests per second at peak (estimated 2,000 to 4,000 simultaneous active people). Defaults: one
+replica per service (Api and Worker, configurable), small per-organization connection pools (3 connections
+per organization, PostgreSQL `max_connections=800`), single PostgreSQL instance (ADR 0028).
 
 ## Where to read more
 

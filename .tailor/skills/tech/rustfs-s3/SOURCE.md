@@ -20,8 +20,8 @@
   - https://docs.aws.amazon.com/sdkfornet/v4/apidocs/items/Runtime/TResponseChecksumValidation.html
 - Owner: RustFS project (rustfs/rustfs, Apache-2.0); Amazon Web Services (AWS SDK for .NET)
 - License of generated text: MIT (generated for this project from public docs)
-- Documentation version: RustFS 1.0.x (docs example tag 1.0.5); AWS SDK for .NET v4 developer guide
-- Date: 2026-12-01
+- Documentation version: RustFS 1.0.7 (verified 2026-12-18 against https://github.com/rustfs/rustfs/releases); AWS SDK for .NET 4.1 (`AWSSDK.S3` 4.1.100.1, verified 2026-12-18)
+- Date: 2026-12-18
 - Generated: true
 - generatedFrom: the URLs above
 - Not confirmed by the pages read (marked UNVERIFIED): newest RustFS 1.0.x tag, RustFS acceptance of default SDK checksums, exact v4 PutObject/GetObject/DeleteObject signatures, SigV4 presign maximum, single-node backup procedure, RustFS S3 compatibility matrix detail.

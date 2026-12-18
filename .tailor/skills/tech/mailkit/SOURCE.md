@@ -17,8 +17,8 @@
   - https://mailpit.axllent.org/docs/api-v1/
 - Owner: Jeffrey Stedfast and the .NET Foundation (MailKit/MimeKit); Axllent (Mailpit)
 - License of generated text: MIT (generated for this project from public docs)
-- Documentation version: MailKit 5.0.0 (NuGet), MimeKit 5.0 (MimeKit.Core >= 5.0.0); Mailpit docs as of the date below
-- Date: 2026-12-01
+- Documentation version: MailKit 5.1.1 (NuGet), MimeKit.Core 5.1.1; Mailpit v1.35.1 docs
+- Date: 2026-12-18
 - Generated: true
 - generatedFrom: the URLs above
 - Not confirmed by the pages read (marked UNVERIFIED in the files): SmtpClient thread safety, SmtpErrorCode member names, timeout exception type, Mailpit health endpoint, Mailpit pinned tag. The MailKit 5.0 porting guide URL returned 404; breaking changes were not reviewed.

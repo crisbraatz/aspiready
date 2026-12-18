@@ -197,3 +197,11 @@ reverse_proxy {$API_UPSTREAM:api:8080} {
 4. Hashed assets: `Cache-Control: ... immutable`; `index.html`: `no-cache`.
 5. `/data` is a volume; restart does not re-issue certificates.
 6. The Api logs the real client IP, not the Caddy container IP, and rate limiting keys on it.
+
+## References
+
+- [Caddy Documentation — Caddyfile Concepts, Matchers & Directives](https://caddyserver.com/docs/caddyfile/concepts) — Version: Caddy 2.11.9 — Verified: 2026-12-01
+- [Caddy Documentation — Automatic HTTPS & Global Options](https://caddyserver.com/docs/automatic-https) — Version: Caddy 2.11.9 — Verified: 2026-12-01
+- [Caddy Documentation — `reverse_proxy`, `file_server`, `header`, `try_files`](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) — Version: Caddy 2.11.9 — Verified: 2026-12-01
+- [Angular Security Best Practices (CSP)](https://angular.dev/best-practices/security) — Version: Angular 22 — Verified: 2026-12-01
+- Full URL list: `SOURCE.md`.

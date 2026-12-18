@@ -19,11 +19,12 @@
   - https://www.rabbitmq.com/docs/queues
   - https://www.rabbitmq.com/docs/consumers
   - https://www.rabbitmq.com/docs/publishers
+  - https://github.com/rabbitmq/rabbitmq-server/releases (v4.4.2 release notes, verified 2026-12-18)
   - Project cross-reference (local): `.tailor/skills/tech/wolverine/references/rabbitmq-transport.md`
 - **Owner**: RabbitMQ project (documentation at rabbitmq.com; vendor attribution UNVERIFIED)
 - **License of the generated text**: MIT (generated for this project from public docs)
-- **Documentation version**: RabbitMQ 4.4
-- **Date**: 2026-12-01
+- **Documentation version**: RabbitMQ 4.4.2
+- **Date**: 2026-12-18
 - **Generated**: true
 - **generatedFrom**: the URLs listed under Origin URLs read
 

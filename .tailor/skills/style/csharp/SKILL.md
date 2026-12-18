@@ -39,3 +39,10 @@ The build enforces it: formatting and style rules fail the build as errors, and 
   banner `# ==== Project policy (aspiready) ====`.
 - When the owner's repositories and the template disagree (for example `var`), the template wins.
 - Run `dotnet build` (it runs style and analyzer rules) and `dotnet format --verify-no-changes` before finishing a task.
+
+## References
+
+- [Microsoft Learn — C# Coding Conventions & Identifier Names](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions) — Version: .NET 10 / C# 14 — Verified: 2026-12-01
+- [Microsoft Learn — .NET Code Analysis Style Rules & Configuration](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/) — Version: .NET 10.0.16 — Verified: 2026-12-01
+- [Microsoft Learn — Minimal APIs Responses](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses) — Version: ASP.NET Core 10 — Verified: 2026-12-01
+- [Meziantou.Analyzer (NuGet & GitHub)](https://github.com/meziantou/Meziantou.Analyzer) — Version: 3.0.357 (patch analyzer/code-fix refinements) — Verified: 2026-12-18

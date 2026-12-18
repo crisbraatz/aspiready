@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tailorVersion": "v2.0.0",
+  "tailorVersion": "v2.1.0",
   "initialized": true,
   "initializedBy": "tailor-new-project",
   "profile": "professional",
@@ -20,6 +20,7 @@
     "host": "github",
     "provider": "github",
     "defaultBranch": "main",
+    "baseBranch": null,
     "visibility": "public",
     "collaboration": "solo",
     "protection": {
@@ -55,7 +56,7 @@
     "readabilityDebt": 0
   },
   "lastCommand": {
-    "name": "tailor-change-feature",
-    "finishedAt": "2026-12-17T22:18:00Z"
+    "name": "tailor-add-feature",
+    "finishedAt": "2026-12-18T16:00:00Z"
   }
 }

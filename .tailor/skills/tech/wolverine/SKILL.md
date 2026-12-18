@@ -1,9 +1,9 @@
 ---
 name: wolverine
-description: Use when writing or reviewing Wolverine 6 (JasperFx, NuGet WolverineFx 6.x) code on .NET 10 - message handlers and IMessageBus.InvokeAsync from Minimal APIs, cascading messages and middleware, EF Core transactional middleware with the PostgreSQL durable inbox/outbox, database-per-tenant multi-tenancy, the RabbitMQ transport (queues, prefetch, concurrency, dead letters), FluentValidation middleware, OpenTelemetry, and testing Wolverine apps with tracked sessions, Testcontainers and Respawn. Every API name comes from the official docs at wolverinefx.net; items the docs do not state are marked UNVERIFIED.
+description: Use when writing or reviewing Wolverine 7 (JasperFx, NuGet WolverineFx 7.2.0) code on .NET 10 - message handlers and IMessageBus.InvokeAsync from Minimal APIs, cascading messages and middleware, TimeProvider integration, strict ServiceLocationPolicy, 1:1 handler chains, EF Core transactional middleware (OnCommitFailed, read-only skipping) with PostgreSQL durable inbox/outbox, database-per-tenant multi-tenancy, RabbitMQ transport, FluentValidation middleware, OpenTelemetry, and testing with tracked sessions, Testcontainers and Respawn. Every API name comes from the official docs at wolverinefx.net and JasperFx/wolverine releases; items the docs do not state are marked UNVERIFIED.
 ---
 
-# Wolverine 6
+# Wolverine 7 (7.2.0)
 
 Wolverine is a message bus and mediator with convention-based handlers, a transactional inbox/outbox and
 broker transports. Official docs: https://wolverinefx.net/guide/. Depth lives in `references/`; read the
@@ -146,9 +146,29 @@ for async messages). Map the exception to a result/ProblemDetails in the Api (ex
 `AddSource("Wolverine")` for traces, `AddMeter("Wolverine*")` for metrics; `Envelope.TenantId` is carried and
 `tenant.id` is a metrics tag. See `references/observability.md`.
 
+## Wolverine 7.x changes (7.0–7.2.0)
+
+- **Target frameworks & defaults**: drops `.NET 8.0` (targets `net10.0` / `net11.0`); ~30 previously opt-in behaviors are enabled by default (`.RestoreV6Defaults()` exists only as a temporary migration escape hatch). `Newtonsoft.Json` integration moved to standalone `WolverineFx.Newtonsoft`.
+- **`TimeProvider` integration**: Wolverine registers `TimeProvider.System` via `TryAddSingleton`; a custom/test registration (such as `FakeTimeProvider`) overrides it across internal timing, scheduling, saga timeouts, and tracked sessions (`PlayScheduledMessagesAsync(advanceBy:)`).
+- **Strict `ServiceLocationPolicy`**: defaults to `NotAllowed` (was `AllowedButWarn`), throwing `InvalidServiceLocationException` at startup if code generation falls back to runtime service location.
+- **1:1 handler chains**: message types with multiple handlers now map each handler type to its own separate queue rather than a legacy shared queue.
+- **EF Core & PostgreSQL (7.1–7.2)**:
+  - `OnCommitFailed` handler/middleware/endpoint convention triggers when a transactional commit loses an optimistic concurrency race; `ConcurrencyException` maps to HTTP 409 Conflict by default on Wolverine HTTP endpoints.
+  - `AutoApplyTransactions()` automatically skips database transactions and outbox flushing on read-only HTTP endpoints.
+  - Mixing multiple persistence providers in one handler without explicit `[Transactional(typeof(X))]` or `[NonTransactional]` fails early at code-generation time.
+  - Base saga types add `LastModified` and `CompletedAt` columns (mapped in EF Core) and support parent/child sagas (`StartChild<TChild>`, `HasRunningChildren()`).
+
 ## Rules of thumb
 
 - One handler per message; the Api never touches the DbContext.
 - No `SaveChangesAsync` in handlers; no `var`; braces always; file-scoped namespaces.
 - Keep Wolverine-managed schema creation in the Worker (bootstrap), not the Api.
-- Do not invent options: when a doc page is silent, say so in a code comment or ADR and test the behavior.
+- Do not invent options: when a doc page is silent, say so in an ADR and test the behavior.
+
+## References
+
+- [Wolverine Documentation — Guide](https://wolverinefx.net/guide/) — Version: Wolverine 7.2.0 — Verified: 2026-12-18
+- [Wolverine Documentation — Handlers, Persistence & Multi-tenancy](https://wolverinefx.net/guide/durability/efcore.html) — Version: Wolverine 7.2.0 — Verified: 2026-12-18
+- [Wolverine Documentation — RabbitMQ Transport](https://wolverinefx.net/guide/messaging/transports/rabbitmq/) — Version: Wolverine 7.2.0 — Verified: 2026-12-18
+- [Wolverine Documentation — Testing & Tracked Sessions](https://wolverinefx.net/guide/testing) — Version: Wolverine 7.2.0 — Verified: 2026-12-18
+- [JasperFx / Wolverine GitHub Releases (7.0–7.2)](https://github.com/JasperFx/wolverine/releases) — Version: Wolverine 7.2.0 — Verified: 2026-12-18

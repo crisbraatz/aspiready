@@ -198,3 +198,11 @@ Inject `TimeProvider`. Never call `DateTime.UtcNow` in Core or in token, grant o
 ## Uncertainties (summary)
 
 Collected in each reference file under "Uncertainties". The main ones: `IPasskeyHandler` availability in the 10.0 reference, exact Identity cookie registration without the UI, antiforgery metadata type for JSON endpoints, default `SecurityStampValidator` interval, and `amr` claim behavior of `SignInAsync(user, props, authenticationMethod)`.
+
+## References
+
+- [Microsoft Learn — ASP.NET Core Passkeys](https://learn.microsoft.com/aspnet/core/security/authentication/passkeys/?view=aspnetcore-10.0) — Version: ASP.NET Core 10 — Verified: 2026-12-01
+- [Microsoft Learn — MFA, QR Codes & Identity Configuration](https://learn.microsoft.com/aspnet/core/security/authentication/mfa?view=aspnetcore-10.0) — Version: ASP.NET Core 10 — Verified: 2026-12-01
+- [Microsoft Learn — Cookie Authentication, Antiforgery & Data Protection](https://learn.microsoft.com/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0) — Version: ASP.NET Core 10 — Verified: 2026-12-01
+- [Microsoft Learn — Rate Limiting & `TimeProvider`](https://learn.microsoft.com/aspnet/core/performance/rate-limit?view=aspnetcore-10.0) — Version: ASP.NET Core 10 / .NET 10 — Verified: 2026-12-01
+- Full URL list: `SOURCE.md`.

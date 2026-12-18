@@ -3,7 +3,7 @@ name: angular-material-tailwind-theming
 description: Use when theming Angular Material 22 with Material 3 system tokens from a brand palette (mat.theme, --mat-sys-* variables, mat.theme-overrides), supporting light/dark/system color schemes, combining Angular Material with Tailwind CSS 4 for layout, spacing and responsive design without style conflicts, or customizing individual components with the official mat.<component>-overrides mixins.
 ---
 
-# Angular Material 22 + Tailwind CSS 4 theming
+# Angular Material 22.3.4 + Tailwind CSS 4.3.5 theming
 
 Level 2 technology skill, generated from official docs (see SOURCE.md). Deep dives are in `references/`.
 Items marked **[unverified]** are inferences not stated in the docs; confirm them before relying on them.
@@ -136,3 +136,9 @@ Enable `mat.strong-focus-indicators()`, keep density at 0 for primary flows (neg
 - No `dark:` variants for colors that already come from `--mat-sys-*` tokens (they switch automatically).
 - No second hex palette in `tailwind.config`/`@theme` that duplicates Material values.
 - No prebuilt theme CSS together with `mat.theme` (pick one).
+
+## References
+
+- [Angular Material — Theming & Component Overrides](https://material.angular.dev/guide/theming) — Version: Angular Material 22.3.4 — Verified: 2026-12-18
+- [Angular Components Changelog](https://github.com/angular/components/blob/main/CHANGELOG.md) — Version: 22.3.4 (patch stability release) — Verified: 2026-12-18
+- [Tailwind CSS — Angular Framework Guide, Theme, Dark Mode & Preflight](https://tailwindcss.com/docs/installation/framework-guides/angular) — Version: Tailwind CSS 4.3.5 — Verified: 2026-12-18

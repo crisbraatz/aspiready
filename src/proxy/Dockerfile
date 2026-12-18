@@ -2,6 +2,7 @@ FROM docker.io/library/node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a
 WORKDIR /repo/src/web
 COPY src/web/package.json src/web/package-lock.json ./
 RUN npm ci
+COPY product.json /repo/product.json
 COPY brand/ /repo/brand/
 COPY src/web/ ./
 RUN npm run build -- --localize

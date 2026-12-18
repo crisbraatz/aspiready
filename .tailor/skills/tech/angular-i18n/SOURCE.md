@@ -15,8 +15,8 @@ Origin URLs read:
 
 Owner: Google (Angular)
 License of generated text: MIT (generated for this project from public docs)
-Documentation version: Angular 22 (@angular/localize 22.3.0)
-Date: 2026-12-01
+Documentation version: Angular 22.3.4 (@angular/localize 22.3.4; patch stability release verified against https://github.com/angular/angular/blob/main/CHANGELOG.md)
+Date: 2026-12-18
 Generated: true
 generatedFrom:
   - https://angular.dev/guide/i18n

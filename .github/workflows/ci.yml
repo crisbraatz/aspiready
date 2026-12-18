@@ -481,7 +481,7 @@ jobs:
   release:
     needs: [plan, verify]
     if: >-
-      github.repository == 'crisbraatz/aspiready' &&
+      github.repository == 'crisbraatz/aspiready-b2b' &&
       github.event_name == 'push' && github.event.created &&
       github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v') &&
       needs.plan.outputs.tier == 'full' && needs.verify.result == 'success'

@@ -3,7 +3,7 @@ name: angular-i18n
 description: Use when marking text for translation in an Angular 22 app with i18n attributes and $localize, writing ICU plural/select expressions, extracting and maintaining XLIFF 2.0 catalogs (ng extract-i18n), building per-locale bundles with @angular/localize, formatting dates/numbers/currency per locale, or translating API error codes (ProblemDetails/validation) into localized messages.
 ---
 
-# Angular i18n (Angular 22, @angular/localize 22.3)
+# Angular i18n (Angular 22.3.4, @angular/localize 22.3.4)
 
 Compile-time i18n: text is marked, extracted to a catalog (XLIFF), translated, and merged at build time. One build per locale; the locale cannot change at runtime without loading another build. Project languages: `en` (source and fallback), `pt-BR`, `es`.
 
@@ -142,3 +142,9 @@ A language switch navigates to the same path under another locale prefix (full p
 - Plural: `en` only uses `one`/`other`; `es` and `pt-BR` may use `many` for large numbers in CLDR (verify rules per locale with translators).
 - ICU `select` and `plural` messages produce extra units in XLIFF; keep the ICU placeholder in the sentence unit.
 - Do not use `$localize` in module-level constants evaluated before the locale is set; use functions or class fields.
+
+## References
+
+- [Angular Documentation — Internationalization (i18n)](https://angular.dev/guide/i18n) — Version: Angular 22.3.4 (`@angular/localize` 22.3.4) — Verified: 2026-12-18
+- [Angular Documentation — Prepare, Extract, Merge & Deploy i18n](https://angular.dev/guide/i18n/prepare) — Version: Angular 22.3.4 — Verified: 2026-12-18
+- [Angular Changelog](https://github.com/angular/angular/blob/main/CHANGELOG.md) — Version: 22.3.4 (patch stability release) — Verified: 2026-12-18

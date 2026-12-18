@@ -11,7 +11,7 @@ Sources: see SOURCE.md. Depth in `references/` (`ci-workflow.md`, `deploy-workfl
 
 1. Every workflow starts with a top-level `permissions: contents: read`; a job adds only what it needs (`packages: write` for GHCR push). Once any scope is listed, all unlisted scopes become `none`.
 2. Third-party actions are pinned to a full-length commit SHA with the version in a trailing comment (`uses: owner/action@<40-hex-sha> # v4.2.0`). Verify the SHA belongs to the original repository, not a fork. Keep them fresh with Dependabot version updates for `github-actions`. Official `actions/*` are also pinned by SHA in this project (docs allow tags only for creators you trust).
-3. Use the current major of each official action and re-check at every change: the READMEs read on 2026-12-01 show `actions/checkout@v7`, `actions/setup-dotnet@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `docker/login-action@v4`. (GitHub's own docs pages still show `checkout@v6` in examples, so the README of each repository is the source of truth.) Because SHAs cannot be derived from docs, write `<full-sha>` placeholders only in drafts and resolve them with `gh api repos/OWNER/REPO/commits/TAG --jq .sha` before committing.
+3. Use the current major of each official action and re-check at every change: verified on 2026-12-18 — `actions/checkout@v7`, `actions/setup-dotnet@v6`, `actions/setup-node@v7` (`v7.2.0` adds `allow-alpha`, avoids manifest API rate limits, excludes pre-releases for `latest`/`current`/`node`, and fixes GitHub vs. mirror token routing), `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `docker/login-action@v4`, and `osv-scanner` `v2.8.0` (OSV-SCALIBR v2 architecture with PR/SARIF scanning). Because SHAs cannot be derived from docs, write `<full-sha>` placeholders only in drafts and resolve them with `gh api repos/OWNER/REPO/commits/TAG --jq .sha` before committing.
 4. Never put untrusted context (`github.head_ref`, PR title, branch names) directly in `run:`. Assign to an `env:` variable and quote it in the script.
 5. Secrets: only through the `secrets` context into `env:` or `with:`; never echo, never pass on a command line, never in `if:` directly (copy to job `env` first). Secrets are not passed to fork PRs (except `GITHUB_TOKEN`), nor automatically to reusable workflows. One secret per value (no JSON blobs). A leaked value in a log: delete the log and rotate.
 6. Do not use `pull_request_target` or `workflow_run` with a checkout of untrusted PR code.
@@ -112,3 +112,10 @@ Define `on: workflow_call` (inputs typed boolean/number/string, secrets, outputs
 - [ ] `concurrency`, `timeout-minutes` set; deploy concurrency never cancels a running deploy (`cancel-in-progress: false`).
 - [ ] No secret echoed; no untrusted input in `run:`.
 - [ ] Staging off when `vars.STAGING_ENABLED` is not `'true'`.
+
+## References
+
+- [GitHub Actions — Workflow Syntax & Secure Use](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) — Version: living documentation — Verified: 2026-12-01
+- [GitHub Actions — Reusable Workflows & Environments](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations) — Version: living documentation — Verified: 2026-12-01
+- [actions/setup-node Releases (v7.2.0)](https://github.com/actions/setup-node/releases) — Version: v7.2.0 — Verified: 2026-12-18
+- [google/osv-scanner & osv-scanner-action (v2.8.0)](https://github.com/google/osv-scanner) — Version: v2.8.0 — Verified: 2026-12-18

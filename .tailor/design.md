@@ -15,12 +15,15 @@
 
 ## Brand
 
-- **Name**: aspiready.
+- **Name**: single-source product name in repo-root `product.json` (`{"name": "aspiready"}`), from which
+  display, lower, UPPER, Title, `snake_case`, `kebab-case`, and `PascalCase` variants are generated for page
+  titles, `index.html`, 3-language e-mails, and the TOTP issuer default.
 - **Mark**: an angular capital A whose crossbar is a check mark. The wordmark highlights "re" (aspi-re-ady).
-- **Files** (`brand/`): `aspiready-logo-light.svg|png`, `aspiready-logo-dark.svg|png`,
-  `aspiready-icon-light.svg|png`, `aspiready-icon-dark.svg|png`, and `aspiready.png` (1920×1080 Open Graph
-  showcase on deep violet with a faint grid). Theme modes: `light-dark`. Platform icons are generated from
-  the icon files (light on light surfaces, dark on dark surfaces).
+- **Files** (`brand/`, image assets only — no JSON or metadata files): `aspiready-logo-light.svg|png`,
+  `aspiready-logo-dark.svg|png`, `aspiready-icon-light.svg|png`, `aspiready-icon-dark.svg|png`, and
+  `aspiready.png` (1920×1080 Open Graph showcase on deep violet with a faint grid). Theme modes: `light-dark`.
+  Angular serves logos directly from `brand/` via its assets configuration (no duplicate copy in `src/web/public/`).
+  Platform icons are generated from the icon files (light on light surfaces, dark on dark surfaces).
 - **Colors from the brand**: light ink `#240D43`, primary `#7118D6`, secondary `#4A2393`; dark ink
   `#F4E9FF`, primary `#BE86FF`, secondary `#D5B8FA`, background `#1E0F36`.
 - **Typefaces**: Plus Jakarta Sans (UI, variable, SIL OFL) and JetBrains Mono (codes only, variable,

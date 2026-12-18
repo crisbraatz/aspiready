@@ -1,11 +1,11 @@
 ---
 name: mailkit
-description: Use when writing or changing code that sends e-mail with MailKit 5.0 and MimeKit - SmtpClient connection (StartTls / SslOnConnect), authentication, building MimeMessage with BodyBuilder (HTML plus text alternative), cancellation and timeouts, connection reuse, classifying SMTP errors as transient or permanent for Wolverine durable retry, keeping recipients and content out of logs, per-language templates and local testing with Mailpit.
+description: Use when writing or changing code that sends e-mail with MailKit 5.1 (5.1.1) and MimeKit.Core 5.1.1 - SmtpClient connection (StartTls / SslOnConnect), authentication, building MimeMessage with BodyBuilder (HTML plus text alternative), cancellation and timeouts, connection reuse, classifying SMTP errors as transient or permanent for Wolverine durable retry, keeping recipients and content out of logs, per-language templates and local testing with Mailpit.
 ---
 
-# MailKit 5.0 / MimeKit
+# MailKit 5.1 / MimeKit
 
-MailKit (MIT, .NET Foundation) provides `SmtpClient`; MimeKit builds the message. NuGet `MailKit` 5.0.0 targets .NET 8 / .NET 10 and depends on `MimeKit.Core`. Sources: see SOURCE.md. Depth in `references/`.
+MailKit (MIT, .NET Foundation) provides `SmtpClient`; MimeKit builds the message. NuGet `MailKit` 5.1.1 targets .NET 8 / .NET 10 and depends on `MimeKit.Core` 5.1.1. Sources: see SOURCE.md. Depth in `references/`.
 
 ## Project rules
 
@@ -96,7 +96,12 @@ Summary (details and table in `references/errors-and-retry.md`):
 
 ## Local development with Mailpit
 
-Container `axllent/mailpit` (pin a version tag): SMTP on 1025 with no encryption or auth by default, web UI on 8025. In Aspire, expose 1025 only to the Worker network and publish 8025 for developers. Settings for local: host `mailpit`, port 1025, `SecureSocketOptions.None`, no credentials. Mailpit can enable STARTTLS with `MP_SMTP_TLS_CERT` / `MP_SMTP_TLS_KEY`, and auth with `MP_SMTP_AUTH` or `MP_SMTP_AUTH_ACCEPT_ANY` / `MP_SMTP_AUTH_ALLOW_INSECURE` for testing (see `references/mailpit.md`). Integration tests may query its REST API (`/api/v1/`) to assert delivery.
+Container `axllent/mailpit:v1.35.1` (pinned version tag): SMTP on 1025 with no encryption or auth by default, web UI on 8025 (basic-auth protected in Aspiready). In Aspire, expose 1025 only to the Worker network and publish 8025 for developers. Settings for local: host `mailpit`, port 1025, `SecureSocketOptions.None`, no credentials. Mailpit can enable STARTTLS with `MP_SMTP_TLS_CERT` / `MP_SMTP_TLS_KEY`, and auth with `MP_SMTP_AUTH` or `MP_SMTP_AUTH_ACCEPT_ANY` / `MP_SMTP_AUTH_ALLOW_INSECURE` for testing (see `references/mailpit.md`). Integration tests may query its REST API (`/api/v1/`) to assert delivery.
+
+## Release notes (5.1.0–5.1.1)
+
+- Depends on `MimeKit.Core` `5.1.1` (stricter parsing for bare mailbox addresses lacking a domain).
+- `5.1.1` security and cancellation hardening: SCRAM authentication rejects server iteration counts exceeding 2,000,000 and honors cancellation during key derivation; `SmtpClient` cleanly disconnects if authentication is cancelled while awaiting a SASL response (reconnect before sending further commands); HTTPS proxy connections use the proxy hostname for TLS SNI/certificate validation and properly bracket IPv6 targets.
 
 ## Checklist
 
@@ -105,3 +110,10 @@ Container `axllent/mailpit` (pin a version tag): SMTP on 1025 with no encryption
 - [ ] Both text and HTML parts; templates exist for en, pt-BR, es.
 - [ ] 4xx rethrown, 5xx classified permanent, tests cover both.
 - [ ] `CancellationToken` passed to every MailKit async call.
+
+## References
+
+- [MailKit Repository & Releases](https://github.com/jstedfast/MailKit) — Version: MailKit 5.1.1 — Verified: 2026-12-18
+- [NuGet — MailKit](https://www.nuget.org/packages/MailKit) — Version: 5.1.1 (MimeKit.Core 5.1.1) — Verified: 2026-12-18
+- [MimeKit Documentation — Creating Messages & SmtpClient API](https://www.mimekit.net/docs/html/T_MailKit_Net_Smtp_SmtpClient.htm) — Version: 5.1.x — Verified: 2026-12-01
+- [Mailpit Documentation](https://mailpit.axllent.org/docs/) — Version: v1.35.1 — Verified: 2026-12-01

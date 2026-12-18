@@ -1,6 +1,6 @@
 # Upstream repository settings
 
-These settings apply to [crisbraatz/aspiready](https://github.com/crisbraatz/aspiready). Review settings separately in any repository created with **Use this template**.
+These settings apply to [crisbraatz/aspiready-b2b](https://github.com/crisbraatz/aspiready-b2b). Review settings separately in any repository created with **Use this template**.
 
 ## Changes to main
 

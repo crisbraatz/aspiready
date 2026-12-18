@@ -26,7 +26,7 @@
   - https://www.postgresql.org/docs/19/runtime-config-connection.html
 - **Owners**: Npgsql project (Npgsql, Npgsql EF Core provider); Microsoft (EF Core); PostgreSQL Global Development Group (PostgreSQL)
 - **License of generated text**: MIT (generated for this project from public documentation; no documentation text is copied wholesale)
-- **Documentation versions**: Npgsql EF Core 10.0.4, EF Core 10.0.15, PostgreSQL 19
+- **Documentation versions**: Npgsql EF Core 10.0.4, EF Core 10.0.16 (LTS; base docs fetched 2026-12-01), PostgreSQL 19.0
 - **Date**: 2026-12-01
 - **Generated**: true
 - **generatedFrom**: the exact URLs listed under Origin (documentation versions above)
@@ -46,5 +46,5 @@
 
 ## Project precedence
 
-- Wolverine 6 owns `SaveChanges`, transactions and the outbox; nothing here overrides that.
+- Wolverine 7.2.0 owns `SaveChanges`, transactions and the outbox; nothing here overrides that.
 - Migrations run only in the Worker.
