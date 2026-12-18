@@ -8,8 +8,8 @@ web app, orchestrated locally by .NET Aspire behind a Caddy reverse proxy with H
 - .NET SDK 10.0 (pinned in `global.json`). Ensure the .NET 10 SDK is first on `PATH`: the build generates
   the OpenAPI document with the `dotnet` it finds there. For a user-level install in `~/.dotnet`, set
   `DOTNET_ROOT=$HOME/.dotnet` and put it before other .NET locations on `PATH`.
-- Aspire CLI 17.0 (`dotnet tool install --global Aspire.Cli --version 17.0.0`)
-- Node.js 26.14.0 (pinned in `.nvmrc`; `nvm use`)
+- Aspire CLI 17.0 (`dotnet tool install --global Aspire.Cli --version 17.0.2`)
+- Node.js 26.15.1 (pinned in `.nvmrc`; `nvm use`)
 - A container runtime: Podman or Docker
 
 ## Run locally
@@ -31,6 +31,8 @@ aspire stop
 Aspire starts PostgreSQL, RabbitMQ, Valkey, RustFS, Mailpit, Caddy, the API, the worker and the
 Angular dev server, and opens the dashboard with the endpoint of each resource. Use
 `aspire run --detach` to keep the terminal free.
+
+If you ran Aspiready before the `v1.0.0` migration squash, remove the previous local PostgreSQL data volume (`podman volume rm` or `docker volume rm` on the Aspire PostgreSQL volume) before starting the stack so `bootstrap` applies the squashed `Initial` migrations cleanly.
 
 ### Local URLs
 
@@ -258,7 +260,7 @@ on:
 
 ### Running tests
 
-Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.1 and Valkey 9.2.1 with Testcontainers and share them
+Integration tests start PostgreSQL 19.0, RabbitMQ 4.4.2 and Valkey 9.2.2 with Testcontainers and share them
 across the whole test run. Before each test, Respawn empties the platform database (keeping
 `__EFMigrationsHistory`), Wolverine resets its resources and Valkey is flushed. Traits are `Unit` and `Integration`;
 run one kind with `dotnet test --filter-trait "Category=Integration"`. Each organization has its own database and its own
@@ -405,12 +407,12 @@ Do this before you build the real product, in this order:
    - Web: the `notesNavigation` line in `src/web/src/app/app.config.ts`, the `:organizationId/notes` route in
      `organizations.routes.ts` and the `stickyNote` icon in `shared/icon/icon.ts` if nothing else uses it.
    - Tests and tier config that name notes outside the folders above: `OrganizationModelTests`,
-     `OrganizationNotesMigrationTests`, `BootstrapRunnerTests.ExistingOrganizationDatabasesReceiveTheNotesMigration`
+     `OrganizationNotesMigrationTests`, `BootstrapRunnerTests.ExistingOrganizationDatabasesReceivePendingMigrations`
      (rewrite them for the tables that remain), `src/web/e2e/a11y/a11y.spec.ts`,
      `src/web/e2e/localization/copy-check.spec.ts`, `scripts/test-tiers.config.json` (remove the `notes` area
      rules and `notes-isolation` smoke entries), and `scripts/test-tiers.test.mjs`.
    - Docs: the "Organization notes" section and the "Note changes" row in `docs/deploy.md`.
-3. Add a new migration that drops the table. Never delete `20261216150902_OrganizationNotes` or edit it: it is
+3. Add a new migration that drops the table. Never delete the `Initial` migration or edit it: it is
    already applied in every organization database, and the history of each database must stay consistent.
 
    ```bash

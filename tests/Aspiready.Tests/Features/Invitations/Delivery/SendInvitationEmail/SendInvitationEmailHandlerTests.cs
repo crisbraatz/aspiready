@@ -185,6 +185,10 @@ public sealed partial class SendInvitationEmailHandlerTests : IAsyncLifetime
 
         await worker.MessageBus().PublishAsync(new SendInvitationEmailCommand(invitation.Id)).ConfigureAwait(true);
 
+        await Eventually.HoldsAsync(async () => await PlatformData.ScheduledIncomingEnvelopesAsync(fixture, cancellationToken).ConfigureAwait(false) == 1, "the retry is scheduled after the concurrency conflict").ConfigureAwait(true);
+
+        fixture.Time.Advance(TimeSpan.FromSeconds(2));
+
         await Eventually.HoldsAsync(async () => (await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(false)).SentAt is not null, "the send is committed after the retry").ConfigureAwait(true);
 
         Invitation stored = await BootstrapTestSupport.ReadInvitationAsync(fixture, invitation.Id, cancellationToken).ConfigureAwait(true);

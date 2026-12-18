@@ -16,7 +16,7 @@ concurrency:
 env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-  ASPIRE_CLI_VERSION: "17.0.0"
+  ASPIRE_CLI_VERSION: "17.0.2"
 
 jobs:
   publish:

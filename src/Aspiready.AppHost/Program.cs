@@ -11,14 +11,14 @@ using Aspiready.AppHost;
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
 const string postgresImageTag = "19.0";
-const string rabbitMqImageTag = "4.4.1-management";
-const string valkeyImageTag = "9.2.1";
-const string mailPitImageTag = "v1.34.1";
+const string rabbitMqImageTag = "4.4.2-management";
+const string valkeyImageTag = "9.2.2";
+const string mailPitImageTag = "v1.35.1";
 const string rustFsImageTag = "1.0.7";
 const string caddyImageTag = "2.11.9";
 const string dashboardImageRegistry = "mcr.microsoft.com";
 const string dashboardImage = "aspire/dashboard";
-const string dashboardImageTag = "17.0.0";
+const string dashboardImageTag = "17.0.1";
 const int webDevPort = 4200;
 const int localHttpsPort = 443;
 const int postgresHostPort = 5432;

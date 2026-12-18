@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aspiready.Core.Infrastructure.Persistence.OrganizationDatabase.Migrations
 {
     [DbContext(typeof(OrganizationDbContext))]
-    [Migration("20261216150902_OrganizationNotes")]
-    partial class OrganizationNotes
+    [Migration("20261217231713_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

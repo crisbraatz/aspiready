@@ -133,6 +133,17 @@ function filterParams(
   return filteredParams;
 }
 
+function paramsToObject(params: object | undefined): object {
+  if (params === undefined) {
+    return {};
+  }
+  if (!('getAll' in params) || typeof params.getAll !== 'function') {
+    return params;
+  }
+  const httpParams = params as HttpParams;
+  return Object.fromEntries(httpParams.keys().map((key) => [key, httpParams.getAll(key) ?? []]));
+}
+
 @Injectable({ providedIn: 'root' })
 export class PlatformService {
   private readonly http = inject(HttpClient);
@@ -157,7 +168,10 @@ export class PlatformService {
     params?: ListPlatformAccountsParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/platform/accounts`, {
@@ -246,7 +260,10 @@ export class PlatformService {
     params?: ListPlatformAccountOrganizationsParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/platform/accounts/${accountId}/organizations`, {
@@ -520,7 +537,10 @@ export class PlatformService {
     params?: ListPlatformOrganizationsParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/platform/organizations`, {
@@ -609,7 +629,10 @@ export class PlatformService {
     params?: ListPlatformOrganizationMembersParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/platform/organizations/${organizationId}/members`, {
@@ -658,7 +681,10 @@ export class PlatformService {
     params?: ListPlatformOrganizationInvitationsParams,
     options?: HttpClientObserveOptions,
   ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({ ...params, ...options?.params }, new Set<string>([]));
+    const filteredParams = filterParams(
+      { ...params, ...paramsToObject(options?.params) },
+      new Set<string>([]),
+    );
 
     if (options?.observe === 'events') {
       return this.http.get<TData>(`/api/platform/organizations/${organizationId}/invitations`, {

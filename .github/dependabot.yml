@@ -14,6 +14,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        versions: [">= 11.0.0"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        versions: [">= 11.0.0"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">= 11.0.0"]
+      - dependency-name: "Npgsql.*"
+        versions: [">= 11.0.0"]
+      - dependency-name: "dotnet-ef"
+        versions: [">= 11.0.0"]
     groups:
       nuget-compatible:
         patterns: ["*"]
@@ -23,6 +34,9 @@ updates:
     directory: /src/web
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">= 6.1.0"]
     groups:
       npm-compatible:
         patterns: ["*"]

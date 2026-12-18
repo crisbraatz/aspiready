@@ -4,8 +4,6 @@ using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 using Npgsql;
 
@@ -14,40 +12,6 @@ namespace Aspiready.Tests.Infrastructure.Persistence;
 [Trait("Category", "Integration")]
 public sealed class OrganizationsMigrationTests
 {
-    private const string PreviousMigration = "20261205024227_AccountRecovery";
-
-    [Fact]
-    public async Task MigrationAppliesOverExistingDataAndKeepsIt()
-    {
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
-        string connectionString = await CreateScratchDatabaseAsync(fixture, cancellationToken).ConfigureAwait(true);
-        Guid organizationId = Guid.CreateVersion7();
-
-        PlatformDbContext platform = new(PlatformDbContextOptions.Create(connectionString));
-        await using (platform.ConfigureAwait(true))
-        {
-            await platform.GetService<IMigrator>().MigrateAsync(PreviousMigration, cancellationToken).ConfigureAwait(true);
-
-            await Sql.ExecuteAsync(connectionString, $"""
-                INSERT INTO "Organizations" ("Id", "Name", "Status", "IsInitial", "CreatedAt") VALUES ('{organizationId}', 'Existing', 'Active', true, now());
-                INSERT INTO "Invitations" ("Id", "Kind", "Email", "NormalizedEmail", "OrganizationId", "GrantsPlatformAdministrator", "OrganizationRole", "State", "Language", "CreatedAt", "ExpiresAt")
-                VALUES ('{Guid.CreateVersion7()}', 'Installer', 'installer@example.test', 'INSTALLER@EXAMPLE.TEST', '{organizationId}', true, 'Administrator', 'Pending', 'en', now(), now() + interval '1 day');
-                """, cancellationToken).ConfigureAwait(true);
-
-            await platform.Database.MigrateAsync(cancellationToken).ConfigureAwait(true);
-
-            Organization organization = await platform.Organizations.SingleAsync(cancellationToken).ConfigureAwait(true);
-
-            Assert.Equal("Existing", organization.Name);
-            Assert.Null(organization.NormalizedName);
-            Assert.Null(organization.LogoObjectId);
-            Assert.Null(organization.LogoContentType);
-            Assert.Null(organization.ConfiguredAt);
-            _ = await platform.Invitations.SingleAsync(cancellationToken).ConfigureAwait(true);
-        }
-    }
-
     [Fact]
     public async Task NormalizedNamesAreUniqueButMissingNamesAreNot()
     {

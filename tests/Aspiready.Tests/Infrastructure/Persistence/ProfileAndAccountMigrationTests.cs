@@ -1,10 +1,7 @@
-using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Infrastructure.Persistence;
 using Aspiready.Core.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 using Npgsql;
 
@@ -13,39 +10,10 @@ namespace Aspiready.Tests.Infrastructure.Persistence;
 [Trait("Category", "Integration")]
 public sealed class ProfileAndAccountMigrationTests
 {
-    private const string PreviousMigration = "20261209052227_PlatformAdministration";
-
     private const string ColumnSql = "SELECT concat(data_type, '|', coalesce(character_maximum_length::text, ''), '|', is_nullable, '|', coalesce(column_default, '')) FROM information_schema.columns WHERE table_name = 'AspNetUsers' AND column_name = @name";
 
     [Fact]
-    public async Task ExistingAccountsGetTheSystemAppearanceVersionOneAndNoPhotoOrDeletion()
-    {
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
-        string connectionString = await CreateScratchDatabaseAsync(fixture, cancellationToken).ConfigureAwait(true);
-        Guid existing = Guid.CreateVersion7();
-
-        PlatformDbContext platform = new(PlatformDbContextOptions.Create(connectionString));
-        await using (platform.ConfigureAwait(true))
-        {
-            await platform.GetService<IMigrator>().MigrateAsync(PreviousMigration, cancellationToken).ConfigureAwait(true);
-            await Sql.ExecuteAsync(connectionString, InsertAccount(existing), cancellationToken).ConfigureAwait(true);
-
-            await platform.Database.MigrateAsync(cancellationToken).ConfigureAwait(true);
-
-            Account account = await platform.Users.AsNoTracking().SingleAsync(candidate => candidate.Id == existing, cancellationToken).ConfigureAwait(true);
-
-            Assert.Equal(AccountAppearance.System, account.Appearance);
-            Assert.Equal(1, account.ProfileVersion);
-            Assert.Null(account.PhotoObjectId);
-            Assert.Null(account.PhotoContentType);
-            Assert.Null(account.DeletedAt);
-            Assert.Equal(AccountStatus.Active, account.Status);
-        }
-    }
-
-    [Fact]
-    public async Task TheNewColumnsHaveTheExpectedTypesLengthsAndDefaults()
+    public async Task TheProfileAndAccountColumnsHaveTheExpectedTypesLengthsAndDefaults()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
@@ -76,28 +44,6 @@ public sealed class ProfileAndAccountMigrationTests
         await Sql.ExecuteAsync(connectionString, $"""DELETE FROM "AspNetUsers" WHERE "Id" = '{accountId}'""", cancellationToken).ConfigureAwait(true);
 
         Assert.Equal(0L, await Sql.ScalarAsync<long>(connectionString, """SELECT count(*) FROM "AccountEmailChanges" """, cancellationToken).ConfigureAwait(true));
-    }
-
-    [Fact]
-    public async Task TheMigrationRevertsWithoutTouchingExistingAccounts()
-    {
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        IntegrationFixture fixture = await IntegrationFixture.GetSharedAsync().ConfigureAwait(true);
-        string connectionString = await CreateScratchDatabaseAsync(fixture, cancellationToken).ConfigureAwait(true);
-        Guid existing = Guid.CreateVersion7();
-
-        PlatformDbContext platform = new(PlatformDbContextOptions.Create(connectionString));
-        await using (platform.ConfigureAwait(true))
-        {
-            await platform.Database.MigrateAsync(cancellationToken).ConfigureAwait(true);
-            await Sql.ExecuteAsync(connectionString, InsertAccount(existing), cancellationToken).ConfigureAwait(true);
-
-            await platform.GetService<IMigrator>().MigrateAsync(PreviousMigration, cancellationToken).ConfigureAwait(true);
-        }
-
-        Assert.Equal(1L, await Sql.ScalarAsync<long>(connectionString, $"""SELECT count(*) FROM "AspNetUsers" WHERE "Id" = '{existing}'""", cancellationToken).ConfigureAwait(true));
-        Assert.Equal(0L, await Sql.ScalarAsync<long>(connectionString, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'AspNetUsers' AND column_name IN ('Appearance', 'PhotoObjectId', 'PhotoContentType', 'ProfileVersion', 'DeletedAt')", cancellationToken).ConfigureAwait(true));
-        Assert.Equal(0L, await Sql.ScalarAsync<long>(connectionString, "SELECT count(*) FROM information_schema.tables WHERE table_name = 'AccountEmailChanges'", cancellationToken).ConfigureAwait(true));
     }
 
     private static string InsertAccount(Guid id)

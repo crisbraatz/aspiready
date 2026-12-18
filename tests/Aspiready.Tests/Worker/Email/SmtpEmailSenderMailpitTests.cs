@@ -19,7 +19,7 @@ public sealed class SmtpEmailSenderMailpitTests : IAsyncLifetime
 
     private const int HttpPort = 8025;
 
-    private readonly IContainer _mailpit = new ContainerBuilder("docker.io/axllent/mailpit:v1.34.1")
+    private readonly IContainer _mailpit = new ContainerBuilder("docker.io/axllent/mailpit:v1.35.1")
         .WithPortBinding(SmtpPort, assignRandomHostPort: true)
         .WithPortBinding(HttpPort, assignRandomHostPort: true)
         .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(HttpPort).ForPath("/livez")))

@@ -8,7 +8,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const postgresImage = 'docker.io/library/postgres:19.0';
 const rustFsImage = 'docker.io/rustfs/rustfs:1.0.7';
 const nodeImage =
-  'docker.io/library/node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f';
+  'docker.io/library/node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33';
 
 const seededOrganizationDatabaseOne = 'org_11111111111111111111111111111111';
 const seededOrganizationDatabaseTwo = 'org_22222222222222222222222222222222';
