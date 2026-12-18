@@ -16,7 +16,7 @@ analyzers on and makes warnings fatal, the `.editorconfig` raises every configur
 | `Nullable=enable` | Nullable reference types in every project. | https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references |
 | `ImplicitUsings=enable` | SDK-provided global usings per project type; IDE0005 still removes any redundant explicit using. | https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview#implicit-using-directives |
 | `LangVersion` (not set) | Default is the latest version supported by the target framework. | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/configure-language-version |
-| `Meziantou.Analyzer` 3.0.343 | Extra analyzer (Microsoft lists it among third-party analyzers). `PrivateAssets=all` keeps it from flowing to consumers. With central package management, add `<PackageVersion Include="Meziantou.Analyzer" Version="3.0.343" />` to `Directory.Packages.props`. | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview#third-party-analyzers |
+| `Meziantou.Analyzer` 3.0.357 | Extra analyzer (Microsoft lists it among third-party analyzers). `PrivateAssets=all` keeps it from flowing to consumers. With central package management, add `<PackageVersion Include="Meziantou.Analyzer" Version="3.0.357" />` to `Directory.Packages.props`. | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview#third-party-analyzers |
 
 ## Severity precedence (why the `.editorconfig` lists each rule by ID)
 

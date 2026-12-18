@@ -3,13 +3,13 @@ name: rustfs-s3
 description: Use when adding or changing object storage with RustFS 1.0 (S3-compatible, Apache-2.0) and the AWS SDK for .NET v4 (AWSSDK.S3 4.x) - AppHost container with pinned image, credentials and persistent volume, AmazonS3Client with ServiceURL and ForcePathStyle, bucket bootstrap, per-organization key prefixes, upload size and content-type validation for avatars and logos, checksum behavior against third-party S3, presigned URLs, bucket policies, outage fallbacks (initials placeholder, localized errors) and backup.
 ---
 
-# RustFS 1.0 + AWS SDK for .NET v4 (S3)
+# RustFS 1.0 (1.0.7) + AWS SDK for .NET v4 (AWSSDK.S3 4.1.100.1)
 
-RustFS is an S3-compatible object store (port 9000 S3 API, 9001 console). The Api and Worker talk to it through `AWSSDK.S3` 4.x like any S3 endpoint. Sources: see SOURCE.md. Depth in `references/`.
+RustFS is an S3-compatible object store (port 9000 S3 API, 9001 console; pinned image `rustfs/rustfs:1.0.7`). The Api and Worker talk to it through `AWSSDK.S3` `4.1.100.1` like any S3 endpoint. Sources: see SOURCE.md. Depth in `references/`.
 
 ## Project rules
 
-1. Image is pinned to an exact tag (docs show `rustfs/rustfs:1.0.5` as a pinned example; never `:latest`). Confirm the current 1.0.x tag when pinning (UNVERIFIED which is newest).
+1. Image is pinned to an exact tag (`rustfs/rustfs:1.0.7`; never `:latest`).
 2. Data lives on a persistent volume mounted at `/data`. The container runs as UID/GID 10001; named volumes need no setup, bind mounts must be `chown 10001:10001`.
 3. Credentials come from `RUSTFS_ACCESS_KEY` / `RUSTFS_SECRET_KEY` (docs: set unique values, never the default `rustfsadmin`). Aspire parameters from the secret store, never committed. The application uses its own access key, not the admin key, when RustFS IAM allows it (see `references/rustfs-operations.md`).
 4. Console (9001) is development and operator tooling only: never published to the internet; in production reach it through an SSH tunnel.
@@ -107,3 +107,15 @@ Integration test against the real pinned RustFS image in Testcontainers (generic
 - [ ] Size cap, magic-byte allow-list, metadata stripped, SVG rejected.
 - [ ] Placeholder and localized failure paths covered by tests.
 - [ ] Backup job and restore drill documented.
+
+## Release notes (RustFS 1.0.7 & AWSSDK.S3 4.1.x)
+
+- **AWSSDK.S3 4.1 (`4.1.100.1`)**: adds native `.NET 10` and `.NET 11` targets (dropping `.NET Core 3.1`) and replaces the native AWS CRT dependency with managed `System.IO.Hashing` for CRC32/CRC64NVME checksums (no `AWSSDK.Extensions.CrtIntegration` needed). Keep `RequestChecksumCalculation = WHEN_REQUIRED` and `ResponseChecksumValidation = WHEN_REQUIRED` for third-party S3 compatibility.
+- **RustFS 1.0.7**: scanner durable progress and prefix cache fencing fixes, STS root-credential validation and inline session policy support, and S3 batch/bulk delete compatibility fixes.
+
+## References
+
+- [RustFS Documentation & GitHub Releases (1.0.7)](https://github.com/rustfs/rustfs/releases) — Version: RustFS 1.0.7 — Verified: 2026-12-18
+- [RustFS Official Docs](https://docs.rustfs.com) — Version: 1.0.x — Verified: 2026-12-01
+- [AWS SDK for .NET v4 Developer Guide & S3 API](https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/welcome.html) — Version: AWSSDK.S3 4.1.100.1 — Verified: 2026-12-18
+- [AWS SDK Data Integrity / Checksums Reference](https://docs.aws.amazon.com/sdkref/latest/guide/feature-dataintegrity.html) — Version: AWS SDK for .NET 4.1 — Verified: 2026-12-18

@@ -5,7 +5,7 @@ description: Use when writing or fixing unit and component tests in an Angular 2
 
 # Vitest 5 with Angular 22 (unit-test builder)
 
-Project: Angular 22.3 zoneless, Vitest 5.1, jsdom 31, run with `ng test`. Playwright covers e2e; never use Vitest for browser flows. Fundamentals of TestBed and fixtures live in `angular/angular-developer/references/testing-fundamentals.md` and `component-harnesses.md`; this skill adds Vitest specifics and complementary patterns. Sources: SOURCE.md. Depth: `references/`.
+Project: Angular 22.3.4 zoneless, Vitest 5.1.2, jsdom 31.3.0, run with `ng test`. Playwright covers e2e; never use Vitest for browser flows. Fundamentals of TestBed and fixtures live in `angular/angular-developer/references/testing-fundamentals.md` and `component-harnesses.md`; this skill adds Vitest specifics and complementary patterns. Sources: SOURCE.md. Depth: `references/`.
 
 ## Rules
 
@@ -119,3 +119,14 @@ Tests run in the source locale; `$localize` needs `@angular/localize` types and 
 ## Config
 
 Builder options (guide): `include`, `exclude`, `setupFiles`, `providersFile`, `coverage`, `browsers`, `runnerConfig`, `buildTarget`, `tsConfig`. See `references/config-and-builder.md`.
+
+## jsdom 31.3.0 notes
+
+- Faster `new JSDOM()`, shadow DOM slot assignment, and `getComputedStyle()` under `@scope` rules; replaces `canvas` with `@napi-rs/canvas` for optional canvas decoding.
+- Fixes `__Host-` / `__Secure-` cookie prefix validation, iframe `contentWindow`/`contentDocument` cleanup on removal, and removes legacy direct construction of `XPathExpression`/`XPathResult` (use `document.createExpression()` / `document.evaluate()`).
+
+## References
+
+- [Vitest Guide & Migration](https://vitest.dev/guide/) — Version: Vitest 5.1.2 — Verified: 2026-12-01
+- [Angular Testing Guide (Vitest Builder, Harnesses, Signal Forms)](https://angular.dev/guide/testing) — Version: Angular 22.3.4 — Verified: 2026-12-18
+- [jsdom Releases (v31.3.0)](https://github.com/jsdom/jsdom/releases) — Version: jsdom 31.3.0 — Verified: 2026-12-18

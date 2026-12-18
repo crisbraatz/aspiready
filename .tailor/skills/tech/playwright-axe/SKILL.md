@@ -1,11 +1,11 @@
 ---
 name: playwright-axe
-description: Use when writing or running Playwright end-to-end tests (TypeScript, Playwright 1.65) for the Angular SPA against the real stack over HTTPS behind Caddy. Covers passkey sign-in with Playwright's virtual authenticator (browserContext.credentials) plus optional TOTP, setup projects with storageState, accessibility checks with @axe-core/playwright 4.14 (WCAG 2.2 AA), projects per locale (en, pt-BR, es) and color scheme (light, dark), full-page screenshots for visual review, and GitHub Actions CI with sharding. Not for Vitest unit tests.
+description: Use when writing or running Playwright end-to-end tests (TypeScript, Playwright 1.66) for the Angular SPA against the real stack over HTTPS behind Caddy. Covers passkey sign-in with Playwright's virtual authenticator (browserContext.credentials) plus optional TOTP, setup projects with storageState, accessibility checks with @axe-core/playwright 4.14 (WCAG 2.2 AA), projects per locale (en, pt-BR, es) and color scheme (light, dark), full-page screenshots for visual review, and GitHub Actions CI with sharding. Not for Vitest unit tests.
 ---
 
 # Playwright + axe-core (level 2 technology skill)
 
-Generated from official docs (see `SOURCE.md`). Playwright 1.65.1, `@axe-core/playwright` 4.14.1.
+Generated from official docs (see `SOURCE.md`). Playwright 1.66.0, `@axe-core/playwright` 4.14.1.
 Items marked **(uncertain)** are not confirmed by the official pages read; verify before relying on them.
 
 ## Scope and boundaries
@@ -13,7 +13,7 @@ Items marked **(uncertain)** are not confirmed by the official pages read; verif
 - E2E tests live in the Angular project under `e2e/`. Vitest stays for unit tests; never import one runner in the other's files and never let `vitest` pick up `e2e/**` (exclude it) nor Playwright pick up `*.spec.ts` outside `e2e/` (`testDir: './e2e'`).
 - Tests run against the **real stack** (Aspire/Docker: Caddy HTTPS, API, database). No mocking of our own backend. Only mock third parties we do not control (`page.route`), per Playwright best practices.
 - Default browser is Chromium. Passkey tests use the Chromium-supported virtual authenticator (see below).
-- Adding `@playwright/test` and `@axe-core/playwright` to `package.json` is a dependency change: ask for approval first. Versions: `@playwright/test@1.65.x`, `@axe-core/playwright@4.14.x` (its major.minor follows the bundled axe-core; patches never break).
+- Adding `@playwright/test` and `@axe-core/playwright` to `package.json` is a dependency change: ask for approval first. Versions: `@playwright/test@1.66.x`, `@axe-core/playwright@4.14.x` (its major.minor follows the bundled axe-core; patches never break).
 
 ## Layout
 
@@ -122,7 +122,14 @@ A dedicated spec writes full-page PNGs for widths 390, 768, 1024, 1440 in light 
 
 ## CI (summary)
 
-GitHub Actions: `actions/checkout@v6`, `actions/setup-node@v6`, `npm ci`, `npx playwright install --with-deps chromium`, start the stack, run `npx playwright test --shard=i/n`, upload blob reports with `actions/upload-artifact@v5`, merge with `npx playwright merge-reports --reporter html`. Sharding requires parallelizable tests; keep `fullyParallel: true`. Setup projects run in every shard (they are dependencies), so keep sign-up idempotent per shard. See `references/ci.md`.
+GitHub Actions: `actions/checkout@v7`, `actions/setup-node@v7`, `npm ci`, `npx playwright install --with-deps chromium`, start the stack, run `npx playwright test --shard=i/n`, upload blob reports with `actions/upload-artifact@v7`, merge with `npx playwright merge-reports --reporter html`. Sharding requires parallelizable tests; keep `fullyParallel: true`. Setup projects run in every shard (they are dependencies), so keep sign-up idempotent per shard. See `references/ci.md`.
+
+## Playwright 1.66 additions
+
+- **Conditional retry rules**: `retries` accepts an array of rules with regex conditions (e.g. `[{ count: 1 }, { count: 3, condition: /Target crashed|worker process exited unexpectedly/ }]`).
+- **Deferred retry strategy**: `retryStrategy: 'deferred'` queues failed tests to run after the first pass of the suite finishes, utilizing idle workers without delaying the initial pass.
+- **Project-specific `webServer`**: `testProject.webServer` starts a server only when that project (or a dependent project) is selected.
+- **Native Chromium MP4 screencasts**: `page.screencast.start()` records AV1 directly to `.mp4` without external FFmpeg.
 
 ## Debugging
 
@@ -132,10 +139,8 @@ GitHub Actions: `actions/checkout@v6`, `actions/setup-node@v6`, `npm ci`, `npx p
 
 ## References
 
-- `references/configuration.md`: full config, projects matrix, HTTPS, reporters.
-- `references/passkeys-webauthn.md`: virtual authenticator (native and CDP), setup project, TOTP.
-- `references/locators.md`: locator priority, assertions, no fixed waits.
-- `references/accessibility.md`: AxeBuilder, tags, fixture, readable output.
-- `references/visual-review.md`: screenshot sweep.
-- `references/ci.md`: GitHub Actions, sharding, artifacts, stack startup.
-- `SOURCE.md`: origin URLs and versions.
+- [Playwright Documentation & Release Notes](https://playwright.dev/docs/release-notes) — Version: Playwright 1.66.0 — Verified: 2026-12-18
+- [Playwright Accessibility Testing & Configuration](https://playwright.dev/docs/accessibility-testing) — Version: Playwright 1.66.0 — Verified: 2026-12-18
+- [@axe-core/playwright (Deque Systems)](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md) — Version: 4.14.1 — Verified: 2026-12-01
+- [Chrome DevTools Protocol — WebAuthn Domain](https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/) — Version: living standard — Verified: 2026-12-01
+- Local references: `references/configuration.md`, `references/passkeys-webauthn.md`, `references/locators.md`, `references/accessibility.md`, `references/visual-review.md`, `references/ci.md`, `SOURCE.md`.

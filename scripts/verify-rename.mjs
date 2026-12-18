@@ -205,7 +205,9 @@ function verifyEndToEndRename() {
     assert.equal(existsSync(join(copy, 'scripts', 'verify-rename.mjs')), false);
 
     const readme = readFileSync(join(copy, 'README.md'), 'utf8');
-    assert.equal(readme.startsWith('# Acme Portal\n'), true);
+    assert.equal(readme.includes('alt="Acme Portal"'), true);
+    assert.equal(readme.includes('brand/acme-portal-logo-light.svg'), true);
+    assert.equal(readme.includes('brand/acme-portal-logo-dark.svg'), true);
     assert.equal(readme.includes('rename-script:start'), false);
     assert.equal(readme.includes('rename-script:end'), false);
 
@@ -213,7 +215,7 @@ function verifyEndToEndRename() {
     assert.equal(ciWorkflow.includes('rename-check:start'), false);
     assert.equal(ciWorkflow.includes('verify-rename.mjs'), false);
     assert.equal(ciWorkflow.includes(', rename, '), false);
-    assert.equal(ciWorkflow.includes("github.repository == 'crisbraatz/aspiready'"), true);
+    assert.equal(ciWorkflow.includes("github.repository == 'crisbraatz/aspiready-b2b'"), true);
 
     logStep('Verifying renamed solution, projects, OpenAPI, brand assets, and backup script');
     assert.equal(existsSync(join(copy, 'Aspiready.slnx')), false);
@@ -228,7 +230,7 @@ function verifyEndToEndRename() {
     assert.equal(existsSync(join(copy, 'src', 'AcmePortal.Api', 'openapi', 'Aspiready.Api.json')), false);
     assert.equal(existsSync(join(copy, 'src', 'AcmePortal.Api', 'openapi', 'AcmePortal.Api.json')), true);
 
-    const productJson = JSON.parse(readFileSync(join(copy, 'brand', 'product.json'), 'utf8'));
+    const productJson = JSON.parse(readFileSync(join(copy, 'product.json'), 'utf8'));
     assert.equal(productJson.name, 'Acme Portal');
     assert.equal(existsSync(join(copy, 'brand', 'acme-portal-logo-light.svg')), true);
     assert.equal(existsSync(join(copy, 'brand', 'acme-portal-logo-dark.svg')), true);

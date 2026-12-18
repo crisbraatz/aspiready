@@ -34,10 +34,11 @@
   - https://wolverinefx.net/guide/messaging/transports/rabbitmq/multi-tenancy
   - https://wolverinefx.net/guide/testing
   - https://wolverinefx.net/guide/logging
+  - https://github.com/JasperFx/wolverine/releases (7.0, 7.1, 7.2 release notes, fetched 2026-12-18)
 - **Owner**: JasperFx Software
 - **License of the generated text**: MIT (generated for this project from public docs)
-- **Documentation version**: Wolverine 6.x (6.66.1)
-- **Date**: 2026-12-01
+- **Documentation version**: Wolverine 7.2.0 (base guide fetched 2026-12-01; 7.0–7.2 changes verified 2026-12-18)
+- **Date**: 2026-12-18
 - **Generated**: true
 - **generatedFrom**: the URLs listed under Origin URLs read
 

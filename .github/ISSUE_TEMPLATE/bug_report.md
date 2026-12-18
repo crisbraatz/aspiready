@@ -3,7 +3,7 @@ name: Bug report
 about: Report a reproducible problem in the template
 ---
 
-<!-- Report vulnerabilities privately at https://github.com/crisbraatz/aspiready/security/advisories/new. Remove credentials and customer data. -->
+<!-- Report vulnerabilities privately at https://github.com/crisbraatz/aspiready-b2b/security/advisories/new. Remove credentials and customer data. -->
 
 ## Environment
 

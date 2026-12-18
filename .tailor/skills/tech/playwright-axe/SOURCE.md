@@ -27,8 +27,8 @@ Owners: Microsoft (Playwright), Deque Systems (axe-core, @axe-core/playwright), 
 
 License of generated text: MIT (generated for this project from public docs).
 
-Documentation versions: Playwright 1.65.1, @axe-core/playwright 4.14.1.
+Documentation versions: Playwright 1.66.0, @axe-core/playwright 4.14.1.
 
-Date: 2026-12-01
+Date: 2026-12-18
 
 Not from official docs (marked uncertain in the text): RFC 6238 TOTP algorithm (standard), `wcag22aa` tag, Chromium trust-store behavior for custom CAs, `page.screenshot` option details, `list`/`github` reporter names.

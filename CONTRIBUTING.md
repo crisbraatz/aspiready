@@ -1,6 +1,6 @@
 # Contributing to Aspiready
 
-Aspiready is a template for invitation-only, multi-tenant applications. Keep changes useful across products. For a new capability, open a [feature request](https://github.com/crisbraatz/aspiready/issues/new/choose) explaining which applications would use it.
+Aspiready is a template for invitation-only, multi-tenant applications. Keep changes useful across products. For a new capability, open a [feature request](https://github.com/crisbraatz/aspiready-b2b/issues/new/choose) explaining which applications would use it.
 
 Read the [code of conduct](CODE_OF_CONDUCT.md). Report security issues [privately](SECURITY.md).
 

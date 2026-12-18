@@ -5,8 +5,8 @@ description: Use when writing or reviewing EF Core 10 code with the Npgsql provi
 
 # PostgreSQL + EF Core 10 + Npgsql (database per tenant)
 
-Generated from official documentation (see `SOURCE.md`). Versions: Npgsql EF Core provider 10.0.x, EF Core 10 (LTS),
-PostgreSQL 19, .NET 10 / C# 14. Items marked **[unverified]** were not confirmed in the official pages read;
+Generated from official documentation (see `SOURCE.md`). Versions: Npgsql EF Core provider 10.0.4, EF Core 10.0.16 (LTS),
+PostgreSQL 19.0, .NET 10 / C# 14. Items marked **[unverified]** were not confirmed in the official pages read;
 verify before relying on them.
 
 ## Project shape
@@ -17,7 +17,7 @@ verify before relying on them.
 | `OrganizationDbContext` | One model, many databases (one per organization). The connection changes per request or message, so it is never pooled; create it from a factory. |
 | Transactions and `SaveChanges` | Owned by Wolverine (transactions, outbox). Do not open `BeginTransaction`, wrap `SaveChanges` in `TransactionScope`, or call `SaveChanges` from handlers when Wolverine does it. |
 | Migrations | Single lineage in Core. Applied only by the Worker. Never in Api startup. |
-| Volume reference | A few hundred organizations, ~10k accounts, ~50 req/s. Optimize for correctness and low connection counts, not micro-performance. |
+| Volume reference | Up to 100,000 accounts, 100 organizations, 200 req/s peak (org pool size 3, PostgreSQL `max_connections=800`, ADR 0028). Optimize for correctness and bounded connection counts. |
 
 ## Rules (do / do not)
 
@@ -183,8 +183,10 @@ Details: `references/backup-restore.md`.
 - [ ] Paging: unique tiebreaker column in `OrderBy`, supporting index exists.
 - [ ] Connection strings and passwords never logged; `Include Error Detail` off in production.
 
-## Sources
+## References
 
-Official pages are listed in `SOURCE.md`. Reference files: `references/database-per-tenant.md`,
-`references/migrations.md`, `references/concurrency-etags.md`, `references/identifiers-time.md`,
-`references/naming-indexing-paging.md`, `references/backup-restore.md`.
+- [Npgsql EF Core Provider Documentation](https://www.npgsql.org/efcore/) — Version: Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 — Verified: 2026-12-01
+- [Npgsql ADO.NET Documentation (Connection Strings & Performance)](https://www.npgsql.org/doc/connection-string-parameters.html) — Version: Npgsql 10.0.4 — Verified: 2026-12-01
+- [Microsoft Learn — EF Core 10 (Multi-tenancy, Migrations, Concurrency, Pagination)](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew) — Version: EF Core 10.0.16 (LTS) — Verified: 2026-12-01
+- [PostgreSQL 19 Documentation (Locking, `CREATE DATABASE`, `pg_dump`, `pg_restore`)](https://www.postgresql.org/docs/19/explicit-locking.html) — Version: PostgreSQL 19.0 — Verified: 2026-12-01
+- Local references: `references/database-per-tenant.md`, `references/migrations.md`, `references/concurrency-etags.md`, `references/identifiers-time.md`, `references/naming-indexing-paging.md`, `references/backup-restore.md`, `SOURCE.md`.

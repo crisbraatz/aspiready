@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'crisbraatz/aspiready' && github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.repository == 'crisbraatz/aspiready-b2b' && github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release

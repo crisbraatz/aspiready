@@ -13,8 +13,8 @@ Origin URLs read:
 
 Owners: Google (Angular Material), Tailwind Labs (Tailwind CSS)
 License of generated text: MIT (generated for this project from public docs, paraphrased)
-Documentation versions: Angular Material 22.3, Tailwind CSS 4.3 (the repository text is from the main branch; version not shown on the pages)
-Date: 2026-12-01
+Documentation versions: Angular Material 22.3.4, Tailwind CSS 4.3.5 (base guides read 2026-12-01; 22.3.4 patch release verified 2026-12-18 against https://github.com/angular/components/blob/main/CHANGELOG.md)
+Date: 2026-12-18
 Generated: true
 generatedFrom:
 - https://material.angular.dev/guide/theming

@@ -24,8 +24,8 @@ Origin URLs read:
 
 Owner: Vitest team (VoidZero / community) and Google (Angular)
 License of generated text: MIT (generated for this project from public docs)
-Documentation version: Vitest 5.1.2 (docs header), Angular 22 docs
-Date: 2026-12-01
+Documentation version: Vitest 5.1.2, Angular 22.3.4, jsdom 31.3.0 (jsdom 31.3.0 and Angular 22.3.4 patch release verified 2026-12-18)
+Date: 2026-12-18
 Generated: true
 generatedFrom:
   - https://vitest.dev/guide/

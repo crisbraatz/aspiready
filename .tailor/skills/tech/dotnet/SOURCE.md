@@ -5,6 +5,7 @@
 - **License**: MIT (see `LICENSE`)
 - **Pinned commit**: 9eaf7c5a06c28df63e70268ea9c9363c20a7ca04
 - **Date**: 2026-12-01
+- **Stack version**: .NET SDK `10.0.405` / runtime `10.0.16` (LTS), `xunit.v3.mtp-v2` `4.0.4`
 - **Generated**: false
 
 ## Included skills

@@ -22,7 +22,7 @@ internal sealed record ProductVariants(
 
 internal static partial class RenameRunner
 {
-    private const string UpstreamRepository = "crisbraatz/aspiready";
+    private const string UpstreamRepository = "crisbraatz/aspiready-b2b";
     private const string ReadmeStartMarker = "<!-- rename-script:start -->";
     private const string ReadmeEndMarker = "<!-- rename-script:end -->";
     private const string CiStartMarker = "  # rename-check:start";
@@ -79,7 +79,7 @@ internal static partial class RenameRunner
     {
         "rename.cs",
         "scripts/verify-rename.mjs",
-        "brand/product.json",
+        "product.json",
         "LICENSE",
         "CHANGELOG.md",
         "SECURITY.md",
@@ -90,6 +90,7 @@ internal static partial class RenameRunner
         "AGENTS.md",
         "CLAUDE.md",
         "docs/repository.md",
+        "docs/upgrading.md",
         "src/web/package-lock.json",
         "src/web/src/app/core/brand/product-name.generated.ts",
     };
@@ -140,26 +141,26 @@ internal static partial class RenameRunner
 
     private static void ValidateRepositoryRoot(string repositoryRoot)
     {
-        string productJsonPath = Path.Combine(repositoryRoot, "brand", "product.json");
+        string productJsonPath = Path.Combine(repositoryRoot, "product.json");
         string webPackagePath = Path.Combine(repositoryRoot, "src", "web", "package.json");
         string scriptPath = Path.Combine(repositoryRoot, "rename.cs");
 
         if (!File.Exists(productJsonPath) || !File.Exists(webPackagePath) || !File.Exists(scriptPath))
         {
-            throw new InvalidOperationException("Run this script from the repository root containing brand/product.json, src/web/package.json, and rename.cs.");
+            throw new InvalidOperationException("Run this script from the repository root containing product.json, src/web/package.json, and rename.cs.");
         }
     }
 
     private static ProductVariants ReadCurrentIdentity(string repositoryRoot)
     {
-        string productJsonPath = Path.Combine(repositoryRoot, "brand", "product.json");
+        string productJsonPath = Path.Combine(repositoryRoot, "product.json");
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(productJsonPath, Encoding.UTF8));
 
         if (document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty("name", out JsonElement nameElement)
             || nameElement.ValueKind != JsonValueKind.String)
         {
-            throw new InvalidOperationException("brand/product.json must contain a string 'name' property.");
+            throw new InvalidOperationException("product.json must contain a string 'name' property.");
         }
 
         ProductVariants current = ParseProductName(nameElement.GetString() ?? string.Empty);
@@ -351,7 +352,7 @@ internal static partial class RenameRunner
 
     private static void WriteProductJson(string repositoryRoot, ProductVariants target)
     {
-        string productJsonPath = Path.Combine(repositoryRoot, "brand", "product.json");
+        string productJsonPath = Path.Combine(repositoryRoot, "product.json");
         using MemoryStream buffer = new();
         using (Utf8JsonWriter writer = new(buffer, new JsonWriterOptions { Indented = true }))
         {
@@ -471,16 +472,14 @@ internal static partial class RenameRunner
         List<(string Search, string Replacement)> rules =
         [
             (UpstreamRepository, UpstreamRepository),
-            ($"${source.SnakeCase}_restore_", $"${target.SnakeCase}_restore_"),
-            (source.PascalCase, target.PascalCase),
-            (source.Upper, target.Upper),
-            (source.KebabCase, target.KebabCase),
         ];
 
         if (string.Equals(relativePath, "README.md", StringComparison.Ordinal))
         {
-            rules.Add(($"# {source.Title}", $"# {target.Display}"));
-            rules.Add(($"Set up your {source.Display} installation", $"Set up your {target.Display} installation"));
+            rules.Add(($"alt=\"{source.Title}\"", $"alt=\"{target.Display}\""));
+            rules.Add(($"alt=\"{source.Display}\"", $"alt=\"{target.Display}\""));
+            rules.Add(($"{source.PascalCase}.", $"{target.PascalCase}."));
+            rules.Add((source.Title, target.Display));
         }
 
         if (relativePath.EndsWith(".AppHost/Program.cs", StringComparison.Ordinal))
@@ -502,6 +501,11 @@ internal static partial class RenameRunner
         {
             rules.Add(($"--title \"{source.Title} $GITHUB_REF_NAME\"", $"--title \"{target.Display} $GITHUB_REF_NAME\""));
         }
+
+        rules.Add(($"${source.SnakeCase}_restore_", $"${target.SnakeCase}_restore_"));
+        rules.Add((source.PascalCase, target.PascalCase));
+        rules.Add((source.Upper, target.Upper));
+        rules.Add((source.KebabCase, target.KebabCase));
 
         return ReplaceInSinglePass(content, rules);
     }

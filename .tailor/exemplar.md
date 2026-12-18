@@ -1,8 +1,11 @@
 # Exemplar
 
-Every task reads these files before writing code: "write like this code". They come from the first feature
+Reference code for this project. Every task writes code like these files. They come from the first feature
 (bootstrap and installer invitation with passkey account), which passed every gate, including the
 readability review.
+
+- **Feature**: bootstrap-installer-invitation
+- **Recorded**: 2026-12-02
 
 | Layer | File |
 |---|---|

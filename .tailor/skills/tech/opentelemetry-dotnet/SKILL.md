@@ -217,3 +217,17 @@ public static partial class ImportLog
 - Anonymous Aspire Dashboard in staging/production: keep browser-token or OIDC and an OTLP API key; publish only
   through Caddy with authentication.
 - Package versions: pin exact versions; instrumentation packages move with semantic conventions (prerelease).
+
+## Release notes (1.21.0–1.22.0)
+
+- **Target frameworks**: dropped `.NET 8.0` and `.NET 9.0`; supports `.NET 10.0`, `.NET 11.0`, `.NET Framework 4.6.2`, and `netstandard2.0`.
+- **Hosting & config**: providers now initialize during `IHostedLifecycleService.StartingAsync` (capturing early startup telemetry from other hosted services); `OpenTelemetryLoggerOptions` binds from `Logging:OpenTelemetry` via source generators (AOT/trim compatible); Semantic Conventions updated to `1.45.0`.
+- **Exporter & diagnostics**: OTLP truncates span status descriptions to the configured attribute length limit; experimental non-Windows disk retry throws `UnauthorizedAccessException` on overly permissive directories; 1.22.0 fixes `ForceFlush` race conditions on batch processors, `PeriodicExportingMetricReader` double collections, `RECORD_ONLY` span metrics, and multi-line self-diagnostics escaping (`otel-dotnet-*.log`).
+
+## References
+
+- [OpenTelemetry .NET Documentation](https://opentelemetry.io/docs/languages/dotnet/) — Version: 1.22.0 (Exporter/Hosting), 1.21.0 (Instrumentation.*) — Verified: 2026-12-18
+- [open-telemetry/opentelemetry-dotnet Releases](https://github.com/open-telemetry/opentelemetry-dotnet/releases) — Version: 1.22.0 — Verified: 2026-12-18
+- [Microsoft Learn — Observability with OpenTelemetry in .NET](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel) — Version: .NET 10 — Verified: 2026-12-01
+- [Aspire Dashboard Standalone & Configuration](https://aspire.dev/dashboard/standalone/) — Version: Aspire 17.0.x — Verified: 2026-12-01
+- [Npgsql Diagnostics (Tracing & Metrics)](https://www.npgsql.org/doc/diagnostics/tracing.html) — Version: Npgsql 10.0.4 — Verified: 2026-12-01

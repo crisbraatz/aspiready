@@ -24,3 +24,17 @@ Level 2 style skill. It complements `angular-developer` (technology skill) and d
 - `idioms.md` : avoid / prefer pairs with sources.
 - `references.md` : guides and owner repositories.
 - `SOURCE.md` : origin, owners, versions.
+
+## Tooling updates (2026-12-18)
+
+- **ESLint 10.17.0**: `eslint --fix` no longer mutates code for rules suppressed in the suppressions config; faster flat-config merging, scope analysis, and token indexing.
+- **Prettier 3.10.3** and **typescript-eslint 8.76.0**: patch stability releases with no rule or formatting contract changes.
+
+## References
+
+- [Angular Style Guide & Best Practices](https://angular.dev/style-guide) — Version: Angular 22.3.4 — Verified: 2026-12-18
+- [Angular CLI Lint & Compiler Options](https://angular.dev/reference/configs/angular-compiler-options) — Version: Angular CLI 22.3.2 — Verified: 2026-12-01
+- [ESLint Releases (v10.17.0)](https://eslint.org/blog/) — Version: ESLint 10.17.0 — Verified: 2026-12-18
+- [typescript-eslint Shared Configs](https://typescript-eslint.io/users/configs) — Version: typescript-eslint 8.76.0 — Verified: 2026-12-18
+- [Prettier Options & Releases (v3.10.3)](https://prettier.io/docs/options) — Version: Prettier 3.10.3 — Verified: 2026-12-18
+- [angular-eslint](https://github.com/angular-eslint/angular-eslint) — Version: 22.8.0 — Verified: 2026-12-01

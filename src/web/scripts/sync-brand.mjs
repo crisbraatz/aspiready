@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const brandDirectory = resolve(webDirectory, '..', '..', 'brand');
-const productConfigPath = resolve(brandDirectory, 'product.json');
+const productConfigPath = resolve(webDirectory, '..', '..', 'product.json');
 const generatedFilePath = resolve(webDirectory, 'src/app/core/brand/product-name.generated.ts');
 const indexHtmlPath = resolve(webDirectory, 'src/index.html');
 const stagedBrandDirectory = resolve(webDirectory, '.brand');
@@ -178,7 +178,7 @@ function main(argv) {
 
     if (driftedFiles.length > 0) {
       throw new Error(
-        `Brand files are out of sync with brand/product.json (${driftedFiles.join(', ')}). Run "npm run brand:sync" in src/web.`,
+        `Brand files are out of sync with product.json (${driftedFiles.join(', ')}). Run "npm run brand:sync" in src/web.`,
       );
     }
 

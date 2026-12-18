@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\brand\product.json" LogicalName="ProductIdentity.json" />
+    <EmbeddedResource Include="..\..\product.json" LogicalName="ProductIdentity.json" />
   </ItemGroup>
 
   <ItemGroup>

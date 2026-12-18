@@ -78,7 +78,9 @@ You need a Linux VPS per environment, a domain, and a GitHub repository with Act
 ## 2. Credentials and secrets
 
 Create two GitHub Environments in the repository settings, `staging` and `production`. Add the following to
-each one (Settings, Environments, select the Environment). Values differ per environment.
+each one (Settings, Environments, select the Environment). Values differ per environment. For the full
+reference of all application settings (including keys not exposed by the deploy workflow), see
+[Configuration reference](configuration.md).
 
 Environment secrets:
 
@@ -245,7 +247,7 @@ Names are unique ignoring case and extra spaces.
   page disables the create button and the API answers `409 organization.multipleNotAllowed`. Bootstrap refuses
   to start in this mode while more than one organization exists, so switch the variable to `true` before
   redeploying an installation that already has several. `true` lets platform administrators create more
-  organizations (Security, Platform, Organizations).
+  organizations (Platform administration, Organizations).
 - Creating an organization records it as "needs configuration", queues the creation of its PostgreSQL database
   (named `org_` plus 32 hexadecimal digits, shown on the Platform page with a Copy action) and an invitation for
   the responsible e-mail address. The worker creates and migrates the database first and only then sends the
@@ -258,7 +260,7 @@ Names are unique ignoring case and extra spaces.
   again. A platform administrator or the installer can be the responsible of another organization; they become
   administrator of that organization only.
 - The responsible person is administrator of their organization only, never a platform administrator, and renames
-  the organization or changes its logo under Security, Organizations.
+  the organization or changes its logo under Organization settings.
 - Dropping an organization is not part of the application. The database and its `DatabaseLocations` row stay
   until you remove them by hand.
 
@@ -280,7 +282,7 @@ sends them an e-mail in their language.
 
 ### Organization notes
 
-Notes are an example feature that lives in each organization's own database (see the README, "Build on the template").
+Notes are an example feature that lives in each organization's own database (see [Building features](building-features.md)).
 Every member of an active organization reads and writes notes; an administrator can also delete notes of other people.
 
 - Limits: a title has 1 to 120 characters and a body up to 4000. Lists show 20 notes per page and a note's history
