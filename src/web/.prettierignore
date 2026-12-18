@@ -1,3 +1,4 @@
 dist
 .angular
+.brand
 e2e/output

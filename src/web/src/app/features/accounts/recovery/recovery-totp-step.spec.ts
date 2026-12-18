@@ -7,6 +7,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PRODUCT_NAME } from '../../../core/brand/product-name';
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
 import { Recovery } from './recovery';
 import { RecoveryTotpStep } from './recovery-totp-step';
@@ -19,7 +20,7 @@ const timing = {
 const enrollment = {
   qrCode: 'data:image/svg+xml;base64,AAAA',
   manualKey: 'ABCD EFGH',
-  issuer: 'aspiready',
+  issuer: PRODUCT_NAME.display,
   accountLabel: 'ana@example.org',
 };
 

@@ -3,13 +3,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { PRODUCT_NAME } from '../../../core/brand/product-name';
 import { problemDetailsInterceptor } from '../../../core/http/problem-details-interceptor';
 import { TotpManagement } from './totp-management';
 
 const enrollment = {
   qrCode: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
   manualKey: 'ABCD EFGH',
-  issuer: 'aspiready',
+  issuer: PRODUCT_NAME.display,
   accountLabel: 'ana@example.test',
 };
 

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Grants;
@@ -50,7 +51,7 @@ public sealed class TotpEnrollmentTests : IAsyncLifetime
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         Assert.Matches("^([A-Z2-7]{4} ){7}[A-Z2-7]{4}$", manualKey);
         Assert.Equal(key, manualKey.Replace(" ", string.Empty, StringComparison.Ordinal), StringComparer.Ordinal);
-        Assert.Equal("aspiready", body.RootElement.GetProperty("issuer").GetString());
+        Assert.Equal(ProductIdentity.Current.Display, body.RootElement.GetProperty("issuer").GetString());
         Assert.Equal(await EmailAsync(fixture, account.AccountId).ConfigureAwait(true), body.RootElement.GetProperty("accountLabel").GetString(), StringComparer.Ordinal);
         Assert.StartsWith("data:image/svg+xml;base64,", qrCode, StringComparison.Ordinal);
         Assert.StartsWith("<?xml", Encoding.UTF8.GetString(Convert.FromBase64String(qrCode["data:image/svg+xml;base64,".Length..])), StringComparison.Ordinal);

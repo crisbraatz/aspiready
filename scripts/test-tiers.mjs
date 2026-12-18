@@ -798,13 +798,14 @@ function runFast({ repositoryRoot, config, dryRun, skipBackend, skipFrontend }) 
   });
 
   if (!skipFrontend) {
+    executeStep('npm', ['run', 'brand:check'], { cwd: webDirectory, dryRun });
     executeStep('npx', ['prettier', '--check', '.'], {
       cwd: webDirectory,
       dryRun,
     });
     executeStep('npm', ['run', 'lint'], { cwd: webDirectory, dryRun });
     executeStep('npm', ['test'], { cwd: webDirectory, dryRun });
-    executeStep('npx', ['ng', 'build', '--localize'], {
+    executeStep('npm', ['run', 'build', '--', '--localize'], {
       cwd: webDirectory,
       dryRun,
     });

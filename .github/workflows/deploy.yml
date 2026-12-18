@@ -72,7 +72,7 @@ jobs:
           -p:ContainerImageTags="$IMAGE_TAG"
       - name: Build and push the proxy image
         run: |
-          docker build --file src/proxy/Dockerfile --tag "ghcr.io/$IMAGE_OWNER/aspiready-proxy:$IMAGE_TAG" src
+          docker build --file src/proxy/Dockerfile --tag "ghcr.io/$IMAGE_OWNER/aspiready-proxy:$IMAGE_TAG" .
           docker push "ghcr.io/$IMAGE_OWNER/aspiready-proxy:$IMAGE_TAG"
       - name: Build and push the backup image
         run: |

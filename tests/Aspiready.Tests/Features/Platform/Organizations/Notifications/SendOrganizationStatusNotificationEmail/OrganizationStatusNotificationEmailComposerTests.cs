@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -17,15 +19,16 @@ public sealed class OrganizationStatusNotificationEmailComposerTests
     private static OrganizationStatusNotificationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", OrganizationStatusNotificationKind.Suspended, "Acme Learning on aspiready was suspended.")]
-    [InlineData("en", OrganizationStatusNotificationKind.Reactivated, "Acme Learning on aspiready was reactivated.")]
-    [InlineData("pt-BR", OrganizationStatusNotificationKind.Suspended, "Acme Learning no aspiready foi suspensa.")]
-    [InlineData("pt-BR", OrganizationStatusNotificationKind.Reactivated, "Acme Learning no aspiready foi reativada.")]
-    [InlineData("es", OrganizationStatusNotificationKind.Suspended, "Acme Learning en aspiready fue suspendida.")]
-    [InlineData("es", OrganizationStatusNotificationKind.Reactivated, "Acme Learning en aspiready fue reactivada.")]
-    public void NamesTheOrganizationAndWhatChangedInEveryLanguageAndKind(string language, OrganizationStatusNotificationKind kind, string notice)
+    [InlineData("en", OrganizationStatusNotificationKind.Suspended, "Acme Learning on {0} was suspended.")]
+    [InlineData("en", OrganizationStatusNotificationKind.Reactivated, "Acme Learning on {0} was reactivated.")]
+    [InlineData("pt-BR", OrganizationStatusNotificationKind.Suspended, "Acme Learning no {0} foi suspensa.")]
+    [InlineData("pt-BR", OrganizationStatusNotificationKind.Reactivated, "Acme Learning no {0} foi reativada.")]
+    [InlineData("es", OrganizationStatusNotificationKind.Suspended, "Acme Learning en {0} fue suspendida.")]
+    [InlineData("es", OrganizationStatusNotificationKind.Reactivated, "Acme Learning en {0} fue reactivada.")]
+    public void NamesTheOrganizationAndWhatChangedInEveryLanguageAndKind(string language, OrganizationStatusNotificationKind kind, string noticeTemplate)
     {
         EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, "Acme Learning", kind, OccurredAt);
+        string notice = string.Format(CultureInfo.InvariantCulture, noticeTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(notice, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(WebUtility.HtmlEncode(notice), content.HtmlBody, StringComparison.Ordinal);

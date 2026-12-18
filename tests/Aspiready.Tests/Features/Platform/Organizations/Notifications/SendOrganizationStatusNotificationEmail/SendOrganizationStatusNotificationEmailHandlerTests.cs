@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Organizations;
@@ -61,7 +62,7 @@ public sealed class SendOrganizationStatusNotificationEmailHandlerTests : IAsync
         EmailContent content = Assert.Single(fixture.Emails.Delivered);
 
         Assert.Equal(Recipient, content.RecipientAddress);
-        Assert.Equal("Sua organização no aspiready foi suspensa", content.Subject);
+        Assert.Equal($"Sua organização no {ProductIdentity.Current.Display} foi suspensa", content.Subject);
         Assert.Contains("Acme &amp; Sons", content.HtmlBody, StringComparison.Ordinal);
         Assert.Contains("/pt-BR/", content.TextBody, StringComparison.Ordinal);
         Assert.Contains(fixture.Logs.Messages, message => message.Contains(accountId.ToString(), StringComparison.Ordinal));
@@ -80,7 +81,7 @@ public sealed class SendOrganizationStatusNotificationEmailHandlerTests : IAsync
 
         await Eventually.HoldsAsync(() => fixture.Emails.Delivered.Count == 1, "the notification is delivered").ConfigureAwait(true);
 
-        Assert.Equal("Tu organización en aspiready fue reactivada", fixture.Emails.Delivered[0].Subject);
+        Assert.Equal($"Tu organización en {ProductIdentity.Current.Display} fue reactivada", fixture.Emails.Delivered[0].Subject);
     }
 
     private static async Task<Guid> SeedAccountAsync(IntegrationFixture fixture, string language)

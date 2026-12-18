@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface NoteStrings {
@@ -78,7 +79,7 @@ export const noteStrings: Readonly<Record<AppLocale, NoteStrings>> = {
     former: 'Former member',
     emailSubject: 'An administrator deleted a note you wrote',
     emailBody: (organization) =>
-      `An administrator of ${organization} on aspiready deleted a note you wrote.`,
+      `An administrator of ${organization} on ${PRODUCT_NAME.display} deleted a note you wrote.`,
     found: (count) => (count === 1 ? '1 note found' : `${String(count)} notes found`),
     truncated: (shown, total) => `Showing the latest ${String(shown)} of ${String(total)} changes`,
     deleteBody: (title) => `“${title}” will be deleted permanently.`,
@@ -120,7 +121,7 @@ export const noteStrings: Readonly<Record<AppLocale, NoteStrings>> = {
     former: 'Ex-membro',
     emailSubject: 'Um administrador excluiu uma nota sua',
     emailBody: (organization) =>
-      `Um administrador de ${organization} no aspiready excluiu uma nota que você escreveu.`,
+      `Um administrador de ${organization} no ${PRODUCT_NAME.display} excluiu uma nota que você escreveu.`,
     found: (count) => (count === 1 ? '1 nota encontrada' : `${String(count)} notas encontradas`),
     truncated: (shown, total) =>
       `Mostrando as últimas ${String(shown)} de ${String(total)} alterações`,
@@ -163,7 +164,7 @@ export const noteStrings: Readonly<Record<AppLocale, NoteStrings>> = {
     former: 'Exmiembro',
     emailSubject: 'Un administrador eliminó una nota tuya',
     emailBody: (organization) =>
-      `Un administrador de ${organization} en aspiready eliminó una nota que escribiste.`,
+      `Un administrador de ${organization} en ${PRODUCT_NAME.display} eliminó una nota que escribiste.`,
     found: (count) => (count === 1 ? '1 nota encontrada' : `${String(count)} notas encontradas`),
     truncated: (shown, total) =>
       `Mostrando los últimos ${String(shown)} de ${String(total)} cambios`,

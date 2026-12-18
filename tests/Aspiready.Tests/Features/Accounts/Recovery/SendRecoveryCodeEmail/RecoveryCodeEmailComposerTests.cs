@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts.Recovery.SendRecoveryCodeEmail;
@@ -10,12 +12,13 @@ namespace Aspiready.Tests.Features.Accounts.Recovery.SendRecoveryCodeEmail;
 public sealed class RecoveryCodeEmailComposerTests
 {
     [Theory]
-    [InlineData("en", "Your aspiready recovery code", "Your code: 042917", "expires in 15 minutes", "If you did not ask to recover your account")]
-    [InlineData("pt-BR", "Seu código de recuperação do aspiready", "Seu código: 042917", "expira em 15 minutos", "Se você não pediu para recuperar a sua conta")]
-    [InlineData("es", "Tu código de recuperación de aspiready", "Tu código: 042917", "caduca en 15 minutos", "Si no pediste recuperar tu cuenta")]
-    public void ComposesTheLocalizedSubjectCodeValidityAndNotYouLine(string language, string subject, string codeLine, string validity, string notYou)
+    [InlineData("en", "Your {0} recovery code", "Your code: 042917", "expires in 15 minutes", "If you did not ask to recover your account")]
+    [InlineData("pt-BR", "Seu código de recuperação do {0}", "Seu código: 042917", "expira em 15 minutos", "Se você não pediu para recuperar a sua conta")]
+    [InlineData("es", "Tu código de recuperación de {0}", "Tu código: 042917", "caduca en 15 minutos", "Si no pediste recuperar tu cuenta")]
+    public void ComposesTheLocalizedSubjectCodeValidityAndNotYouLine(string language, string subjectTemplate, string codeLine, string validity, string notYou)
     {
         EmailContent content = RecoveryCodeEmailComposer.Compose("person@example.test", language, "042917", 15);
+        string subject = string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display);
 
         Assert.Equal(subject, content.Subject);
         Assert.Equal("person@example.test", content.RecipientAddress);

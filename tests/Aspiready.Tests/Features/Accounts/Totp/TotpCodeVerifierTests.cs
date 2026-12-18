@@ -1,3 +1,4 @@
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Security;
 using Aspiready.Core.Features.Accounts;
 using Aspiready.Core.Features.Accounts.Totp;
@@ -30,7 +31,7 @@ public sealed class TotpCodeVerifierTests : IAsyncLifetime
         TimeSpan acceptedSpan = TimeSpan.FromSeconds((2 + 1 + 2) * TotpGenerator.StepSeconds);
 
         Assert.True(TotpCodeVerifier.ReplayWindow >= acceptedSpan);
-        Assert.Equal("aspiready", new TotpOptions().Issuer, StringComparer.Ordinal);
+        Assert.Equal(ProductIdentity.Current.Display, new TotpOptions().Issuer, StringComparer.Ordinal);
     }
 
     [Fact]

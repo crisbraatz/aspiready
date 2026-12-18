@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { type AppLocale } from './strings';
 
 export interface DeletionStrings {
@@ -41,10 +42,10 @@ export const deletionStrings: Readonly<Record<AppLocale, DeletionStrings>> = {
     close: 'Close',
     cancel: 'Cancel',
     signedOutNotice: 'Your account was deleted. Everything linked to it was erased.',
-    confirmationSubject: 'Your aspiready account was deleted',
+    confirmationSubject: `Your ${PRODUCT_NAME.display} account was deleted`,
     adminNoticeSubject: 'An organization member deleted their account',
     adminNoticeBody: (organization) =>
-      `A member of ${organization} on aspiready deleted their account and is no longer part of the organization.`,
+      `A member of ${organization} on ${PRODUCT_NAME.display} deleted their account and is no longer part of the organization.`,
   },
   'pt-BR': {
     dangerTitle: 'Excluir conta',
@@ -64,10 +65,10 @@ export const deletionStrings: Readonly<Record<AppLocale, DeletionStrings>> = {
     close: 'Fechar',
     cancel: 'Cancelar',
     signedOutNotice: 'Sua conta foi excluída. Tudo o que estava ligado a ela foi apagado.',
-    confirmationSubject: 'Sua conta do aspiready foi excluída',
+    confirmationSubject: `Sua conta do ${PRODUCT_NAME.display} foi excluída`,
     adminNoticeSubject: 'Um membro de uma organização excluiu a conta',
     adminNoticeBody: (organization) =>
-      `Um membro de ${organization} no aspiready excluiu a conta e não faz mais parte da organização.`,
+      `Um membro de ${organization} no ${PRODUCT_NAME.display} excluiu a conta e não faz mais parte da organização.`,
   },
   es: {
     dangerTitle: 'Eliminar cuenta',
@@ -87,9 +88,9 @@ export const deletionStrings: Readonly<Record<AppLocale, DeletionStrings>> = {
     close: 'Cerrar',
     cancel: 'Cancelar',
     signedOutNotice: 'Tu cuenta fue eliminada. Todo lo que estaba vinculado a ella se borró.',
-    confirmationSubject: 'Tu cuenta de aspiready fue eliminada',
+    confirmationSubject: `Tu cuenta de ${PRODUCT_NAME.display} fue eliminada`,
     adminNoticeSubject: 'Un miembro de una organización eliminó su cuenta',
     adminNoticeBody: (organization) =>
-      `Un miembro de ${organization} en aspiready eliminó su cuenta y ya no forma parte de la organización.`,
+      `Un miembro de ${organization} en ${PRODUCT_NAME.display} eliminó su cuenta y ya no forma parte de la organización.`,
   },
 };

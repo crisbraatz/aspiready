@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject" xml:space="preserve">
-    <value>Confirme seu novo e-mail do aspiready</value>
+    <value>Confirme seu novo e-mail do {0}</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Olá,</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Use este código na página da conta para confirmar que este endereço é o seu novo e-mail do aspiready.</value>
+    <value>Use este código na página da conta para confirmar que este endereço é o seu novo e-mail do {0}.</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>Seu código: {0}</value>
@@ -49,15 +49,15 @@
     <value>Se você não pediu esta alteração, pode ignorar este e-mail. Nada foi alterado.</value>
   </data>
   <data name="InUseSubject" xml:space="preserve">
-    <value>Sobre o pedido para usar este e-mail no aspiready</value>
+    <value>Sobre o pedido para usar este e-mail no {0}</value>
   </data>
   <data name="InUseBody" xml:space="preserve">
-    <value>Alguém pediu para usar este endereço como e-mail de uma conta do aspiready, mas este endereço já tem uma conta. Nenhum código foi emitido e nada foi alterado.</value>
+    <value>Alguém pediu para usar este endereço como e-mail de uma conta do {0}, mas este endereço já tem uma conta. Nenhum código foi emitido e nada foi alterado.</value>
   </data>
   <data name="InUseNotYou" xml:space="preserve">
     <value>Se foi você, escolha outro endereço ou entre com a conta que já usa este. Se não foi você, pode ignorar este e-mail.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

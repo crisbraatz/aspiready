@@ -501,3 +501,4 @@ blob-report/
 playwright-report/
 src/web/e2e/output/
 src/web/e2e/.auth/
+src/web/.brand/

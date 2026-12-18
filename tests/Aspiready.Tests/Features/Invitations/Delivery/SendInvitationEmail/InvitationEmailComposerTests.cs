@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -13,12 +16,13 @@ public sealed class InvitationEmailComposerTests
     private static InvitationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", "Set up your aspiready installation", "This link expires in 24 hours.")]
-    [InlineData("pt-BR", "Configure sua instalação do aspiready", "Este link expira em 24 horas.")]
-    [InlineData("es", "Configura tu instalación de aspiready", "Este enlace caduca en 24 horas.")]
-    public void ComposesTheLocalizedSubjectExpiryAndLink(string language, string subject, string expiry)
+    [InlineData("en", "Set up your {0} installation", "This link expires in 24 hours.")]
+    [InlineData("pt-BR", "Configure sua instalação do {0}", "Este link expira em 24 horas.")]
+    [InlineData("es", "Configura tu instalación de {0}", "Este enlace caduca en 24 horas.")]
+    public void ComposesTheLocalizedSubjectExpiryAndLink(string language, string subjectTemplate, string expiry)
     {
         EmailContent content = Composer.Compose("person@example.test", language, "tok-en_123", 24);
+        string subject = string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display);
 
         Assert.Equal(subject, content.Subject);
         Assert.Contains(expiry, content.TextBody, StringComparison.Ordinal);

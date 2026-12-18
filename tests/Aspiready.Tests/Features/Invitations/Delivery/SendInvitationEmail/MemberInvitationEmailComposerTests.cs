@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -14,15 +17,16 @@ public sealed class MemberInvitationEmailComposerTests
     private static InvitationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", MembershipRole.Administrator, "join Acme Learning on aspiready as administrator", "This link expires in 24 hours.")]
-    [InlineData("en", MembershipRole.Member, "join Acme Learning on aspiready as member", "This link expires in 24 hours.")]
-    [InlineData("pt-BR", MembershipRole.Administrator, "participar de Acme Learning no aspiready como administrador(a)", "Este link expira em 24 horas.")]
-    [InlineData("pt-BR", MembershipRole.Member, "participar de Acme Learning no aspiready como membro", "Este link expira em 24 horas.")]
-    [InlineData("es", MembershipRole.Administrator, "unirte a Acme Learning en aspiready como administrador", "Este enlace caduca en 24 horas.")]
-    [InlineData("es", MembershipRole.Member, "unirte a Acme Learning en aspiready como miembro", "Este enlace caduca en 24 horas.")]
-    public void NamesTheOrganizationAndTheLocalizedRoleAndLinksToTheLocalizedInvitationPage(string language, MembershipRole role, string bodyPart, string expiry)
+    [InlineData("en", MembershipRole.Administrator, "join Acme Learning on {0} as administrator", "This link expires in 24 hours.")]
+    [InlineData("en", MembershipRole.Member, "join Acme Learning on {0} as member", "This link expires in 24 hours.")]
+    [InlineData("pt-BR", MembershipRole.Administrator, "participar de Acme Learning no {0} como administrador(a)", "Este link expira em 24 horas.")]
+    [InlineData("pt-BR", MembershipRole.Member, "participar de Acme Learning no {0} como membro", "Este link expira em 24 horas.")]
+    [InlineData("es", MembershipRole.Administrator, "unirte a Acme Learning en {0} como administrador", "Este enlace caduca en 24 horas.")]
+    [InlineData("es", MembershipRole.Member, "unirte a Acme Learning en {0} como miembro", "Este enlace caduca en 24 horas.")]
+    public void NamesTheOrganizationAndTheLocalizedRoleAndLinksToTheLocalizedInvitationPage(string language, MembershipRole role, string bodyPartTemplate, string expiry)
     {
         EmailContent content = Composer.ComposeForMember("person@example.test", language, "tok-en_123", 24, "Acme Learning", role);
+        string bodyPart = string.Format(CultureInfo.InvariantCulture, bodyPartTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(bodyPart, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(bodyPart, content.HtmlBody, StringComparison.Ordinal);

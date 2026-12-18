@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -13,12 +16,13 @@ public sealed class OrganizationInvitationEmailComposerTests
     private static InvitationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", "invited to administer Acme Learning on aspiready", "This link expires in 24 hours.")]
-    [InlineData("pt-BR", "administrar Acme Learning no aspiready", "Este link expira em 24 horas.")]
-    [InlineData("es", "administrar Acme Learning en aspiready", "Este enlace caduca en 24 horas.")]
-    public void NamesTheOrganizationInTheBodyAndLinksToTheLocalizedInvitationPage(string language, string bodyPart, string expiry)
+    [InlineData("en", "invited to administer Acme Learning on {0}", "This link expires in 24 hours.")]
+    [InlineData("pt-BR", "administrar Acme Learning no {0}", "Este link expira em 24 horas.")]
+    [InlineData("es", "administrar Acme Learning en {0}", "Este enlace caduca en 24 horas.")]
+    public void NamesTheOrganizationInTheBodyAndLinksToTheLocalizedInvitationPage(string language, string bodyPartTemplate, string expiry)
     {
         EmailContent content = Composer.ComposeForOrganization("person@example.test", language, "tok-en_123", 24, "Acme Learning");
+        string bodyPart = string.Format(CultureInfo.InvariantCulture, bodyPartTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(bodyPart, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(bodyPart, content.HtmlBody, StringComparison.Ordinal);

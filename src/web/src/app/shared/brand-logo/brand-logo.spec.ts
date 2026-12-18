@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { Appearance, EffectiveScheme } from '../../core/appearance/appearance';
+import { PRODUCT_NAME } from '../../core/brand/product-name';
 import { BrandLogo } from './brand-logo';
 
 describe('BrandLogo', () => {
@@ -20,7 +21,7 @@ describe('BrandLogo', () => {
     const logo = await render('light');
 
     expect(logo?.getAttribute('src')).toBe('brand/logo-light.svg');
-    expect(logo?.getAttribute('alt')).toBe('aspiready');
+    expect(logo?.getAttribute('alt')).toBe(PRODUCT_NAME.display);
   });
 
   it('shows the dark logo on the dark scheme', async () => {

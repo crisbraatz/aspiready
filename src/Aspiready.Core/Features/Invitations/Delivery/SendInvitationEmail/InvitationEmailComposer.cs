@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Resources;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Site;
 using Aspiready.Core.Features.Organizations;
@@ -66,14 +67,15 @@ public sealed class InvitationEmailComposer(IOptions<SiteOptions> site)
 
         CultureInfo culture = CultureInfo.GetCultureInfo(language);
         string link = BuildLink(language, token);
+        string productName = ProductIdentity.Current.Display;
 
-        string subject = Resource(resources, $"{template}.Subject", culture);
+        string subject = string.Format(culture, Resource(resources, $"{template}.Subject", culture), productName);
         string greeting = Resource(resources, $"{template}.Greeting", culture);
-        string body = string.Format(culture, Resource(resources, $"{template}.Body", culture), bodyArguments);
+        string body = string.Format(culture, Resource(resources, $"{template}.Body", culture), [.. bodyArguments, productName]);
         string action = Resource(resources, $"{template}.Action", culture);
         string expiry = string.Format(culture, Resource(resources, $"{template}.Expiry", culture), validityHours);
         string ignore = Resource(resources, $"{template}.Ignore", culture);
-        string footer = Resource(resources, $"{template}.Footer", culture);
+        string footer = string.Format(culture, Resource(resources, $"{template}.Footer", culture), productName);
 
         string text = string.Join(
             Environment.NewLine + Environment.NewLine,

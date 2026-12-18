@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../src/app/core/brand/product-name';
 import { expect, test } from '../fixtures';
 import { createInstallerAccount } from '../support/account-flow';
 import { profileStrings } from '../support/profile-strings';
@@ -56,7 +57,7 @@ test.describe('appearance', () => {
     await expect(
       page.getByRole('radio', { name: strings.appearanceDark, checked: true }),
     ).toBeVisible();
-    await expect(page.getByRole('img', { name: 'aspiready' })).toHaveAttribute(
+    await expect(page.getByRole('img', { name: PRODUCT_NAME.display })).toHaveAttribute(
       'src',
       /logo-dark\.svg$/u,
     );
@@ -83,7 +84,7 @@ test.describe('appearance', () => {
       account,
     });
     await page.goto(`/${appLocale}/account/preferences`);
-    const logo = page.getByRole('img', { name: 'aspiready' });
+    const logo = page.getByRole('img', { name: PRODUCT_NAME.display });
 
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(logo).toHaveAttribute('src', /logo-dark\.svg$/u);

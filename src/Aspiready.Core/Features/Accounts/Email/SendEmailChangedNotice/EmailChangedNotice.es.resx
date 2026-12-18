@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject" xml:space="preserve">
-    <value>Se cambió el correo electrónico de tu cuenta de aspiready</value>
+    <value>Se cambió el correo electrónico de tu cuenta de {0}</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hola,</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Se cambió el correo electrónico de tu cuenta de aspiready, por lo que esta dirección ya no recibe mensajes de la cuenta. Tus métodos de acceso y tus sesiones no se modificaron.</value>
+    <value>Se cambió el correo electrónico de tu cuenta de {0}, por lo que esta dirección ya no recibe mensajes de la cuenta. Tus métodos de acceso y tus sesiones no se modificaron.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Cambiado el {0:dd/MM/yyyy HH:mm} UTC.</value>
@@ -55,6 +55,6 @@
     <value>Ponte en contacto con el administrador de esta instalación.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

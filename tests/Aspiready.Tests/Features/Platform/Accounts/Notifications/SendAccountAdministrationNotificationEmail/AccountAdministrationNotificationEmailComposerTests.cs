@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -17,21 +19,22 @@ public sealed class AccountAdministrationNotificationEmailComposerTests
     private static AccountAdministrationNotificationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", AccountAdministrationNotificationKind.Blocked, "Your aspiready account was blocked.")]
-    [InlineData("en", AccountAdministrationNotificationKind.Unblocked, "Your aspiready account was unblocked.")]
+    [InlineData("en", AccountAdministrationNotificationKind.Blocked, "Your {0} account was blocked.")]
+    [InlineData("en", AccountAdministrationNotificationKind.Unblocked, "Your {0} account was unblocked.")]
     [InlineData("en", AccountAdministrationNotificationKind.PlatformAdministratorGranted, "now has platform administrator access.")]
     [InlineData("en", AccountAdministrationNotificationKind.PlatformAdministratorRevoked, "no longer has platform administrator access.")]
-    [InlineData("pt-BR", AccountAdministrationNotificationKind.Blocked, "Sua conta do aspiready foi bloqueada.")]
-    [InlineData("pt-BR", AccountAdministrationNotificationKind.Unblocked, "Sua conta do aspiready foi desbloqueada.")]
+    [InlineData("pt-BR", AccountAdministrationNotificationKind.Blocked, "Sua conta do {0} foi bloqueada.")]
+    [InlineData("pt-BR", AccountAdministrationNotificationKind.Unblocked, "Sua conta do {0} foi desbloqueada.")]
     [InlineData("pt-BR", AccountAdministrationNotificationKind.PlatformAdministratorGranted, "agora tem acesso de administrador da plataforma.")]
     [InlineData("pt-BR", AccountAdministrationNotificationKind.PlatformAdministratorRevoked, "não tem mais acesso de administrador da plataforma.")]
-    [InlineData("es", AccountAdministrationNotificationKind.Blocked, "Tu cuenta de aspiready fue bloqueada.")]
-    [InlineData("es", AccountAdministrationNotificationKind.Unblocked, "Tu cuenta de aspiready fue desbloqueada.")]
+    [InlineData("es", AccountAdministrationNotificationKind.Blocked, "Tu cuenta de {0} fue bloqueada.")]
+    [InlineData("es", AccountAdministrationNotificationKind.Unblocked, "Tu cuenta de {0} fue desbloqueada.")]
     [InlineData("es", AccountAdministrationNotificationKind.PlatformAdministratorGranted, "ahora tiene acceso de administrador de la plataforma.")]
     [InlineData("es", AccountAdministrationNotificationKind.PlatformAdministratorRevoked, "ya no tiene acceso de administrador de la plataforma.")]
-    public void SaysWhatChangedInEveryLanguageAndKind(string language, AccountAdministrationNotificationKind kind, string notice)
+    public void SaysWhatChangedInEveryLanguageAndKind(string language, AccountAdministrationNotificationKind kind, string noticeTemplate)
     {
         EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, kind, OccurredAt);
+        string notice = string.Format(CultureInfo.InvariantCulture, noticeTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(notice, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(WebUtility.HtmlEncode(notice), content.HtmlBody, StringComparison.Ordinal);

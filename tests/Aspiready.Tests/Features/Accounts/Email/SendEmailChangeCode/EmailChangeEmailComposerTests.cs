@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Features.Accounts.Email.SendEmailChangeCode;
@@ -10,12 +12,13 @@ namespace Aspiready.Tests.Features.Accounts.Email.SendEmailChangeCode;
 public sealed class EmailChangeEmailComposerTests
 {
     [Theory]
-    [InlineData("en", "Confirm your new aspiready e-mail address", "Your code: 042917", "expires in 15 minutes", "If you did not ask for this change")]
-    [InlineData("pt-BR", "Confirme seu novo e-mail do aspiready", "Seu código: 042917", "expira em 15 minutos", "Se você não pediu esta alteração")]
-    [InlineData("es", "Confirma tu nuevo correo electrónico de aspiready", "Tu código: 042917", "caduca en 15 minutos", "Si no pediste este cambio")]
-    public void ComposesTheLocalizedCodeEmail(string language, string subject, string codeLine, string validity, string notYou)
+    [InlineData("en", "Confirm your new {0} e-mail address", "Your code: 042917", "expires in 15 minutes", "If you did not ask for this change")]
+    [InlineData("pt-BR", "Confirme seu novo e-mail do {0}", "Seu código: 042917", "expira em 15 minutos", "Se você não pediu esta alteração")]
+    [InlineData("es", "Confirma tu nuevo correo electrónico de {0}", "Tu código: 042917", "caduca en 15 minutos", "Si no pediste este cambio")]
+    public void ComposesTheLocalizedCodeEmail(string language, string subjectTemplate, string codeLine, string validity, string notYou)
     {
         EmailContent content = EmailChangeEmailComposer.ComposeCode("new@example.test", language, "042917", 15);
+        string subject = string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display);
 
         Assert.Equal(subject, content.Subject);
         Assert.Equal("new@example.test", content.RecipientAddress);
@@ -27,12 +30,14 @@ public sealed class EmailChangeEmailComposerTests
     }
 
     [Theory]
-    [InlineData("en", "About your request to use this e-mail address on aspiready", "already has an account")]
-    [InlineData("pt-BR", "Sobre o pedido para usar este e-mail no aspiready", "já tem uma conta")]
-    [InlineData("es", "Sobre la solicitud de usar este correo electrónico en aspiready", "ya tiene una cuenta")]
-    public void ComposesTheLocalizedAddressInUseNoticeWithoutACode(string language, string subject, string body)
+    [InlineData("en", "About your request to use this e-mail address on {0}", "of an account on {0}, but this address already has an account")]
+    [InlineData("pt-BR", "Sobre o pedido para usar este e-mail no {0}", "já tem uma conta")]
+    [InlineData("es", "Sobre la solicitud de usar este correo electrónico en {0}", "ya tiene una cuenta")]
+    public void ComposesTheLocalizedAddressInUseNoticeWithoutACode(string language, string subjectTemplate, string bodyTemplate)
     {
         EmailContent content = EmailChangeEmailComposer.ComposeAddressInUse("taken@example.test", language);
+        string subject = string.Format(CultureInfo.InvariantCulture, subjectTemplate, ProductIdentity.Current.Display);
+        string body = string.Format(CultureInfo.InvariantCulture, bodyTemplate, ProductIdentity.Current.Display);
 
         Assert.Equal(subject, content.Subject);
         Assert.Equal("taken@example.test", content.RecipientAddress);

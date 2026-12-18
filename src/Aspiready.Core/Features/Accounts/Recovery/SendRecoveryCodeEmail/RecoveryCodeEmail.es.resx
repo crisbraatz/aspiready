@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject" xml:space="preserve">
-    <value>Tu código de recuperación de aspiready</value>
+    <value>Tu código de recuperación de {0}</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hola,</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Usa este código, junto con tu clave de recuperación, para recuperar tu cuenta de aspiready.</value>
+    <value>Usa este código, junto con tu clave de recuperación, para recuperar tu cuenta de {0}.</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>Tu código: {0}</value>
@@ -49,6 +49,6 @@
     <value>Si no pediste recuperar tu cuenta, puedes ignorar este correo. No se ha cambiado nada.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

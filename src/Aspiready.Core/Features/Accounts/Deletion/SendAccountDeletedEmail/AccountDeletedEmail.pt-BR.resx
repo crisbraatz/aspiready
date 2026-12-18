@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject" xml:space="preserve">
-    <value>Sua conta do aspiready foi excluída</value>
+    <value>Sua conta do {0} foi excluída</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Olá,</value>
   </data>
   <data name="Body" xml:space="preserve">
-    <value>Sua conta do aspiready foi excluída. Seu nome, e-mail, foto, chaves de acesso, autenticador e chave de recuperação foram apagados, e você foi removido das suas organizações. Isso não pode ser desfeito.</value>
+    <value>Sua conta do {0} foi excluída. Seu nome, e-mail, foto, chaves de acesso, autenticador e chave de recuperação foram apagados, e você foi removido das suas organizações. Isso não pode ser desfeito.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Excluída em {0:dd/MM/yyyy HH:mm} UTC.</value>
@@ -55,6 +55,6 @@
     <value>Fale com o administrador desta instalação.</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

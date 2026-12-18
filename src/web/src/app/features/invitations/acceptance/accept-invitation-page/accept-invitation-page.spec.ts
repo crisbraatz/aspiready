@@ -9,6 +9,7 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import { PRODUCT_NAME } from '../../../../core/brand/product-name';
 import { ProblemCode } from '../../../../core/http/problem-messages';
 import { LanguagePreference } from '../../../../core/language/language-preference';
 import { LocalizationSettings } from '../../../../core/language/localization-settings';
@@ -104,7 +105,7 @@ describe('AcceptInvitationPage', () => {
     const { element, loader } = await render();
 
     expect(element.querySelector('h1')?.textContent.trim()).toBe(
-      "You're invited to set up aspiready",
+      `You're invited to set up ${PRODUCT_NAME.display}`,
     );
     expect(element.querySelector('app-step-progress')?.textContent).toContain('Step 1 of 3');
     expect(element.querySelector('dd')?.textContent.trim()).toBe('ana@example.com');

@@ -31,27 +31,27 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Subject.Suspended" xml:space="preserve">
-    <value>Tu organización en aspiready fue suspendida</value>
+    <value>Tu organización en {0} fue suspendida</value>
   </data>
   <data name="Subject.Reactivated" xml:space="preserve">
-    <value>Tu organización en aspiready fue reactivada</value>
+    <value>Tu organización en {0} fue reactivada</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hola, {0},</value>
   </data>
   <data name="Body.Suspended" xml:space="preserve">
-    <value>{0} en aspiready fue suspendida. Sus miembros no pueden abrirla hasta que los administradores de la plataforma la reactiven. No se eliminó nada.</value>
+    <value>{0} en {1} fue suspendida. Sus miembros no pueden abrirla hasta que los administradores de la plataforma la reactiven. No se eliminó nada.</value>
   </data>
   <data name="Body.Reactivated" xml:space="preserve">
-    <value>{0} en aspiready fue reactivada. Sus miembros pueden abrirla de nuevo.</value>
+    <value>{0} en {1} fue reactivada. Sus miembros pueden abrirla de nuevo.</value>
   </data>
   <data name="Time" xml:space="preserve">
     <value>Cuándo: {0:f} UTC</value>
   </data>
   <data name="Action" xml:space="preserve">
-    <value>Abrir aspiready</value>
+    <value>Abrir {0}</value>
   </data>
   <data name="Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>

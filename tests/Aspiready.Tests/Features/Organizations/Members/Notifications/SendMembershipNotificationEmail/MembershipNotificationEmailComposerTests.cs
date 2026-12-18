@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 
+using Aspiready.Core.Common.Branding;
 using Aspiready.Core.Common.Email;
 using Aspiready.Core.Common.Localization;
 using Aspiready.Core.Common.Site;
@@ -18,27 +20,28 @@ public sealed class MembershipNotificationEmailComposerTests
     private static MembershipNotificationEmailComposer Composer { get; } = new(Options.Create(new SiteOptions { PublicUrl = new Uri("https://aspiready.example.test/ignored/path") }));
 
     [Theory]
-    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Your role in Acme Learning on aspiready is now administrator.")]
-    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Your role in Acme Learning on aspiready is now member.")]
-    [InlineData("en", MembershipNotificationKind.Blocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was blocked.")]
-    [InlineData("en", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Your access to Acme Learning on aspiready was restored.")]
-    [InlineData("en", MembershipNotificationKind.Removed, MembershipRole.Member, "You were removed from Acme Learning on aspiready.")]
-    [InlineData("en", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "A member of Acme Learning on aspiready deleted their account and is no longer part of the organization.")]
-    [InlineData("pt-BR", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Um membro de Acme Learning no aspiready excluiu a conta e não faz mais parte da organização.")]
-    [InlineData("es", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Un miembro de Acme Learning en aspiready eliminó su cuenta y ya no forma parte de la organización.")]
-    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Seu papel em Acme Learning no aspiready agora é administrador(a).")]
-    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Seu papel em Acme Learning no aspiready agora é membro.")]
-    [InlineData("pt-BR", MembershipNotificationKind.Blocked, MembershipRole.Member, "Seu acesso a Acme Learning no aspiready foi bloqueado.")]
-    [InlineData("pt-BR", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Seu acesso a Acme Learning no aspiready foi restaurado.")]
-    [InlineData("pt-BR", MembershipNotificationKind.Removed, MembershipRole.Member, "Você foi removido de Acme Learning no aspiready.")]
-    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Tu rol en Acme Learning en aspiready ahora es administrador.")]
-    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Tu rol en Acme Learning en aspiready ahora es miembro.")]
-    [InlineData("es", MembershipNotificationKind.Blocked, MembershipRole.Member, "Tu acceso a Acme Learning en aspiready fue bloqueado.")]
-    [InlineData("es", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Tu acceso a Acme Learning en aspiready fue restablecido.")]
-    [InlineData("es", MembershipNotificationKind.Removed, MembershipRole.Member, "Fuiste eliminado de Acme Learning en aspiready.")]
-    public void NamesTheOrganizationAndWhatChangedInEveryLanguageAndKind(string language, MembershipNotificationKind kind, MembershipRole role, string notice)
+    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Your role in Acme Learning on {0} is now administrator.")]
+    [InlineData("en", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Your role in Acme Learning on {0} is now member.")]
+    [InlineData("en", MembershipNotificationKind.Blocked, MembershipRole.Member, "Your access to Acme Learning on {0} was blocked.")]
+    [InlineData("en", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Your access to Acme Learning on {0} was restored.")]
+    [InlineData("en", MembershipNotificationKind.Removed, MembershipRole.Member, "You were removed from Acme Learning on {0}.")]
+    [InlineData("en", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "A member of Acme Learning on {0} deleted their account and is no longer part of the organization.")]
+    [InlineData("pt-BR", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Um membro de Acme Learning no {0} excluiu a conta e não faz mais parte da organização.")]
+    [InlineData("es", MembershipNotificationKind.MemberAccountDeleted, MembershipRole.Administrator, "Un miembro de Acme Learning en {0} eliminó su cuenta y ya no forma parte de la organización.")]
+    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Seu papel em Acme Learning no {0} agora é administrador(a).")]
+    [InlineData("pt-BR", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Seu papel em Acme Learning no {0} agora é membro.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Blocked, MembershipRole.Member, "Seu acesso a Acme Learning no {0} foi bloqueado.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Seu acesso a Acme Learning no {0} foi restaurado.")]
+    [InlineData("pt-BR", MembershipNotificationKind.Removed, MembershipRole.Member, "Você foi removido de Acme Learning no {0}.")]
+    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Administrator, "Tu rol en Acme Learning en {0} ahora es administrador.")]
+    [InlineData("es", MembershipNotificationKind.RoleChanged, MembershipRole.Member, "Tu rol en Acme Learning en {0} ahora es miembro.")]
+    [InlineData("es", MembershipNotificationKind.Blocked, MembershipRole.Member, "Tu acceso a Acme Learning en {0} fue bloqueado.")]
+    [InlineData("es", MembershipNotificationKind.Unblocked, MembershipRole.Member, "Tu acceso a Acme Learning en {0} fue restablecido.")]
+    [InlineData("es", MembershipNotificationKind.Removed, MembershipRole.Member, "Fuiste eliminado de Acme Learning en {0}.")]
+    public void NamesTheOrganizationAndWhatChangedInEveryLanguageAndKind(string language, MembershipNotificationKind kind, MembershipRole role, string noticeTemplate)
     {
         EmailContent content = Composer.Compose("person@example.test", "Ana Person", language, "Acme Learning", kind, role, OccurredAt);
+        string notice = string.Format(CultureInfo.InvariantCulture, noticeTemplate, ProductIdentity.Current.Display);
 
         Assert.Contains(notice, content.TextBody, StringComparison.Ordinal);
         Assert.Contains(WebUtility.HtmlEncode(notice), content.HtmlBody, StringComparison.Ordinal);

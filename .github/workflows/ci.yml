@@ -202,6 +202,8 @@ jobs:
           cache-dependency-path: src/web/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Check brand sync
+        run: npm run brand:check
       - name: Check formatting
         run: npx prettier --check .
       - name: Lint
@@ -209,7 +211,7 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Build all locales
-        run: npx ng build --localize
+        run: npm run build -- --localize
 
   e2e:
     name: e2e (${{ matrix.name }})
@@ -389,6 +391,35 @@ jobs:
       - name: Verify backup and restore end-to-end
         run: node scripts/verify-backup.mjs
 
+  # rename-check:start
+  rename:
+    name: rename
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up .NET from global.json (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - name: Set up Node.js from .nvmrc (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - name: Install web dependencies
+        working-directory: src/web
+        run: npm ci
+      - name: Verify rename script end-to-end on an isolated copy
+        run: node scripts/verify-rename.mjs
+  # rename-check:end
+
   osv-scanner:
     name: osv-scanner v2.8.0
     permissions:
@@ -425,7 +456,7 @@ jobs:
   verify:
     name: verify
     if: ${{ always() }}
-    needs: [plan, backend_fast, backend_integration, contract, frontend, e2e, e2e_report, proxy, backup, osv-scanner, gitleaks]
+    needs: [plan, backend_fast, backend_integration, contract, frontend, e2e, e2e_report, proxy, backup, rename, osv-scanner, gitleaks]
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5

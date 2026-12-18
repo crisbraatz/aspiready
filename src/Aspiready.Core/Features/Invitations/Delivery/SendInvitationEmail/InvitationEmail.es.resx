@@ -31,13 +31,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="InvitationEmail.Subject" xml:space="preserve">
-    <value>Configura tu instalación de aspiready</value>
+    <value>Configura tu instalación de {0}</value>
   </data>
   <data name="InvitationEmail.Greeting" xml:space="preserve">
     <value>Hola,</value>
   </data>
   <data name="InvitationEmail.Body" xml:space="preserve">
-    <value>Te han invitado a configurar aspiready y a ser su primer administrador. Acepta la invitación para crear tu cuenta.</value>
+    <value>Te han invitado a configurar {0} y a ser su primer administrador. Acepta la invitación para crear tu cuenta.</value>
   </data>
   <data name="InvitationEmail.Action" xml:space="preserve">
     <value>Aceptar la invitación</value>
@@ -49,6 +49,6 @@
     <value>Si no esperabas este correo, puedes ignorarlo.</value>
   </data>
   <data name="InvitationEmail.Footer" xml:space="preserve">
-    <value>aspiready</value>
+    <value>{0}</value>
   </data>
 </root>
